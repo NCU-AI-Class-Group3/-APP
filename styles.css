@@ -1,0 +1,100 @@
+:root {
+  color-scheme: dark;
+  --bg: #090e1a;
+  --panel: #121b2f;
+  --text: #e7ecff;
+  --muted: #b7c4f0;
+  --line: #3f4f85;
+  --accent: #75a8ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background: radial-gradient(circle at top, #142649 0%, var(--bg) 60%);
+  color: var(--text);
+}
+
+.layout {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+}
+
+.panel,
+.map-card {
+  background: color-mix(in srgb, var(--panel) 88%, black 12%);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 1.45rem;
+}
+
+.desc {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.controls {
+  display: grid;
+  gap: 10px;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.95rem;
+}
+
+input,
+button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: #0d1526;
+}
+
+button {
+  cursor: pointer;
+  background: linear-gradient(180deg, #396bc0 0%, #21498f 100%);
+  border: 0;
+  font-weight: 700;
+}
+
+button:hover {
+  filter: brightness(1.1);
+}
+
+.status {
+  margin: 12px 0 0;
+  color: var(--muted);
+  min-height: 1.4em;
+}
+
+#skyMap {
+  width: min(100%, 700px);
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  border-radius: 10px;
+  background: radial-gradient(circle at center, #0f1f3d 0%, #070d18 75%);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
