@@ -9,7 +9,7 @@
 | 架構 | Web App（SPA）+ 選用後端 | 跨平台、易展示、可擴充 PWA | 原生 App（成本高） |
 | 建置工具 | Vite 8 | 快速 HMR、設定少、原生支援 TS | Next.js（SSR 對 3D 場景無益、增加複雜度） |
 | UI | React 19 + TypeScript 7（strict） | 團隊熟悉度、型別安全利於 AI Agent 接手 | Vue／Svelte（R3F 生態系較小） |
-| 3D | Three.js + React Three Fiber + drei | WebGL 2 成熟、範例多、R3F 與 React 狀態整合佳 | Babylon.js（較重）、CesiumJS（以地球為中心，不適合太陽系尺度）、原生 WebGPU（瀏覽器支援與生態仍不穩） |
+| 3D | Three.js，以不依賴 React 的 `SceneController` 為核心（B 提案，Phase 0 採納）；React Three Fiber 僅為過渡期宿主 | WebGL 2 成熟、範例多；純 TS 核心讓科學運算、渲染與 UI 解耦，B 可獨立測試與優化渲染迴圈 | Babylon.js（較重）、CesiumJS（以地球為中心，不適合太陽系尺度）、原生 WebGPU（瀏覽器支援與生態仍不穩）、以 R3F 作為核心（易讓場景邏輯與 React 狀態耦合） |
 | 前端天文計算 | 自有 `core/` + astronomy-engine | 純前端即可算出行星位置（VSOP87 截斷，精度約 1 角分），離線／PWA 可用、無需後端 | 全部交給後端（離線失效、延遲） |
 | 後端 | FastAPI（Python） | Python 天文與 AI 生態（Skyfield、astropy、RAG 工具）最完整；自動產生 OpenAPI | Node 後端（天文／AI 套件較少） |
 | 高精度星曆 | Skyfield + JPL DE440s 🔜 | 免費、精度到公尺級；只在需要時由後端提供 | 前端載入 SPICE kernel（檔案過大） |
@@ -46,7 +46,7 @@
 │      │       單位・時間・座標系・向量・天體型別 ✅                          │
 │      │       星曆提供者介面 ✅：Mock 圓軌道 ✅ / astronomy-engine 🔜  │
 │      │                                                                   │
-│      ├──► 渲染引擎 render/（Three.js / R3F）                               │
+│      ├──► 渲染引擎 render/（SceneController：純 Three.js 核心）           │
 │      │       renderSpace.ts：科學→渲染唯一管線 ✅                          │
 │      │       Floating Origin ✅、尺度模式 ✅、對數深度緩衝 ✅               │
 │      │       鏡頭與導航 🔜、軌道線 🔜、星空 🔜、地形 LOD 🔜                 │

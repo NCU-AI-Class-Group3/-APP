@@ -1,6 +1,8 @@
 # AGENTS.md — 跨 AI Agent 共用開發規範
 
 本文件適用於所有參與本專案的 AI Agent（Claude Code、Codex、Cursor 等）與人類開發者。
+
+**正式 Repository**：<https://github.com/NCU-AI-Class-Group6/-APP>。所有程式碼只提交到這裡；`Midterm-Thematic-Proposal` 不放程式碼。
 本專案由四人（A/B/C/D）平行開發，分工與目錄權限見 [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)，介面見 [docs/INTERFACES.md](docs/INTERFACES.md)，分支與 PR 流程見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 1. 接手流程
@@ -27,15 +29,16 @@ PR 前必須通過：`typecheck`、`npm test`、`npm run build`、`pytest`。
 
 ## 3. 架構硬性規則
 
-1. **科學座標與渲染座標分離。** `web/src/core/`、`web/src/contracts/`、`web/src/ephemeris/`、`web/src/mocks/` 不得 import `three` 或 `@react-three/*`。科學層一律使用 `core/vector.ts` 的 `Vec3`（float64）。
-2. **唯一的轉換管線**是 `web/src/render/renderSpace.ts`。任何 Three.js `Object3D.position` 都必須是「已扣除 floating origin」的相對座標；禁止把日心絕對座標（km 或 AU）直接寫入 Three.js。
-3. **單位命名後綴**：`Km`、`KmS`（km/s）、`Au`、`Rad`、`Deg`、`JdTdb`、`JdUtc`、`Units`（場景單位）。沒有後綴的物理量變數視為違規。
-4. **時間**：模擬時間以儒略日 TDB 表示；`Date` 只用於 UI 與 UTC 輸入／輸出。轉換一律經過 `core/time.ts`。
-5. **座標系**：科學層狀態向量標準為日心 ICRF（km）。其他座標系必須在 `StateVector.frame` / `centerId` 明確標示。
-6. **模組只透過 `web/src/contracts/` 與 `server/app/schemas.py` 溝通**；狀態變更只能 `dispatch(Command)`。
-7. **後端為選用**：前端核心功能不得依賴後端；後端掛掉時要能降級運作。
-8. **不依賴付費服務**：AI 功能預設走本機（Ollama）或規則式 fallback；雲端 LLM 金鑰只能放後端環境變數。
-9. **不提交秘密**：只提交 `.env.example`，不提交 `.env`、`.env.local`、金鑰、憑證、大型星曆檔（`*.bsp`）。
+1. **科學運算、3D 渲染、UI 三者分離。** 3D 核心為不依賴 React 的 `SceneController`（見 INTERFACES §5），不得 import store 或 UI 元件。
+2. **科學座標與渲染座標分離。** `web/src/core/`、`web/src/contracts/`、`web/src/ephemeris/`、`web/src/mocks/` 不得 import `three` 或 `@react-three/*`。科學層一律使用 `core/vector.ts` 的 `Vec3`（float64）。
+3. **唯一的轉換管線**是 `web/src/render/renderSpace.ts`。任何 Three.js `Object3D.position` 都必須是「已扣除 floating origin」的相對座標；禁止把日心絕對座標（km 或 AU）直接寫入 Three.js。
+4. **單位命名後綴**：`Km`、`KmS`（km/s）、`Au`、`Rad`、`Deg`、`JdTdb`、`JdUtc`、`Units`（場景單位）。沒有後綴的物理量變數視為違規。
+5. **時間**：模擬時間以儒略日 TDB 表示；`Date` 只用於 UI 與 UTC 輸入／輸出。轉換一律經過 `core/time.ts`。
+6. **座標系**：科學層狀態向量標準為日心 ICRF（km）。其他座標系必須在 `StateVector.frame` / `centerId` 明確標示。
+7. **模組只透過 `web/src/contracts/` 與 `server/app/schemas.py` 溝通**；狀態變更只能 `dispatch(Command)`。
+8. **後端為選用**：前端核心功能不得依賴後端；後端掛掉時要能降級運作。
+9. **不依賴付費服務**：AI 功能在沒有付費額度時仍須可用（Gemini 免費額度 → 本機 Ollama → 規則式 fallback）；雲端 LLM 金鑰只能放後端環境變數。
+10. **不提交秘密**：只提交 `.env.example`，不提交 `.env`、`.env.local`、金鑰、憑證、大型星曆檔（`*.bsp`）。
 
 ## 4. 程式風格
 
@@ -49,7 +52,8 @@ PR 前必須通過：`typecheck`、`npm test`、`npm run build`、`pytest`。
 ## 5. Git
 
 - 分支：`main`（穩定）← `development/all`（整合）← `development/{core,3d,data,ui}`（A/B/C/D）；短期分支 `feature/<模組>-pN-<主題>` 選用。
-- **不得**直接修改或 push `main`、`development/all`；不得自行合併 PR；不得 force push。
+- **不得**直接修改或 push `main`、`development/all`；不得自行合併 PR（需管理員核准，使用 merge commit）；不得 force push；不得刪除歷史分支。
+- 模組分支的 PR 目標一律 `development/all`；只有 `development/all` 可以開 PR 到 `main`。
 - Commit 訊息：`<type>(<scope>): <摘要>`，詳見 CONTRIBUTING §6。
 
 ## 6. 回報原則

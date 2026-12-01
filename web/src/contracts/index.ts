@@ -8,4 +8,12 @@ export type { Vec3 } from '../core/vector';
 export type * from './api';
 export { parseCommand, type Command, type ScaleMode } from './commands';
 export type { EphemerisProvider } from './ephemeris';
-export type { SceneViewProps } from './scene';
+export type {
+  CreateSceneController,
+  SceneController,
+  SceneControllerOptions,
+  SceneEvent,
+  SceneFrameInput,
+  SceneLoadState,
+  SceneViewProps,
+} from './scene';
