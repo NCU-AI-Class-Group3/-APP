@@ -35,7 +35,7 @@ interface Props {
   chat?: ChatFn;
 }
 
-type Drawer = 'none' | 'bodies' | 'info';
+type Drawer = 'none' | 'bodies' | 'info' | 'camera';
 
 /** 區塊層級的錯誤邊界：單一面板出錯時不讓整個頁面失去操作能力。 */
 class Boundary extends Component<{ name: string; children: ReactNode }, { error: Error | null }> {
@@ -133,6 +133,9 @@ export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, ch
         <button type="button" aria-pressed={drawer === 'info'} onClick={() => setDrawer(drawer === 'info' ? 'none' : 'info')}>
           資訊 / AI
         </button>
+        <button type="button" aria-pressed={drawer === 'camera'} onClick={() => setDrawer(drawer === 'camera' ? 'none' : 'camera')}>
+          相機
+        </button>
       </div>
 
       <aside className="ui-left" data-open={drawer === 'bodies'} aria-label="天體列表與探索模式">
@@ -158,7 +161,9 @@ export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, ch
       {hintVisible && <div className="ui-hint">拖曳旋轉 · 滾輪縮放 · 點選天體</div>}
       <div className="ui-bottom-wrap">
         <TimeBar />
-        <CameraBar bridge={scene} live={live} cameraMode={cameraMode} altitudeKm={altitudeKm} />
+        <div className="ui-camera" data-open={drawer === 'camera'}>
+          <CameraBar bridge={scene} live={live} cameraMode={cameraMode} altitudeKm={altitudeKm} />
+        </div>
       </div>
       <SettingsDialog
         open={settingsOpen}

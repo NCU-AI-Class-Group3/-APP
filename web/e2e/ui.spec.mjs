@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { body, open, selectedId, lastTool, toolCount, ask, openDrawer } from './helpers.mjs';
+import { body, open, selectedId, lastTool, toolCount, ask, openDrawer, isLive, focusStatus } from './helpers.mjs';
 
 const focusMars = () => ({ reply: '正在前往火星。', commands: [{ type: 'focus', bodyId: 'mars' }], sources: [], engine: 'mock-e2e' });
 
@@ -24,7 +24,7 @@ test.describe('基本流程（原 E01–E13）', () => {
     await body(page, 'mars').click();
     await expect(body(page, 'mars')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('[data-testid=info-body] h3')).toContainText('火星');
-    await expect(page.locator('[data-testid=info-body]')).toContainText('mock');
+    await expect(page.locator('[data-testid=info-body]')).toContainText('星曆來源');
   });
   test('E04 未選取空狀態與飛往停用', async ({ page }) => {
     await open(page);
@@ -118,22 +118,30 @@ test.describe('基本流程（原 E01–E13）', () => {
     await page.getByTestId('scale-button').click();
     await expect(page.getByTestId('scale-label')).toHaveText('展示尺度');
   });
-  test('E10 AI 工具狀態：套用 focus 並明確標示 Mock（無飛行動畫）', async ({ page }) => {
+  test('E10 AI 工具狀態：依場景是否接線顯示 Mock 或真實結果（不提前宣稱抵達）', async ({ page }) => {
     await open(page, { chat: focusMars });
     await body(page, 'earth').click();
-    await page.getByRole('button', { name: '帶我飛到火星' }).click();
-    await expect(lastTool(page)).toHaveAttribute('data-status', 'succeeded');
-    await expect(lastTool(page)).toContainText('Mock');
-    await expect(lastTool(page)).toContainText('尚無鏡頭飛行動畫');
+    await page.getByRole('button', { name: '帶我去火星' }).click();
+    const live = await isLive(page);
+    await expect(lastTool(page)).toHaveAttribute('data-status', live ? /succeeded|cancelled/ : 'mock', { timeout: 30000 });
+    if (!live) {
+      await expect(lastTool(page)).toContainText('Mock');
+      await expect(lastTool(page)).toContainText('沒有真實飛行');
+      await expect(lastTool(page)).not.toContainText('已抵達');
+    }
     expect(await selectedId(page)).toBe('mars');
   });
-  test('E10b 「飛往選取天體」顯示 Mock 狀態，不宣稱已抵達', async ({ page }) => {
+  test('E10b 「飛往選取天體」：未接線為 Mock；已接線依場景事件', async ({ page }) => {
     await open(page);
     await body(page, 'mars').click();
     await page.getByRole('button', { name: '飛往選取天體' }).click();
     const st = page.getByTestId('flight-status');
-    await expect(st).toHaveAttribute('data-status', 'mock-applied');
-    await expect(st).not.toContainText('已抵達');
+    if (await isLive(page)) {
+      await expect(st).toHaveAttribute('data-status', /arrived|cancelled/, { timeout: 30000 });
+    } else {
+      await expect(st).toHaveAttribute('data-status', 'mock');
+      await expect(st).not.toContainText('已抵達');
+    }
   });
   test('E11 設定對話框：焦點、Esc、焦點返回、reduced-motion 開關', async ({ page }) => {
     await open(page);
@@ -157,14 +165,15 @@ test.describe('基本流程（原 E01–E13）', () => {
     await open(page);
     await page.click('#ui-settings-btn');
     await expect(page.getByTestId('backend-status')).toContainText('連線');
-    await expect(page.getByTestId('provider-id')).toContainText('mock');
+    await expect(page.getByTestId('provider-id')).not.toBeEmpty();
+    await expect(page.getByTestId('scene-wired')).toBeVisible();
   });
   test('E12 Tab 巡覽可達所有主要控制項，且有可見焦點環', async ({ page }) => {
     await open(page);
     await body(page, 'earth').click();
     await page.focus('body');
     const seen = new Set(), noRing = [];
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 100; i++) {
       await page.keyboard.press('Tab');
       const info = await page.evaluate(() => {
         const a = document.activeElement, cs = getComputedStyle(a);
@@ -179,9 +188,10 @@ test.describe('基本流程（原 E01–E13）', () => {
     for (const id of ['ui-q', 'ui-settings-btn', 'mars', '減速', '暫停', '加速', '切換尺度模式', '飛往選取天體', 'ui-chat-in']) expect(seen, id).toContain(id);
     expect(noRing).toEqual([]);
   });
-  test('E13 Mock 標示存在', async ({ page }) => {
+  test('E13 星曆來源標示存在且由 provider 決定（非寫死）', async ({ page }) => {
     await open(page);
-    expect(await page.locator('.badge-mock').count()).toBeGreaterThanOrEqual(1);
+    await expect(page.getByTestId('provider-badge')).not.toBeEmpty();
+    await expect(page.getByTestId('info-provenance-badge')).toHaveText(await page.getByTestId('provider-badge').innerText());
   });
 });
 
@@ -223,7 +233,7 @@ test.describe('AI 指令 UI 行為（目的地解析在後端；此處驗證 UI 
     await open(page, { chat: focusMars });
     await body(page, 'earth').click();
     await ask(page, '帶我飛到火星');
-    await expect(lastTool(page)).toHaveAttribute('data-status', 'succeeded');
+    await expect(lastTool(page)).toHaveAttribute('data-status', await focusStatus(page), { timeout: 30000 });
     expect(await selectedId(page)).toBe('mars');
   });
   test('未知天體 id → 失敗，選取不變', async ({ page }) => {

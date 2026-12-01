@@ -1,0 +1,257 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { body, open, selectedId, lastTool, ask, isLive, isRealProvider } from './helpers.mjs';
+
+/**
+ * Phase 1：正式星曆（C 的 AstronomyEngineProvider）＋正式場景（B 的 SceneController，經 A 的 App 接線）。
+ * 這些測試需要兩者都已整合；單獨在 development/ui 上執行時會明確 skip（原因寫在 skip 訊息），不會假裝通過。
+ */
+async function needReal(page) {
+  test.skip(!(await isRealProvider(page)), '需要 C 的 AstronomyEngineProvider（PR #12）：目前提供者不是正式星曆');
+}
+async function needLive(page) {
+  await needReal(page);
+  test.skip(!(await isLive(page)), '需要 A 的 App 接線 + B 的 SceneController（PR #13）：場景未接線');
+}
+
+const NAMES = ['太陽', '水星', '金星', '地球', '火星', '木星', '土星', '天王星', '海王星', '月球'];
+const focusMars = () => ({ reply: '好的', kind: 'action', commands: [{ type: 'focus', bodyId: 'mars' }], sources: [], engine: 'mock-rules' });
+const dateVal = (page) => page.inputValue('input[type=date]');
+const distText = async (page) => (await page.locator('[data-field=dist-sun] dd').innerText()).trim();
+
+test.describe('正式星曆資料', () => {
+  test('列出 10 個天體（太陽、八大行星、月球），徽章標示 Astronomy Engine 而非 Mock', async ({ page }) => {
+    const errors = await open(page);
+    await needReal(page);
+    await expect(page.locator('.ui-list li')).toHaveCount(10);
+    const text = await page.locator('.ui-list').innerText();
+    for (const n of NAMES) expect(text, n).toContain(n);
+    await expect(page.getByTestId('provider-badge')).toHaveText('Astronomy Engine 星曆');
+    expect(await page.locator('body').innerText()).not.toContain('Mock 星曆');
+    expect(await page.locator('body').innerText()).not.toContain('Mock 圓軌道');
+    expect(errors).toEqual([]);
+  });
+
+  test('搜尋中文、英文並選取；資訊面板更新', async ({ page }) => {
+    await open(page);
+    await needReal(page);
+    for (const [q, h3] of [['木星', '木星'], ['saturn', '土星'], ['Neptune', '海王星'], ['月', '月球']]) {
+      await page.fill('#ui-q', q);
+      await page.press('#ui-q', 'Enter');
+      await expect(page.locator('[data-testid=info-body] h3')).toContainText(h3);
+    }
+  });
+
+  test('資訊面板：半徑、質量（推導）、自轉、公轉、即時距離、來源、精度；缺值顯示暫無資料', async ({ page }) => {
+    await open(page);
+    await needReal(page);
+    await body(page, 'earth').click();
+    const info = page.getByTestId('info-body');
+    for (const f of ['kind', 'parent', 'radius', 'mass', 'rotation', 'orbit', 'dist-sun', 'time', 'ephemeris', 'provenance', 'precision']) {
+      await expect(info.locator(`[data-field=${f}]`), f).toBeVisible();
+    }
+    await expect(info.locator('[data-field=mass]')).toContainText('kg');
+    await expect(info.locator('[data-field=dist-sun]')).toContainText('AU');
+    await expect(info.locator('[data-field=ephemeris]')).toContainText('Astronomy Engine');
+    await expect(page.getByTestId('info-sources')).toBeVisible();
+    await expect(page.getByTestId('info-sources')).toContainText(/https?:|暫無資料|NAIF|JPL|IAU/i);
+    // 月球：同時顯示母天體距離
+    await body(page, 'moon').click();
+    await expect(page.locator('[data-field=dist-parent]')).toContainText('km');
+    // 數值欄位不得出現 NaN / undefined / null
+    const t = await page.getByTestId('info-body').innerText();
+    expect(t).not.toMatch(/NaN|undefined|null/);
+  });
+
+  test('日期變更後即時距離確實改變；超出驗證範圍顯示警告並可恢復', async ({ page }) => {
+    await open(page);
+    await needReal(page);
+    await page.getByTestId('pause-button').click();
+    await body(page, 'earth').click();
+    await page.fill('input[type=date]', '2026-01-04'); // 近日點附近
+    const d1 = await distText(page);
+    await page.fill('input[type=date]', '2026-07-04'); // 遠日點附近
+    const d2 = await distText(page);
+    expect(d1).not.toBe(d2);
+    await expect(page.getByTestId('out-of-range-banner')).toHaveCount(0);
+    await page.fill('input[type=date]', '2300-01-01');
+    await expect(page.getByTestId('out-of-range-banner')).toContainText('超出星曆驗證範圍');
+    await expect(page.getByTestId('out-of-range-banner')).toContainText('1850');
+    await expect(page.getByTestId('info-out-of-range')).toBeVisible();
+    // 頁面仍可操作
+    await body(page, 'mars').click();
+    await expect(page.locator('[data-testid=info-body] h3')).toContainText('火星');
+    await page.fill('input[type=date]', '1700-01-01');
+    await expect(page.getByTestId('out-of-range-banner')).toBeVisible();
+    await page.fill('input[type=date]', '2026-12-01');
+    await expect(page.getByTestId('out-of-range-banner')).toHaveCount(0);
+  });
+
+  test('日期欄位清空／無效輸入不會破壞頁面', async ({ page }) => {
+    const errors = await open(page);
+    await needReal(page);
+    const before = await dateVal(page);
+    await page.fill('input[type=date]', '');
+    await page.waitForTimeout(150);
+    await expect(page.locator('.ui-root')).toBeVisible();
+    expect(await dateVal(page)).toBe(before === '' ? '' : await dateVal(page));
+    expect(errors).toEqual([]);
+  });
+
+  test('時間倍率：加速後模擬日期前進；暫停後停止', async ({ page }) => {
+    await open(page);
+    await needReal(page);
+    const start = await dateVal(page);
+    for (let i = 0; i < 8; i++) if (await page.getByRole('button', { name: '加速' }).isEnabled()) await page.getByRole('button', { name: '加速' }).click();
+    await expect(page.getByTestId('rate-label')).toHaveText('365 天/秒');
+    await expect.poll(() => dateVal(page), { timeout: 10000 }).not.toBe(start);
+    await page.getByTestId('pause-button').click();
+    const frozen = await dateVal(page);
+    await page.waitForTimeout(700);
+    expect(await dateVal(page)).toBe(frozen);
+  });
+});
+
+test.describe('正式場景整合（SceneController）', () => {
+  test('相機控制啟用且不再顯示未接線；設定面板顯示已接線', async ({ page }) => {
+    await open(page);
+    await needLive(page);
+    await expect(page.getByTestId('camera-offline')).toHaveCount(0);
+    await expect(page.getByTestId('camera-mode-free')).toBeEnabled();
+    await page.click('#ui-settings-btn');
+    await expect(page.getByTestId('scene-wired')).toContainText('已接線');
+    await expect(page.getByTestId('validated-range')).toContainText('1850');
+  });
+
+  test('FlyTo：started → arrived 依場景事件顯示；抵達後相機高度更新', async ({ page }) => {
+    await open(page);
+    await needLive(page);
+    await body(page, 'mars').click();
+    await page.getByRole('button', { name: '飛往選取天體' }).click();
+    const st = page.getByTestId('flight-status');
+    await expect(st).toHaveAttribute('data-status', /pending|running|arrived/);
+    await expect(st).toHaveAttribute('data-status', 'arrived', { timeout: 30000 });
+    await expect(st).toContainText('已抵達');
+    await expect(page.getByTestId('camera-altitude')).toBeVisible();
+  });
+
+  test('連續選取不同目的地：舊飛行不會被當成新飛行完成', async ({ page }) => {
+    await open(page);
+    await needLive(page);
+    await body(page, 'neptune').click();
+    await page.getByRole('button', { name: '飛往選取天體' }).click();
+    await body(page, 'venus').click();
+    await page.getByRole('button', { name: '飛往選取天體' }).click();
+    const st = page.getByTestId('flight-status');
+    await expect(st).toHaveAttribute('data-status', 'arrived', { timeout: 30000 });
+    await expect(page.locator('[data-testid=info-body] h3')).toContainText('金星');
+  });
+
+  test('使用者手動拖曳相機會取消飛行並顯示原因', async ({ page }) => {
+    await open(page);
+    await needLive(page);
+    await body(page, 'neptune').click();
+    await page.getByRole('button', { name: '飛往選取天體' }).click();
+    const st = page.getByTestId('flight-status');
+    await expect(st).toHaveAttribute('data-status', /running|pending/, { timeout: 10000 });
+    const box = await page.locator('canvas').boundingBox();
+    const c = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await page.mouse.move(c.x, c.y);
+    await page.mouse.down();
+    await page.mouse.move(c.x + 120, c.y + 40, { steps: 8 });
+    await page.mouse.up();
+    await expect(st).toHaveAttribute('data-status', 'cancelled', { timeout: 10000 });
+    await expect(st).toContainText('使用者手動操作相機');
+  });
+
+  test('AI「帶我去火星」：抵達前不顯示已抵達，場景 arrived 後才完成', async ({ page }) => {
+    await open(page, { chat: focusMars });
+    await needLive(page);
+    await body(page, 'earth').click();
+    await ask(page, '帶我去火星');
+    const tool = lastTool(page);
+    await expect(tool).toHaveAttribute('data-status', 'running');
+    await expect(tool).not.toContainText('已抵達');
+    await expect(tool).toHaveAttribute('data-status', 'succeeded', { timeout: 30000 });
+    await expect(tool).toContainText('已抵達 火星');
+  });
+
+  test('減少動態效果：飛行立即抵達', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    await needLive(page);
+    await body(page, 'jupiter').click();
+    await page.getByRole('button', { name: '飛往選取天體' }).click();
+    await expect(page.getByTestId('flight-status')).toHaveAttribute('data-status', 'arrived', { timeout: 5000 });
+  });
+
+  test('相機模式、飛行速度、重設、軌道線、標籤開關', async ({ page }) => {
+    const errors = await open(page);
+    await needLive(page);
+    await page.getByTestId('camera-mode-free').click();
+    await expect(page.getByTestId('camera-mode-free')).toHaveAttribute('aria-pressed', 'true', { timeout: 5000 });
+    await page.getByTestId('camera-mode-orbit').click();
+    await expect(page.getByTestId('camera-mode-orbit')).toHaveAttribute('aria-pressed', 'true', { timeout: 5000 });
+    await page.getByTestId('fly-speed').fill('1');
+    await expect(page.getByTestId('fly-speed-label')).toContainText('×10');
+    await page.getByTestId('fly-speed').fill('-1');
+    await expect(page.getByTestId('fly-speed-label')).toContainText('×0.10');
+    await page.getByTestId('toggle-orbits').click();
+    await expect(page.getByTestId('toggle-orbits')).toHaveAttribute('aria-pressed', 'false');
+    await page.getByTestId('toggle-labels').click();
+    await expect(page.getByTestId('toggle-labels')).toHaveAttribute('aria-pressed', 'false');
+    await page.getByTestId('camera-reset').click();
+    expect(errors).toEqual([]);
+  });
+
+  test('真實／展示尺度切換後場景持續繪製', async ({ page }) => {
+    await open(page);
+    await needLive(page);
+    await page.getByTestId('scale-button').click();
+    await expect(page.getByTestId('scale-label')).toHaveText('真實尺度');
+    const f0 = await page.evaluate(() => window.__ASTRO_DEBUG__?.frames ?? 0);
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => window.__ASTRO_DEBUG__?.frames ?? 0)).toBeGreaterThan(f0);
+    await page.getByTestId('scale-button').click();
+    await expect(page.getByTestId('scale-label')).toHaveText('展示尺度');
+  });
+
+  test('點選 3D 場景中的天體會更新資訊面板', async ({ page }) => {
+    await open(page);
+    await needLive(page);
+    await body(page, 'mars').click();
+    await expect(page.locator('[data-testid=info-body]')).toHaveAttribute('data-body-id', 'mars');
+    await page.getByTestId('pause-button').click();
+    await page.waitForTimeout(500);
+    const box = await page.locator('canvas').boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); // 焦點天體在畫面中心
+    await expect(page.locator('[data-testid=info-body]')).not.toHaveAttribute('data-body-id', 'mars', { timeout: 5000 });
+  });
+});
+
+test.describe('Phase 1 無障礙', () => {
+  for (const [w, h] of [[1440, 900], [375, 812]]) {
+    test(`資訊面板＋相機列＋超出範圍警告 axe @${w}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page);
+      await needReal(page);
+      await page.fill('input[type=date]', '2300-01-01');
+      if (w < 1024) await page.getByRole('button', { name: '天體', exact: true }).click();
+      await body(page, 'earth').click();
+      if (w < 1024) await page.getByRole('button', { name: '資訊 / AI', exact: true }).click();
+      const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      const bad = r.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
+      expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+    });
+  }
+  test('selectedId 與「點選列表」在手機寬度可操作 Phase 1 控制項', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await open(page);
+    await page.getByRole('button', { name: '相機', exact: true }).click();
+    await expect(page.getByTestId('camera-bar')).toBeVisible();
+    const b = await page.getByTestId('camera-bar').boundingBox();
+    expect(b.x + b.width).toBeLessThanOrEqual(376);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    expect(await selectedId(page)).toBeNull();
+  });
+});

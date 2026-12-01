@@ -139,4 +139,9 @@ html[data-reduce-motion] * { transition: none !important; animation: none !impor
 .ui-seg-inline { display: flex; gap: 4px; }
 .ui-speed { display: flex; gap: 8px; align-items: center; color: var(--c-text-dim); }
 .ui-speed input { min-width: 90px; width: 110px; padding: 0; }
-@media (max-width: 1023px) { .ui-banner { grid-area: 1 / 1; } }
+@media (max-width: 1023px) {
+  .ui-banner { grid-area: 1 / 1; }
+  .ui-bottom-wrap { position: relative; }
+  .ui-camera { display: none; }
+  .ui-camera[data-open='true'] { display: block; position: absolute; left: 0; right: 0; bottom: 100%; z-index: 3; background: var(--c-bg-1); border-top: 1px solid var(--c-line); padding: 8px 12px; }
+}
