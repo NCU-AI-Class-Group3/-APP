@@ -1,0 +1,186 @@
+{
+ "_source": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+ "_table": "Table 1",
+ "_retrievedAt": "2026-12-01T10:15:22.384Z",
+ "_pageSha256": "9f7b30ca81cc548a879565bb3f70e6899a38ff5877cb1ff16bb04892f9c4d742",
+ "_validity": "1800 AD - 2050 AD",
+ "_frame": "mean ecliptic and equinox of J2000",
+ "_units": "a [au], e [dimensionless], I/L/varpi/node [deg]; rates per Julian century (36525 d) from J2000.0; page labels e column \"rad\" but e is the plain eccentricity (formula uses e* = 180/pi * e only when solving Kepler in degrees)",
+ "_time": "T = (JDTDB - 2451545.0)/36525 (page: T_eph equivalent to post-2006 IAU TDB)",
+ "_earthRow": "EM Bary = Earth/Moon barycenter (row key \"earth\" here is the barycenter, not the Earth body)",
+ "_nominalErrors1800_2050_note": "JPL-stated nominal errors of this approximation (not our measurement): heliocentric longitude, latitude, distance",
+ "nominalErrors1800_2050": {
+  "mercury": {
+   "lonArcsec": 15,
+   "latArcsec": 1,
+   "distKm": 1000
+  },
+  "venus": {
+   "lonArcsec": 20,
+   "latArcsec": 1,
+   "distKm": 4000
+  },
+  "earth": {
+   "lonArcsec": 20,
+   "latArcsec": 8,
+   "distKm": 6000
+  },
+  "mars": {
+   "lonArcsec": 40,
+   "latArcsec": 2,
+   "distKm": 25000
+  },
+  "jupiter": {
+   "lonArcsec": 400,
+   "latArcsec": 10,
+   "distKm": 600000
+  },
+  "saturn": {
+   "lonArcsec": 600,
+   "latArcsec": 25,
+   "distKm": 1500000
+  },
+  "uranus": {
+   "lonArcsec": 50,
+   "latArcsec": 2,
+   "distKm": 1000000
+  },
+  "neptune": {
+   "lonArcsec": 10,
+   "latArcsec": 1,
+   "distKm": 200000
+  }
+ },
+ "elements": {
+  "mercury": {
+   "a": 0.38709927,
+   "e": 0.20563593,
+   "I": 7.00497902,
+   "L": 252.2503235,
+   "varpi": 77.45779628,
+   "node": 48.33076593
+  },
+  "venus": {
+   "a": 0.72333566,
+   "e": 0.00677672,
+   "I": 3.39467605,
+   "L": 181.9790995,
+   "varpi": 131.60246718,
+   "node": 76.67984255
+  },
+  "earth": {
+   "a": 1.00000261,
+   "e": 0.01671123,
+   "I": -0.00001531,
+   "L": 100.46457166,
+   "varpi": 102.93768193,
+   "node": 0
+  },
+  "mars": {
+   "a": 1.52371034,
+   "e": 0.0933941,
+   "I": 1.84969142,
+   "L": -4.55343205,
+   "varpi": -23.94362959,
+   "node": 49.55953891
+  },
+  "jupiter": {
+   "a": 5.202887,
+   "e": 0.04838624,
+   "I": 1.30439695,
+   "L": 34.39644051,
+   "varpi": 14.72847983,
+   "node": 100.47390909
+  },
+  "saturn": {
+   "a": 9.53667594,
+   "e": 0.05386179,
+   "I": 2.48599187,
+   "L": 49.95424423,
+   "varpi": 92.59887831,
+   "node": 113.66242448
+  },
+  "uranus": {
+   "a": 19.18916464,
+   "e": 0.04725744,
+   "I": 0.77263783,
+   "L": 313.23810451,
+   "varpi": 170.9542763,
+   "node": 74.01692503
+  },
+  "neptune": {
+   "a": 30.06992276,
+   "e": 0.00859048,
+   "I": 1.77004347,
+   "L": -55.12002969,
+   "varpi": 44.96476227,
+   "node": 131.78422574
+  }
+ },
+ "rates": {
+  "mercury": {
+   "a": 3.7e-7,
+   "e": 0.00001906,
+   "I": -0.00594749,
+   "L": 149472.67411175,
+   "varpi": 0.16047689,
+   "node": -0.12534081
+  },
+  "venus": {
+   "a": 0.0000039,
+   "e": -0.00004107,
+   "I": -0.0007889,
+   "L": 58517.81538729,
+   "varpi": 0.00268329,
+   "node": -0.27769418
+  },
+  "earth": {
+   "a": 0.00000562,
+   "e": -0.00004392,
+   "I": -0.01294668,
+   "L": 35999.37244981,
+   "varpi": 0.32327364,
+   "node": 0
+  },
+  "mars": {
+   "a": 0.00001847,
+   "e": 0.00007882,
+   "I": -0.00813131,
+   "L": 19140.30268499,
+   "varpi": 0.44441088,
+   "node": -0.29257343
+  },
+  "jupiter": {
+   "a": -0.00011607,
+   "e": -0.00013253,
+   "I": -0.00183714,
+   "L": 3034.74612775,
+   "varpi": 0.21252668,
+   "node": 0.20469106
+  },
+  "saturn": {
+   "a": -0.0012506,
+   "e": -0.00050991,
+   "I": 0.00193609,
+   "L": 1222.49362201,
+   "varpi": -0.41897216,
+   "node": -0.28867794
+  },
+  "uranus": {
+   "a": -0.00196176,
+   "e": -0.00004397,
+   "I": -0.00242939,
+   "L": 428.48202785,
+   "varpi": 0.40805281,
+   "node": 0.04240589
+  },
+  "neptune": {
+   "a": 0.00026291,
+   "e": 0.00005105,
+   "I": 0.00035372,
+   "L": 218.45945325,
+   "varpi": -0.32241464,
+   "node": -0.00508664
+  }
+ }
+}

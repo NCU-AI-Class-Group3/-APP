@@ -1,0 +1,3 @@
+saturn rate varpi: old 0.54179478 -> official -0.41897216
+uranus rate varpi: old 0.09266985 -> official 0.40805281
+neptune rate varpi: old -0.01009938 -> official -0.32241464
