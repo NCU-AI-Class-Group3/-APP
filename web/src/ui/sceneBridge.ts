@@ -1,5 +1,5 @@
 import type { BodyId } from '../core/types';
-import type { CameraMode, FlightPhase, FlightReason, SceneCommand } from '../contracts/scene';
+import type { CameraMode, FlightPhase, SceneCommand } from '../contracts/scene';
 
 /**
  * UI ↔ 場景橋接（負責人：D）。
@@ -17,7 +17,8 @@ export type BridgeEvent =
       readonly phase: FlightPhase;
       readonly requestId?: string | null;
       readonly flightId?: number;
-      readonly reason?: FlightReason;
+      /** 契約的 FlightReason，或 B 的延伸原因（scale-changed、reset）；UI 以字串處理。 */
+      readonly reason?: string;
     }
   | { readonly type: 'camera'; readonly mode: CameraMode; readonly focusId: BodyId; readonly altitudeKm: number }
   | { readonly type: 'cameraMode'; readonly mode: CameraMode };

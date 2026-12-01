@@ -1,4 +1,3 @@
-import type { FlightReason } from '../contracts/scene';
 import type { BodyId } from '../core/types';
 import type { BridgeEvent } from './sceneBridge';
 
@@ -16,7 +15,7 @@ export interface FlightRequest {
   readonly requestId: string;
   readonly bodyId: BodyId;
   readonly status: FlightRequestStatus;
-  readonly reason?: FlightReason | 'timeout' | 'superseded';
+  readonly reason?: string;
 }
 
 const TERMINAL: ReadonlySet<FlightRequestStatus> = new Set(['arrived', 'cancelled', 'failed', 'mock']);

@@ -10,6 +10,7 @@ export default defineConfig({
   webServer: { command: 'npm run dev -- --host 127.0.0.1', cwd: '..', url: 'http://127.0.0.1:5173', reuseExistingServer: true, timeout: 120000 },
   projects: [
     { name: 'chromium', use: { browserName: 'chromium', launchOptions } },
+    { name: 'firefox', use: { browserName: 'firefox' } },
     { name: 'edge', use: { browserName: 'chromium', channel: 'msedge', launchOptions } },
   ],
 });
