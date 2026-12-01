@@ -1,0 +1,354 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { body, open, selectedId, lastTool, toolCount, ask, openDrawer } from './helpers.mjs';
+
+const focusMars = () => ({ reply: '正在前往火星。', commands: [{ type: 'focus', bodyId: 'mars' }], sources: [], engine: 'mock-e2e' });
+
+test.describe('基本流程（原 E01–E13）', () => {
+  test('E01 載入完成、3D 場景繪製、無 console error', async ({ page }) => {
+    const errors = await open(page);
+    await expect(page.locator('canvas')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.__ASTRO_DEBUG__?.frames ?? 0), { timeout: 15000 }).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+  });
+  test('E02 後端離線時 AI 顯示錯誤、前端仍可操作', async ({ page }) => {
+    await open(page, { chat: () => null });
+    await ask(page, '你好');
+    await expect(page.locator('.ui-chat [role=alert]')).toContainText('AI 服務離線');
+    expect(await toolCount(page)).toBe(0);
+    await body(page, 'earth').click(); // 其餘功能照常
+    expect(await selectedId(page)).toBe('earth');
+  });
+  test('E03 點選列表天體 → 資訊面板', async ({ page }) => {
+    await open(page);
+    await body(page, 'mars').click();
+    await expect(body(page, 'mars')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('[data-testid=info-body] h3')).toContainText('火星');
+    await expect(page.locator('[data-testid=info-body]')).toContainText('mock');
+  });
+  test('E04 未選取空狀態與飛往停用', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('#ui-info-h').locator('..')).toContainText('尚未選取天體');
+    await expect(page.getByRole('button', { name: '飛往選取天體' })).toBeDisabled();
+  });
+  test('E05 搜尋中英文、↑↓ + Enter', async ({ page }) => {
+    await open(page);
+    await page.fill('#ui-q', 'mars');
+    await expect(page.locator('.ui-results li')).toHaveCount(1);
+    await page.fill('#ui-q', '火');
+    await expect(page.locator('.ui-results li')).toHaveCount(1);
+    await page.fill('#ui-q', 'a'); // earth / mars / ...
+    await page.press('#ui-q', 'ArrowDown');
+    await page.press('#ui-q', 'ArrowDown');
+    await expect(page.locator('#ui-q')).toHaveAttribute('aria-activedescendant', /.+/);
+    const second = (await page.locator('.ui-results li').nth(1).textContent()).trim().split(' ')[0];
+    await page.press('#ui-q', 'Enter');
+    await expect(page.locator('[data-testid=info-body] h3')).toContainText(second);
+  });
+  test('E06 搜尋無結果；清空與 Esc 後 ARIA 重設', async ({ page }) => {
+    await open(page);
+    await page.fill('#ui-q', 'zzz');
+    await expect(page.locator('.ui-results')).toContainText('找不到「zzz」');
+    await expect(page.locator('#ui-q')).toHaveAttribute('aria-expanded', 'true');
+    await page.fill('#ui-q', '');
+    await expect(page.locator('.ui-results')).toBeHidden();
+    await expect(page.locator('#ui-q')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#ui-q')).not.toHaveAttribute('aria-activedescendant', /.+/);
+    await page.fill('#ui-q', 'a');
+    await page.press('#ui-q', 'ArrowDown');
+    await page.press('#ui-q', 'Escape');
+    await expect(page.locator('#ui-q')).not.toHaveAttribute('aria-activedescendant', /.+/);
+    await expect(page.locator('#ui-q')).toHaveValue('');
+  });
+  test('E07 「/」聚焦搜尋，但不干擾其他輸入元件與對話框', async ({ page }) => {
+    await open(page);
+    await page.locator('body').click({ position: { x: 700, y: 400 } });
+    await page.keyboard.press('/');
+    await expect(page.locator('#ui-q')).toBeFocused();
+    await page.focus('#ui-chat-in');
+    await page.keyboard.type('a/b');
+    await expect(page.locator('#ui-chat-in')).toHaveValue('a/b');
+    await page.focus('input[type=date]');
+    await page.keyboard.press('/');
+    await expect(page.locator('#ui-q')).not.toBeFocused();
+  });
+  test('E07b 文字輸入時按鍵不冒泡到場景（WASD 防護）', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => {
+      window.__leaked = [];
+      window.addEventListener('keydown', (e) => window.__leaked.push(e.key));
+    });
+    await page.focus('#ui-chat-in');
+    await page.keyboard.type('wasd');
+    await page.focus('#ui-q');
+    await page.keyboard.type('wasd');
+    expect(await page.evaluate(() => window.__leaked)).toEqual([]);
+  });
+  test('E08 時間狀態、倍率、按鈕文字與 ARIA 同步（store 為單一來源）', async ({ page }) => {
+    await open(page);
+    const play = page.getByTestId('pause-button'), rate = page.getByTestId('rate-label');
+    await expect(rate).toHaveText('即時');
+    await expect(play).toHaveAttribute('aria-label', '暫停');
+    await play.click();
+    await expect(play).toHaveAttribute('aria-label', '播放');
+    await expect(play).toHaveText('▶');
+    await expect(rate).toHaveText('已暫停（即時）');
+    await page.getByRole('button', { name: '加速' }).click();
+    await expect(rate).toHaveText('已暫停（1 小時/秒）');
+    await play.click();
+    await expect(rate).toHaveText('1 小時/秒');
+    for (let i = 0; i < 6; i++) if (await page.getByRole('button', { name: '加速' }).isEnabled()) await page.getByRole('button', { name: '加速' }).click();
+    await expect(page.getByRole('button', { name: '加速' })).toBeDisabled();
+    await expect(rate).toHaveText('365 天/秒');
+    for (let i = 0; i < 12; i++) if (await page.getByRole('button', { name: '減速' }).isEnabled()) await page.getByRole('button', { name: '減速' }).click();
+    await expect(rate).toHaveText('倒轉 365 天/秒');
+    await expect(page.getByRole('button', { name: '減速' })).toBeDisabled();
+  });
+  test('E08b 日期欄位寫入模擬時間', async ({ page }) => {
+    await open(page);
+    await page.fill('input[type=date]', '2020-02-29');
+    await expect(page.locator('input[type=date]')).toHaveValue('2020-02-29');
+  });
+  test('E09 尺度切換（real/display）與 ARIA', async ({ page }) => {
+    await open(page);
+    await expect(page.getByTestId('scale-label')).toHaveText('展示尺度');
+    await page.getByTestId('scale-button').click();
+    await expect(page.getByTestId('scale-button')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('scale-label')).toHaveText('真實尺度');
+    await page.getByTestId('scale-button').click();
+    await expect(page.getByTestId('scale-label')).toHaveText('展示尺度');
+  });
+  test('E10 AI 工具狀態：套用 focus 並明確標示 Mock（無飛行動畫）', async ({ page }) => {
+    await open(page, { chat: focusMars });
+    await body(page, 'earth').click();
+    await page.getByRole('button', { name: '帶我飛到火星' }).click();
+    await expect(lastTool(page)).toHaveAttribute('data-status', 'succeeded');
+    await expect(lastTool(page)).toContainText('Mock');
+    await expect(lastTool(page)).toContainText('尚無鏡頭飛行動畫');
+    expect(await selectedId(page)).toBe('mars');
+  });
+  test('E10b 「飛往選取天體」顯示 Mock 狀態，不宣稱已抵達', async ({ page }) => {
+    await open(page);
+    await body(page, 'mars').click();
+    await page.getByRole('button', { name: '飛往選取天體' }).click();
+    const st = page.getByTestId('flight-status');
+    await expect(st).toHaveAttribute('data-status', 'mock-applied');
+    await expect(st).not.toContainText('已抵達');
+  });
+  test('E11 設定對話框：焦點、Esc、焦點返回、reduced-motion 開關', async ({ page }) => {
+    await open(page);
+    await page.focus('#ui-settings-btn');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('dialog[open]')).toBeVisible();
+    expect(await page.evaluate(() => !!document.activeElement.closest('dialog'))).toBe(true);
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => { const a = document.activeElement; return !!a.closest('dialog') || a === document.body; })).toBe(true);
+    }
+    await page.check('dialog input[type=checkbox]');
+    await expect(page.locator('html')).toHaveAttribute('data-reduce-motion', '');
+    await page.uncheck('dialog input[type=checkbox]');
+    await expect(page.locator('html')).not.toHaveAttribute('data-reduce-motion', '');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(page.locator('#ui-settings-btn')).toBeFocused();
+  });
+  test('E11b 設定對話框顯示後端與星曆狀態', async ({ page }) => {
+    await open(page);
+    await page.click('#ui-settings-btn');
+    await expect(page.getByTestId('backend-status')).toContainText('連線');
+    await expect(page.getByTestId('provider-id')).toContainText('mock');
+  });
+  test('E12 Tab 巡覽可達所有主要控制項，且有可見焦點環', async ({ page }) => {
+    await open(page);
+    await body(page, 'earth').click();
+    await page.focus('body');
+    const seen = new Set(), noRing = [];
+    for (let i = 0; i < 70; i++) {
+      await page.keyboard.press('Tab');
+      const info = await page.evaluate(() => {
+        const a = document.activeElement, cs = getComputedStyle(a);
+        return { id: a.id || a.dataset.id || a.getAttribute('aria-label') || a.textContent.trim().slice(0, 8) || a.tagName,
+          tag: a.tagName,
+          ring: (a.type === 'date' && !a.matches(':focus')) || cs.boxShadow !== 'none' || (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) };
+      });
+      if (info.tag === 'BODY') continue;
+      seen.add(info.id);
+      if (!info.ring) noRing.push(info.id);
+    }
+    for (const id of ['ui-q', 'ui-settings-btn', 'mars', '減速', '暫停', '加速', '切換尺度模式', '飛往選取天體', 'ui-chat-in']) expect(seen, id).toContain(id);
+    expect(noRing).toEqual([]);
+  });
+  test('E13 Mock 標示存在', async ({ page }) => {
+    await open(page);
+    expect(await page.locator('.badge-mock').count()).toBeGreaterThanOrEqual(1);
+  });
+});
+
+test.describe('安全性回歸：DOM XSS（React）', () => {
+  const payloads = ['<img src=x onerror="window.__xss=1">', '<script>window.__xss=1</script>', '"><svg onload="window.__xss=1">'];
+  for (const p of payloads) {
+    test(`搜尋、AI 輸入／回覆／來源／指令僅顯示為文字：${p.slice(0, 20)}`, async ({ page }) => {
+      await open(page, {
+        chat: (m) => ({
+          reply: `回覆：${m}`,
+          commands: [{ type: 'focus', bodyId: p }],
+          sources: [{ title: p, url: 'javascript:window.__xss=1' }],
+          engine: p,
+        }),
+      });
+      await page.fill('#ui-q', p);
+      await expect(page.locator('.ui-results')).toContainText(p.trim());
+      expect(await page.locator('.ui-results img, .ui-results svg, .ui-results script').count()).toBe(0);
+      await page.fill('#ui-q', '');
+      await ask(page, p);
+      await expect(lastTool(page)).toHaveAttribute('data-status', 'failed');
+      await expect(page.locator('.ui-chat')).toContainText(p.trim());
+      expect(await page.locator('.ui-chat img, .ui-chat svg, .ui-chat script, .ui-chat [onerror], .ui-chat [onload]').count()).toBe(0);
+      expect(await page.locator('.ui-chat a').count()).toBe(0); // javascript: 不得成為連結
+      expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+    });
+  }
+  test('http(s) 來源允許為連結並加 noopener', async ({ page }) => {
+    await open(page, { chat: () => ({ reply: 'ok', commands: [], sources: [{ title: 'NASA', url: 'https://science.nasa.gov/' }], engine: 'mock-e2e' }) });
+    await ask(page, '火星');
+    const a = page.locator('.ui-chat a');
+    await expect(a).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(a).toHaveAttribute('href', 'https://science.nasa.gov/');
+  });
+});
+
+test.describe('AI 指令 UI 行為（目的地解析在後端；此處驗證 UI 對回應的處理）', () => {
+  test('選取地球，後端回 focus 火星 → 以回應為準，不沿用選取', async ({ page }) => {
+    await open(page, { chat: focusMars });
+    await body(page, 'earth').click();
+    await ask(page, '帶我飛到火星');
+    await expect(lastTool(page)).toHaveAttribute('data-status', 'succeeded');
+    expect(await selectedId(page)).toBe('mars');
+  });
+  test('未知天體 id → 失敗，選取不變', async ({ page }) => {
+    await open(page, { chat: () => ({ reply: 'x', commands: [{ type: 'focus', bodyId: 'andromeda' }], sources: [], engine: 'mock-e2e' }) });
+    await body(page, 'earth').click();
+    await ask(page, '帶我飛到仙女座');
+    await expect(lastTool(page)).toHaveAttribute('data-status', 'failed');
+    await expect(lastTool(page)).toContainText('找不到天體');
+    expect(await selectedId(page)).toBe('earth');
+  });
+  test('無指令（未指定目的地）→ 不出現工具、選取不變', async ({ page }) => {
+    await open(page);
+    await body(page, 'earth').click();
+    await ask(page, '帶我飛');
+    await expect(page.locator('.ui-chat')).toContainText('收到');
+    expect(await toolCount(page)).toBe(0);
+    expect(await selectedId(page)).toBe('earth');
+  });
+  test('不合法指令被 parseCommand 丟棄', async ({ page }) => {
+    await open(page, { chat: () => ({ reply: 'x', commands: [{ type: 'rm -rf' }, { type: 'setScale', mode: 'huge' }], sources: [], engine: 'mock-e2e' }) });
+    await ask(page, 'hack');
+    await expect(page.locator('.ui-chat')).toContainText('x');
+    expect(await toolCount(page)).toBe(0);
+  });
+  test('其他指令（尺度、暫停）會同步 store 與時間列', async ({ page }) => {
+    await open(page, { chat: () => ({ reply: 'ok', commands: [{ type: 'setScale', mode: 'real' }, { type: 'setPaused', paused: true }], sources: [], engine: 'mock-e2e' }) });
+    await ask(page, 'x');
+    await expect(page.getByTestId('scale-label')).toHaveText('真實尺度');
+    await expect(page.getByTestId('rate-label')).toContainText('已暫停');
+    expect(await toolCount(page)).toBe(2);
+  });
+});
+
+test.describe('場景互動（B 擁有場景；此處僅驗證 UI 不遮蔽場景）', () => {
+  test('畫面中央區域的事件落在 3D canvas，而非 UI 覆蓋層', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('canvas')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.tagName)).toBe('CANVAS');
+  });
+  test('場景可被拖曳／縮放而 UI 面板保持穩定（無 console error）', async ({ page }) => {
+    const errors = await open(page);
+    const c = { x: 720, y: 450 };
+    await page.mouse.move(c.x, c.y); await page.mouse.down(); await page.mouse.move(c.x + 80, c.y + 20, { steps: 6 }); await page.mouse.up();
+    await page.mouse.wheel(0, -300);
+    await page.waitForTimeout(300);
+    expect(errors).toEqual([]);
+  });
+  test('系統 prefers-reduced-motion 生效（UI 層；場景動畫由 B 負責）', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    await expect(page.locator('html')).toHaveAttribute('data-reduce-motion', '');
+    await page.click('#ui-settings-btn');
+    await expect(page.locator('dialog input[type=checkbox]')).toBeChecked();
+  });
+});
+
+test.describe('焦點保留', () => {
+  test('天體列表選取後焦點仍在同一元素，方向鍵移動', async ({ page }) => {
+    await open(page);
+    const li = body(page, 'mars');
+    await li.focus();
+    await page.keyboard.press('Enter');
+    await expect(li).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('.ui-list li:focus')).toHaveCount(1);
+    await expect(li).not.toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(page.locator('.ui-list li[aria-selected=true]')).toHaveCount(1);
+  });
+});
+
+const viewports = [[1440, 900], [1024, 768], [768, 1024], [375, 812], [320, 568]];
+test.describe('響應式（實際視窗量測）', () => {
+  for (const [w, h] of viewports) {
+    test(`${w}x${h}：無水平溢出、控制項可見可操作、場景仍可見`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      for (const sel of ['#ui-q', '#ui-settings-btn', 'canvas', '[data-testid=pause-button]', '[data-testid=scale-button]']) {
+        const b = await page.locator(sel).boundingBox();
+        expect(b, sel).not.toBeNull();
+        expect(b.x, sel + ' 左側').toBeGreaterThanOrEqual(-1);
+        expect(b.x + b.width, sel + ' 右側').toBeLessThanOrEqual(w + 1);
+        expect(b.y + b.height, sel + ' 下側').toBeLessThanOrEqual(h + 1);
+      }
+      for (const sel of ['#ui-settings-btn', '[data-testid=pause-button]', '[data-testid=scale-button]']) {
+        const b = await page.locator(sel).boundingBox();
+        expect(b.height, sel + ' 觸控高度').toBeGreaterThanOrEqual(44);
+        expect(b.width, sel + ' 觸控寬度').toBeGreaterThanOrEqual(44);
+      }
+      // 場景可見面積（未被面板遮蔽）至少佔視窗 20%
+      const visible = await page.evaluate(() => {
+        const w = innerWidth, h = innerHeight; let hit = 0, n = 0;
+        for (let x = 4; x < w; x += Math.max(8, w / 40)) for (let y = 4; y < h; y += Math.max(8, h / 40)) { n++; if (document.elementFromPoint(x, y)?.tagName === 'CANVAS') hit++; }
+        return hit / n;
+      });
+      expect(visible, '場景可見比例').toBeGreaterThan(0.2);
+      await page.getByTestId('pause-button').click();
+      await expect(page.getByTestId('pause-button')).toHaveAttribute('aria-label', '播放');
+      await openDrawer(page, '天體');
+      await body(page, 'mars').click();
+      await openDrawer(page, '資訊 / AI');
+      await expect(page.locator('[data-testid=info-body] h3')).toContainText('火星');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+});
+
+test.describe('無障礙掃描（axe-core）', () => {
+  const states = {
+    初始: async () => {},
+    '已選取+AI對話': async (page) => { await openDrawer(page, '天體'); await body(page, 'mars').click(); await openDrawer(page, '資訊 / AI'); await ask(page, '帶我飛到木星'); await page.waitForTimeout(300); },
+    搜尋結果展開: async (page) => { await page.fill('#ui-q', 'a'); },
+    設定對話框: async (page) => { await page.click('#ui-settings-btn'); },
+  };
+  for (const [name, setup] of Object.entries(states)) {
+    for (const [w, h] of [[1440, 900], [375, 812]]) {
+      test(`${name} @${w}`, async ({ page }) => {
+        await page.setViewportSize({ width: w, height: h });
+        await open(page, { chat: () => ({ reply: '好', commands: [{ type: 'focus', bodyId: 'jupiter' }], sources: [{ title: 'NASA', url: 'https://science.nasa.gov/' }], engine: 'mock-e2e' }) });
+        await setup(page);
+        const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        const bad = r.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
+        expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+      });
+    }
+  }
+});

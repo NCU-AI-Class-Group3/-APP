@@ -1,0 +1,116 @@
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useAppStore } from '../app/store';
+import { dateToJulianDateTdb, julianDateTdbToDate } from '../core/time';
+import type { CelestialBody } from '../core/types';
+import { searchBodies } from './search';
+import { stopSceneKeys } from './keys';
+
+interface Props {
+  bodies: readonly CelestialBody[];
+  onOpenSettings: () => void;
+  settingsButtonRef: React.RefObject<HTMLButtonElement | null>;
+}
+
+/** 上方列：品牌、搜尋（combobox）、模擬日期、設定。 */
+export function TopBar({ bodies, onOpenSettings, settingsButtonRef }: Props) {
+  const dispatch = useAppStore((s) => s.dispatch);
+  // 以「模擬小時」為單位訂閱以限制重繪頻率；顯示的日期則以當下精確的 UTC 時間換算（TDB→UTC 有約 69 秒差，不可先取整再換算）。
+  useAppStore((s) => Math.floor(s.simTimeJdTdb * 24));
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(-1);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listId = useId();
+  const hits = searchBodies(bodies, query);
+  const open = query.trim() !== '';
+
+  // 「/」聚焦搜尋；在輸入元件、對話框內或帶修飾鍵時不觸發。
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      const t = e.target;
+      if (t instanceof Element && t.closest('input, textarea, select, [contenteditable], dialog[open]')) return;
+      e.preventDefault();
+      inputRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const pick = (b: CelestialBody) => {
+    dispatch({ type: 'select', bodyId: b.id });
+    setQuery('');
+    setActive(-1);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    stopSceneKeys(e);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (hits.length === 0) return;
+      setActive((a) => (a + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const hit = hits[Math.max(active, 0)];
+      if (hit) pick(hit);
+    } else if (e.key === 'Escape') {
+      setQuery('');
+      setActive(-1);
+    }
+  };
+
+  const dateValue = julianDateTdbToDate(useAppStore.getState().simTimeJdTdb).toISOString().slice(0, 10);
+  const onDate = (value: string) => {
+    const d = new Date(`${value}T00:00:00Z`);
+    if (!Number.isNaN(d.getTime())) dispatch({ type: 'setTime', jdTdb: dateToJulianDateTdb(d) });
+  };
+
+  return (
+    <header className="ui-top" role="banner">
+      <h1 className="ui-brand">
+        ◉ 天文地圖 <span className="badge-mock" title="目前使用 Mock 星曆資料">Mock 星曆</span>
+      </h1>
+      <div className="ui-search" role="search">
+        <label className="sr" htmlFor="ui-q">
+          搜尋天體
+        </label>
+        <input
+          id="ui-q"
+          ref={inputRef}
+          type="search"
+          placeholder="搜尋天體（例：火星、Mars）  /"
+          autoComplete="off"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={open && active >= 0 && hits[active] ? `${listId}-${hits[active].id}` : undefined}
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActive(-1);
+          }}
+          onKeyDown={onKeyDown}
+        />
+        <ul id={listId} role="listbox" aria-label="搜尋結果" hidden={!open} className="ui-results">
+          {open && hits.length === 0 && (
+            <li role="option" aria-disabled="true" aria-selected="false">
+              {`找不到「${query.trim()}」`}
+            </li>
+          )}
+          {hits.map((b, i) => (
+            <li key={b.id} id={`${listId}-${b.id}`} role="option" aria-selected={i === active} onClick={() => pick(b)} onMouseDown={(e) => e.preventDefault()}>
+              {b.name.zhTW} {b.name.en}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <label className="ui-date">
+        模擬日期（UTC）
+        <input type="date" value={dateValue} onChange={(e) => onDate(e.target.value)} onKeyDown={stopSceneKeys} />
+      </label>
+      <button type="button" ref={settingsButtonRef} onClick={onOpenSettings} aria-haspopup="dialog" id="ui-settings-btn">
+        設定
+      </button>
+    </header>
+  );
+}
