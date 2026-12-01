@@ -8,7 +8,7 @@
 
 | Phase | 狀態 |
 | --- | --- |
-| 0 專案初始化與系統架構 | 程式與文件完成；GitHub 推送與驗證見 §3 |
+| 0 專案初始化與系統架構 | ✅ 程式、文件、GitHub 分支完成；`main` 待 PR #2 review 後合併 |
 | 1 3D 太陽系 MVP | ⏸ 未開始 |
 | 2–6 | ⏸ 未開始 |
 
@@ -39,6 +39,8 @@
 | 後端測試 | `pytest -q` | ✅ 16 項通過（1 項 Starlette 棄用警告） |
 | 後端啟動 | uvicorn :8000 | ✅ `/api/health`、`/api/bodies`、`/api/ai/chat` 正常 |
 | 前端 + WebGL | Vite :5173 | ✅ WebGL 2（RTX 5070）；時間流動、月球繞地球；主控台無錯誤 |
+| 從 GitHub 全新 clone | `git clone -b development/all` → `npm ci` → build／test → 新 venv → pytest | ✅ 137 個套件安裝成功；build 成功；33／16 項測試通過 |
+| GitHub Actions CI | — | 一次推送 5 個分支時 GitHub 不產生 push 事件，故以本 commit 的單一推送觸發；結果見 PR 頁面的 Checks |
 
 ## 3. GitHub 與分支
 
@@ -46,8 +48,36 @@
 | --- | --- |
 | Repository | 沿用既有私人 repo [`NCU-AI-Class-Group6/-APP`](https://github.com/NCU-AI-Class-Group6/-APP)（四位成員皆已有 write 以上權限）；`astronomy-map` 不存在，未重複建立 |
 | 原有內容 | `main` 的歷史（`9b529c7`、`24de87d`）已透過 merge 保留在基準中；`copilot/app` 分支與 PR #1 未變動 |
-| 分支 | `main`、`development/all`、`development/core`、`development/3d`、`development/data`、`development/ui`，全部從同一個基準 commit 建立 |
-| 本機舊分支 | `claude/development`、`feature/core-p0`：Phase 0 過渡用，不推送 |
+| 共同基準 commit | `1398bd3`（Phase 0 骨架 `c7b10cc` + 原 `main` 歷史的 merge） |
+| 本機舊分支 | `claude/development`、`feature/core-p0`：Phase 0 過渡用，未推送 |
+
+| 分支 | 推送時 SHA | 說明 |
+| --- | --- | --- |
+| `main` | `24de87d` | 原有內容，未改動；PR [#2](https://github.com/NCU-AI-Class-Group6/-APP/pull/2)（`development/all` → `main`）待 review，請用 merge commit 合併 |
+| `development/all` | `1398bd3` | 共同整合分支 |
+| `development/core` | `1398bd3` → 之後的 A 提交 | A |
+| `development/3d` | `1398bd3` | B |
+| `development/data` | `1398bd3` | C |
+| `development/ui` | `1398bd3` | D |
+| `copilot/app` | `9e16725` | 原有 Copilot 2D 星圖原型與 PR #1，未變動；是否關閉由 LYQjimmy（admin）決定 |
+
+### 存取權限（2026-12-01 以 Duckkiller0915 查詢 GitHub API）
+
+| 帳號 | 組織角色 | -APP 權限 |
+| --- | --- | --- |
+| LYQjimmy | admin | admin |
+| Duckkiller0915 | member | write |
+| geoffreysugs | member | write |
+| Ryanchen0505 | member | write |
+
+四位成員都能 clone、推送 `development/*` 並建立 PR。成員帳號與 A/B/C/D 的對應請在下表填寫：
+
+| 角色 | GitHub 帳號 |
+| --- | --- |
+| A | Duckkiller0915 |
+| B | （待填） |
+| C | （待填） |
+| D | （待填） |
 
 ## 4. 環境實況
 
@@ -64,6 +94,7 @@
 
 | 等級 | 項目 | 說明／對策 |
 | --- | --- | --- |
+| 中 | Repo 名稱為 `-APP` | 名稱以「-」開頭，部分工具可能誤判為參數；clone 時指定資料夾 `astronomy-map`。LYQjimmy（admin）可改名為 `astronomy-map`，GitHub 會自動轉址。 |
 | 高 | 分支保護無法啟用 | 免費組織的私人 repo 不支援 branch protection／rulesets；以 CONTRIBUTING 規範＋PR review 代替，A 定期檢查 `development/all` 歷史。 |
 | 中 | GitHub Pages 不可用 | 免費組織的私人 repo 不能用 Pages；Phase 5 改用 Cloudflare Pages。 |
 | 中 | 初始兩個 commit 作者為暫代值 | `6950d96`、`5d8a834` 作者 `Astro Map Dev <dev@localhost>`；不改寫歷史。 |
