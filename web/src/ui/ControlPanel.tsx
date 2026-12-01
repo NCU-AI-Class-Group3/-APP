@@ -116,6 +116,7 @@ export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, ch
 
   return (
     <div className="ui-root">
+      <div className="ui-top-stack">
       <TopBar provider={provider} bodies={bodies} onOpenSettings={() => setSettingsOpen(true)} settingsButtonRef={settingsBtn} />
 
       {!range.inRange && (
@@ -125,6 +126,7 @@ export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, ch
             : '模擬時間無效，星曆無法計算。請重新選擇日期。'}
         </div>
       )}
+      </div>
 
       <div className="ui-drawer-toggles" role="group" aria-label="面板切換">
         <button type="button" aria-pressed={drawer === 'bodies'} onClick={() => setDrawer(drawer === 'bodies' ? 'none' : 'bodies')}>

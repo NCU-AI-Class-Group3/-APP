@@ -122,7 +122,9 @@ html[data-reduce-motion] * { transition: none !important; animation: none !impor
 /* Phase 1 */
 .ui-bottom-wrap { grid-area: bottom; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: center; background: var(--c-bg-1); border-top: 1px solid var(--c-line); padding: 4px 16px; }
 .ui-bottom-wrap .ui-bottom { grid-area: auto; background: none; border: 0; padding: 4px 0; min-height: 0; }
-.ui-banner { grid-area: 1 / 1 / 2 / -1; align-self: end; transform: translateY(100%); z-index: 4; background: #3a2a05; color: #ffd98a; border-bottom: 1px solid var(--c-accent-2); padding: 6px 16px; font-size: 13px; text-align: center; }
+.ui-top-stack { grid-area: top; z-index: 4; }
+.ui-top-stack .ui-top { grid-area: auto; }
+.ui-banner { background: #3a2a05; color: #ffd98a; border-bottom: 1px solid var(--c-accent-2); padding: 6px 16px; font-size: 13px; text-align: center; }
 .ui-warn { margin: 8px 12px; padding: 6px 10px; border: 1px solid var(--c-accent-2); color: #ffd98a; border-radius: 6px; font-size: 13px; overflow-wrap: anywhere; }
 .ui-small { font-size: 12px; }
 .ui-note { color: var(--c-text-dim); margin-left: 4px; font-family: system-ui, 'Microsoft JhengHei', sans-serif; }
@@ -140,7 +142,6 @@ html[data-reduce-motion] * { transition: none !important; animation: none !impor
 .ui-speed { display: flex; gap: 8px; align-items: center; color: var(--c-text-dim); }
 .ui-speed input { min-width: 90px; width: 110px; padding: 0; }
 @media (max-width: 1023px) {
-  .ui-banner { grid-area: 1 / 1; }
   .ui-bottom-wrap { position: relative; }
   .ui-camera { display: none; }
   .ui-camera[data-open='true'] { display: block; position: absolute; left: 0; right: 0; bottom: 100%; z-index: 3; background: var(--c-bg-1); border-top: 1px solid var(--c-line); padding: 8px 12px; }

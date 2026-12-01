@@ -11,7 +11,7 @@ async function needReal(page) {
 }
 async function needLive(page) {
   await needReal(page);
-  test.skip(!(await isLive(page)), '需要 A 的 App 接線 + B 的 SceneController（PR #13）：場景未接線');
+  test.skip(!(await isLive(page, 8000)), '需要 A 的 App 接線 + B 的 SceneController（PR #13）：場景未接線');
 }
 
 const NAMES = ['太陽', '水星', '金星', '地球', '火星', '木星', '土星', '天王星', '海王星', '月球'];

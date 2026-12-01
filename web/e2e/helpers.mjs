@@ -36,7 +36,11 @@ export async function openDrawer(page, name) {
 }
 
 /** 場景是否已接上真實 SceneController（A 的 App 接線 + B 的 controller）。 */
-export const isLive = async (page) => (await page.getByTestId('camera-bar').getAttribute('data-live')) === 'true';
+export const isLive = async (page, waitMs = 2000) => {
+  // controller 在場景掛載後才 attach；短暫等待，未接線時逾時後回傳 false。
+  await page.waitForFunction(() => document.querySelector('[data-testid=camera-bar]')?.getAttribute('data-live') === 'true', null, { timeout: waitMs }).catch(() => {});
+  return (await page.getByTestId('camera-bar').getAttribute('data-live')) === 'true';
+};
 /** 無法在場景抵達前就確定 arrived；未接線 = mock，已接線 = succeeded（飛行抵達）。 */
 export const focusStatus = async (page) => ((await isLive(page)) ? 'succeeded' : 'mock');
 /** 星曆提供者是否為正式 Astronomy Engine（C 的 PR #12）。 */
