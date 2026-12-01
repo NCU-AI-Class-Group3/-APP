@@ -40,24 +40,30 @@
 
 尚未有：E2E 自動化測試（目前 WebGL 驗證靠內建瀏覽器手動／腳本檢查）、ESLint。
 
-## 3. 環境實況（與需求書不同處）
+## 3. 版本控制
+
+- `main`：Phase 0 骨架初始提交 `6950d96`（之後不直接修改）。
+- `claude/development`：目前工作分支。
+- 無 remote，未推送。
+
+## 4. 環境實況（與需求書不同處）
 
 | 項目 | 需求書 | 實際偵測 |
 | --- | --- | --- |
 | CPU | Ryzen 7 7445HS | Ryzen 9 8940HX |
 | GPU | RTX 4050 6 GB | RTX 5070 Laptop GPU |
 | RAM | 16 GB | 約 15.2 GB 可用 |
-| Git | — | **未安裝**（PATH 與常見路徑皆找不到） |
+| Git | — | 原本未安裝；已以 winget 安裝 2.56.1（`C:\Program Files\Git`） |
 | Node / npm | — | 24.22.0 / 11.19.1 |
 | Python | — | 3.15.0（唯一版本） |
 
 效能目標仍以 RTX 4050 為基準（較低規格），以確保組員電腦也能流暢執行。
 
-## 4. 已知問題與技術風險
+## 5. 已知問題與技術風險
 
 | 等級 | 項目 | 說明／對策 |
 | --- | --- | --- |
-| 高 | 無 Git | 尚未建立版本控制與 `claude/development` 分支。需使用者安裝 Git（`winget install Git.Git`）後，於專案根目錄執行 `git init -b main`、首次提交，再 `git switch -c claude/development`。 |
+| 中 | Git 作者為暫代值 | 本 repo 的 commit 作者設為 `Astro Map Dev <dev@localhost>`（僅 repo 範圍）。推送到 GitHub 前請改為真實身分：`git config user.name` / `user.email`。尚未設定 remote、未推送。 |
 | 中 | Python 3.15 很新 | 目前所需套件皆有 3.15 wheel；Phase 3 的 AI／embedding 套件可能尚無 wheel，屆時可能需要另裝 Python 3.12/3.13。 |
 | 中 | Bundle 過大 | 1.16 MB 未拆分；Phase 1 以動態 import 拆分。 |
 | 中 | 深度精度 | 已用對數深度緩衝；Phase 4 地表近距離可能需要多段 frustum。 |
@@ -68,14 +74,14 @@
 | 低 | 光照 | 太陽點光源 `decay=0`（非物理衰減），僅為視覺效果。 |
 | 低 | TypeScript 7 | 為原生（Go）版本編譯器，部分編輯器外掛可能仍綁 TS 5.x；若遇問題可降版到 5.9。 |
 
-## 5. AI 交接備註
+## 6. AI 交接備註
 
 - 接手先讀 `AGENTS.md`；座標／單位相關修改必讀 `docs/ARCHITECTURE.md` 第 3 節。
 - 所有天體位置必須經 `web/src/render/renderSpace.ts` 才能進入 Three.js。
 - Mock 資料只對應 J2000.0 一個時刻；Phase 1 要新增 `web/src/ephemeris/`（星曆提供者介面 + astronomy-engine 實作），並以它取代 `SceneCanvas.tsx` 中直接使用 `MOCK_STATES_J2000` 的 `lookup`。
 - `.claude/launch.json` 已設定 `api` 與 `web` 兩個開發伺服器。
 
-## 6. 下一步：Phase 1 計畫（待使用者確認）
+## 7. 下一步：Phase 1 計畫（待使用者確認）
 
 1. 建立 `ephemeris/` 介面：`getState(bodyId, jdTdb): StateVector`，以 astronomy-engine 實作，並與 JPL Horizons 抽樣值寫比對測試。
 2. 擴充天體目錄：八大行星、冥王星、月球與主要衛星（物理常數 JSON）。
