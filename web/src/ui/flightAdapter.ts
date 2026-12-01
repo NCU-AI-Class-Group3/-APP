@@ -44,6 +44,8 @@ const REASON_ZH: Record<string, string> = {
   disposed: '場景已卸載',
   'unknown-body': '場景找不到該天體',
   'out-of-range': '超出星曆有效範圍',
+  'scale-changed': '切換尺度模式',
+  reset: '重設相機',
   timeout: '場景未在時限內回應',
 };
 export const reasonText = (r: string | undefined): string => (r ? (REASON_ZH[r] ?? r) : '原因未提供');
