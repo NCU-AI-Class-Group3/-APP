@@ -1,18 +1,21 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useAppStore } from '../app/store';
-import { dateToJulianDateTdb, julianDateTdbToDate } from '../core/time';
+import type { EphemerisProvider } from '../contracts/ephemeris';
+import { dateToJulianDateTdb } from '../core/time';
 import type { CelestialBody } from '../core/types';
+import { profileOf, safeIsoDate } from './ephemerisProfile';
 import { searchBodies } from './search';
 import { stopSceneKeys } from './keys';
 
 interface Props {
+  provider: EphemerisProvider;
   bodies: readonly CelestialBody[];
   onOpenSettings: () => void;
   settingsButtonRef: React.RefObject<HTMLButtonElement | null>;
 }
 
 /** 上方列：品牌、搜尋（combobox）、模擬日期、設定。 */
-export function TopBar({ bodies, onOpenSettings, settingsButtonRef }: Props) {
+export function TopBar({ provider, bodies, onOpenSettings, settingsButtonRef }: Props) {
   const dispatch = useAppStore((s) => s.dispatch);
   // 以「模擬小時」為單位訂閱以限制重繪頻率；顯示的日期則以當下精確的 UTC 時間換算（TDB→UTC 有約 69 秒差，不可先取整再換算）。
   useAppStore((s) => Math.floor(s.simTimeJdTdb * 24));
@@ -21,6 +24,7 @@ export function TopBar({ bodies, onOpenSettings, settingsButtonRef }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const hits = searchBodies(bodies, query);
+  const profile = profileOf(provider);
   const open = query.trim() !== '';
 
   // 「/」聚焦搜尋；在輸入元件、對話框內或帶修飾鍵時不觸發。
@@ -58,8 +62,9 @@ export function TopBar({ bodies, onOpenSettings, settingsButtonRef }: Props) {
     }
   };
 
-  const dateValue = julianDateTdbToDate(useAppStore.getState().simTimeJdTdb).toISOString().slice(0, 10);
+  const dateValue = safeIsoDate(useAppStore.getState().simTimeJdTdb);
   const onDate = (value: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return; // 清空或無效輸入：保持目前時間
     const d = new Date(`${value}T00:00:00Z`);
     if (!Number.isNaN(d.getTime())) dispatch({ type: 'setTime', jdTdb: dateToJulianDateTdb(d) });
   };
@@ -67,7 +72,10 @@ export function TopBar({ bodies, onOpenSettings, settingsButtonRef }: Props) {
   return (
     <header className="ui-top" role="banner">
       <h1 className="ui-brand">
-        ◉ 天文地圖 <span className="badge-mock" title="目前使用 Mock 星曆資料">Mock 星曆</span>
+        ◉ 天文地圖{' '}
+        <span className={`badge badge-${profile.tone}`} title={profile.detail} data-testid="provider-badge">
+          {profile.badge}
+        </span>
       </h1>
       <div className="ui-search" role="search">
         <label className="sr" htmlFor="ui-q">

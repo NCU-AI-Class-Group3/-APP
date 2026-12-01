@@ -10,10 +10,12 @@ interface Props {
   provider: EphemerisProvider;
   webgl: WebGLSupport;
   backend: BackendStatus;
+  validatedRange?: string | null;
+  sceneLive?: boolean;
 }
 
 /** 設定對話框（原生 <dialog> modal：焦點限制於對話框內、Esc 關閉、關閉後焦點回到開啟鈕）。 */
-export function SettingsDialog({ open, onClose, provider, webgl, backend }: Props) {
+export function SettingsDialog({ open, onClose, provider, webgl, backend, validatedRange = null, sceneLive = false }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const reduceMotion = useUiStore((s) => s.reduceMotion);
   const setReduceMotion = useUiStore((s) => s.setReduceMotion);
@@ -40,7 +42,7 @@ export function SettingsDialog({ open, onClose, provider, webgl, backend }: Prop
       <label>
         <input type="checkbox" checked={reduceMotion} onChange={(e) => setReduceMotion(e.target.checked)} /> 減少動態效果
       </label>
-      {open && <StatusList provider={provider} webgl={webgl} backend={backend} />}
+      {open && <StatusList provider={provider} webgl={webgl} backend={backend} validatedRange={validatedRange} sceneLive={sceneLive} />}
       <form method="dialog">
         <button type="submit">關閉</button>
       </form>
@@ -48,7 +50,7 @@ export function SettingsDialog({ open, onClose, provider, webgl, backend }: Prop
   );
 }
 
-function StatusList({ provider, webgl, backend }: Omit<Props, 'open' | 'onClose'>) {
+function StatusList({ provider, webgl, backend, validatedRange, sceneLive }: Omit<Props, 'open' | 'onClose'>) {
   const [frames, setFrames] = useState(0);
   useEffect(() => {
     const id = window.setInterval(() => setFrames(window.__ASTRO_DEBUG__?.frames ?? 0), 1000);
@@ -64,6 +66,10 @@ function StatusList({ provider, webgl, backend }: Omit<Props, 'open' | 'onClose'
       <dd data-testid="frame-count">{frames}</dd>
       <dt>星曆</dt>
       <dd data-testid="provider-id">{provider.id}</dd>
+      <dt>星曆驗證範圍</dt>
+      <dd data-testid="validated-range">{validatedRange ?? '未標示'}</dd>
+      <dt>3D 場景</dt>
+      <dd data-testid="scene-wired">{sceneLive ? '已接線（SceneController）' : '未接線（UI Mock 模式）'}</dd>
       <dt>後端</dt>
       <dd data-testid="backend-status">
         {backend.state === 'checking' && '檢查中…'}

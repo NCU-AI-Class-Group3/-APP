@@ -1,6 +1,7 @@
 import { useRef, type KeyboardEvent } from 'react';
 import { useAppStore } from '../app/store';
 import type { CelestialBody } from '../core/types';
+import { kindLabel } from './bodyInfo';
 
 interface Props {
   bodies: readonly CelestialBody[];
@@ -53,7 +54,7 @@ export function BodyList({ bodies }: Props) {
             >
               <span className="ui-dot" style={{ background: b.color }} aria-hidden="true" />
               <span>
-                {b.name.zhTW} <small className="ui-state">{b.name.en}</small>
+                {b.name.zhTW} <small className="ui-state">{b.name.en} · {kindLabel(b.kind)}</small>
               </span>
             </li>
           ))}
