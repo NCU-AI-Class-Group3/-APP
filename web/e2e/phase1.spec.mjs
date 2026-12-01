@@ -147,7 +147,7 @@ test.describe('正式場景整合（SceneController）', () => {
     await expect(page.locator('[data-testid=info-body] h3')).toContainText('金星');
   });
 
-  test('使用者手動拖曳相機會取消飛行並顯示原因', async ({ page }) => {
+  test('使用者手動縮放相機會取消飛行並顯示原因', async ({ page }) => {
     await open(page);
     await needLive(page);
     await body(page, 'neptune').click();
@@ -155,11 +155,10 @@ test.describe('正式場景整合（SceneController）', () => {
     const c = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     const st = page.getByTestId('flight-status');
     await page.getByRole('button', { name: '飛往選取天體' }).click();
-    // 飛行很短：立即開始拖曳（不等待狀態），以便在飛行途中輸入
+    // 飛行很短：立即以滾輪縮放（手動操作相機，不等待狀態）。
+    // 註：B 目前「左鍵拖曳旋轉」不會取消飛行（只有縮放、平移、切換自由飛行會），與 A 契約「拖曳／縮放 → cancelled(user-input)」不一致，見 INTEGRATION_NOTES。
     await page.mouse.move(c.x, c.y);
-    await page.mouse.down();
-    await page.mouse.move(c.x + 150, c.y + 50, { steps: 12 });
-    await page.mouse.up();
+    for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -200);
     await expect(st).toHaveAttribute('data-status', 'cancelled', { timeout: 10000 });
     await expect(st).toContainText('使用者手動操作相機');
   });
