@@ -52,3 +52,28 @@ npx playwright test --project=edge       # 43 項，需已安裝 Edge
 ```
 
 `playwright.config.mjs` 會自動以 `npm run dev` 啟動 `web/`（port 5173，已被占用時會沿用現有伺服器，請確認它是目前分支）。
+
+
+---
+
+# Phase 1（`feature/ui-p1-solar-system`）測試結果
+
+環境同上（Windows、Node 24、Playwright 1.65.1、Chromium／Edge headless）。**本機結果，不等於 GitHub Actions。**
+
+| 環境 | typecheck | Vitest | build | Playwright Chromium | Playwright Edge |
+| --- | --- | --- | --- | --- | --- |
+| **本分支單獨**（development/ui + A 的 development/core 契約；Mock 星曆、場景未接線） | ✅ | ✅ 85 項 | ✅ | 44 通過／0 失敗／**17 skip** | 44 通過／0 失敗／**17 skip** |
+| **暫時整合樹**（再加 B 的 PR #13、C 的 PR #12，並套用 `A_WIRING.md` 的 App 接線） | ⚠ 4 個錯誤，全在 B 的 `render/`（見 A_WIRING #1）；`App.tsx` 與 `ui/` 無錯誤 | ✅ 245 項（全模組） | — | **61／61 通過** | **61／61 通過** |
+
+- 17 個 skip 是 Phase 1 的「正式星曆＋正式場景」測試；未整合時以明確原因 skip（需要 C 的 provider、A 的接線與 B 的 controller），**不是通過**。
+- Firefox：已加入 `--project=firefox`，但本機 Firefox 159 無法啟動（`spawn UNKNOWN`），**未驗證**。WebKit 未安裝。
+- 整合樹的 61 項 = Phase 0 的 43 項（全部保留；與 Mock／接線相關者依模式分支斷言）＋ Phase 1 的 18 項。
+
+## Phase 1 新增的實測內容（整合樹）
+正式提供者顯示 10 個天體與 Astronomy Engine 徽章（無「Mock 星曆」）；中文／英文搜尋；資訊面板（半徑、推導質量、自轉、公轉、即時距離、來源、精度或「暫無資料」）；日期變更後距離改變；2300、1700 年超出驗證範圍警告與恢復；時間倍率與暫停；FlyTo 的 started→arrived；連續目的地不誤判；縮放取消飛行並顯示原因；AI「帶我去火星」抵達前不顯示已抵達；減少動態效果；相機模式、速度、重設、軌道線、標籤；尺度切換；點選場景更新資訊；axe（1440、375）serious/critical = 0。
+
+## Vitest 新增（本分支，85 項中的 Phase 1 部分）
+`flightTracker`（取代、遲到事件、flightId 退回、reason、逾時）、`flightAdapter`（Mock／真實事件／逾時／取消／失敗）、`phase1.test.tsx`（10 個天體、徽章由 provider 決定、欄位與缺值、來源連結過濾、別名搜尋、超出範圍與 NaN 時間、provider 擲錯隔離、相機指令、飛行事件、AI 類型與建議操作）。
+
+## 尚未驗證
+FlyTo 的 `failed`（B 目前沒有可穩定觸發的情境，僅 Vitest 驗證）；相機高度（B 未發出事件）；Firefox／WebKit／實機觸控／螢幕閱讀器；真實後端 AI（e2e 以 route 模擬）；CI。
