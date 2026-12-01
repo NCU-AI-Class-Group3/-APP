@@ -1,6 +1,6 @@
 # CONTRIBUTING — 分支、提交與 PR 規範
 
-Repository：`https://github.com/NCU-AI-Class-Group6/-APP`（私人；本機資料夾建議命名 `astronomy-map`）。分工與目錄權限見 [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)，介面見 [docs/INTERFACES.md](docs/INTERFACES.md)。
+**正式 Repository**：<https://github.com/NCU-AI-Class-Group6/-APP>（私人；本機資料夾建議命名 `astronomy-map`）。`Midterm-Thematic-Proposal` 只放期中提案，不放程式碼。分工與目錄權限見 [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)，介面見 [docs/INTERFACES.md](docs/INTERFACES.md)。
 
 ## 1. 分支模型
 
@@ -18,9 +18,16 @@ main ............................ 穩定版本（每個 Phase 驗收後由 devel
 
 | 分支 | 誰可以推送 | 如何合併進來 |
 | --- | --- | --- |
-| `main` | 無人直接推送 | PR：`development/all` → `main`，A 建立、全員確認後由 A 合併 |
-| `development/all` | 無人直接推送 | PR：`development/<模組>` → `development/all`，需 1 位其他成員 review、CI 通過，由 A 合併 |
+| `main` | 無人直接推送 | **只接受** `development/all` → `main` 的 PR（每個 Phase 驗收時由 A 建立） |
+| `development/all` | 無人直接推送 | PR：`development/<模組>` → `development/all` |
 | `development/<模組>` | 該模組負責人 | 直接推送，或從 `feature/<模組>-pN-*` 合併 |
+
+PR 合併規則：
+
+- CI 綠燈 + 至少 1 位其他成員 review + **管理員（LYQjimmy）核准**後才合併；成員與其 AI Agent 不得自行合併。
+- 一律使用 **Create a merge commit**，不要 Squash 或 Rebase（保留共同基準與作者歷史）。
+- 模組分支不得直接開 PR 到 `main`；誤開的 PR 請關閉後改開到 `development/all`。
+- 免費組織的私人 repo 無法設定分支保護，以上規則靠自律與 review 維持。
 
 ## 2. 第一次設定
 
@@ -64,6 +71,13 @@ cd server; .\.venv\Scripts\python.exe -m pytest -q; cd ..
 ```
 
 PR 描述依範本貼上實際結果；CI 失敗的 PR 不會被合併。
+
+CI（`.github/workflows/ci.yml`）注意事項：
+
+- 觸發：`main`、`development/**` 的 push 與 PR，以及 Actions 頁面的 **Run workflow**（手動，不需空 commit）。
+- 一次 push 超過 3 個分支時 GitHub 不產生 push 事件，請逐一推送。
+- 環境：ubuntu-24.04、Node 24、Python 3.13；依賴以 `web/package-lock.json`、`server/requirements*.txt` 為準。
+- 私人 repo 在免費組織每月有 2,000 分鐘 Actions 額度，一次 CI 約 2–3 分鐘。
 
 ## 5. 跨模組變更
 

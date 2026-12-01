@@ -20,6 +20,8 @@ export default defineConfig(({ mode }) => {
       target: 'es2022',
       sourcemap: true,
       chunkSizeWarningLimit: 1500,
+      // 輸出 dist/.vite/license.md，保留打包進產品的第三方套件授權聲明（MIT 等；Issue #8 D7）
+      license: true,
     },
     test: {
       environment: 'jsdom',

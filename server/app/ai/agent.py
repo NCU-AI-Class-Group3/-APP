@@ -49,36 +49,38 @@ class RuleBasedAgent:
         body = self._find_body(text)
         if body and _GO.search(text):
             commands.append(FocusCommand(body_id=body[0]))
-            replies.append(f"正在前往{body[1]}。")
+            replies.append(f"將前往{body[1]}。")
         if _REAL.search(text):
             commands.append(SetScaleCommand(mode="real"))
-            replies.append("已切換為真實尺度。")
+            replies.append("將切換為真實尺度。")
         elif _DISPLAY.search(text):
             commands.append(SetScaleCommand(mode="display"))
-            replies.append("已切換為展示尺度。")
+            replies.append("將切換為展示尺度。")
         if _PAUSE.search(text):
             commands.append(SetPausedCommand(paused=True))
-            replies.append("時間已暫停。")
+            replies.append("將暫停時間。")
         elif _RESUME.search(text):
             commands.append(SetPausedCommand(paused=False))
-            replies.append("時間繼續流動。")
+            replies.append("將繼續播放時間。")
         return commands, replies
 
     def chat(self, req: ChatRequest) -> ChatResponse:
         commands, replies = self.parse_commands(req.message)
         if commands:
-            return ChatResponse(reply="".join(replies), commands=commands, sources=[], engine=ENGINE_ID)
+            return ChatResponse(reply="".join(replies), kind="action", commands=commands, sources=[], engine=ENGINE_ID)
 
         passages = self._kb.search(req.message, k=2)
         if not passages:
             return ChatResponse(
                 reply="目前的知識庫找不到相關資料。（Mock 模式：知識庫僅含少量示範段落）",
+                kind="chat",
                 commands=[],
                 sources=[],
                 engine=ENGINE_ID,
             )
         return ChatResponse(
             reply=passages[0].text,
+            kind="science",
             commands=[],
             sources=[SourceRef(title=p.source_title, url=p.source_url) for p in passages],
             engine=ENGINE_ID,

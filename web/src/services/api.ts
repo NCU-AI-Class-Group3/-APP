@@ -46,8 +46,7 @@ export async function postChat(body: ChatRequest, signal?: AbortSignal): Promise
     signal,
   });
   if (!data) return null;
-  const commands = (Array.isArray(data.commands) ? data.commands : [])
-    .map(parseCommand)
-    .filter((c): c is Command => c !== null);
-  return { ...data, commands };
+  const valid = (list: unknown): Command[] =>
+    (Array.isArray(list) ? list : []).map(parseCommand).filter((c): c is Command => c !== null);
+  return { ...data, commands: valid(data.commands), suggestedCommands: valid(data.suggestedCommands) };
 }

@@ -9,7 +9,7 @@
 | 架構 | Web App（SPA）+ 選用後端 | 跨平台、易展示、可擴充 PWA | 原生 App（成本高） |
 | 建置工具 | Vite 8 | 快速 HMR、設定少、原生支援 TS | Next.js（SSR 對 3D 場景無益、增加複雜度） |
 | UI | React 19 + TypeScript 7（strict） | 團隊熟悉度、型別安全利於 AI Agent 接手 | Vue／Svelte（R3F 生態系較小） |
-| 3D | Three.js + React Three Fiber + drei | WebGL 2 成熟、範例多、R3F 與 React 狀態整合佳 | Babylon.js（較重）、CesiumJS（以地球為中心，不適合太陽系尺度）、原生 WebGPU（瀏覽器支援與生態仍不穩） |
+| 3D | Three.js，以不依賴 React 的 `SceneController` 為核心（B 提案，Phase 0 採納）；React Three Fiber 僅為過渡期宿主 | WebGL 2 成熟、範例多；純 TS 核心讓科學運算、渲染與 UI 解耦，B 可獨立測試與優化渲染迴圈 | Babylon.js（較重）、CesiumJS（以地球為中心，不適合太陽系尺度）、原生 WebGPU（瀏覽器支援與生態仍不穩）、以 R3F 作為核心（易讓場景邏輯與 React 狀態耦合） |
 | 前端天文計算 | 自有 `core/` + astronomy-engine | 純前端即可算出行星位置（VSOP87 截斷，精度約 1 角分），離線／PWA 可用、無需後端 | 全部交給後端（離線失效、延遲） |
 | 後端 | FastAPI（Python） | Python 天文與 AI 生態（Skyfield、astropy、RAG 工具）最完整；自動產生 OpenAPI | Node 後端（天文／AI 套件較少） |
 | 高精度星曆 | Skyfield + JPL DE440s 🔜 | 免費、精度到公尺級；只在需要時由後端提供 | 前端載入 SPICE kernel（檔案過大） |
@@ -46,7 +46,7 @@
 │      │       單位・時間・座標系・向量・天體型別 ✅                          │
 │      │       星曆提供者介面 ✅：Mock 圓軌道 ✅ / astronomy-engine 🔜  │
 │      │                                                                   │
-│      ├──► 渲染引擎 render/（Three.js / R3F）                               │
+│      ├──► 渲染引擎 render/（SceneController：純 Three.js 核心）           │
 │      │       renderSpace.ts：科學→渲染唯一管線 ✅                          │
 │      │       Floating Origin ✅、尺度模式 ✅、對數深度緩衝 ✅               │
 │      │       鏡頭與導航 🔜、軌道線 🔜、星空 🔜、地形 LOD 🔜                 │
@@ -106,7 +106,7 @@ LLM 只能輸出這些經過 schema 驗證的指令，不能直接操作場景�
 ### 3.2 參考座標系（`core/frames.ts`）
 
 - **科學層標準：日心 ICRF（≈ J2000 平赤道），km。** 與 JPL Horizons、astronomy-engine（EQJ）一致，避免資料源之間的隱性轉換。
-- **ECLIPJ2000（J2000 平黃道）**：僅作為渲染前的中間座標，讓黃道面成為場景水平面。ICRF→黃道為繞 X 軸旋轉 ε = 84381.406″（IAU 2006）。
+- **ECLIPJ2000（J2000 平黃道）**：僅作為渲染前的中間座標，讓黃道面成為場景水平面。ICRF→黃道為繞 X 軸旋轉 ε = **84381.448″**（IAU 1976），與 JPL Horizons `Ecliptic of J2000.0`、NAIF `ECLIPJ2000` 相同（Phase 0 由 84381.406″ 改定，Issue #8 D1；相差 0.042″，ICRF 科學輸出不受影響）。
 - **Three.js 座標**：Y 朝上。黃道 (x, y, z) → Three (x, z, −y)，為行列式 +1 的純旋轉（不會產生鏡像）。
 - 行星本體座標（自轉軸、經緯度）🔜 Phase 4 依 IAU WGCCRE 自轉模型實作。
 - 忽略 ICRF 與 J2000 平赤道約 20 mas 的框架偏差。
@@ -126,7 +126,7 @@ LLM 只能輸出這些經過 schema 驗證的指令，不能直接操作場景�
 
 1. 科學層全部以 float64 計算（JavaScript `number`）。
 2. 依尺度模式映射成場景單位（仍為 float64）。
-3. **Floating Origin**：以目前焦點天體（Phase 2 起改為相機）為原點，用 float64 相減。
+3. **Floating Origin**：以**相機**為原點（B 在 Phase 0 已採用 camera-relative，A 確認），用 float64 相減；仍使用 `renderSpace.ts` 的 `toRenderPosition`。
 4. 相減後的小數值才寫入 Three.js `Object3D.position`（float32）。
 
 精度預算：float64 在 2×10⁸ km 處間距約 3×10⁻⁸ km（0.03 mm），在海王星 4.5×10⁹ km 處約 1 mm；Floating Origin 後焦點附近 float32 誤差與距離成正比，地表 10 km 範圍內 < 1 mm。
@@ -141,6 +141,21 @@ LLM 只能輸出這些經過 schema 驗證的指令，不能直接操作場景�
 | `display` | 1 AU = 100 單位，線性；衛星與母星距離 ×40 | `0.5 + 2·log10(R/1000 km + 1)` | 總覽、教學展示 |
 
 尺度只影響渲染層；科學計算（軌道、距離顯示、AI 回答）永遠使用真實 km。展示尺度下 UI 顯示的距離仍需是真實值。
+
+### 3.6 星曆提供者策略與降級順序（Phase 0 定案）
+
+| 方案 | 天體 | 有效範圍 | 原點／座標 | 精度（已驗證範圍） | 執行位置 | 依賴／授權 | 角色 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| astronomy-engine 2.1.19 | 太陽、八大行星、月球、冥王星 | 範圍尚待 C 查證（Phase 1 必填 `coverage`） | 內部 J2000 赤道（EQJ）≈ ICRF；日心 | B 實測：8 行星 1900–2050 對 Horizons ≤ 17.3″（經 `Date` 路徑，含約 6.4 s ΔT 差） | 瀏覽器（同步、離線） | npm、MIT（已核對；建置附 `license.md`） | **Phase 1 正式主星曆** |
+| JPL Horizons API | 幾乎全部 | 依天體 | 可指定（日心 ICRF） | 參考基準 | 後端代理＋快取（不可在 `getState` 內呼叫） | 免費、需限速 | Phase 2 指定日期查詢、回歸測試 fixture |
+| DE440s（jplephem） | 太陽、行星系統質心、地球、月球 | 1849-12-26 – 2150-01-22 | SSB、ICRF | C 實測：2026-12-01 十個目標對 Horizons ≤ 2.4 m | 後端（31 MB，不進 Git） | 公開資料／MIT | Phase 2 高精度離線 |
+| Kepler（JPL Table 1） | 八大行星（地球列 = 地月質心） | 1800–2050 | 日心 J2000 黃道 | 17.6″–545″；部分超出 JPL 名目值，原因未明 | 瀏覽器 | 公開資料 | **只作參考與降級**，必須標 `ephemeris-approx` |
+| Mock 圓軌道 | 4 個 Mock 天體 | 無限制 | 日心 ICRF | 無科學意義 | 瀏覽器 | — | 開發與測試，必須標 `mock` |
+
+**降級順序（前端）**：astronomy-engine →（超出範圍或不支援）Kepler 參考（標 `ephemeris-approx`，UI 顯示「近似」）→ 不顯示該天體並在 UI 說明。Mock 只在開發／測試使用，正式建置不得作為降級來源。
+**後端（Phase 2）**：Horizons（快取）→ DE440s → 過期快取（`stale: true`）→ 錯誤。
+
+這些來源**不能無條件互換**：原點（日心／SSB）、目標（本體／質心）、座標系、時間尺度與有效範圍都不同，切換時必須轉換並如實標示。
 
 ## 4. 資料來源與快取（🔜 Phase 2）
 

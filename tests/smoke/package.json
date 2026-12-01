@@ -1,0 +1,12 @@
+{
+  "name": "astro-map-smoke",
+  "private": true,
+  "version": "0.0.1",
+  "description": "A 的真實前後端 HTTP Smoke Test（不攔截 /api；啟動真實 FastAPI + Vite）。版本與 web/e2e 相同。",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}
