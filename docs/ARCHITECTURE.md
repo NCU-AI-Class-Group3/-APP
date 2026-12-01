@@ -1,0 +1,155 @@
+# 系統架構與科學規範
+
+> 狀態標記：✅ 已實作（Phase 0）　🔜 已規劃，尚未實作
+
+## 1. 技術選型
+
+| 項目 | 選擇 | 理由 | 未採用的選項 |
+| --- | --- | --- | --- |
+| 架構 | Web App（SPA）+ 選用後端 | 跨平台、易展示、可擴充 PWA | 原生 App（成本高） |
+| 建置工具 | Vite 8 | 快速 HMR、設定少、原生支援 TS | Next.js（SSR 對 3D 場景無益、增加複雜度） |
+| UI | React 19 + TypeScript 7（strict） | 團隊熟悉度、型別安全利於 AI Agent 接手 | Vue／Svelte（R3F 生態系較小） |
+| 3D | Three.js + React Three Fiber + drei | WebGL 2 成熟、範例多、R3F 與 React 狀態整合佳 | Babylon.js（較重）、CesiumJS（以地球為中心，不適合太陽系尺度）、原生 WebGPU（瀏覽器支援與生態仍不穩） |
+| 前端天文計算 | 自有 `core/` + astronomy-engine | 純前端即可算出行星位置（VSOP87 截斷，精度約 1 角分），離線／PWA 可用、無需後端 | 全部交給後端（離線失效、延遲） |
+| 後端 | FastAPI（Python） | Python 天文與 AI 生態（Skyfield、astropy、RAG 工具）最完整；自動產生 OpenAPI | Node 後端（天文／AI 套件較少） |
+| 高精度星曆 | Skyfield + JPL DE440s 🔜 | 免費、精度到公尺級；只在需要時由後端提供 | 前端載入 SPICE kernel（檔案過大） |
+| AI 推論 | 本機 Ollama 🔜，雲端 LLM 為選用 | 符合「不依賴付費 API」；金鑰只放後端 | 前端直接呼叫雲端 API（金鑰外洩） |
+| 狀態管理 | React state（Phase 0）→ Zustand 🔜 | Phase 1 起時間／焦點／尺度需跨元件共享，再引入 | Redux（過重） |
+| 測試 | Vitest、pytest | 與 Vite 共用設定；Python 標準 | Jest（需額外設定 ESM） |
+
+套件版本見 `web/package.json` 與 `server/requirements*.txt`。
+
+## 2. 模組架構
+
+```
+┌──────────────────────────── 瀏覽器（web/） ────────────────────────────┐
+│  UI 層（React）           面板、搜尋、時間軸、AI 對話框                     │
+│      │  使用者意圖 / AI 指令（同一套 Command API 🔜）                      │
+│      ▼                                                                   │
+│  應用狀態（Zustand 🔜）   simTimeJdTdb、timeRate、focusId、scaleMode       │
+│      │                                                                   │
+│      ├──► 天文引擎 core/ + ephemeris 🔜（float64，km，ICRF，JD TDB）      │
+│      │       單位・時間・座標系・向量・天體型別 ✅                          │
+│      │       星曆提供者介面：astronomy-engine / Mock ✅ / 後端 Horizons 🔜  │
+│      │                                                                   │
+│      ├──► 渲染引擎 render/（Three.js / R3F）                               │
+│      │       renderSpace.ts：科學→渲染唯一管線 ✅                          │
+│      │       Floating Origin ✅、尺度模式 ✅、對數深度緩衝 ✅               │
+│      │       鏡頭與導航 🔜、軌道線 🔜、星空 🔜、地形 LOD 🔜                 │
+│      │                                                                   │
+│      └──► services/api.ts ✅ ──HTTP──┐                                   │
+│  資料快取：HTTP cache + IndexedDB 🔜 │  Service Worker（PWA）🔜           │
+└──────────────────────────────────────┼──────────────────────────────────┘
+                                       ▼
+┌──────────────────────────── 後端（server/，選用） ──────────────────────┐
+│  /api/health ✅                                                          │
+│  /api/ephemeris 🔜  JPL Horizons 代理 + 磁碟快取、Skyfield 高精度          │
+│  /api/bodies 🔜     天體目錄（JPL SBDB、NASA 資料整理）                    │
+│  /api/ai 🔜         RAG（本機 embedding + 向量庫）＋ Tool Calling → 前端 Command │
+│  /api/terrain 🔜    月球／火星 DEM 圖磚代理與快取（NASA Moon/Mars Trek）    │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+### 2.1 各子系統職責
+
+| 子系統 | 目錄 | 職責 | 狀態 |
+| --- | --- | --- | --- |
+| 天文資料與軌道模擬 | `web/src/core`、`web/src/data`（Phase 1 起新增 `web/src/ephemeris`） | 單位、時間尺度、座標系、天體型別、星曆計算 | 基礎 ✅ |
+| 3D 渲染 | `web/src/render` | 場景、材質、光照、Floating Origin、尺度映射 | 最小場景 ✅ |
+| 鏡頭與導航 | `web/src/render/camera`（🔜） | 聚焦、飛行補間、傳送、自由飛行（速度隨距離縮放） | 🔜 Phase 1–2 |
+| 星球地形 | `web/src/terrain`（🔜） | 四元樹 LOD 圖磚、局部 tangent-plane 原點 | 🔜 Phase 4 |
+| AI Agent / RAG | `server/app/ai`（🔜）＋ `web/src/agent`（🔜） | 問答、檢索、把自然語言轉成 Command | 🔜 Phase 3 |
+| UI/UX 與快取 | `web/src/ui`（🔜）、`web/src/services` | 面板、搜尋、時間控制、資料快取 | API 呼叫 ✅ |
+
+### 2.2 Command API（為 AI 控制預留的設計）🔜
+
+UI 按鈕與 AI Tool Calling 共用同一組純資料指令，例如：
+
+```ts
+type Command =
+  | { type: 'focus'; bodyId: string }
+  | { type: 'setTime'; jdTdb: number }
+  | { type: 'setTimeRate'; daysPerSecond: number }
+  | { type: 'setScale'; mode: 'real' | 'display' };
+```
+
+LLM 只能輸出這些經過 schema 驗證的指令，不能直接操作場景，確保可測試且安全。
+
+## 3. 科學規範
+
+### 3.1 單位（`core/units.ts`）
+
+| 量 | 單位 | 備註 |
+| --- | --- | --- |
+| 距離 | km | AU = 149 597 870.7 km（IAU 2012，精確） |
+| 速度 | km/s | |
+| 角度 | rad（計算）、deg（顯示） | |
+| GM | km³/s² | 使用 GM 而非 G·M，精度較高 |
+| 時間 | 儒略日 TDB（`JdTdb`） | 見 3.3 |
+
+變數名稱必須帶單位後綴（見 AGENTS.md）。
+
+### 3.2 參考座標系（`core/frames.ts`）
+
+- **科學層標準：日心 ICRF（≈ J2000 平赤道），km。** 與 JPL Horizons、astronomy-engine（EQJ）一致，避免資料源之間的隱性轉換。
+- **ECLIPJ2000（J2000 平黃道）**：僅作為渲染前的中間座標，讓黃道面成為場景水平面。ICRF→黃道為繞 X 軸旋轉 ε = 84381.406″（IAU 2006）。
+- **Three.js 座標**：Y 朝上。黃道 (x, y, z) → Three (x, z, −y)，為行列式 +1 的純旋轉（不會產生鏡像）。
+- 行星本體座標（自轉軸、經緯度）🔜 Phase 4 依 IAU WGCCRE 自轉模型實作。
+- 忽略 ICRF 與 J2000 平赤道約 20 mas 的框架偏差。
+
+### 3.3 時間（`core/time.ts`）
+
+- 模擬時鐘：`simTimeJdTdb`（float64 儒略日）。float64 在 JD ≈ 2.46×10⁶ 時解析度約 40 µs，足夠。
+- UTC → TT：UTC + ΔAT（內建 IERS 閏秒表，目前 37 s）+ 32.184 s。TDB 與 TT 差 < 2 ms，視為相等。
+- 1972 年以前的 ΔAT 以 10 s 近似；若需歷史天象精確時間，改用 astronomy-engine／Skyfield 的 ΔT 模型。
+- `Date` 只在 UI 層使用。
+
+### 3.4 浮點精度與 Floating Origin（`render/renderSpace.ts`）
+
+問題：GPU 以 float32（24 位有效位元）儲存頂點與矩陣。日心距離 2×10⁸ km（火星）處 float32 的最小間距約 16 km，直接使用絕對座標會造成近距離畫面抖動，地表探索完全不可行。
+
+解法（四步驟管線，已實作並有單元測試）：
+
+1. 科學層全部以 float64 計算（JavaScript `number`）。
+2. 依尺度模式映射成場景單位（仍為 float64）。
+3. **Floating Origin**：以目前焦點天體（Phase 2 起改為相機）為原點，用 float64 相減。
+4. 相減後的小數值才寫入 Three.js `Object3D.position`（float32）。
+
+精度預算：float64 在 2×10⁸ km 處間距約 3×10⁻⁸ km（0.03 mm），在海王星 4.5×10⁹ km 處約 1 mm；Floating Origin 後焦點附近 float32 誤差與距離成正比，地表 10 km 範圍內 < 1 mm。
+
+深度精度：使用 `logarithmicDepthBuffer`（near = 10⁻³、far = 10⁹ 場景單位）。Phase 4 地表若出現 z-fighting，改採相機距離分層渲染（多個 frustum 分段）。
+
+### 3.5 尺度模式
+
+| 模式 | 距離 | 半徑 | 用途 |
+| --- | --- | --- | --- |
+| `real` | 1 單位 = 1000 km，線性 | 真實比例 | 科學正確檢視、登陸 |
+| `display` | 1 AU = 100 單位，線性；衛星與母星距離 ×40 | `0.5 + 2·log10(R/1000 km + 1)` | 總覽、教學展示 |
+
+尺度只影響渲染層；科學計算（軌道、距離顯示、AI 回答）永遠使用真實 km。展示尺度下 UI 顯示的距離仍需是真實值。
+
+## 4. 資料來源與快取（🔜 Phase 2）
+
+| 資料 | 來源 | 取得方式 |
+| --- | --- | --- |
+| 行星／月球位置 | astronomy-engine（前端） | 即時計算 |
+| 高精度星曆、小天體、探測器 | JPL Horizons API | 後端代理 + 磁碟快取（以 body/起訖時間/步距為 key） |
+| 天體物理常數 | JPL SSD、IAU WGCCRE | 編入靜態 JSON |
+| 行星貼圖 | NASA / USGS 公有領域影像 | 靜態檔、依解析度分級 |
+| 月球／火星地形 | NASA Moon Trek / Mars Trek WMTS | 圖磚代理 + IndexedDB 快取（Phase 4） |
+| 恆星背景 | Hipparcos / Yale BSC（公有領域） | 預處理成二進位 buffer |
+
+所有外部資料需在文件中記錄授權；NASA 資料一般為公有領域，但需確認個別影像條款。
+
+## 5. 效能預算（目標硬體：RTX 4050 6 GB 筆電級）
+
+- 1080p 60 FPS；繪製呼叫 < 300、GPU 記憶體 < 1.5 GB。
+- 貼圖預設 2K，近距離才載入 4K／8K；地形圖磚以 LRU 控制記憶體。
+- JS 初始 bundle 目前約 1.16 MB（gzip 319 KB），Phase 1 起以動態 import 拆分 drei 與非首屏功能。
+
+## 6. 重要假設
+
+1. 使用者以桌機／筆電 Chrome 或 Edge 為主；行動裝置僅保證可開啟，不保證效能。
+2. 前端位置計算精度約 1 角分即可滿足視覺探索；需要更高精度時才呼叫後端。
+3. 四人團隊各負責：渲染、天文資料、AI、UI／整合（建議分工，見 ROADMAP）。
+4. AI 功能以本機 Ollama 為基準；無法執行本機模型時，退化為規則式指令解析與靜態 FAQ。

@@ -1,0 +1,9 @@
+[project]
+name = "astro-map-api"
+version = "0.0.1"
+description = "天文地圖後端（FastAPI）"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

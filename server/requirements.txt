@@ -1,0 +1,4 @@
+# 執行期依賴（Phase 0）。Skyfield 等天文套件於 Phase 2 需要時再加入。
+fastapi>=0.165,<1
+uvicorn[standard]>=0.55,<1
+pydantic-settings>=2.16,<3
