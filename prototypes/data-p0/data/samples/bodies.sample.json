@@ -1,0 +1,2293 @@
+{
+  "generated_at": "2026-12-01T10:17:16+00:00",
+  "epoch_utc": "2026-12-01T00:00:00+00:00",
+  "bodies": [
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "sun",
+      "external_ids": {
+        "naif_id": 10,
+        "horizons_command": "10"
+      },
+      "names": {
+        "en": "Sun",
+        "zh_TW": "太陽"
+      },
+      "category": "star",
+      "subcategory": "main_sequence_star",
+      "system_id": "solar-system",
+      "physical": {
+        "radius_equatorial": {
+          "value": 695700.0,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_polar": {
+          "value": 695700.0,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_mean": {
+          "value": 695699.9999999995,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "volumetric mean (a·b·c)^(1/3) of PCK triaxial radii"
+        },
+        "gm": {
+          "value": 132712440041.27939,
+          "unit": "km^3/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "catalog_value"
+        },
+        "mass": {
+          "value": 1.9884098713165337e+30,
+          "unit": "kg",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "mass = GM / G, G = 6.6743e-11 (CODATA 2018); limited by G uncertainty ~2.2e-5"
+        },
+        "surface_gravity": {
+          "value": 274.20011174266176,
+          "unit": "m/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "g = GM / R_mean^2 (no rotation/oblateness)"
+        },
+        "rotation_period_sidereal": {
+          "value": 25.379994924001014,
+          "unit": "d",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "P = 360° / |W1| (IAU rotation model prime-meridian rate)"
+        },
+        "rotation_retrograde": false
+      },
+      "state": {
+        "body_id": "sun",
+        "center_id": "ssb",
+        "frame": "ICRF",
+        "epoch": {
+          "jd_tdb": 2461375.50080073,
+          "utc_iso": "2026-12-01T00:00:00.000Z",
+          "jd_utc": 2461375.5,
+          "jd_tt": 2461375.500800741
+        },
+        "position_km": [
+          -132048.6996058486,
+          -687536.5735468584,
+          -283930.3459659517
+        ],
+        "velocity_km_s": [
+          0.01004237875182079,
+          0.004934395945325728,
+          0.001900798074348228
+        ],
+        "aberration": "geometric",
+        "precision_class": "high_precision_ephemeris",
+        "source_ref": "jpl_horizons",
+        "stale": false
+      },
+      "sources": [
+        {
+          "id": "jpl_horizons",
+          "title": "JPL Horizons API (VECTORS)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/api/horizons.api",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics, Horizons System. https://ssd.jpl.nasa.gov/horizons/"
+        },
+        {
+          "id": "naif_gm_de440",
+          "title": "gm_de440.tpc (DE440 GM values)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged"
+        },
+        {
+          "id": "naif_pck00011",
+          "title": "PCK pck00011.tpc (IAU WGCCRE 2015 rotation & shape)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged (naif.jpl.nasa.gov/naif/rules.html)"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [],
+        "notes": [
+          "Sun rotation is IAU Carrington-type rate; actual solar rotation is latitude-dependent."
+        ]
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00",
+      "parent_id": null
+    },
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "mercury",
+      "external_ids": {
+        "naif_id": 199,
+        "horizons_command": "199"
+      },
+      "names": {
+        "en": "Mercury",
+        "zh_TW": "水星"
+      },
+      "category": "planet",
+      "subcategory": "terrestrial",
+      "system_id": "solar-system",
+      "parent_id": "sun",
+      "physical": {
+        "radius_equatorial": {
+          "value": 2440.53,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_polar": {
+          "value": 2438.26,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_mean": {
+          "value": 2439.773098613627,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "volumetric mean (a·b·c)^(1/3) of PCK triaxial radii"
+        },
+        "gm": {
+          "value": 22031.868551400003,
+          "unit": "km^3/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "catalog_value"
+        },
+        "mass": {
+          "value": 3.301000636980658e+23,
+          "unit": "kg",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "mass = GM / G, G = 6.6743e-11 (CODATA 2018); limited by G uncertainty ~2.2e-5"
+        },
+        "surface_gravity": {
+          "value": 3.701284384985011,
+          "unit": "m/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "g = GM / R_mean^2 (no rotation/oblateness)"
+        },
+        "rotation_period_sidereal": {
+          "value": 58.64614590235795,
+          "unit": "d",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "P = 360° / |W1| (IAU rotation model prime-meridian rate)"
+        },
+        "rotation_retrograde": false
+      },
+      "orbit": {
+        "model": "keplerian_mean_elements",
+        "center_id": "sun",
+        "frame": "ECLIPJ2000",
+        "epoch_jd_tdb": 2451545.0,
+        "semi_major_axis": {
+          "value": 0.38709927,
+          "unit": "au",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "eccentricity": 0.20563593,
+        "inclination": {
+          "value": 7.00497902,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_ascending_node": {
+          "value": 48.33076593,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_perihelion": {
+          "value": 77.45779628,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "mean_longitude": {
+          "value": 252.2503235,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "orbital_period_sidereal": {
+          "value": 87.9694659314964,
+          "unit": "d",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "Kepler 3rd law with GM_sun (DE440), planet mass neglected"
+        },
+        "rates_per_century": {
+          "a": 3.7e-07,
+          "e": 1.906e-05,
+          "I": -0.00594749,
+          "L": 149472.67411175,
+          "long_peri": 0.16047689,
+          "long_node": -0.12534081
+        },
+        "valid_jd_tdb_range": [
+          2378496.5,
+          2470172.5
+        ],
+        "source_ref": "jpl_approx_table1",
+        "precision_class": "approximate_model"
+      },
+      "state": {
+        "body_id": "mercury",
+        "center_id": "sun",
+        "frame": "ICRF",
+        "epoch": {
+          "jd_tdb": 2461375.50080073,
+          "utc_iso": "2026-12-01T00:00:00.000Z",
+          "jd_utc": 2461375.5,
+          "jd_tt": 2461375.500800741
+        },
+        "position_km": [
+          -58712107.47581083,
+          -7225423.685999547,
+          2224893.933075155
+        ],
+        "velocity_km_s": [
+          -5.390000859442127,
+          -41.25124983282429,
+          -21.47802948221199
+        ],
+        "aberration": "geometric",
+        "precision_class": "high_precision_ephemeris",
+        "source_ref": "jpl_horizons",
+        "stale": false
+      },
+      "sources": [
+        {
+          "id": "jpl_approx_table1",
+          "title": "Approximate Positions of the Planets, Table 1 (1800–2050)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license on page; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics. Approximate Positions of the Planets. https://ssd.jpl.nasa.gov"
+        },
+        {
+          "id": "jpl_horizons",
+          "title": "JPL Horizons API (VECTORS)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/api/horizons.api",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics, Horizons System. https://ssd.jpl.nasa.gov/horizons/"
+        },
+        {
+          "id": "naif_gm_de440",
+          "title": "gm_de440.tpc (DE440 GM values)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged"
+        },
+        {
+          "id": "naif_pck00011",
+          "title": "PCK pck00011.tpc (IAU WGCCRE 2015 rotation & shape)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged (naif.jpl.nasa.gov/naif/rules.html)"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [],
+        "notes": []
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00"
+    },
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "venus",
+      "external_ids": {
+        "naif_id": 299,
+        "horizons_command": "299"
+      },
+      "names": {
+        "en": "Venus",
+        "zh_TW": "金星"
+      },
+      "category": "planet",
+      "subcategory": "terrestrial",
+      "system_id": "solar-system",
+      "parent_id": "sun",
+      "physical": {
+        "radius_equatorial": {
+          "value": 6051.8,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_polar": {
+          "value": 6051.8,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_mean": {
+          "value": 6051.799999999997,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "volumetric mean (a·b·c)^(1/3) of PCK triaxial radii"
+        },
+        "gm": {
+          "value": 324858.592,
+          "unit": "km^3/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "catalog_value"
+        },
+        "mass": {
+          "value": 4.867305814842006e+24,
+          "unit": "kg",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "mass = GM / G, G = 6.6743e-11 (CODATA 2018); limited by G uncertainty ~2.2e-5"
+        },
+        "surface_gravity": {
+          "value": 8.870032755895656,
+          "unit": "m/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "g = GM / R_mean^2 (no rotation/oblateness)"
+        },
+        "rotation_period_sidereal": {
+          "value": 243.01848398589195,
+          "unit": "d",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "P = 360° / |W1| (IAU rotation model prime-meridian rate)"
+        },
+        "rotation_retrograde": true
+      },
+      "orbit": {
+        "model": "keplerian_mean_elements",
+        "center_id": "sun",
+        "frame": "ECLIPJ2000",
+        "epoch_jd_tdb": 2451545.0,
+        "semi_major_axis": {
+          "value": 0.72333566,
+          "unit": "au",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "eccentricity": 0.00677672,
+        "inclination": {
+          "value": 3.39467605,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_ascending_node": {
+          "value": 76.67984255,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_perihelion": {
+          "value": 131.60246718,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "mean_longitude": {
+          "value": 181.9790995,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "orbital_period_sidereal": {
+          "value": 224.7026741830276,
+          "unit": "d",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "Kepler 3rd law with GM_sun (DE440), planet mass neglected"
+        },
+        "rates_per_century": {
+          "a": 3.9e-06,
+          "e": -4.107e-05,
+          "I": -0.0007889,
+          "L": 58517.81538729,
+          "long_peri": 0.00268329,
+          "long_node": -0.27769418
+        },
+        "valid_jd_tdb_range": [
+          2378496.5,
+          2470172.5
+        ],
+        "source_ref": "jpl_approx_table1",
+        "precision_class": "approximate_model"
+      },
+      "state": {
+        "body_id": "venus",
+        "center_id": "sun",
+        "frame": "ICRF",
+        "epoch": {
+          "jd_tdb": 2461375.50080073,
+          "utc_iso": "2026-12-01T00:00:00.000Z",
+          "jd_utc": 2461375.5,
+          "jd_tt": 2461375.500800741
+        },
+        "position_km": [
+          -2251128.531564891,
+          98095894.85931544,
+          44283310.38982127
+        ],
+        "velocity_km_s": [
+          -35.13186481249289,
+          -1.643565082429513,
+          1.483098127149089
+        ],
+        "aberration": "geometric",
+        "precision_class": "high_precision_ephemeris",
+        "source_ref": "jpl_horizons",
+        "stale": false
+      },
+      "sources": [
+        {
+          "id": "jpl_approx_table1",
+          "title": "Approximate Positions of the Planets, Table 1 (1800–2050)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license on page; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics. Approximate Positions of the Planets. https://ssd.jpl.nasa.gov"
+        },
+        {
+          "id": "jpl_horizons",
+          "title": "JPL Horizons API (VECTORS)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/api/horizons.api",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics, Horizons System. https://ssd.jpl.nasa.gov/horizons/"
+        },
+        {
+          "id": "naif_gm_de440",
+          "title": "gm_de440.tpc (DE440 GM values)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged"
+        },
+        {
+          "id": "naif_pck00011",
+          "title": "PCK pck00011.tpc (IAU WGCCRE 2015 rotation & shape)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged (naif.jpl.nasa.gov/naif/rules.html)"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [],
+        "notes": []
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00"
+    },
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "earth",
+      "external_ids": {
+        "naif_id": 399,
+        "horizons_command": "399"
+      },
+      "names": {
+        "en": "Earth",
+        "zh_TW": "地球"
+      },
+      "category": "planet",
+      "subcategory": "terrestrial",
+      "system_id": "solar-system",
+      "parent_id": "sun",
+      "physical": {
+        "radius_equatorial": {
+          "value": 6378.1366,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_polar": {
+          "value": 6356.7519,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_mean": {
+          "value": 6371.000385249618,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "volumetric mean (a·b·c)^(1/3) of PCK triaxial radii"
+        },
+        "gm": {
+          "value": 398600.4355070226,
+          "unit": "km^3/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "catalog_value"
+        },
+        "mass": {
+          "value": 5.972168399787583e+24,
+          "unit": "kg",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "mass = GM / G, G = 6.6743e-11 (CODATA 2018); limited by G uncertainty ~2.2e-5"
+        },
+        "surface_gravity": {
+          "value": 9.820249144378607,
+          "unit": "m/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "g = GM / R_mean^2 (no rotation/oblateness)"
+        },
+        "rotation_period_sidereal": {
+          "value": 0.997269632262793,
+          "unit": "d",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "P = 360° / |W1| (IAU rotation model prime-meridian rate)"
+        },
+        "rotation_retrograde": false
+      },
+      "orbit": {
+        "model": "keplerian_mean_elements",
+        "center_id": "sun",
+        "frame": "ECLIPJ2000",
+        "epoch_jd_tdb": 2451545.0,
+        "semi_major_axis": {
+          "value": 1.00000261,
+          "unit": "au",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "eccentricity": 0.01671123,
+        "inclination": {
+          "value": -1.531e-05,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_ascending_node": {
+          "value": 0.0,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_perihelion": {
+          "value": 102.93768193,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "mean_longitude": {
+          "value": 100.46457166,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "orbital_period_sidereal": {
+          "value": 365.25832830892637,
+          "unit": "d",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "Kepler 3rd law with GM_sun (DE440), planet mass neglected"
+        },
+        "rates_per_century": {
+          "a": 5.62e-06,
+          "e": -4.392e-05,
+          "I": -0.01294668,
+          "L": 35999.37244981,
+          "long_peri": 0.32327364,
+          "long_node": 0.0
+        },
+        "valid_jd_tdb_range": [
+          2378496.5,
+          2470172.5
+        ],
+        "source_ref": "jpl_approx_table1",
+        "precision_class": "approximate_model"
+      },
+      "state": {
+        "body_id": "earth",
+        "center_id": "sun",
+        "frame": "ICRF",
+        "epoch": {
+          "jd_tdb": 2461375.50080073,
+          "utc_iso": "2026-12-01T00:00:00.000Z",
+          "jd_utc": 2461375.5,
+          "jd_tt": 2461375.500800741
+        },
+        "position_km": [
+          54264446.84625454,
+          125872276.9619471,
+          54562735.84172057
+        ],
+        "velocity_km_s": [
+          -28.17920780380951,
+          9.958457079596238,
+          4.318134707437093
+        ],
+        "aberration": "geometric",
+        "precision_class": "high_precision_ephemeris",
+        "source_ref": "jpl_horizons",
+        "stale": false
+      },
+      "sources": [
+        {
+          "id": "jpl_approx_table1",
+          "title": "Approximate Positions of the Planets, Table 1 (1800–2050)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license on page; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics. Approximate Positions of the Planets. https://ssd.jpl.nasa.gov"
+        },
+        {
+          "id": "jpl_horizons",
+          "title": "JPL Horizons API (VECTORS)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/api/horizons.api",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics, Horizons System. https://ssd.jpl.nasa.gov/horizons/"
+        },
+        {
+          "id": "naif_gm_de440",
+          "title": "gm_de440.tpc (DE440 GM values)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged"
+        },
+        {
+          "id": "naif_pck00011",
+          "title": "PCK pck00011.tpc (IAU WGCCRE 2015 rotation & shape)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged (naif.jpl.nasa.gov/naif/rules.html)"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [],
+        "notes": [
+          "Orbit elements are for the Earth-Moon barycenter, not Earth's center (offset ≈ 4,670 km)."
+        ]
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00"
+    },
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "mars",
+      "external_ids": {
+        "naif_id": 499,
+        "horizons_command": "499"
+      },
+      "names": {
+        "en": "Mars",
+        "zh_TW": "火星"
+      },
+      "category": "planet",
+      "subcategory": "terrestrial",
+      "system_id": "solar-system",
+      "parent_id": "sun",
+      "physical": {
+        "radius_equatorial": {
+          "value": 3396.19,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_polar": {
+          "value": 3376.2,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_mean": {
+          "value": 3389.5135502710796,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "volumetric mean (a·b·c)^(1/3) of PCK triaxial radii"
+        },
+        "gm": {
+          "value": 42828.37362069909,
+          "unit": "km^3/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "catalog_value"
+        },
+        "mass": {
+          "value": 6.416908682663215e+23,
+          "unit": "kg",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "mass = GM / G, G = 6.6743e-11 (CODATA 2018); limited by G uncertainty ~2.2e-5"
+        },
+        "surface_gravity": {
+          "value": 3.7278363070460983,
+          "unit": "m/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "g = GM / R_mean^2 (no rotation/oblateness)"
+        },
+        "rotation_period_sidereal": {
+          "value": 1.0259567559602898,
+          "unit": "d",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "P = 360° / |W1| (IAU rotation model prime-meridian rate)"
+        },
+        "rotation_retrograde": false
+      },
+      "orbit": {
+        "model": "keplerian_mean_elements",
+        "center_id": "sun",
+        "frame": "ECLIPJ2000",
+        "epoch_jd_tdb": 2451545.0,
+        "semi_major_axis": {
+          "value": 1.52371034,
+          "unit": "au",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "eccentricity": 0.0933941,
+        "inclination": {
+          "value": 1.84969142,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_ascending_node": {
+          "value": 49.55953891,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_perihelion": {
+          "value": -23.94362959,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "mean_longitude": {
+          "value": -4.55343205,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "orbital_period_sidereal": {
+          "value": 686.9925840090689,
+          "unit": "d",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "Kepler 3rd law with GM_sun (DE440), planet mass neglected"
+        },
+        "rates_per_century": {
+          "a": 1.847e-05,
+          "e": 7.882e-05,
+          "I": -0.00813131,
+          "L": 19140.30268499,
+          "long_peri": 0.44441088,
+          "long_node": -0.29257343
+        },
+        "valid_jd_tdb_range": [
+          2378496.5,
+          2470172.5
+        ],
+        "source_ref": "jpl_approx_table1",
+        "precision_class": "approximate_model"
+      },
+      "state": {
+        "body_id": "mars",
+        "center_id": "sun",
+        "frame": "ICRF",
+        "epoch": {
+          "jd_tdb": 2461375.50080073,
+          "utc_iso": "2026-12-01T00:00:00.000Z",
+          "jd_utc": 2461375.5,
+          "jd_tt": 2461375.500800741
+        },
+        "position_km": [
+          -100505609.9461166,
+          199959702.0208408,
+          94427513.51389761
+        ],
+        "velocity_km_s": [
+          -21.13967319097702,
+          -7.451917275106071,
+          -2.847896896012915
+        ],
+        "aberration": "geometric",
+        "precision_class": "high_precision_ephemeris",
+        "source_ref": "jpl_horizons",
+        "stale": false
+      },
+      "sources": [
+        {
+          "id": "jpl_approx_table1",
+          "title": "Approximate Positions of the Planets, Table 1 (1800–2050)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license on page; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics. Approximate Positions of the Planets. https://ssd.jpl.nasa.gov"
+        },
+        {
+          "id": "jpl_horizons",
+          "title": "JPL Horizons API (VECTORS)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/api/horizons.api",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics, Horizons System. https://ssd.jpl.nasa.gov/horizons/"
+        },
+        {
+          "id": "naif_gm_de440",
+          "title": "gm_de440.tpc (DE440 GM values)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged"
+        },
+        {
+          "id": "naif_pck00011",
+          "title": "PCK pck00011.tpc (IAU WGCCRE 2015 rotation & shape)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged (naif.jpl.nasa.gov/naif/rules.html)"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [],
+        "notes": []
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00"
+    },
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "jupiter",
+      "external_ids": {
+        "naif_id": 599,
+        "horizons_command": "599"
+      },
+      "names": {
+        "en": "Jupiter",
+        "zh_TW": "木星"
+      },
+      "category": "planet",
+      "subcategory": "gas_giant",
+      "system_id": "solar-system",
+      "parent_id": "sun",
+      "physical": {
+        "radius_equatorial": {
+          "value": 71492.0,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_polar": {
+          "value": 66854.0,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_mean": {
+          "value": 69911.30840807078,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "volumetric mean (a·b·c)^(1/3) of PCK triaxial radii"
+        },
+        "gm": {
+          "value": 126686531.9003704,
+          "unit": "km^3/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "catalog_value"
+        },
+        "mass": {
+          "value": 1.898124625809005e+27,
+          "unit": "kg",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "mass = GM / G, G = 6.6743e-11 (CODATA 2018); limited by G uncertainty ~2.2e-5"
+        },
+        "surface_gravity": {
+          "value": 25.920035202883604,
+          "unit": "m/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "g = GM / R_mean^2 (no rotation/oblateness)"
+        },
+        "rotation_period_sidereal": {
+          "value": 0.4135383258130623,
+          "unit": "d",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "P = 360° / |W1| (IAU rotation model prime-meridian rate)"
+        },
+        "rotation_retrograde": false
+      },
+      "orbit": {
+        "model": "keplerian_mean_elements",
+        "center_id": "sun",
+        "frame": "ECLIPJ2000",
+        "epoch_jd_tdb": 2451545.0,
+        "semi_major_axis": {
+          "value": 5.202887,
+          "unit": "au",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "eccentricity": 0.04838624,
+        "inclination": {
+          "value": 1.30439695,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_ascending_node": {
+          "value": 100.47390909,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_perihelion": {
+          "value": 14.72847983,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "mean_longitude": {
+          "value": 34.39644051,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "orbital_period_sidereal": {
+          "value": 4334.759603075334,
+          "unit": "d",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "Kepler 3rd law with GM_sun (DE440), planet mass neglected"
+        },
+        "rates_per_century": {
+          "a": -0.00011607,
+          "e": -0.00013253,
+          "I": -0.00183714,
+          "L": 3034.74612775,
+          "long_peri": 0.21252668,
+          "long_node": 0.20469106
+        },
+        "valid_jd_tdb_range": [
+          2378496.5,
+          2470172.5
+        ],
+        "source_ref": "jpl_approx_table1",
+        "precision_class": "approximate_model"
+      },
+      "state": {
+        "body_id": "jupiter",
+        "center_id": "sun",
+        "frame": "ICRF",
+        "epoch": {
+          "jd_tdb": 2461375.50080073,
+          "utc_iso": "2026-12-01T00:00:00.000Z",
+          "jd_utc": 2461375.5,
+          "jd_tt": 2461375.500800741
+        },
+        "position_km": [
+          -572896611.3953524,
+          503820367.311759,
+          229896601.0044088
+        ],
+        "velocity_km_s": [
+          -9.240996137808285,
+          -8.163962736078398,
+          -3.274367326668246
+        ],
+        "aberration": "geometric",
+        "precision_class": "high_precision_ephemeris",
+        "source_ref": "jpl_horizons",
+        "stale": false
+      },
+      "sources": [
+        {
+          "id": "jpl_approx_table1",
+          "title": "Approximate Positions of the Planets, Table 1 (1800–2050)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license on page; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics. Approximate Positions of the Planets. https://ssd.jpl.nasa.gov"
+        },
+        {
+          "id": "jpl_horizons",
+          "title": "JPL Horizons API (VECTORS)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/api/horizons.api",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics, Horizons System. https://ssd.jpl.nasa.gov/horizons/"
+        },
+        {
+          "id": "naif_gm_de440",
+          "title": "gm_de440.tpc (DE440 GM values)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged"
+        },
+        {
+          "id": "naif_pck00011",
+          "title": "PCK pck00011.tpc (IAU WGCCRE 2015 rotation & shape)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged (naif.jpl.nasa.gov/naif/rules.html)"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [],
+        "notes": [
+          "Jupiter rotation is System III (magnetic field) rate from IAU model."
+        ]
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00"
+    },
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "saturn",
+      "external_ids": {
+        "naif_id": 699,
+        "horizons_command": "699"
+      },
+      "names": {
+        "en": "Saturn",
+        "zh_TW": "土星"
+      },
+      "category": "planet",
+      "subcategory": "gas_giant",
+      "system_id": "solar-system",
+      "parent_id": "sun",
+      "physical": {
+        "radius_equatorial": {
+          "value": 60268.0,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_polar": {
+          "value": 54364.0,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_mean": {
+          "value": 58231.99302231827,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "volumetric mean (a·b·c)^(1/3) of PCK triaxial radii"
+        },
+        "gm": {
+          "value": 37931206.23436167,
+          "unit": "km^3/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "catalog_value"
+        },
+        "mass": {
+          "value": 5.6831737012663016e+26,
+          "unit": "kg",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "mass = GM / G, G = 6.6743e-11 (CODATA 2018); limited by G uncertainty ~2.2e-5"
+        },
+        "surface_gravity": {
+          "value": 11.185962139799791,
+          "unit": "m/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "g = GM / R_mean^2 (no rotation/oblateness)"
+        },
+        "rotation_period_sidereal": {
+          "value": 0.4440092592388495,
+          "unit": "d",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "P = 360° / |W1| (IAU rotation model prime-meridian rate)"
+        },
+        "rotation_retrograde": false
+      },
+      "orbit": {
+        "model": "keplerian_mean_elements",
+        "center_id": "sun",
+        "frame": "ECLIPJ2000",
+        "epoch_jd_tdb": 2451545.0,
+        "semi_major_axis": {
+          "value": 9.53667594,
+          "unit": "au",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "eccentricity": 0.05386179,
+        "inclination": {
+          "value": 2.48599187,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_ascending_node": {
+          "value": 113.66242448,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_perihelion": {
+          "value": 92.59887831,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "mean_longitude": {
+          "value": 49.95424423,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "orbital_period_sidereal": {
+          "value": 10757.069262202876,
+          "unit": "d",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "Kepler 3rd law with GM_sun (DE440), planet mass neglected"
+        },
+        "rates_per_century": {
+          "a": -0.0012506,
+          "e": -0.00050991,
+          "I": 0.00193609,
+          "L": 1222.49362201,
+          "long_peri": -0.41897216,
+          "long_node": -0.28867794
+        },
+        "valid_jd_tdb_range": [
+          2378496.5,
+          2470172.5
+        ],
+        "source_ref": "jpl_approx_table1",
+        "precision_class": "approximate_model"
+      },
+      "state": {
+        "body_id": "saturn",
+        "center_id": "sun",
+        "frame": "ICRF",
+        "epoch": {
+          "jd_tdb": 2461375.50080073,
+          "utc_iso": "2026-12-01T00:00:00.000Z",
+          "jd_utc": 2461375.5,
+          "jd_tt": 2461375.500800741
+        },
+        "position_km": [
+          1371877658.134054,
+          311975551.6554766,
+          69777038.243384
+        ],
+        "velocity_km_s": [
+          -2.690801366596529,
+          8.637428053810082,
+          3.683780166220099
+        ],
+        "aberration": "geometric",
+        "precision_class": "high_precision_ephemeris",
+        "source_ref": "jpl_horizons",
+        "stale": false
+      },
+      "sources": [
+        {
+          "id": "jpl_approx_table1",
+          "title": "Approximate Positions of the Planets, Table 1 (1800–2050)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license on page; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics. Approximate Positions of the Planets. https://ssd.jpl.nasa.gov"
+        },
+        {
+          "id": "jpl_horizons",
+          "title": "JPL Horizons API (VECTORS)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/api/horizons.api",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics, Horizons System. https://ssd.jpl.nasa.gov/horizons/"
+        },
+        {
+          "id": "naif_gm_de440",
+          "title": "gm_de440.tpc (DE440 GM values)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged"
+        },
+        {
+          "id": "naif_pck00011",
+          "title": "PCK pck00011.tpc (IAU WGCCRE 2015 rotation & shape)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged (naif.jpl.nasa.gov/naif/rules.html)"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [],
+        "notes": []
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00"
+    },
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "uranus",
+      "external_ids": {
+        "naif_id": 799,
+        "horizons_command": "799"
+      },
+      "names": {
+        "en": "Uranus",
+        "zh_TW": "天王星"
+      },
+      "category": "planet",
+      "subcategory": "ice_giant",
+      "system_id": "solar-system",
+      "parent_id": "sun",
+      "physical": {
+        "radius_equatorial": {
+          "value": 25559.0,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_polar": {
+          "value": 24973.0,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_mean": {
+          "value": 25362.154531444972,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "volumetric mean (a·b·c)^(1/3) of PCK triaxial radii"
+        },
+        "gm": {
+          "value": 5793951.256527211,
+          "unit": "km^3/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "catalog_value"
+        },
+        "mass": {
+          "value": 8.680987154498916e+25,
+          "unit": "kg",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "mass = GM / G, G = 6.6743e-11 (CODATA 2018); limited by G uncertainty ~2.2e-5"
+        },
+        "surface_gravity": {
+          "value": 9.007464278615545,
+          "unit": "m/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "g = GM / R_mean^2 (no rotation/oblateness)"
+        },
+        "rotation_period_sidereal": {
+          "value": 0.7183333333439753,
+          "unit": "d",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "P = 360° / |W1| (IAU rotation model prime-meridian rate)"
+        },
+        "rotation_retrograde": true
+      },
+      "orbit": {
+        "model": "keplerian_mean_elements",
+        "center_id": "sun",
+        "frame": "ECLIPJ2000",
+        "epoch_jd_tdb": 2451545.0,
+        "semi_major_axis": {
+          "value": 19.18916464,
+          "unit": "au",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "eccentricity": 0.04725744,
+        "inclination": {
+          "value": 0.77263783,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_ascending_node": {
+          "value": 74.01692503,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_perihelion": {
+          "value": 170.9542763,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "mean_longitude": {
+          "value": 313.23810451,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "orbital_period_sidereal": {
+          "value": 30703.12144509564,
+          "unit": "d",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "Kepler 3rd law with GM_sun (DE440), planet mass neglected"
+        },
+        "rates_per_century": {
+          "a": -0.00196176,
+          "e": -4.397e-05,
+          "I": -0.00242939,
+          "L": 428.48202785,
+          "long_peri": 0.40805281,
+          "long_node": 0.04240589
+        },
+        "valid_jd_tdb_range": [
+          2378496.5,
+          2470172.5
+        ],
+        "source_ref": "jpl_approx_table1",
+        "precision_class": "approximate_model"
+      },
+      "state": {
+        "body_id": "uranus",
+        "center_id": "sun",
+        "frame": "ICRF",
+        "epoch": {
+          "jd_tdb": 2461375.50080073,
+          "utc_iso": "2026-12-01T00:00:00.000Z",
+          "jd_utc": 2461375.5,
+          "jd_tt": 2461375.500800741
+        },
+        "position_km": [
+          1303720623.139914,
+          2386443676.896196,
+          1026741821.651164
+        ],
+        "velocity_km_s": [
+          -6.146562897502055,
+          2.471053010411044,
+          1.168964108017791
+        ],
+        "aberration": "geometric",
+        "precision_class": "high_precision_ephemeris",
+        "source_ref": "jpl_horizons",
+        "stale": false
+      },
+      "sources": [
+        {
+          "id": "jpl_approx_table1",
+          "title": "Approximate Positions of the Planets, Table 1 (1800–2050)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license on page; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics. Approximate Positions of the Planets. https://ssd.jpl.nasa.gov"
+        },
+        {
+          "id": "jpl_horizons",
+          "title": "JPL Horizons API (VECTORS)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/api/horizons.api",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics, Horizons System. https://ssd.jpl.nasa.gov/horizons/"
+        },
+        {
+          "id": "naif_gm_de440",
+          "title": "gm_de440.tpc (DE440 GM values)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged"
+        },
+        {
+          "id": "naif_pck00011",
+          "title": "PCK pck00011.tpc (IAU WGCCRE 2015 rotation & shape)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged (naif.jpl.nasa.gov/naif/rules.html)"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [],
+        "notes": []
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00"
+    },
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "neptune",
+      "external_ids": {
+        "naif_id": 899,
+        "horizons_command": "899"
+      },
+      "names": {
+        "en": "Neptune",
+        "zh_TW": "海王星"
+      },
+      "category": "planet",
+      "subcategory": "ice_giant",
+      "system_id": "solar-system",
+      "parent_id": "sun",
+      "physical": {
+        "radius_equatorial": {
+          "value": 24764.0,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_polar": {
+          "value": 24341.0,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_mean": {
+          "value": 24622.189475123592,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "volumetric mean (a·b·c)^(1/3) of PCK triaxial radii"
+        },
+        "gm": {
+          "value": 6835103.145462294,
+          "unit": "km^3/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "catalog_value"
+        },
+        "mass": {
+          "value": 1.0240928854654863e+26,
+          "unit": "kg",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "mass = GM / G, G = 6.6743e-11 (CODATA 2018); limited by G uncertainty ~2.2e-5"
+        },
+        "surface_gravity": {
+          "value": 11.274355757278846,
+          "unit": "m/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "g = GM / R_mean^2 (no rotation/oblateness)"
+        },
+        "rotation_period_sidereal": {
+          "value": 0.6652624999415655,
+          "unit": "d",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "P = 360° / |W1| (IAU rotation model prime-meridian rate)"
+        },
+        "rotation_retrograde": false
+      },
+      "orbit": {
+        "model": "keplerian_mean_elements",
+        "center_id": "sun",
+        "frame": "ECLIPJ2000",
+        "epoch_jd_tdb": 2451545.0,
+        "semi_major_axis": {
+          "value": 30.06992276,
+          "unit": "au",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "eccentricity": 0.00859048,
+        "inclination": {
+          "value": 1.77004347,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_ascending_node": {
+          "value": 131.78422574,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "longitude_perihelion": {
+          "value": 44.96476227,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "mean_longitude": {
+          "value": -55.12002969,
+          "unit": "deg",
+          "source_ref": "jpl_approx_table1",
+          "precision_class": "approximate_model"
+        },
+        "orbital_period_sidereal": {
+          "value": 60227.78559389591,
+          "unit": "d",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "Kepler 3rd law with GM_sun (DE440), planet mass neglected"
+        },
+        "rates_per_century": {
+          "a": 0.00026291,
+          "e": 5.105e-05,
+          "I": 0.00035372,
+          "L": 218.45945325,
+          "long_peri": -0.32241464,
+          "long_node": -0.00508664
+        },
+        "valid_jd_tdb_range": [
+          2378496.5,
+          2470172.5
+        ],
+        "source_ref": "jpl_approx_table1",
+        "precision_class": "approximate_model"
+      },
+      "state": {
+        "body_id": "neptune",
+        "center_id": "sun",
+        "frame": "ICRF",
+        "epoch": {
+          "jd_tdb": 2461375.50080073,
+          "utc_iso": "2026-12-01T00:00:00.000Z",
+          "jd_utc": 2461375.5,
+          "jd_tt": 2461375.500800741
+        },
+        "position_km": [
+          4461983334.363341,
+          258642507.0605987,
+          -5218128.079753584
+        ],
+        "velocity_km_s": [
+          -0.3304993879014949,
+          5.046312227265082,
+          2.072827570995014
+        ],
+        "aberration": "geometric",
+        "precision_class": "high_precision_ephemeris",
+        "source_ref": "jpl_horizons",
+        "stale": false
+      },
+      "sources": [
+        {
+          "id": "jpl_approx_table1",
+          "title": "Approximate Positions of the Planets, Table 1 (1800–2050)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license on page; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics. Approximate Positions of the Planets. https://ssd.jpl.nasa.gov"
+        },
+        {
+          "id": "jpl_horizons",
+          "title": "JPL Horizons API (VECTORS)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/api/horizons.api",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics, Horizons System. https://ssd.jpl.nasa.gov/horizons/"
+        },
+        {
+          "id": "naif_gm_de440",
+          "title": "gm_de440.tpc (DE440 GM values)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged"
+        },
+        {
+          "id": "naif_pck00011",
+          "title": "PCK pck00011.tpc (IAU WGCCRE 2015 rotation & shape)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged (naif.jpl.nasa.gov/naif/rules.html)"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [],
+        "notes": []
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00"
+    },
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "moon",
+      "external_ids": {
+        "naif_id": 301,
+        "horizons_command": "301"
+      },
+      "names": {
+        "en": "Moon",
+        "zh_TW": "月球"
+      },
+      "category": "moon",
+      "subcategory": "terrestrial",
+      "system_id": "solar-system",
+      "parent_id": "earth",
+      "physical": {
+        "radius_equatorial": {
+          "value": 1737.4,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_polar": {
+          "value": 1737.4,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "catalog_value"
+        },
+        "radius_mean": {
+          "value": 1737.3999999999994,
+          "unit": "km",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "volumetric mean (a·b·c)^(1/3) of PCK triaxial radii"
+        },
+        "gm": {
+          "value": 4902.800118457549,
+          "unit": "km^3/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "catalog_value"
+        },
+        "mass": {
+          "value": 7.345789248996223e+22,
+          "unit": "kg",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "mass = GM / G, G = 6.6743e-11 (CODATA 2018); limited by G uncertainty ~2.2e-5"
+        },
+        "surface_gravity": {
+          "value": 1.6242188767123926,
+          "unit": "m/s^2",
+          "source_ref": "naif_gm_de440",
+          "precision_class": "derived",
+          "method": "g = GM / R_mean^2 (no rotation/oblateness)"
+        },
+        "rotation_period_sidereal": {
+          "value": 27.321661714242335,
+          "unit": "d",
+          "source_ref": "naif_pck00011",
+          "precision_class": "derived",
+          "method": "P = 360° / |W1| (IAU rotation model prime-meridian rate)"
+        },
+        "rotation_retrograde": false
+      },
+      "state": {
+        "body_id": "moon",
+        "center_id": "earth",
+        "frame": "ICRF",
+        "epoch": {
+          "jd_tdb": 2461375.50080073,
+          "utc_iso": "2026-12-01T00:00:00.000Z",
+          "jd_utc": 2461375.5,
+          "jd_tt": 2461375.500800741
+        },
+        "position_km": [
+          -341707.8040534032,
+          147546.0093211798,
+          56591.73544412107
+        ],
+        "velocity_km_s": [
+          -0.4854175734607786,
+          -0.8038176746956807,
+          -0.4471442889500164
+        ],
+        "aberration": "geometric",
+        "precision_class": "high_precision_ephemeris",
+        "source_ref": "jpl_horizons",
+        "stale": false
+      },
+      "sources": [
+        {
+          "id": "jpl_horizons",
+          "title": "JPL Horizons API (VECTORS)",
+          "publisher": "NASA/JPL Solar System Dynamics",
+          "url": "https://ssd.jpl.nasa.gov/api/horizons.api",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "No explicit license; SSD requests citation",
+          "citation": "NASA/JPL Solar System Dynamics, Horizons System. https://ssd.jpl.nasa.gov/horizons/"
+        },
+        {
+          "id": "naif_gm_de440",
+          "title": "gm_de440.tpc (DE440 GM values)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged"
+        },
+        {
+          "id": "naif_pck00011",
+          "title": "PCK pck00011.tpc (IAU WGCCRE 2015 rotation & shape)",
+          "publisher": "NASA NAIF",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged (naif.jpl.nasa.gov/naif/rules.html)"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [
+          "orbit"
+        ],
+        "notes": [
+          "No mean-element orbit in Phase 0; use Horizons geocentric state vectors."
+        ]
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00"
+    },
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "exoplanet:51-peg-b",
+      "external_ids": {
+        "exoplanet_archive_pl_name": "51 Peg b"
+      },
+      "names": {
+        "en": "51 Peg b",
+        "zh_TW": "51 Peg b"
+      },
+      "category": "exoplanet",
+      "subcategory": "unknown",
+      "system_id": "51-peg",
+      "parent_id": "star:51-peg",
+      "physical": {
+        "radius_mean": {
+          "value": 89931.21,
+          "unit": "km",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "pl_rade × IAU nominal R_earth (6378.1 km)"
+        },
+        "mass": {
+          "value": 1.1578560058515997e+27,
+          "unit": "kg",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "pl_bmasse × IAU nominal GM_earth / G; mass provenance: Mass"
+        },
+        "equilibrium_temperature": {
+          "value": 1328.93,
+          "unit": "K",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "surface_gravity": {
+          "value": 9.555191663826383,
+          "unit": "m/s^2",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "g = GM / R^2 from catalog radius and mass"
+        }
+      },
+      "orbit": {
+        "model": "catalog_elements",
+        "center_id": "star:51-peg",
+        "frame": "SKY_PLANE",
+        "semi_major_axis": {
+          "value": 0.052,
+          "unit": "au",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "eccentricity": 0.0063,
+        "inclination": {
+          "value": 49.8,
+          "unit": "deg",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "orbital_period_sidereal": {
+          "value": 4.2307966,
+          "unit": "d",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "source_ref": "nasa_exoplanet_archive",
+        "precision_class": "catalog_value"
+      },
+      "star_system": {
+        "host_name": "51 Peg",
+        "distance": {
+          "value": 15.4614,
+          "unit": "pc",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "ra_deg": 344.3675399,
+        "dec_deg": 20.7690958,
+        "discovery_method": "Radial Velocity",
+        "discovery_year": 1995
+      },
+      "sources": [
+        {
+          "id": "nasa_exoplanet_archive",
+          "title": "Planetary Systems Composite Parameters (pscomppars)",
+          "publisher": "NASA Exoplanet Archive (Caltech/IPAC)",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "Acknowledgement required per exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html; cite per-parameter references (*_reflink)",
+          "citation": "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with NASA under the Exoplanet Exploration Program. Parameter references — pl_rade: Calculated Value <https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html>; pl_bmasse: Cont et al. 2026 <https://ui.adsabs.harvard.edu/abs/2026A&A...710A.345C/abstract>; pl_orbper: Cont et al. 2026 <https://ui.adsabs.harvard.edu/abs/2026A&A...710A.345C/abstract>"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [],
+        "notes": [
+          "pl_rade is an Archive-calculated value (not directly measured): https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+          "Chinese name not standardized; English designation used."
+        ]
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00"
+    },
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "exoplanet:hd-209458-b",
+      "external_ids": {
+        "exoplanet_archive_pl_name": "HD 209458 b"
+      },
+      "names": {
+        "en": "HD 209458 b",
+        "zh_TW": "HD 209458 b"
+      },
+      "category": "exoplanet",
+      "subcategory": "unknown",
+      "system_id": "hd-209458",
+      "parent_id": "star:hd-209458",
+      "physical": {
+        "radius_mean": {
+          "value": 99374.050831,
+          "unit": "km",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "pl_rade × IAU nominal R_earth (6378.1 km)"
+        },
+        "mass": {
+          "value": 1.385637902796698e+27,
+          "unit": "kg",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "pl_bmasse × IAU nominal GM_earth / G; mass provenance: Mass"
+        },
+        "equilibrium_temperature": {
+          "value": 1459.0,
+          "unit": "K",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "surface_gravity": {
+          "value": 9.365036861739744,
+          "unit": "m/s^2",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "g = GM / R^2 from catalog radius and mass"
+        }
+      },
+      "orbit": {
+        "model": "catalog_elements",
+        "center_id": "star:hd-209458",
+        "frame": "SKY_PLANE",
+        "semi_major_axis": {
+          "value": 0.04707,
+          "unit": "au",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "eccentricity": 0.0,
+        "inclination": {
+          "value": 86.71,
+          "unit": "deg",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "orbital_period_sidereal": {
+          "value": 3.52474859,
+          "unit": "d",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "source_ref": "nasa_exoplanet_archive",
+        "precision_class": "catalog_value"
+      },
+      "star_system": {
+        "host_name": "HD 209458",
+        "distance": {
+          "value": 48.3016,
+          "unit": "pc",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "ra_deg": 330.7950219,
+        "dec_deg": 18.8842419,
+        "discovery_method": "Radial Velocity",
+        "discovery_year": 1999
+      },
+      "sources": [
+        {
+          "id": "nasa_exoplanet_archive",
+          "title": "Planetary Systems Composite Parameters (pscomppars)",
+          "publisher": "NASA Exoplanet Archive (Caltech/IPAC)",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "Acknowledgement required per exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html; cite per-parameter references (*_reflink)",
+          "citation": "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with NASA under the Exoplanet Exploration Program. Parameter references — pl_rade: Stassun et al. 2017 <https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract>; pl_bmasse: Stassun et al. 2017 <https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract>; pl_orbper: Stassun et al. 2017 <https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract>"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [],
+        "notes": [
+          "Chinese name not standardized; English designation used."
+        ]
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00"
+    },
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "exoplanet:kepler-452-b",
+      "external_ids": {
+        "exoplanet_archive_pl_name": "Kepler-452 b"
+      },
+      "names": {
+        "en": "Kepler-452 b",
+        "zh_TW": "Kepler-452 b"
+      },
+      "category": "exoplanet",
+      "subcategory": "unknown",
+      "system_id": "kepler-452",
+      "parent_id": "star:kepler-452",
+      "physical": {
+        "radius_mean": {
+          "value": 10396.303,
+          "unit": "km",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "pl_rade × IAU nominal R_earth (6378.1 km)"
+        },
+        "mass": {
+          "value": 1.9648432285033637e+25,
+          "unit": "kg",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "pl_bmasse × IAU nominal GM_earth / G; mass provenance: M-R relationship"
+        },
+        "equilibrium_temperature": {
+          "value": 265.0,
+          "unit": "K",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "surface_gravity": {
+          "value": 12.133211584844195,
+          "unit": "m/s^2",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "g = GM / R^2 from catalog radius and mass"
+        }
+      },
+      "orbit": {
+        "model": "catalog_elements",
+        "center_id": "star:kepler-452",
+        "frame": "SKY_PLANE",
+        "semi_major_axis": {
+          "value": 1.046,
+          "unit": "au",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "eccentricity": 0.0,
+        "inclination": {
+          "value": 89.806,
+          "unit": "deg",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "orbital_period_sidereal": {
+          "value": 384.843,
+          "unit": "d",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "source_ref": "nasa_exoplanet_archive",
+        "precision_class": "catalog_value"
+      },
+      "star_system": {
+        "host_name": "Kepler-452",
+        "distance": {
+          "value": 551.727,
+          "unit": "pc",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "ra_deg": 296.003752,
+        "dec_deg": 44.2775861,
+        "discovery_method": "Transit",
+        "discovery_year": 2015
+      },
+      "sources": [
+        {
+          "id": "nasa_exoplanet_archive",
+          "title": "Planetary Systems Composite Parameters (pscomppars)",
+          "publisher": "NASA Exoplanet Archive (Caltech/IPAC)",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "Acknowledgement required per exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html; cite per-parameter references (*_reflink)",
+          "citation": "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with NASA under the Exoplanet Exploration Program. Parameter references — pl_rade: Jenkins et al. 2015 <https://ui.adsabs.harvard.edu/abs/2015AJ....150...56J/abstract>; pl_bmasse: Calculated Value <https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html>; pl_orbper: Jenkins et al. 2015 <https://ui.adsabs.harvard.edu/abs/2015AJ....150...56J/abstract>"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [],
+        "notes": [
+          "pl_bmasse is an Archive-calculated value (not directly measured): https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+          "Mass estimated from a mass-radius relationship, not measured.",
+          "Chinese name not standardized; English designation used."
+        ]
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00"
+    },
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "exoplanet:proxima-cen-b",
+      "external_ids": {
+        "exoplanet_archive_pl_name": "Proxima Cen b"
+      },
+      "names": {
+        "en": "Proxima Cen b",
+        "zh_TW": "Proxima Cen b"
+      },
+      "category": "exoplanet",
+      "subcategory": "unknown",
+      "system_id": "proxima-cen",
+      "parent_id": "star:proxima-cen",
+      "physical": {
+        "radius_mean": {
+          "value": 6505.662,
+          "unit": "km",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "pl_rade × IAU nominal R_earth (6378.1 km)"
+        },
+        "mass": {
+          "value": 6.300637100519906e+24,
+          "unit": "kg",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "pl_bmasse × IAU nominal GM_earth / G; mass provenance: Msini"
+        },
+        "equilibrium_temperature": {
+          "value": 218.0,
+          "unit": "K",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "surface_gravity": {
+          "value": 9.935899683795931,
+          "unit": "m/s^2",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "g = GM / R^2 from catalog radius and mass"
+        }
+      },
+      "orbit": {
+        "model": "catalog_elements",
+        "center_id": "star:proxima-cen",
+        "frame": "SKY_PLANE",
+        "semi_major_axis": {
+          "value": 0.04848,
+          "unit": "au",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "eccentricity": 0.0,
+        "orbital_period_sidereal": {
+          "value": 11.18465,
+          "unit": "d",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "source_ref": "nasa_exoplanet_archive",
+        "precision_class": "catalog_value"
+      },
+      "star_system": {
+        "host_name": "Proxima Cen",
+        "distance": {
+          "value": 1.30119,
+          "unit": "pc",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "ra_deg": 217.3934657,
+        "dec_deg": -62.6761821,
+        "discovery_method": "Radial Velocity",
+        "discovery_year": 2016
+      },
+      "sources": [
+        {
+          "id": "nasa_exoplanet_archive",
+          "title": "Planetary Systems Composite Parameters (pscomppars)",
+          "publisher": "NASA Exoplanet Archive (Caltech/IPAC)",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "Acknowledgement required per exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html; cite per-parameter references (*_reflink)",
+          "citation": "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with NASA under the Exoplanet Exploration Program. Parameter references — pl_rade: Calculated Value <https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html>; pl_bmasse: Su&aacute;rez Mascare&ntilde;o et al. 2025 <https://ui.adsabs.harvard.edu/abs/2025A&A...700A..11M/abstract>; pl_orbper: Su&aacute;rez Mascare&ntilde;o et al. 2025 <https://ui.adsabs.harvard.edu/abs/2025A&A...700A..11M/abstract>"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [],
+        "notes": [
+          "Mass is a minimum mass (M sin i) — true mass may be larger.",
+          "pl_rade is an Archive-calculated value (not directly measured): https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+          "Chinese name not standardized; English designation used."
+        ]
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00"
+    },
+    {
+      "schema_version": "0.1.0-draft",
+      "id": "exoplanet:trappist-1-e",
+      "external_ids": {
+        "exoplanet_archive_pl_name": "TRAPPIST-1 e"
+      },
+      "names": {
+        "en": "TRAPPIST-1 e",
+        "zh_TW": "TRAPPIST-1 e"
+      },
+      "category": "exoplanet",
+      "subcategory": "unknown",
+      "system_id": "trappist-1",
+      "parent_id": "star:trappist-1",
+      "physical": {
+        "radius_mean": {
+          "value": 5867.852000000001,
+          "unit": "km",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "pl_rade × IAU nominal R_earth (6378.1 km)"
+        },
+        "mass": {
+          "value": 4.1327401645116343e+24,
+          "unit": "kg",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "pl_bmasse × IAU nominal GM_earth / G; mass provenance: Mass"
+        },
+        "equilibrium_temperature": {
+          "value": 249.7,
+          "unit": "K",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "surface_gravity": {
+          "value": 8.010977680173992,
+          "unit": "m/s^2",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "derived",
+          "method": "g = GM / R^2 from catalog radius and mass"
+        }
+      },
+      "orbit": {
+        "model": "catalog_elements",
+        "center_id": "star:trappist-1",
+        "frame": "SKY_PLANE",
+        "semi_major_axis": {
+          "value": 0.02925,
+          "unit": "au",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "eccentricity": 0.0051,
+        "inclination": {
+          "value": 89.793,
+          "unit": "deg",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "orbital_period_sidereal": {
+          "value": 6.101013,
+          "unit": "d",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "source_ref": "nasa_exoplanet_archive",
+        "precision_class": "catalog_value"
+      },
+      "star_system": {
+        "host_name": "TRAPPIST-1",
+        "distance": {
+          "value": 12.42988881,
+          "unit": "pc",
+          "source_ref": "nasa_exoplanet_archive",
+          "precision_class": "catalog_value"
+        },
+        "ra_deg": 346.6263919,
+        "dec_deg": -5.0434618,
+        "discovery_method": "Transit",
+        "discovery_year": 2017
+      },
+      "sources": [
+        {
+          "id": "nasa_exoplanet_archive",
+          "title": "Planetary Systems Composite Parameters (pscomppars)",
+          "publisher": "NASA Exoplanet Archive (Caltech/IPAC)",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "Acknowledgement required per exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html; cite per-parameter references (*_reflink)",
+          "citation": "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with NASA under the Exoplanet Exploration Program. Parameter references — pl_rade: Agol et al. 2021 <https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract>; pl_bmasse: Agol et al. 2021 <https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract>; pl_orbper: Agol et al. 2021 <https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract>"
+        }
+      ],
+      "quality": {
+        "precision_class": "catalog_value",
+        "missing_fields": [],
+        "notes": [
+          "Chinese name not standardized; English designation used."
+        ]
+      },
+      "updated_at": "2026-12-01T10:17:15+00:00"
+    }
+  ],
+  "exoplanets_not_found": [],
+  "schema_errors": []
+}
