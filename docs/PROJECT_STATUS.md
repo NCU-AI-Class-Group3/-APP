@@ -27,6 +27,13 @@
 - **GitHub 設定**：CI（`main`、`development/**` 的 push 與 PR）、PR 範本、介面變更 Issue 範本。
 - **文件**：README、AGENTS、CLAUDE、CONTRIBUTING、PRD、GDD、ARCHITECTURE、INTERFACES、DATA_SOURCES、TEST_PLAN、TEAM_WORKFLOW、ROADMAP、本文件。
 
+### Phase 0 Integration（D，`development/ui`）
+
+- 將獨立原型（舊 repo `Midterm-Thematic-Proposal` 分支 `feature/ui-p0`，Commit `084d254`）移植為 `web/src/ui/` 的 React 元件：上方列（搜尋 combobox、模擬日期、設定）、天體列表、資訊面板、時間／尺度列、AI 對話與工具狀態、設定對話框；覆蓋層不遮擋 3D 場景；桌面／平板／手機（<1024px 抽屜）。
+- 只透過 `useAppStore`／`dispatch(Command)`、`EphemerisProvider`、`services/api.postChat` 操作；UI 偏好另存 `ui/uiStore`。未修改 A/B/C 目錄。
+- **Mock／缺口**：無 `flyTo`、無場景事件、無地表模式（見 `docs/ui/INTEGRATION_NOTES.md`）；飛行以 focus-only Mock adapter 呈現，標示為 Mock。
+- 測試：Vitest 54 項、Playwright（獨立 package `web/e2e/`）Chromium 43／Edge 43；詳見 `docs/ui/TEST_RESULTS.md`、`docs/ui/MIGRATION_MAP.md`。Playwright 尚未納入共用依賴／CI，待 A 決定。
+
 ### 尚未實作（後續 Phase）
 
 真實星曆、完整太陽系、軌道線、鏡頭飛行、LLM（Gemini／Ollama）、真實 RAG、題庫、系外系統、地形、正式 UI、E2E、PWA、部署。
