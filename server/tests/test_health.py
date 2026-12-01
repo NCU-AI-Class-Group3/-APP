@@ -11,7 +11,7 @@ def test_health_ok() -> None:
     body = res.json()
     assert body["status"] == "ok"
     assert body["service"] == "astro-map-api"
-    assert body["time_utc"].endswith("+00:00")
+    assert body["timeUtc"].endswith("+00:00")
 
 
 def test_cors_allows_vite_dev_origin() -> None:

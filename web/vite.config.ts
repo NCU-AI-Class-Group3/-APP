@@ -13,6 +13,8 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       // 開發時將 /api 轉發至 FastAPI，前端程式一律使用相對路徑 /api/...
       proxy: { '/api': { target: apiTarget, changeOrigin: true } },
+      // 允許讀取 repo 根目錄的 shared/fixtures（前後端共用測試資料）
+      fs: { allow: ['..'] },
     },
     build: {
       target: 'es2022',

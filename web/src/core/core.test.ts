@@ -5,6 +5,7 @@ import {
   dateToJulianDateTdb,
   dateToJulianDateUtc,
   julianCenturiesSinceJ2000,
+  julianDateTdbToDate,
   julianDateUtcToDate,
   taiMinusUtcSeconds,
 } from './time';
@@ -42,6 +43,12 @@ describe('time', () => {
   it('round-trips Date <-> JD (UTC) to the millisecond', () => {
     const d = new Date('2026-12-01T08:30:15.250Z');
     expect(Math.abs(julianDateUtcToDate(dateToJulianDateUtc(d)).getTime() - d.getTime())).toBeLessThan(1);
+  });
+
+  it('round-trips Date -> JD TDB -> Date', () => {
+    for (const iso of ['2000-01-01T11:58:55.816Z', '2026-12-01T08:30:15.250Z', '1985-03-10T00:00:00.000Z']) {
+      expect(julianDateTdbToDate(dateToJulianDateTdb(new Date(iso))).toISOString()).toBe(iso);
+    }
   });
 
   it('computes Julian centuries since J2000', () => {

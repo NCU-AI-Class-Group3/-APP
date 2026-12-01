@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "owner": "A（擴充需經 A 審核）",
+    "description": "自然語言 → Command 的測試案例。後端 AI Agent 測試與 D 的 QA 共用。expected 為 null 代表不應產生任何指令。"
+  },
+  "cases": [
+    { "input": "帶我去火星", "expected": [{ "type": "focus", "bodyId": "mars" }] },
+    { "input": "飛到月球", "expected": [{ "type": "focus", "bodyId": "moon" }] },
+    { "input": "go to earth", "expected": [{ "type": "focus", "bodyId": "earth" }] },
+    { "input": "切換成真實尺度", "expected": [{ "type": "setScale", "mode": "real" }] },
+    { "input": "用展示尺度", "expected": [{ "type": "setScale", "mode": "display" }] },
+    { "input": "暫停", "expected": [{ "type": "setPaused", "paused": true }] },
+    { "input": "繼續播放", "expected": [{ "type": "setPaused", "paused": false }] },
+    { "input": "火星有多大？", "expected": null }
+  ]
+}

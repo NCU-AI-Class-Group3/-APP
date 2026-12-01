@@ -1,13 +1,16 @@
 # AGENTS.md — 跨 AI Agent 共用開發規範
 
 本文件適用於所有參與本專案的 AI Agent（Claude Code、Codex、Cursor 等）與人類開發者。
+本專案由四人（A/B/C/D）平行開發，**分工、目錄權限、共用介面與 Git 流程見 [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)**。
 
 ## 1. 接手流程
 
-1. 先讀 `docs/PROJECT_STATUS.md`（目前進度、未完成事項、交接備註）。
-2. 需要動到架構或座標／單位時，讀 `docs/ARCHITECTURE.md`。
-3. 確認本次任務屬於哪個 Phase（`docs/ROADMAP.md`），**不得自行進入下一個 Phase**。
-4. 完成後更新 `docs/PROJECT_STATUS.md`（進度、測試結果、風險、交接）。
+1. 確認你代表哪位成員（A/B/C/D）、目前 Phase、分支名稱；不清楚就先問使用者。
+2. 依序閱讀：本文件 → `docs/TEAM_WORKFLOW.md` → `docs/PROJECT_STATUS.md` → `docs/ARCHITECTURE.md`（座標／單位相關必讀第 3 節）。
+3. 同步 `development/all`，從它建立 `feature/<模組>-pN` 分支（見 TEAM_WORKFLOW 4.2）。
+4. **只修改自己擁有的目錄**；需要改共用型別、依賴套件、核心架構或他人程式碼時，寫 GitHub Issue 草稿給 A，不要自行修改。
+5. 只執行目前指定的 Phase。
+6. 完成後：實際執行測試 → commit → push 自己的分支 → 建立目標為 `development/all` 的 PR → 更新 `docs/PROJECT_STATUS.md` 中自己的段落。
 
 ## 2. 指令
 
@@ -20,22 +23,24 @@
 | 後端開發 | `cd server; .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000` |
 | 後端測試 | `cd server; .\.venv\Scripts\python.exe -m pytest -q` |
 
-提交前必須通過：`typecheck`、`npm test`、`npm run build`、`pytest`。
+PR 前必須通過：`typecheck`、`npm test`、`npm run build`、`pytest`。
 
 ## 3. 架構硬性規則
 
-1. **科學座標與渲染座標分離。** `web/src/core/`、`web/src/data/` 不得 import `three` 或 `@react-three/*`。科學層一律使用 `core/vector.ts` 的 `Vec3`（float64）。
+1. **科學座標與渲染座標分離。** `web/src/core/`、`web/src/contracts/`、`web/src/ephemeris/`、`web/src/mocks/` 不得 import `three` 或 `@react-three/*`。科學層一律使用 `core/vector.ts` 的 `Vec3`（float64）。
 2. **唯一的轉換管線**是 `web/src/render/renderSpace.ts`。任何 Three.js `Object3D.position` 都必須是「已扣除 floating origin」的相對座標；禁止把日心絕對座標（km 或 AU）直接寫入 Three.js。
-3. **單位命名後綴**：`Km`、`KmS`（km/s）、`Au`、`Rad`、`Deg`、`JdTdb`、`JdUtc`、`Units`（場景單位）。沒有後綴的數值變數視為違規。
+3. **單位命名後綴**：`Km`、`KmS`（km/s）、`Au`、`Rad`、`Deg`、`JdTdb`、`JdUtc`、`Units`（場景單位）。沒有後綴的物理量變數視為違規。
 4. **時間**：模擬時間以儒略日 TDB 表示；`Date` 只用於 UI 與 UTC 輸入／輸出。轉換一律經過 `core/time.ts`。
 5. **座標系**：科學層狀態向量標準為日心 ICRF（km）。其他座標系必須在 `StateVector.frame` / `centerId` 明確標示。
-6. **後端為選用**：前端核心功能（太陽系、時間控制、搜尋）不得依賴後端；後端掛掉時要能降級運作。
-7. **不依賴付費服務**：AI 功能預設走本機（Ollama）或規則式 fallback；雲端 LLM 金鑰只能放後端環境變數。
-8. **不提交秘密**：只提交 `.env.example`，不提交 `.env`、`.env.local`、金鑰、大型星曆檔（`*.bsp`）。
+6. **模組只透過 `web/src/contracts/` 與 `server/app/schemas.py` 溝通**；狀態變更只能 `dispatch(Command)`。
+7. **後端為選用**：前端核心功能不得依賴後端；後端掛掉時要能降級運作。
+8. **不依賴付費服務**：AI 功能預設走本機（Ollama）或規則式 fallback；雲端 LLM 金鑰只能放後端環境變數。
+9. **不提交秘密**：只提交 `.env.example`，不提交 `.env`、`.env.local`、金鑰、憑證、大型星曆檔（`*.bsp`）。
 
 ## 4. 程式風格
 
-- TypeScript `strict`，不使用 `any`；必要時用 `unknown` 再收斂。
+- TypeScript `strict`，不使用 `any`；必要時用 `unknown` 再收斂（參考 `parseCommand`）。
+- 後端 JSON 一律 camelCase（Pydantic alias），前後端型別需同步。
 - 小而明確的模組，不預先建立用不到的抽象。
 - 科學常數需註明來源（IAU、JPL 等）。
 - 注釋與文件使用繁體中文；識別字使用英文。
@@ -43,11 +48,12 @@
 
 ## 5. Git
 
-- 工作分支：`claude/development`（或以 `feature/<名稱>` 從它分出）。
-- **不得**直接修改或推送 `main`，不得 force push，不得自行部署或推送到 GitHub，除非使用者明確要求。
-- Commit 訊息：`<type>: <摘要>`，type ∈ `feat` `fix` `docs` `test` `refactor` `chore`。
+- 分支：`main`（穩定）、`development/all`（整合）、`feature/{core,3d,data,ui}-pN`（個人）。
+- **不得**直接修改或 push `main`、`development/all`；不得自行合併 PR；不得 force push。
+- Commit 訊息：`<type>(<scope>): <摘要>`，詳見 TEAM_WORKFLOW 4.6。
 
 ## 6. 回報原則
 
 - 不得虛構測試結果；未執行或失敗的測試要如實說明。
 - 未完成的功能不得標示為完成；Mock／暫代實作要明確標記。
+- 完成後回報：功能成果、修改檔案、測試結果、Commit Hash、PR 網址、已知問題。

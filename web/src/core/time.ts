@@ -67,6 +67,13 @@ export function dateToJulianDateTdb(date: Date): number {
   return dateToJulianDateUtc(date) + ttMinusUtc / SECONDS_PER_DAY;
 }
 
+/** 儒略日 TDB → UTC Date（近似：TDB ≈ TT；閏秒當下可能有 1 s 誤差）。 */
+export function julianDateTdbToDate(jdTdb: number): Date {
+  const approx = julianDateUtcToDate(jdTdb - (37 + TT_MINUS_TAI_SECONDS) / SECONDS_PER_DAY);
+  const ttMinusUtc = taiMinusUtcSeconds(approx) + TT_MINUS_TAI_SECONDS;
+  return julianDateUtcToDate(jdTdb - ttMinusUtc / SECONDS_PER_DAY);
+}
+
 /** 儒略日 TDB → 自 J2000 起算的儒略世紀數（軌道要素常用的時間引數 T）。 */
 export function julianCenturiesSinceJ2000(jdTdb: number): number {
   return (jdTdb - J2000_JD) / DAYS_PER_JULIAN_CENTURY;

@@ -1,32 +1,33 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { BodyId } from './core/types';
-import { MOCK_BODIES } from './data/mockBodies';
-import { SceneCanvas, type RenderStats } from './render/SceneCanvas';
-import type { ScaleMode } from './render/renderSpace';
+import { useEffect, useState } from 'react';
+import { useAppStore } from './app/store';
+import { useSimulationClock } from './app/useSimulationClock';
+import { createEphemerisProvider } from './ephemeris';
+import { SceneCanvas } from './render/SceneCanvas';
 import { detectWebGL } from './render/webgl';
-import { fetchHealth, type HealthResponse } from './services/api';
+import { fetchHealth } from './services/api';
+import { ControlPanel, type BackendStatus } from './ui/ControlPanel';
 
-type BackendState = 'checking' | 'online' | 'offline';
-
+/**
+ * 組裝根元件（負責人：A）。只負責把各模組接在一起，不放業務邏輯：
+ * 星曆（C）→ 場景（B）／面板（D），狀態一律來自 app/store。
+ */
 export function App() {
+  const [provider] = useState(createEphemerisProvider);
   const [webgl] = useState(() => detectWebGL());
-  const [focusId, setFocusId] = useState<BodyId>('earth');
-  const [scaleMode, setScaleMode] = useState<ScaleMode>('display');
-  const [stats, setStats] = useState<RenderStats | null>(null);
-  const [backend, setBackend] = useState<BackendState>('checking');
-  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [backend, setBackend] = useState<BackendStatus>({ state: 'checking' });
+  const jdTdb = useAppStore((s) => s.simTimeJdTdb);
+  const focusId = useAppStore((s) => s.focusId);
+  const scaleMode = useAppStore((s) => s.scaleMode);
+  const dispatch = useAppStore((s) => s.dispatch);
+  useSimulationClock();
 
   useEffect(() => {
     const ctrl = new AbortController();
-    fetchHealth(ctrl.signal).then((h) => {
-      if (ctrl.signal.aborted) return;
-      setHealth(h);
-      setBackend(h ? 'online' : 'offline');
+    fetchHealth(ctrl.signal).then((health) => {
+      if (!ctrl.signal.aborted) setBackend(health ? { state: 'online', health } : { state: 'offline' });
     });
     return () => ctrl.abort();
   }, []);
-
-  const onStats = useCallback((s: RenderStats) => setStats(s), []);
 
   if (!webgl.webgl1) {
     return (
@@ -39,42 +40,14 @@ export function App() {
 
   return (
     <div className="app">
-      <SceneCanvas focusId={focusId} scaleMode={scaleMode} onStats={onStats} />
-      <aside className="panel" aria-label="狀態面板">
-        <h1>天文地圖 · Phase 0</h1>
-        <label>
-          焦點天體
-          <select value={focusId} onChange={(e) => setFocusId(e.target.value)} data-testid="focus-select">
-            {MOCK_BODIES.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name.zhTW}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          尺度
-          <select value={scaleMode} onChange={(e) => setScaleMode(e.target.value as ScaleMode)} data-testid="scale-select">
-            <option value="display">展示尺度</option>
-            <option value="real">真實尺度</option>
-          </select>
-        </label>
-        <dl>
-          <dt>WebGL</dt>
-          <dd data-testid="webgl-status">{webgl.webgl2 ? 'WebGL 2' : 'WebGL 1'}</dd>
-          <dt>GPU</dt>
-          <dd>{stats?.renderer ?? webgl.renderer ?? '—'}</dd>
-          <dt>已繪製幀數</dt>
-          <dd data-testid="frame-count">{stats?.frames ?? 0}</dd>
-          <dt>後端</dt>
-          <dd data-testid="backend-status">
-            {backend === 'checking' && '檢查中…'}
-            {backend === 'online' && `連線（${health?.service} v${health?.version}）`}
-            {backend === 'offline' && '離線（前端仍可運作）'}
-          </dd>
-        </dl>
-        <p className="note">資料為 J2000.0 靜態 Mock，非即時位置。</p>
-      </aside>
+      <SceneCanvas
+        provider={provider}
+        jdTdb={jdTdb}
+        focusId={focusId}
+        scaleMode={scaleMode}
+        onSelectBody={(bodyId) => dispatch({ type: 'select', bodyId })}
+      />
+      <ControlPanel provider={provider} webgl={webgl} backend={backend} />
     </div>
   );
 }

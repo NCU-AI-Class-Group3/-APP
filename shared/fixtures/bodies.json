@@ -1,0 +1,61 @@
+{
+  "_meta": {
+    "owner": "A（格式）／C（內容）",
+    "description": "前後端共用的 Mock 天體目錄。物理常數取自 IAU／JPL；states_j2000 為 J2000.0 日心 ICRF 位置（km），由 astronomy-engine 2.1.19 計算後取整。mockOrbitalPeriodDays 僅供 Mock 圓軌道動畫使用，不是科學資料。",
+    "epochJdTdb": 2451545.0,
+    "frame": "ICRF",
+    "centerId": "sun"
+  },
+  "bodies": [
+    {
+      "id": "sun",
+      "name": { "en": "Sun", "zhTW": "太陽" },
+      "kind": "star",
+      "parentId": null,
+      "naifId": 10,
+      "meanRadiusKm": 695700,
+      "gmKm3S2": 132712440018,
+      "color": "#ffd27a",
+      "mockOrbitalPeriodDays": null
+    },
+    {
+      "id": "earth",
+      "name": { "en": "Earth", "zhTW": "地球" },
+      "kind": "planet",
+      "parentId": "sun",
+      "naifId": 399,
+      "meanRadiusKm": 6371.0084,
+      "gmKm3S2": 398600.435436,
+      "color": "#3b7bd8",
+      "mockOrbitalPeriodDays": 365.256
+    },
+    {
+      "id": "moon",
+      "name": { "en": "Moon", "zhTW": "月球" },
+      "kind": "moon",
+      "parentId": "earth",
+      "naifId": 301,
+      "meanRadiusKm": 1737.4,
+      "gmKm3S2": 4902.800066,
+      "color": "#b9b9b9",
+      "mockOrbitalPeriodDays": 27.322
+    },
+    {
+      "id": "mars",
+      "name": { "en": "Mars", "zhTW": "火星" },
+      "kind": "planet",
+      "parentId": "sun",
+      "naifId": 499,
+      "meanRadiusKm": 3389.5,
+      "gmKm3S2": 42828.375214,
+      "color": "#c1440e",
+      "mockOrbitalPeriodDays": 686.98
+    }
+  ],
+  "statesJ2000": [
+    { "bodyId": "sun", "positionKm": { "x": 0, "y": 0, "z": 0 } },
+    { "bodyId": "earth", "positionKm": { "x": -26498277, "y": 132755388, "z": 57556470 } },
+    { "bodyId": "moon", "positionKm": { "x": -26789877, "y": 132488679, "z": 57480370 } },
+    { "bodyId": "mars", "positionKm": { "x": 208047207, "y": 212377, "z": -5528840 } }
+  ]
+}

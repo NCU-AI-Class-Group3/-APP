@@ -14,7 +14,7 @@
 | 後端 | FastAPI（Python） | Python 天文與 AI 生態（Skyfield、astropy、RAG 工具）最完整；自動產生 OpenAPI | Node 後端（天文／AI 套件較少） |
 | 高精度星曆 | Skyfield + JPL DE440s 🔜 | 免費、精度到公尺級；只在需要時由後端提供 | 前端載入 SPICE kernel（檔案過大） |
 | AI 推論 | 本機 Ollama 🔜，雲端 LLM 為選用 | 符合「不依賴付費 API」；金鑰只放後端 | 前端直接呼叫雲端 API（金鑰外洩） |
-| 狀態管理 | React state（Phase 0）→ Zustand 🔜 | Phase 1 起時間／焦點／尺度需跨元件共享，再引入 | Redux（過重） |
+| 狀態管理 | Zustand ✅ | 四人平行開發需要單一狀態來源；API 小、無樣板碼 | Redux（過重）、React Context（每次更新整棵樹重繪） |
 | 測試 | Vitest、pytest | 與 Vite 共用設定；Python 標準 | Jest（需額外設定 ESM） |
 
 套件版本見 `web/package.json` 與 `server/requirements*.txt`。
@@ -24,13 +24,13 @@
 ```
 ┌──────────────────────────── 瀏覽器（web/） ────────────────────────────┐
 │  UI 層（React）           面板、搜尋、時間軸、AI 對話框                     │
-│      │  使用者意圖 / AI 指令（同一套 Command API 🔜）                      │
+│      │  使用者意圖 / AI 指令（同一套 Command API ✅）                      │
 │      ▼                                                                   │
-│  應用狀態（Zustand 🔜）   simTimeJdTdb、timeRate、focusId、scaleMode       │
+│  應用狀態（Zustand ✅）   simTimeJdTdb、timeRate、focusId、scaleMode       │
 │      │                                                                   │
-│      ├──► 天文引擎 core/ + ephemeris 🔜（float64，km，ICRF，JD TDB）      │
+│      ├──► 天文引擎 core/ + ephemeris/（float64，km，ICRF，JD TDB）      │
 │      │       單位・時間・座標系・向量・天體型別 ✅                          │
-│      │       星曆提供者介面：astronomy-engine / Mock ✅ / 後端 Horizons 🔜  │
+│      │       星曆提供者介面 ✅：Mock 圓軌道 ✅ / astronomy-engine 🔜  │
 │      │                                                                   │
 │      ├──► 渲染引擎 render/（Three.js / R3F）                               │
 │      │       renderSpace.ts：科學→渲染唯一管線 ✅                          │
@@ -43,9 +43,9 @@
                                        ▼
 ┌──────────────────────────── 後端（server/，選用） ──────────────────────┐
 │  /api/health ✅                                                          │
-│  /api/ephemeris 🔜  JPL Horizons 代理 + 磁碟快取、Skyfield 高精度          │
-│  /api/bodies 🔜     天體目錄（JPL SBDB、NASA 資料整理）                    │
-│  /api/ai 🔜         RAG（本機 embedding + 向量庫）＋ Tool Calling → 前端 Command │
+│  /api/ephemeris Mock✅ JPL Horizons 代理 + 磁碟快取、Skyfield 高精度          │
+│  /api/bodies Mock✅ 天體目錄（JPL SBDB、NASA 資料整理）                    │
+│  /api/ai Mock✅   RAG（本機 embedding + 向量庫）＋ Tool Calling → 前端 Command │
 │  /api/terrain 🔜    月球／火星 DEM 圖磚代理與快取（NASA Moon/Mars Trek）    │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
@@ -54,16 +54,16 @@
 
 | 子系統 | 目錄 | 職責 | 狀態 |
 | --- | --- | --- | --- |
-| 天文資料與軌道模擬 | `web/src/core`、`web/src/data`（Phase 1 起新增 `web/src/ephemeris`） | 單位、時間尺度、座標系、天體型別、星曆計算 | 基礎 ✅ |
+| 天文資料與軌道模擬 | `web/src/core`（A）、`web/src/ephemeris`（C）、`server/app/astro`（C） | 單位、時間尺度、座標系、天體型別、星曆計算 | 基礎 ✅ |
 | 3D 渲染 | `web/src/render` | 場景、材質、光照、Floating Origin、尺度映射 | 最小場景 ✅ |
 | 鏡頭與導航 | `web/src/render/camera`（🔜） | 聚焦、飛行補間、傳送、自由飛行（速度隨距離縮放） | 🔜 Phase 1–2 |
 | 星球地形 | `web/src/terrain`（🔜） | 四元樹 LOD 圖磚、局部 tangent-plane 原點 | 🔜 Phase 4 |
-| AI Agent / RAG | `server/app/ai`（🔜）＋ `web/src/agent`（🔜） | 問答、檢索、把自然語言轉成 Command | 🔜 Phase 3 |
-| UI/UX 與快取 | `web/src/ui`（🔜）、`web/src/services` | 面板、搜尋、時間控制、資料快取 | API 呼叫 ✅ |
+| AI Agent / RAG | `server/app/ai`（A）、`server/app/rag`（C） | 問答、檢索、把自然語言轉成 Command | 規則式 Mock ✅，LLM 🔜 Phase 3 |
+| UI/UX 與快取 | `web/src/ui`（D）、`web/src/services`（A） | 面板、搜尋、時間控制、資料快取 | 工程測試面板 ✅ |
 
-### 2.2 Command API（為 AI 控制預留的設計）🔜
+### 2.2 Command API ✅
 
-UI 按鈕與 AI Tool Calling 共用同一組純資料指令，例如：
+目錄負責人與介面清單見 [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md)。UI 按鈕與 AI Tool Calling 共用同一組純資料指令（完整定義：`web/src/contracts/commands.ts`、`server/app/schemas.py`），例如：
 
 ```ts
 type Command =

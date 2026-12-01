@@ -16,7 +16,8 @@ import { add, scale, sub, vec3, type Vec3 } from '../core/vector';
  * 任何元件都不得把絕對日心座標直接寫進 Object3D。
  */
 
-export type ScaleMode = 'real' | 'display';
+export type { ScaleMode } from '../contracts/commands';
+import type { ScaleMode } from '../contracts/commands';
 
 export interface ScaleConfig {
   /** 1 場景單位代表多少 km。 */

@@ -1,31 +1,29 @@
-"""天文地圖後端（FastAPI）。
+"""天文地圖後端（FastAPI）組裝根（負責人：A）。
 
-Phase 0 只提供 health check。後續規劃（見 docs/ARCHITECTURE.md）：
-- /api/ephemeris：JPL Horizons 代理與快取、Skyfield 高精度計算（Phase 2）
-- /api/ai：RAG 與 Tool Calling（Phase 3，預設使用本機 Ollama，不依賴付費 API）
+路由模組與負責人：
+- 本檔 /api/health ............ A
+- app/ai/router.py /api/ai/* ... A
+- app/astro/router.py /api/bodies、/api/ephemeris ... C
+- app/rag/router.py /api/knowledge/* ................ C
+資料格式定義於 app/schemas.py（A）。互動式 API 文件：啟動後開 /docs。
 """
 
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
 
 from app import __version__
+from app.ai.router import router as ai_router
+from app.astro.router import router as astro_router
 from app.config import get_settings
+from app.rag.router import router as rag_router
+from app.schemas import HealthResponse
+
+core_router = APIRouter(tags=["core"])
 
 
-class HealthResponse(BaseModel):
-    status: str
-    service: str
-    version: str
-    time_utc: str
-
-
-api = APIRouter(prefix="/api")
-
-
-@api.get("/health", response_model=HealthResponse)
+@core_router.get("/health", response_model=HealthResponse, response_model_by_alias=True)
 def health() -> HealthResponse:
     return HealthResponse(
         status="ok",
@@ -44,7 +42,8 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
-    app.include_router(api)
+    for router in (core_router, ai_router, astro_router, rag_router):
+        app.include_router(router, prefix="/api")
     return app
 
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { StateVector } from '../core/types';
 import { add, distance, length, sub, vec3 } from '../core/vector';
-import { getMockBody, MOCK_STATES_J2000 } from '../data/mockBodies';
+import { getMockBody, MOCK_STATES_J2000 } from '../mocks/mockBodies';
 import {
   eclipticToThreeAxes,
   sceneWorldPosition,
