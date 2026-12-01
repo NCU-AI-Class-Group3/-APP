@@ -60,6 +60,8 @@ jobs:
 
   # L4 Mock E2E（D 的 web/e2e，後端以 page.route 模擬）＋ L5 真實前後端 Smoke（A 的 tests/smoke）。
   # 只跑 Chromium；Edge 不在 Linux runner 上，由成員在 Windows 本機執行（見 docs/TEST_PLAN.md）。
+  # 兩者都依賴 D 的 UI（web/e2e、web/src/ui）；在尚未包含 D 成果的分支（例如單獨的 development/core）
+  # 會略過並輸出 notice，不視為通過。
   e2e:
     name: e2e (Playwright Chromium, mock + real backend)
     needs: [web, server]
@@ -69,7 +71,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Skip notice (D's UI not on this branch)
+        if: hashFiles('web/e2e/package-lock.json') == ''
+        run: echo "::notice title=e2e skipped::web/e2e is not on this branch; mock E2E and real-backend smoke were NOT run"
       - uses: actions/setup-node@v7
+        if: hashFiles('web/e2e/package-lock.json') != ''
         with:
           node-version: 24
           cache: npm
@@ -78,23 +84,31 @@ jobs:
             web/e2e/package-lock.json
             tests/smoke/package-lock.json
       - uses: actions/setup-python@v7
+        if: hashFiles('web/e2e/package-lock.json') != ''
         with:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: server/requirements-dev.txt
       - run: python -m pip install --disable-pip-version-check -r server/requirements-dev.txt
+        if: hashFiles('web/e2e/package-lock.json') != ''
       - run: npm ci --no-audit --no-fund
+        if: hashFiles('web/e2e/package-lock.json') != ''
         working-directory: web
       - run: npm ci --no-audit --no-fund
+        if: hashFiles('web/e2e/package-lock.json') != ''
         working-directory: web/e2e
       - run: npx playwright install --with-deps chromium
+        if: hashFiles('web/e2e/package-lock.json') != ''
         working-directory: web/e2e
       - name: Mock E2E (D)
+        if: hashFiles('web/e2e/package-lock.json') != ''
         run: npx playwright test --project=chromium
         working-directory: web/e2e
       - run: npm ci --no-audit --no-fund
+        if: hashFiles('web/e2e/package-lock.json') != ''
         working-directory: tests/smoke
       - name: Real backend smoke (A)
+        if: hashFiles('web/e2e/package-lock.json') != ''
         run: npx playwright test
         working-directory: tests/smoke
         env:
