@@ -86,19 +86,49 @@ interface EphemerisProvider {
 
 ## 5. 3D 場景（B 實作）
 
+**架構決議（Phase 0）**：採納 B 的「純 3D 核心」——3D 核心是不依賴 React 的 `SceneController`（TypeScript + Three.js），自己持有 renderer／scene／camera 與渲染迴圈；UI 框架只負責掛載與傳入狀態。科學運算不在場景內。React Three Fiber 只作為過渡期宿主（`render/SceneCanvas.tsx`），B 移植完成後可移除。
+
 ```ts
-interface SceneViewProps {
-  provider: EphemerisProvider;
-  jdTdb: number;
-  focusId: BodyId;
-  scaleMode: 'real' | 'display';
-  onSelectBody?: (bodyId: BodyId) => void;  // 使用者在 3D 中點選
+interface SceneFrameInput { jdTdb: number; focusId: BodyId; selectedId: BodyId | null; scaleMode: 'real' | 'display' }
+
+type SceneEvent =
+  | { type: 'select'; bodyId: BodyId }                                   // 使用者在 3D 中點選
+  | { type: 'loadState'; state: 'loading' | 'ready' | 'error'; message?: string }
+  | { type: 'flight'; bodyId: BodyId; phase: 'started' | 'arrived' | 'cancelled' };
+
+interface SceneController {
+  mount(canvas: HTMLCanvasElement): void;           // 只呼叫一次，開始渲染迴圈
+  update(input: SceneFrameInput): void;              // 套用最新狀態；焦點改變時自行處理鏡頭飛行
+  resize(widthPx: number, heightPx: number, devicePixelRatio: number): void;
+  subscribe(listener: (e: SceneEvent) => void): () => void;
+  dispose(): void;                                   // 停止迴圈並釋放 GPU 資源
 }
+type CreateSceneController = (options: { provider: EphemerisProvider }) => SceneController;
 ```
 
-- 實作：`web/src/render/SceneCanvas.tsx`。場景不直接修改 store。
+- 定義：`web/src/contracts/scene.ts`。**狀態：草案**，B 審查後由 A 定稿（Phase 1 啟動條件）。
+- 資料流：store →（App 訂閱）→ `controller.update()`；`SceneEvent` →（App）→ `dispatch(Command)`。場景不 import store。
 - 所有位置經 `render/renderSpace.ts` 轉換（floating origin），禁止把日心絕對座標寫入 Three.js。
-- 除錯：`window.__ASTRO_DEBUG__ = { frames, renderer, isWebGL2 }`。
+- 過渡期宿主 props：`SceneViewProps { provider, jdTdb, focusId, scaleMode, onSelectBody? }`。
+- 除錯：`window.__ASTRO_DEBUG__ = { frames, renderer, isWebGL2 }`（新核心需保留）。
+
+### 5.1 UI 原型假設 → 正式介面對照（D 的 `INTEGRATION_HANDOFF.md`）
+
+| D 原型假設 | 正式介面 | 備註 |
+| --- | --- | --- |
+| `selectBody(id)` | `dispatch({type:'select', bodyId})` | |
+| `flyTo(id, {speed})` | `dispatch({type:'focus', bodyId})` + `SceneEvent.flight` | 飛行速度參數：Phase 1 由 B 提案、A 新增 Command |
+| `setTimeRate(n)` | `dispatch({type:'setTimeRate', daysPerSecond})` | UI 的「N×」= `N / 86400` 天／秒 |
+| `setPlaying(bool)` | `dispatch({type:'setPaused', paused: !bool})` | |
+| `setDate(Date)` | `dispatch({type:'setTime', jdTdb: dateToJulianDateTdb(date)})` | 經 `core/time.ts` |
+| `setScaleMode('display' \| 'physical')` | `setScale` 的 `'display' \| 'real'` | 名稱統一為 `real` |
+| `setMode('space' \| 'surface')` | 尚無 | Phase 4 新增 Command |
+| `onSelect(id)` | `SceneEvent.select` | |
+| `onLoadState(state)` | `SceneEvent.loadState` | |
+| `onCameraChange(...)` | 尚無 | 若座標讀數需要，Phase 1 由 B 提案 |
+| `Body { nameZh, nameEn, type, radiusKm, distanceFromSunAU, source }` | `CelestialBody { name.zhTW, name.en, kind, meanRadiusKm }`；距離由星曆計算；`sources` 欄位 Phase 1 新增 | |
+| AI `message { role, text, sources }` | `ChatResponse { reply, sources }` | 一律以純文字渲染 |
+| AI `toolCall { name, args, status }` | `ChatResponse.commands[]`：UI 逐一 `parseCommand` → `dispatch` → 以 `SceneEvent.flight` 判定完成 | `succeeded` 只在場景回報 `arrived` 後顯示 |
 
 ## 6. REST API（JSON 一律 camelCase；後端啟動後 `http://127.0.0.1:8000/docs` 可互動測試）
 

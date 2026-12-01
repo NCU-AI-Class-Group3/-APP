@@ -1,6 +1,8 @@
 # 專案狀態與 AI 交接
 
-最後更新：2026-12-01（Phase 0：專案初始化與四人平行開發基準。等待使用者確認後才進入 Phase 1）
+最後更新：2026-12-01（Phase 0 最終整合：CI、PR、規格與移植準備。**尚未開始 Phase 1**，啟動條件見 [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) §7）
+
+正式 Repository：<https://github.com/NCU-AI-Class-Group6/-APP>
 
 > 多人協作規則：各成員只更新與自己模組相關的段落（見 [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md)）。
 
@@ -8,7 +10,7 @@
 
 | Phase | 狀態 |
 | --- | --- |
-| 0 專案初始化與系統架構 | ✅ 程式、文件、GitHub 分支完成；`main` 待 PR #2 review 後合併 |
+| 0 專案初始化與系統架構 | 🔄 最終整合中：程式、文件、分支完成；CI 未能執行、PR #2／#3 待管理員核准 |
 | 1 3D 太陽系 MVP | ⏸ 未開始 |
 | 2–6 | ⏸ 未開始 |
 
@@ -40,7 +42,7 @@
 | 後端啟動 | uvicorn :8000 | ✅ `/api/health`、`/api/bodies`、`/api/ai/chat` 正常 |
 | 前端 + WebGL | Vite :5173 | ✅ WebGL 2（RTX 5070）；時間流動、月球繞地球；主控台無錯誤 |
 | 從 GitHub 全新 clone | `git clone -b development/all` → `npm ci` → build／test → 新 venv → pytest | ✅ 137 個套件安裝成功；build 成功；33／16 項測試通過 |
-| GitHub Actions CI | — | 一次推送 5 個分支時 GitHub 不產生 push 事件，故以本 commit 的單一推送觸發；結果見 PR 頁面的 Checks |
+| GitHub Actions CI | — | ❌ 尚未執行過：repo 只有 Copilot agent 的 1 次執行；`ci.yml` 語法正確且已推送，但 push 與 PR 都沒有產生任何 check。非管理員帳號無法讀取 Actions 設定（API 回 404／403），需管理員確認（§5） |
 
 ## 3. GitHub 與分支
 
@@ -61,6 +63,15 @@
 | `development/ui` | `1398bd3` | D |
 | `copilot/app` | `9e16725` | 原有 Copilot 2D 星圖原型與 PR #1，未變動；是否關閉由 LYQjimmy（admin）決定 |
 
+### Pull Requests（2026-12-01）
+
+| PR | 方向 | 狀態 | 建議 |
+| --- | --- | --- | --- |
+| [#1](https://github.com/NCU-AI-Class-Group6/-APP/pull/1) | `copilot/app` → `main` | Open，與 `main` 衝突 | 2D 星圖原型，與正式架構無關；由管理員決定關閉或保留 |
+| [#2](https://github.com/NCU-AI-Class-Group6/-APP/pull/2) | `development/all` → `main` | Open，可合併 | 在 #3 合併後重新驗證，以 merge commit 合併 |
+| [#3](https://github.com/NCU-AI-Class-Group6/-APP/pull/3) | `development/core` → `development/all` | Open，可合併 | Phase 0 最終整合內容；先合併此 PR |
+| [#4](https://github.com/NCU-AI-Class-Group6/-APP/pull/4)、[#5](https://github.com/NCU-AI-Class-Group6/-APP/pull/5)、[#6](https://github.com/NCU-AI-Class-Group6/-APP/pull/6) | `development/ui`／`data`／`3d` → `main` | Open | 與 #2 內容相同（同為 `1398bd3`）且違反「模組分支只能 PR 到 `development/all`」；建議關閉 |
+
 ### 存取權限（2026-12-01 以 Duckkiller0915 查詢 GitHub API）
 
 | 帳號 | 組織角色 | -APP 權限 |
@@ -77,7 +88,7 @@
 | A | Duckkiller0915 |
 | B | （待填） |
 | C | （待填） |
-| D | （待填） |
+| D | （待填；`feature/ui-p0` 的作者為 李彥慶，請確認是否為 LYQjimmy） |
 
 ## 4. 環境實況
 
@@ -95,6 +106,7 @@
 | 等級 | 項目 | 說明／對策 |
 | --- | --- | --- |
 | 中 | Repo 名稱為 `-APP` | 名稱以「-」開頭，部分工具可能誤判為參數；clone 時指定資料夾 `astronomy-map`。LYQjimmy（admin）可改名為 `astronomy-map`，GitHub 會自動轉址。 |
+| 高 | GitHub Actions 未執行 | 可能原因：組織或 repo 的 Actions 被停用／限制、私人 repo 的 Actions 額度或付款設定問題。需管理員到 Organization → Settings → Actions → General 與 -APP → Settings → Actions → General 確認「Allow all actions」，並查看 Billing → Actions 用量。啟用後在 Actions 頁面對 `development/all` 手動 Run workflow 驗證。 |
 | 高 | 分支保護無法啟用 | 免費組織的私人 repo 不支援 branch protection／rulesets；以 CONTRIBUTING 規範＋PR review 代替，A 定期檢查 `development/all` 歷史。 |
 | 中 | GitHub Pages 不可用 | 免費組織的私人 repo 不能用 Pages；Phase 5 改用 Cloudflare Pages。 |
 | 中 | 初始兩個 commit 作者為暫代值 | `6950d96`、`5d8a834` 作者 `Astro Map Dev <dev@localhost>`；不改寫歷史。 |
@@ -112,13 +124,15 @@
 - 不要直接 import `web/src/mocks/`；一律透過 `createEphemerisProvider()`、store、`services/api.ts`。
 - `.claude/launch.json` 使用相對路徑，任何成員電腦都可用。
 
-## 7. Phase 1 各成員工作（待使用者確認後開始）
+## 7. Phase 1（尚未開始）
 
-| 成員 | 分支 | 工作 |
+啟動條件與目前狀態見 [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) §7；各成員的原型移植步驟見同文件 §6。
+
+| 成員 | 分支 | Phase 1 工作（條件滿足後） |
 | --- | --- | --- |
-| A | `development/core` | 審查與合併 PR、處理介面 Issue；Command 擴充（`flyTo`）；bundle 拆分；`CelestialBody.sources` 欄位 |
-| B | `development/3d` | 八大行星場景、軌道線、聚焦飛行補間、點選、貼圖；`useFrame` 讀取時間 |
-| C | `development/data` | astronomy-engine 實作 `EphemerisProvider`、八大行星與主要衛星目錄、Horizons 比對測試、DATA_SOURCES 更新 |
-| D | `development/ui` | 時間控制、資訊面板、搜尋框、Playwright E2E 框架（依賴需經 A 加入） |
+| A | `development/core` | 定稿 `SceneController`、處理介面 Issue、加入 Playwright 等依賴、bundle 拆分、`CelestialBody.sources` |
+| B | `development/3d` | 搬入 3D 原型、實作 `createSceneController`、8 大行星場景、軌道線、聚焦飛行 |
+| C | `development/data` | 搬入資料原型、astronomy-engine 星曆、天體目錄、Horizons 比對測試、知識庫 |
+| D | `development/ui` | 搬入 `feature/ui-p0`、重寫為 React 元件（時間控制、資訊面板、搜尋、AI 對話）、E2E |
 
 驗收標準見 [ROADMAP.md](ROADMAP.md)、[TEST_PLAN.md](TEST_PLAN.md)。
