@@ -18,6 +18,9 @@ class ApiModel(BaseModel):
 
 BodyKind = Literal["star", "planet", "dwarf-planet", "moon", "asteroid", "comet", "spacecraft"]
 FrameId = Literal["ICRF", "ECLIPJ2000"]
+DataProvenance = Literal[
+    "measured", "catalog", "derived", "ephemeris-high", "ephemeris-approx", "illustrative", "mock"
+]
 ScaleMode = Literal["real", "display"]
 
 
@@ -32,26 +35,62 @@ class LocalizedName(ApiModel):
     zh_tw: str = Field(alias="zhTW")
 
 
+class DataSource(ApiModel):
+    title: str
+    url: str
+    retrieved_at: str
+    license: str | None = Field(default=None, exclude_if=lambda v: v is None)
+
+
+class DataPrecision(ApiModel):
+    uncertainty: float
+    unit: Literal["km", "arcsec", "percent", "s"]
+    statistic: Literal["typical", "max"]
+    basis: str
+
+
+class NorthPole(ApiModel):
+    ra_deg: float
+    dec_deg: float
+
+
+def _omit_none() -> dict:
+    """選填欄位為 None 時不輸出（前端以「欄位不存在」表示未知）。"""
+    return {"default": None, "exclude_if": lambda v: v is None}
+
+
 class CelestialBody(ApiModel):
+    """選填欄位缺少 = 未知；不得以 0 代替。對應 web/src/core/types.ts。"""
+
     id: str
     name: LocalizedName
+    aliases: list[str] | None = Field(**_omit_none())
     kind: BodyKind
     parent_id: str | None
-    naif_id: int | None = None
+    naif_id: int | None = Field(**_omit_none())
     mean_radius_km: float
-    gm_km3_s2: float | None = Field(default=None, alias="gmKm3S2")
+    gm_km3_s2: float | None = Field(alias="gmKm3S2", **_omit_none())
+    rotation_period_hours: float | None = Field(**_omit_none())
+    north_pole_icrf: NorthPole | None = Field(**_omit_none())
+    axial_tilt_deg: float | None = Field(**_omit_none())
+    orbital_period_days: float | None = Field(**_omit_none())
     color: str
+    sources: list[DataSource] | None = Field(**_omit_none())
+    provenance: DataProvenance | None = Field(**_omit_none())
 
 
 class StateVector(ApiModel):
-    """日心 ICRF、km、JD TDB。"""
+    """天體本體中心；標準為日心（centerId 'sun'）ICRF、km、JD TDB。'ssb' = 太陽系質心。"""
 
     body_id: str
     frame: FrameId
     center_id: str
     epoch_jd_tdb: float
     position_km: Vec3
-    velocity_km_s: Vec3 | None = Field(default=None, alias="velocityKmS")
+    velocity_km_s: Vec3 | None = Field(alias="velocityKmS", **_omit_none())
+    provenance: DataProvenance | None = Field(**_omit_none())
+    precision: DataPrecision | None = Field(**_omit_none())
+    stale: bool | None = Field(**_omit_none())
 
 
 # ---- Command API（對應 web/src/contracts/commands.ts） -----------------------
@@ -60,6 +99,7 @@ class StateVector(ApiModel):
 class FocusCommand(ApiModel):
     type: Literal["focus"] = "focus"
     body_id: str
+    request_id: str | None = Field(default=None, min_length=1, max_length=64, exclude_if=lambda v: v is None)
 
 
 class SelectCommand(ApiModel):
@@ -143,8 +183,18 @@ class SourceRef(ApiModel):
     url: str
 
 
+ChatKind = Literal["chat", "science", "action", "error"]
+
+
 class ChatResponse(ApiModel):
+    """AI 回覆。commands = 使用者明確要求、前端應執行的指令；suggested_commands = 只顯示為建議按鈕、不自動執行。
+
+    回覆文字不得宣稱場景操作已完成：是否完成由前端依 SceneEvent.flight 判定。
+    """
+
     reply: str
+    kind: ChatKind = "chat"
     commands: list[Command]
+    suggested_commands: list[Command] = Field(default_factory=list)
     sources: list[SourceRef]
     engine: str

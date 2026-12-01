@@ -15,6 +15,8 @@ export interface AppState {
   readonly timeRateDaysPerSecond: number;
   readonly paused: boolean;
   readonly focusId: BodyId;
+  /** 最近一次 focus 指令的 requestId（無則 null），由 App 傳給場景以回報飛行結果。 */
+  readonly focusRequestId: string | null;
   readonly selectedId: BodyId | null;
   readonly scaleMode: ScaleMode;
 }
@@ -35,6 +37,7 @@ export const initialAppState = (now: Date = new Date()): AppState => ({
   timeRateDaysPerSecond: REAL_TIME_RATE,
   paused: false,
   focusId: 'earth',
+  focusRequestId: null,
   selectedId: null,
   scaleMode: 'display',
 });
@@ -42,7 +45,7 @@ export const initialAppState = (now: Date = new Date()): AppState => ({
 export function reduce(state: AppState, command: Command): AppState {
   switch (command.type) {
     case 'focus':
-      return { ...state, focusId: command.bodyId, selectedId: command.bodyId };
+      return { ...state, focusId: command.bodyId, focusRequestId: command.requestId ?? null, selectedId: command.bodyId };
     case 'select':
       return { ...state, selectedId: command.bodyId };
     case 'setTime':

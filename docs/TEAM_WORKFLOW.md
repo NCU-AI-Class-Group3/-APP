@@ -1,6 +1,8 @@
 # TEAM_WORKFLOW — 分工、目錄權限與交付標準
 
 四人以各自的 AI Agent 平行開發。本文件定義**誰負責什麼、能改哪裡、交付什麼**。
+
+**正式 Repository**：<https://github.com/NCU-AI-Class-Group6/-APP>（私人）。`Midterm-Thematic-Proposal` 只保存期中提案，不放程式碼。
 分支與 PR 流程見 [CONTRIBUTING.md](../CONTRIBUTING.md)；介面細節見 [INTERFACES.md](INTERFACES.md)。
 
 ## 1. 角色與責任
@@ -21,7 +23,11 @@
 | `web/src/core/`、`web/src/contracts/`、`web/src/app/`、`web/src/services/`、`web/src/mocks/`、`web/src/App.tsx`、`web/src/main.tsx` | A |
 | `web/src/render/`、`web/src/terrain/`（新建）、`web/public/textures/`（新建） | B |
 | `web/src/ephemeris/`、`web/src/data/`（新建） | C |
-| `web/src/ui/`、`web/src/styles.css`、`web/e2e/`（新建） | D |
+| `web/src/ui/`、`web/src/styles.css`、`web/e2e/`（獨立 Playwright package）、`docs/ui/` | D |
+| `web/src/render/docs/`、`web/src/render/dev/`（研究文件與開發用 harness，不進正式 bundle） | B |
+| `web/src/render/ephemerisReference/` | B；Phase 1 移交 C（`web/src/ephemeris/reference/`，INTERFACES §10 #8 D9） |
+| `tests/smoke/`（真實前後端 Smoke） | A |
+| `prototypes/3d-p0/`、`prototypes/data-p0/`、`prototypes/ui-p0/`（新建，Phase 0 原型封存，不進正式建置） | 依序為 B、C、D |
 | `server/app/main.py`、`config.py`、`schemas.py`、`fixtures.py`、`server/app/ai/` | A |
 | `server/app/astro/`、`server/app/rag/`、`server/knowledge/`（新建）、`server/scripts/`（新建，資料下載） | C |
 | `server/tests/test_<模組>.py` | 該模組擁有者（`test_contracts.py`、`test_health.py` 為 A） |
@@ -69,3 +75,77 @@
 - 介面變更、跨模組需求：GitHub Issue（範本 interface-change）。
 - Bug：GitHub Issue，標籤 `bug` + 模組名稱。
 - 每週一次同步：各自更新 PROJECT_STATUS，A 整合 PR 並回報 `development/all` 狀態。
+
+## 6. Phase 0 原型移植規範
+
+共同原則：
+
+1. 在自己的 `development/<模組>` 分支上進行，先 `git merge origin/development/all`。
+2. **保留原作者**：原型若已有 Git 歷史，用 `git cherry-pick -x` 搬入（作者與日期不變，訊息註明來源 SHA）；沒有 Git 歷史的檔案，在 commit 訊息加 `Co-authored-by:`。
+3. 原型先原封不動放進 `prototypes/<模組>-p0/`（用 `git mv` 移動以保留 `git log --follow`），再於正式目錄逐步重寫；**不要**把原型直接覆蓋到 `web/src/`。
+4. 原型的 `package.json`／依賴不進正式建置；正式需要的套件開 Issue 給 A。
+5. 不修改他人目錄；需要改介面時開 interface-change Issue。
+6. 移植 PR 目標一律 `development/all`，描述中列出：原始位置與 SHA、保留的作者、尚未移植的部分。
+
+### 6.1 B：3D 原型 → `web/src/render/`
+
+| 步驟 | 內容 |
+| --- | --- |
+| 1 | 原型放進 `prototypes/3d-p0/`（若有 Git 歷史用 cherry-pick；沒有則一次 commit 並註明來源）。 |
+| 2 | 審查 `contracts/scene.ts` 的 `SceneController` 草案，於 Issue 中提出修改（方法、事件、飛行參數）。A 定稿後才實作。 |
+| 3 | 實作 `render/sceneController.ts`（`createSceneController`）：純 TypeScript + Three.js，不 import React、不 import store。 |
+| 4 | 對齊座標：位置只來自 `provider.getState()`（日心 ICRF、km）→ `renderSpace.ts`（ECLIPJ2000 → Three.js Y 朝上、floating origin）。 |
+| 5 | 對齊時間與單位：只吃 `jdTdb`；原型若用 `Date`、AU 或自訂單位，一律在 `core/time.ts`／`core/units.ts` 轉換，不得在場景內自行換算。 |
+| 6 | 保留 `window.__ASTRO_DEBUG__`；`render.test.ts` 繼續通過，新增 controller 的單元測試（可用 mock canvas）。 |
+| 7 | 宿主改為：App 建立 controller → `mount` → store 變化時 `update`；完成後由 A 決定是否移除 R3F 依賴。 |
+
+### 6.2 C：資料成果 → `web/src/ephemeris/`、`server/app/astro/`、`server/app/rag/`
+
+| 步驟 | 內容 |
+| --- | --- |
+| 1 | 原型與資料腳本放進 `prototypes/data-p0/`；大型原始資料不進 Git（見 DATA_SOURCES §1）。 |
+| 2 | 前端：在 `ephemeris/` 實作 `EphemerisProvider`（建議 astronomy-engine），`createEphemerisProvider()` 改回傳新實作；與 Horizons 抽樣比對測試。 |
+| 3 | 與 B 共同確認：`getState` 為同步純函式、每幀呼叫的效能（8 大行星 + 主要衛星 < 1 ms／幀）、需要時提供軌道取樣（以 Issue 提出新增方法）。 |
+| 4 | 後端：`astro/provider.py` 新類別取代 `MockEphemerisProvider`，只改 `get_provider()`；`rag/knowledge.py` 新類別取代 `MockKnowledgeBase`，只改 `get_knowledge_base()`。 |
+| 5 | 與 A 確認 AI 介面：A 的 Agent 只呼叫 `KnowledgeBase.search(query, k)`，取得帶 `sourceUrl` 的 `KnowledgePassage`；LLM 選擇與 prompt 屬 A（`ai/llm.py` 的 `LlmClient`）。embedding 模型與向量庫由 C 選定、需新增的依賴開 Issue 給 A。 |
+| 6 | 天體資料需有來源欄位：以 Issue 申請在 `CelestialBody` 新增 `sources`。 |
+
+### 6.3 D：`Midterm-Thematic-Proposal` 的 `feature/ui-p0` → `web/src/ui/`
+
+原始成果：`NCU-AI-Class-Group6/Midterm-Thematic-Proposal` 分支 `feature/ui-p0`，commit `4e18aca`、`084d254`（作者 李彥慶），只含 `ui-design/`。A 已在暫存 clone 驗證以下步驟可無衝突完成、作者保留、`git log --follow` 可追溯。
+
+```powershell
+git switch development/ui
+git fetch origin; git merge origin/development/all
+git fetch https://github.com/NCU-AI-Class-Group6/Midterm-Thematic-Proposal.git feature/ui-p0
+git cherry-pick -x 4e18aca 084d254
+New-Item -ItemType Directory -Force prototypes | Out-Null
+git mv ui-design prototypes/ui-p0
+git commit -m "chore(ui): 將 Phase 0 UI 原型移至 prototypes/ui-p0"
+git push origin development/ui
+```
+
+接著在 Phase 1 逐步重寫為 React 元件（`web/src/ui/`），規則：
+
+- 狀態只讀 `useAppStore`，變更只用 `dispatch(Command)`；對照表見 INTERFACES §5.1。
+- `tokens.css` 轉為 `styles.css` 的 CSS 變數；保留 ARIA、鍵盤操作、`textContent` 安全渲染原則。
+- AI 對話：`postChat()` 的 `commands` 逐一 dispatch，工具狀態以 `SceneEvent.flight` 判定完成。
+- E2E：Playwright 與 axe 依賴由 A 加入 `web/package.json` 後，測試移到 `web/e2e/`，選擇器改用 `data-testid`／role。
+- 移植完成後，原分支 `feature/ui-p0` 留在提案 repo 作為紀錄，不刪除。
+
+## 7. Phase 1 啟動條件（2026-12-01 Phase 0 驗收時的狀態）
+
+全部滿足後，由 A 宣布 Phase 1 開始。詳見 [PHASE0_ACCEPTANCE.md](PHASE0_ACCEPTANCE.md)。
+
+| # | 條件 | 負責 | 狀態 |
+| --- | --- | --- | --- |
+| 1 | GitHub Actions 可執行，Phase 0 整合版本的 CI（web、server、e2e）全綠 | 管理員、A | 見 PHASE0_ACCEPTANCE §6 |
+| 2 | PR #3、#7、#9、#10 經 review 並由管理員核准，以 merge commit 合併進 `development/all` | 管理員（LYQjimmy） | ⏳ 待核准（A 已完成審查與試整合） |
+| 3 | 誤開到 `main` 的 PR #4、#5、#6 關閉 | A | ✅ 已關閉（2026-12-01） |
+| 4 | A/B/C/D 與 GitHub 帳號對照確認 | 使用者 | ⏳ 依 PR／Issue 推定，B 待確認（PROJECT_STATUS §3） |
+| 5 | SceneController 契約定稿 | A、B | ✅ v1（INTERFACES §5） |
+| 6 | Issue #8、#11 決議 | A | ✅（INTERFACES §10）；待 A 在 Issue 留言後關閉 |
+| 7 | D 的 UI 原型移植 | D | ✅ PR #10 |
+| 8 | 共同基準 commit 建立並公布 | A | ⏳ 條件 2 完成後 |
+
+`development/all` → `main` 的發布（PR #2）是使用者的決定，不是 Phase 1 的前置條件。

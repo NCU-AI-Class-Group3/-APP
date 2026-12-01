@@ -23,7 +23,11 @@
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 技術選型、模組架構、科學規範（單位、座標、時間、浮點精度） |
 | [docs/INTERFACES.md](docs/INTERFACES.md) | 共用型別、Command、REST API |
 | [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) | 天文資料來源與授權 |
-| [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | 測試層級、驗收標準 |
+| [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | 測試層級（L1–L7）、驗收標準 |
+| [docs/SCIENTIFIC_VALIDATION.md](docs/SCIENTIFIC_VALIDATION.md) | 科學驗證彙整、精度與適用範圍 |
+| [docs/PHASE0_ACCEPTANCE.md](docs/PHASE0_ACCEPTANCE.md) | Phase 0 共同驗收結果 |
+| [docs/TECHNICAL_DEBT.md](docs/TECHNICAL_DEBT.md) | 技術債與處理階段 |
+| [docs/PHASE1_PLAN.md](docs/PHASE1_PLAN.md)、[docs/handoff/](docs/handoff/) | Phase 1 計畫與各成員提示詞 |
 | [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) | 分工、目錄權限、交付標準 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 分支、提交、PR 流程 |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 階段時程 |
@@ -79,7 +83,13 @@ npm run build       # 型別檢查 + Production Build（輸出 web/dist）
 
 cd ..\server
 .\.venv\Scripts\python.exe -m pytest -q
+
+# E2E（Mock 後端，D）與真實前後端 Smoke（A）：需先安裝 Playwright Chromium
+cd ..\web\e2e; npm ci; npx playwright install chromium; npx playwright test
+cd ..\..\tests\smoke; npm ci; npx playwright test
 ```
+
+測試分層與注意事項見 [docs/TEST_PLAN.md](docs/TEST_PLAN.md) §7。
 
 ## 目錄結構
 
