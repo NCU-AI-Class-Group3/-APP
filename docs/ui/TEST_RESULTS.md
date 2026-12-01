@@ -32,3 +32,23 @@
 - 真實 flyTo（契約尚無）。
 
 截圖：`docs/ui/screenshots/`（桌面、平板、手機、手機抽屜、320px；以 Chromium SwiftShader 擷取，3D 畫面為 A/B 目前的測試場景）。
+
+## 重現步驟（已於全新 clone `development/ui` @759f484 實測可重現）
+
+環境：Node ≥ 20（實測 24）、Windows／PowerShell；Edge 測試需本機安裝 Microsoft Edge；Playwright 需下載 Chromium。後端不需啟動（E2E 以 route 模擬 `/api`）。
+
+```powershell
+cd web
+npm ci
+npm run typecheck
+npm test                      # Vitest：54 項
+npm run build
+
+cd e2e
+npm ci                        # 獨立 package，不影響 web/package.json
+npx playwright install chromium
+npx playwright test --project=chromium   # 43 項（含 axe、XSS、五種視窗）
+npx playwright test --project=edge       # 43 項，需已安裝 Edge
+```
+
+`playwright.config.mjs` 會自動以 `npm run dev` 啟動 `web/`（port 5173，已被占用時會沿用現有伺服器，請確認它是目前分支）。
