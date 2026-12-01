@@ -14,10 +14,10 @@
 
 | 資料 | 來源 | 存取方式 | 授權 | 階段 | 狀態 |
 | --- | --- | --- | --- | --- | --- |
-| 行星、月球即時位置 | [astronomy-engine](https://github.com/cosinekitty/astronomy)（VSOP87／ELP 截斷，約 1 角分） | npm 套件，前端計算 | MIT | P1 | 已安裝，用於測試比對 |
+| 行星、月球即時位置 | [astronomy-engine](https://github.com/cosinekitty/astronomy)（VSOP87／ELP 截斷，約 1 角分） | npm 套件，前端計算 | MIT（2026-12-01 C 核對：安裝版本 2.1.19；上游 [LICENSE](https://github.com/cosinekitty/astronomy/blob/master/LICENSE)；npm 套件內的聲明見 §7） | P1 | 已安裝，目前只用於測試比對 |
 | 高精度星曆、衛星、小天體、探測器 | [JPL Horizons API](https://ssd-api.jpl.nasa.gov/doc/horizons.html) | 後端代理 + 磁碟快取（實測無 CORS，前端不能直連） | 頁面未列授權條款；SSD 要求引用「NASA/JPL Solar System Dynamics. Data retrieved on …」 | P2 | P0 已實測（見 §6） |
 | 近似行星軌道（展示／離線降級） | [JPL SSD Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) Table 1（1800–2050） | 一次擷取成 JSON | 同 SSD 引用要求 | P1 | P0 已實測：與 Horizons 差 17.6″–545″，**只能展示** |
-| 高精度星曆（離線） | [JPL DE440s](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp)（NAIF）+ jplephem／[Skyfield](https://rhodesmill.org/skyfield/) | 後端下載一次（32,726,016 bytes） | NAIF 公開檔案，鼓勵致謝；Skyfield MIT | P2 | P0 已實測：與 Horizons 差 ≤ 2.4 m |
+| 高精度星曆（離線） | [JPL DE440s](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp)（NAIF）+ jplephem／[Skyfield](https://rhodesmill.org/skyfield/) | 後端下載一次（32,726,016 bytes） | NAIF 公開檔案，鼓勵致謝；jplephem／Skyfield 的 LICENSE C 尚未核對 | P2 | P0 已實測：與 Horizons 差 ≤ 2.4 m |
 | 天體物理參數 | NAIF `pck00011.tpc`（IAU WGCCRE 2015 半徑／自轉）、`gm_de440.tpc`（GM）；對照 [NASA Planetary Fact Sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | 程式讀取 SPICE 文字核心 → JSON（可重建，不手抄） | NAIF 公開檔案，鼓勵致謝 | P1 | P0 已產出 15 個天體範例（`prototypes/data-p0`）；`shared/fixtures/bodies.json` 尚未更新 |
 | 自轉模型 | IAU WGCCRE 2015（即 NAIF `pck00011.tpc`） | 程式讀取 | 學術公開 | P1 | P0 已讀取 W0、W1 |
 | 小天體 | [JPL SBDB API](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) | 後端代理 | 同 SSD 引用要求 | P2 | P0 已實測連線 |
@@ -81,7 +81,12 @@
 
 - **已確認**（讀過官方頁面）：NAIF SPICE、NASA Exoplanet Archive、ESA Gaia（CC BY-NC 3.0 IGO）。
 - **部分確認**：NASA 網站／媒體（總體政策已確認，第三方素材另計；api.nasa.gov 額度條款未確認）、JPL SSD（有引用要求，未列授權條款）、USGS Astrogeology（USGS 自製為公有領域，非 USGS 素材另計）。
-- **未確認**：USGS/IAU Planetary Nomenclature、NASA PDS 個別資料集、astronomy-engine 的 LICENSE（§2 表中由 A 列為 MIT，C 未核對）、Yale BSC／Hipparcos、所有行星貼圖、Moon/Mars Trek、RAG 用的科普文章。未確認者不得進入正式產品。
+- **未確認**：USGS/IAU Planetary Nomenclature、NASA PDS 個別資料集、Yale BSC／Hipparcos、所有行星貼圖、Moon/Mars Trek、RAG 用的科普文章。未確認者不得進入正式產品，也不得宣稱可商業使用或公開發布。
+- **astronomy-engine（已確認，2026-12-01）**：
+  - 安裝版本：`web/package-lock.json` 鎖定 **2.1.19**（`license: "MIT"`，來源 npm registry）。
+  - 上游 LICENSE（cosinekitty/astronomy master）：MIT，Copyright (c) 2019-2025 Don Cross。
+  - npm 2.1.19 套件**沒有獨立 LICENSE 檔**；MIT 全文以檔頭註解內嵌於 `astronomy.js`、`esm/astronomy.js`（Copyright (c) 2019-2023 Don Cross，`@license MIT`）。
+  - 保留方式：MIT 要求著作權與授權聲明隨軟體的副本或主要部分提供。C 以預設 Vite 設定建置只 import 本套件的最小頁面，**輸出 JS 不含聲明**（壓縮時被移除）。正式 bundle 納入本套件前，需由 A 決定保留方式（例如發布時附第三方授權檔）；已列入 Issue #8。目前正式 App 程式碼尚未 import 本套件（只有測試檔使用）。
 - 詳細依據：[`prototypes/data-p0/docs/07_REBUILD_LIMITS_LICENSES.md`](../prototypes/data-p0/docs/07_REBUILD_LIMITS_LICENSES.md) §3。
 - `de440s.bsp` 等 NAIF 核心：清單 `prototypes/data-p0/data/kernels.manifest.json`，以 `scripts/verify_kernels.py` 下載並驗證（de440s 的 MD5 對照 NAIF 官方 `aa_checksums.txt`；lsk／pck 目錄沒有官方 checksum，只能對照 C 的下載紀錄）。
 - 近似 Kepler 模型只能用於展示；其超出 JPL 名目值的誤差尚未解決（同文件 §2）。

@@ -56,7 +56,7 @@
 | USGS Astrogeology | 部分確認 | USGS 自製資料屬美國公有領域 | 非 USGS 的圖像不在此限；每個 STAC collection 需看 license |
 | USGS/IAU Planetary Nomenclature | 未確認 | — | 推定為 USGS 公有領域，未讀取授權文字 |
 | NASA PDS | 未確認 | — | 個別資料集的引用要求需逐一確認 |
-| astronomy-engine（A 已列入） | 未確認（C 未核對） | DATA_SOURCES 記為 MIT | C 尚未讀取其 LICENSE 檔 |
+| astronomy-engine 2.1.19（A 已安裝） | 已確認（2026-12-01 更新） | 上游 LICENSE 為 MIT（Copyright 2019-2025 Don Cross）；npm 套件的授權全文內嵌於 `astronomy.js`／`esm/astronomy.js` 檔頭（2019-2023） | npm 套件無獨立 LICENSE 檔；預設 Vite 建置會移除檔頭聲明，正式發布需另外保留（見 08 §4） |
 | 行星貼圖（NASA 3D Resources、USGS） | 未確認 | — | 目前沒有任何一張貼圖完成授權確認；原型未收錄任何貼圖 |
 | NASA Moon Trek／Mars Trek | 未確認 | — | Phase 4 前確認 |
 | RAG 語料（NASA Science、ESA 文章） | 未確認 | — | 原型 RAG 只用程式產生的事實卡，未收錄任何第三方文章 |
