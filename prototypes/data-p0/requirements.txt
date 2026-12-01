@@ -1,0 +1,9 @@
+# Phase 0 研究用直接依賴（完整版本鎖定見 requirements-lock.txt）
+astropy==8.0.3
+skyfield==1.55
+spiceypy==8.4.0
+jplephem==2.24
+numpy==2.5.5
+requests==2.34.2
+jsonschema==4.26.0
+pytest==9.2.0

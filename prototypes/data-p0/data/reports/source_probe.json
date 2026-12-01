@@ -1,0 +1,338 @@
+{
+  "probed_at_utc": "2026-12-01T10:03:24+00:00",
+  "simulated_origin": "http://localhost:5173",
+  "nasa_key_mode": "DEMO_KEY",
+  "results": [
+    {
+      "id": "nasa_open_apis_apod",
+      "source": "NASA Open APIs (api.nasa.gov) — APOD",
+      "method": "GET",
+      "url": "https://api.nasa.gov/planetary/apod",
+      "elapsed_s": 1.456,
+      "http_status": 200,
+      "final_url_host": "api.nasa.gov",
+      "headers": {
+        "content-type": "application/json",
+        "access-control-allow-origin": "http://localhost:5173",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "7"
+      },
+      "cors_allows_browser": true,
+      "body_bytes": 1169,
+      "body_format": "json",
+      "json_top_keys": [
+        "date",
+        "explanation",
+        "hdurl",
+        "media_type",
+        "service_version",
+        "title",
+        "url"
+      ],
+      "body_head": "{\"date\":\"2026-11-01\",\"explanation\":\"What happens to a small asteroid if you crash something into it? That is what NASA's DART mission found out in 2022 when visiting the asteroid pair of Didymos and its target moonlet Dimorphos. The goal was planetary defense -- to see if a potentially hazardous asteroid could be effectively deflected. Humanity learned that, indeed, sometimes it can. To find out m",
+      "url_note": "api_key 參數已省略"
+    },
+    {
+      "id": "nasa_open_apis_neows",
+      "source": "NASA Open APIs (api.nasa.gov) — NeoWs lookup",
+      "method": "GET",
+      "url": "https://api.nasa.gov/neo/rest/v1/neo/3542519",
+      "elapsed_s": 1.372,
+      "http_status": 200,
+      "final_url_host": "api.nasa.gov",
+      "headers": {
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "6",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+      },
+      "cors_allows_browser": true,
+      "body_bytes": 121198,
+      "body_format": "json",
+      "json_top_keys": [
+        "absolute_magnitude_h",
+        "close_approach_data",
+        "designation",
+        "estimated_diameter",
+        "id",
+        "is_potentially_hazardous_asteroid",
+        "is_sentry_object",
+        "links",
+        "name",
+        "nasa_jpl_url",
+        "neo_reference_id",
+        "orbital_data"
+      ],
+      "body_head": "{\"absolute_magnitude_h\":21.81,\"close_approach_data\":[{\"close_approach_date\":\"1900-06-01\",\"close_approach_date_full\":\"1900-Jun-01 16:40\",\"epoch_date_close_approach\":-2195882400000,\"miss_distance\":{\"astronomical\":\"0.0445495565\",\"kilometers\":\"6664518.761844655\",\"lunar\":\"17.3297774785\",\"miles\":\"4141139.931400039\"},\"orbiting_body\":\"Merc\",\"relative_velocity\":{\"kilometers_per_hour\":\"111367.5582113129\",\"k",
+      "url_note": "api_key 參數已省略"
+    },
+    {
+      "id": "jpl_horizons_vectors",
+      "source": "NASA/JPL Horizons API",
+      "method": "GET",
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api",
+      "elapsed_s": 0.756,
+      "http_status": 200,
+      "final_url_host": "ssd.jpl.nasa.gov",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "cors_allows_browser": false,
+      "body_bytes": 5228,
+      "body_format": "json",
+      "json_top_keys": [
+        "result",
+        "signature"
+      ],
+      "body_head": "{\"result\":\"\\n\\n*******************************************************************************\\nEphemeris / API_USER Tue Dec  1 02:03:07 2026 Pasadena, USA      / Horizons\\n*******************************************************************************\\nTarget body name: Earth (399)                     {source: DE441}\\nCenter body name: Sun (10)                        {source: DE441}\\nCenter-site ",
+      "url_note": null
+    },
+    {
+      "id": "jpl_ssd_sbdb",
+      "source": "NASA/JPL SSD — Small-Body Database API",
+      "method": "GET",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api",
+      "elapsed_s": 0.773,
+      "http_status": 200,
+      "final_url_host": "ssd-api.jpl.nasa.gov",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "cors_allows_browser": false,
+      "body_bytes": 4915,
+      "body_format": "json",
+      "json_top_keys": [
+        "phys_par",
+        "orbit",
+        "object",
+        "signature"
+      ],
+      "body_head": "{\"phys_par\":[{\"value\":\"3.34\",\"ref\":\"MPO980521\",\"name\":\"H\",\"notes\":\"IRAS observations used: 15\",\"units\":null,\"title\":\"absolute magnitude\",\"sigma\":null,\"desc\":\"absolute magnitude (magnitude at 1 au from Sun and observer)\"},{\"sigma\":null,\"desc\":\"magnitude slope parameter used in the standard asteroid H/G magnitude law\",\"title\":\"magnitude slope\",\"notes\":\"Fit\",\"units\":null,\"name\":\"G\",\"ref\":\"PDS3 (MPC 1",
+      "url_note": null
+    },
+    {
+      "id": "jpl_ssd_approx_elements",
+      "source": "NASA/JPL SSD — Approximate planetary elements (Standish) Table 1",
+      "method": "GET",
+      "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "elapsed_s": 0.846,
+      "http_status": 200,
+      "final_url_host": "ssd.jpl.nasa.gov",
+      "headers": {
+        "content-type": "text/html",
+        "content-length": "29585",
+        "last-modified": "Fri, 20 Nov 2026 00:28:56 GMT"
+      },
+      "cors_allows_browser": false,
+      "body_bytes": 29585,
+      "body_format": "text/html",
+      "body_head": "<!DOCTYPE html>\n\n<html class=\"no-js\" lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <link rel=\"icon\" href=\"data:;base64,iVBORw0KGgo=\" /><!-- prevent favicon.ico noise -->\n  <link rel=\"stylesheet\" href=\"/css/font-awesome.min.css\" />\n  <!--<link rel=\"stylesheet\" href=\"/c",
+      "url_note": null
+    },
+    {
+      "id": "nasa_exoplanet_archive_tap",
+      "source": "NASA Exoplanet Archive TAP (pscomppars)",
+      "method": "GET",
+      "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+      "elapsed_s": 1.664,
+      "http_status": 200,
+      "final_url_host": "exoplanetarchive.ipac.caltech.edu",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "cors_allows_browser": false,
+      "body_bytes": 396,
+      "body_format": "json",
+      "json_list_len": 3,
+      "json_first_item": {
+        "pl_name": "TRAPPIST-1 b",
+        "hostname": "TRAPPIST-1",
+        "pl_rade": 1.116,
+        "pl_bmasse": 1.374,
+        "pl_orbper": 1.510826
+      },
+      "body_head": "[\n{\"pl_name\": \"TRAPPIST-1 b\",\n\"hostname\": \"TRAPPIST-1\",\n\"pl_rade\": 1.11600000,\n\"pl_bmasse\": 1.37400000,\n\"pl_orbper\": 1.51082600000},\n{\"pl_name\": \"TRAPPIST-1 c\",\n\"hostname\": \"TRAPPIST-1\",\n\"pl_rade\": 1.09700000,\n\"pl_bmasse\": 1.30800000,\n\"pl_orbper\": 2.42193700000},\n{\"pl_name\": \"TRAPPIST-1 d\",\n\"hostname\": \"TRAPPIST-1\",\n\"pl_rade\": 0.78800000,\n\"pl_bmasse\": 0.38800000,\n\"pl_orbper\": 4.04921900000}\n]\n",
+      "url_note": null
+    },
+    {
+      "id": "pds_registry_api",
+      "source": "NASA PDS Registry Search API",
+      "method": "GET",
+      "url": "https://pds.mcp.nasa.gov/api/search/1/products",
+      "elapsed_s": 1.752,
+      "http_status": 200,
+      "final_url_host": "pds.mcp.nasa.gov",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "cors_allows_browser": false,
+      "body_bytes": 10143,
+      "body_format": "json",
+      "json_top_keys": [
+        "summary",
+        "data"
+      ],
+      "body_head": "{\"summary\":{\"hits\":94525175,\"properties\":[\"_package_id\",\"alternate_ids\",\"ctli:Type_List.ctli:type\",\"description\",\"lid\",\"lidvid\",\"ops:Harvest_Info.ops:harvest_date_time\",\"ops:Harvest_Info.ops:harvest_version\",\"ops:Harvest_Info.ops:node_name\",\"ops:Label_File_Info.ops:creation_date_time\",\"ops:Label_File_Info.ops:file_name\",\"ops:Label_File_Info.ops:file_ref\",\"ops:Label_File_Info.ops:file_size\",\"ops:La",
+      "url_note": null
+    },
+    {
+      "id": "pds_geosciences_node",
+      "source": "NASA PDS Geosciences Node (Mars/Moon data volumes)",
+      "method": "HEAD",
+      "url": "https://pds-geosciences.wustl.edu/",
+      "elapsed_s": 1.043,
+      "http_status": 200,
+      "final_url_host": "pds-geosciences.wustl.edu",
+      "headers": {
+        "content-type": "text/html",
+        "content-length": "23216",
+        "last-modified": "Mon, 23 Nov 2026 18:21:24 GMT"
+      },
+      "cors_allows_browser": false,
+      "url_note": null
+    },
+    {
+      "id": "usgs_astrogeology_stac",
+      "source": "USGS Astrogeology STAC API (planetary map/terrain products)",
+      "method": "GET",
+      "url": "https://stac.astrogeology.usgs.gov/api/collections",
+      "elapsed_s": 1.627,
+      "http_status": 200,
+      "final_url_host": "stac.astrogeology.usgs.gov",
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "64658",
+        "access-control-allow-origin": "*"
+      },
+      "cors_allows_browser": true,
+      "body_bytes": 64658,
+      "body_format": "json",
+      "json_top_keys": [
+        "collections",
+        "links"
+      ],
+      "body_head": "{\"collections\":[{\"type\":\"Collection\",\"id\":\"lunar_orbiter_laser_altimeter\",\"stac_version\":\"1.0.0\",\"description\":\"These data are Lunar Orbiter Laser Altimeter (LOLA) Reduced Data Record (RDR) spot observations stored in latitude, longitude, radius (km). All data in this collection were acquired from the Planetary Data System (PDS) LOLA RDR Query Tool, Version 2.0. The data have been converted from C",
+      "url_note": null
+    },
+    {
+      "id": "usgs_planetary_nomenclature",
+      "source": "USGS/IAU Gazetteer of Planetary Nomenclature",
+      "method": "HEAD",
+      "url": "https://planetarynames.wr.usgs.gov/",
+      "elapsed_s": 0.95,
+      "http_status": 200,
+      "final_url_host": "planetarynames.wr.usgs.gov",
+      "headers": {
+        "content-type": "text/html; charset=utf-8"
+      },
+      "cors_allows_browser": false,
+      "url_note": null
+    },
+    {
+      "id": "esa_gaia_tap",
+      "source": "ESA Gaia Archive TAP (DR3)",
+      "method": "GET",
+      "url": "https://gea.esac.esa.int/tap-server/tap/sync",
+      "elapsed_s": 4.999,
+      "http_status": 200,
+      "final_url_host": "gea.esac.esa.int",
+      "headers": {
+        "content-type": "text/html; charset=UTF-8",
+        "content-length": "1563023",
+        "last-modified": "Tue, 24 Nov 2026 20:06:58 GMT",
+        "cache-control": "public, max-age=0, must-revalidate"
+      },
+      "cors_allows_browser": false,
+      "body_bytes": 1563023,
+      "body_format": "text/html",
+      "body_head": "<!doctype html>\n<html lang=\"en\">\n\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n    <meta name=\"theme-color\" content=\"#060b1a\">\n    <title>Gaia Science Archive — DR1 Release</title>\n    <link rel=\"icon\"\n      type=\"image/svg+xml\"\n      href=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbDpzcGFjZT0icHJl",
+      "url_note": null
+    },
+    {
+      "id": "gaia_dr3_ari_mirror_tap",
+      "source": "Gaia DR3 via ARI Heidelberg GAVO TAP mirror (學術鏡像，非 ESA 官方站)",
+      "method": "POST",
+      "url": "https://gaia.ari.uni-heidelberg.de/tap/sync",
+      "elapsed_s": 1.323,
+      "http_status": 200,
+      "final_url_host": "gaia.ari.uni-heidelberg.de",
+      "headers": {
+        "content-type": "application/json;charset=UTF-8"
+      },
+      "cors_allows_browser": false,
+      "body_bytes": 986,
+      "body_format": "json",
+      "json_top_keys": [
+        "metadata",
+        "data"
+      ],
+      "body_head": "{\"metadata\":[{\"name\":\"source_id\",\"description\":\"Unique source identifier (unique within a particular Data Release)\",\"datatype\":\"LONG\",\"ucd\":\"meta.id;meta.main\"},{\"name\":\"ra\",\"description\":\"Right ascension\",\"datatype\":\"DOUBLE\",\"unit\":\"deg\",\"ucd\":\"pos.eq.ra;meta.main\"},{\"name\":\"dec\",\"description\":\"Declination\",\"datatype\":\"DOUBLE\",\"unit\":\"deg\",\"ucd\":\"pos.eq.dec;meta.main\"},{\"name\":\"parallax\",\"descrip",
+      "url_note": null
+    },
+    {
+      "id": "naif_lsk",
+      "source": "NASA NAIF generic kernels — LSK naif0012.tls",
+      "method": "HEAD",
+      "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/lsk/naif0012.tls",
+      "elapsed_s": 0.8,
+      "http_status": 200,
+      "final_url_host": "naif.jpl.nasa.gov",
+      "headers": {
+        "content-type": "text/plain; charset=UTF-8",
+        "content-length": "5257",
+        "last-modified": "Fri, 15 Jul 2016 00:00:37 GMT"
+      },
+      "cors_allows_browser": false,
+      "url_note": null
+    },
+    {
+      "id": "naif_pck",
+      "source": "NASA NAIF generic kernels — PCK pck00011.tpc",
+      "method": "HEAD",
+      "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+      "elapsed_s": 0.8,
+      "http_status": 200,
+      "final_url_host": "naif.jpl.nasa.gov",
+      "headers": {
+        "content-type": "text/plain; charset=UTF-8",
+        "content-length": "131226",
+        "last-modified": "Tue, 27 Dec 2022 16:28:50 GMT"
+      },
+      "cors_allows_browser": false,
+      "url_note": null
+    },
+    {
+      "id": "naif_gm",
+      "source": "NASA NAIF generic kernels — gm_de440.tpc",
+      "method": "HEAD",
+      "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+      "elapsed_s": 0.794,
+      "http_status": 200,
+      "final_url_host": "naif.jpl.nasa.gov",
+      "headers": {
+        "content-type": "text/plain; charset=UTF-8",
+        "content-length": "12406",
+        "last-modified": "Wed, 14 Dec 2022 20:00:00 GMT"
+      },
+      "cors_allows_browser": false,
+      "url_note": null
+    },
+    {
+      "id": "naif_spk_de440s",
+      "source": "NASA NAIF generic kernels — SPK de440s.bsp",
+      "method": "HEAD",
+      "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp",
+      "elapsed_s": 0.814,
+      "http_status": 200,
+      "final_url_host": "naif.jpl.nasa.gov",
+      "headers": {
+        "content-type": "model/vnd.valve.source.compiled-map",
+        "content-length": "32726016",
+        "last-modified": "Mon, 21 Dec 2020 19:39:26 GMT"
+      },
+      "cors_allows_browser": false,
+      "url_note": null
+    }
+  ]
+}

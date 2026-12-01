@@ -1,0 +1,924 @@
+{
+  "generated_at_utc": "2026-12-01T10:16:56+00:00",
+  "units": {
+    "rows": [
+      {
+        "case": "1 au -> km",
+        "ours": 149597870.7,
+        "astropy": 149597870.7,
+        "rel_diff": 0.0
+      },
+      {
+        "case": "1 ly -> km",
+        "ours": 9460730472580.799,
+        "astropy": 9460730472580.8,
+        "rel_diff": 2.0644547539543268e-16
+      },
+      {
+        "case": "1 pc -> au",
+        "ours": 206264.80624709636,
+        "astropy": 206264.80624709636,
+        "rel_diff": 0.0
+      },
+      {
+        "case": "1 ly -> au",
+        "ours": 63241.077084266275,
+        "astropy": 63241.07708426628,
+        "rel_diff": 1.1505113368781647e-16
+      },
+      {
+        "case": "4.2465 ly -> pc",
+        "ours": 1.3019828187103406,
+        "astropy": 1.3019828187103406,
+        "rel_diff": 0.0
+      },
+      {
+        "case": "1 R_jup -> km",
+        "ours": 71492.0,
+        "astropy": 71492.0,
+        "rel_diff": 0.0
+      },
+      {
+        "case": "1 R_sun -> km",
+        "ours": 695700.0,
+        "astropy": 695700.0,
+        "rel_diff": 0.0
+      },
+      {
+        "case": "1 M_earth -> kg",
+        "ours": 5.972167867791379e+24,
+        "astropy": 5.972167867791379e+24,
+        "rel_diff": 0.0
+      },
+      {
+        "case": "1 M_jup -> kg",
+        "ours": 1.8981245973360505e+27,
+        "astropy": 1.8981245973360505e+27,
+        "rel_diff": 0.0
+      }
+    ],
+    "max_rel_diff": 2.0644547539543268e-16
+  },
+  "time": {
+    "reference": "astropy.time (ERFA/SOFA), astropy-iers-data bundled",
+    "rows": [
+      {
+        "utc": "1972-01-01T00:00:00+00:00",
+        "jd_tt_ours": 2441317.5004882407,
+        "jd_tt_astropy": 2441317.5004882407,
+        "d_tt_us": 0.0,
+        "d_tdb_us": 0.0,
+        "d_jd_utc_us": 0.0,
+        "tai_minus_utc_ours": 10,
+        "tai_minus_utc_erfa": 10.0
+      },
+      {
+        "utc": "1999-12-31T23:59:59+00:00",
+        "jd_tt_ours": 2451544.5007312964,
+        "jd_tt_astropy": 2451544.5007312964,
+        "d_tt_us": 0.0,
+        "d_tdb_us": 40.23313522338867,
+        "d_jd_utc_us": 0.0,
+        "tai_minus_utc_ours": 32,
+        "tai_minus_utc_erfa": 32.0
+      },
+      {
+        "utc": "2000-01-01T11:58:55.816000+00:00",
+        "jd_tt_ours": 2451545.0,
+        "jd_tt_astropy": 2451545.0,
+        "d_tt_us": 0.0,
+        "d_tdb_us": 0.0,
+        "d_jd_utc_us": 0.0,
+        "tai_minus_utc_ours": 32,
+        "tai_minus_utc_erfa": 32.0
+      },
+      {
+        "utc": "2016-12-31T23:59:59+00:00",
+        "jd_tt_ours": 2457754.500777593,
+        "jd_tt_astropy": 2457754.5007775924,
+        "d_tt_us": 40.23313522338867,
+        "d_tdb_us": 0.0,
+        "d_jd_utc_us": 999994.5759773254,
+        "tai_minus_utc_ours": 36,
+        "tai_minus_utc_erfa": 36.0
+      },
+      {
+        "utc": "2017-01-01T00:00:00+00:00",
+        "jd_tt_ours": 2457754.500800741,
+        "jd_tt_astropy": 2457754.500800741,
+        "d_tt_us": 0.0,
+        "d_tdb_us": 0.0,
+        "d_jd_utc_us": 0.0,
+        "tai_minus_utc_ours": 37,
+        "tai_minus_utc_erfa": 37.0
+      },
+      {
+        "utc": "2026-12-01T00:00:00+00:00",
+        "jd_tt_ours": 2461375.500800741,
+        "jd_tt_astropy": 2461375.500800741,
+        "d_tt_us": 0.0,
+        "d_tdb_us": 0.0,
+        "d_jd_utc_us": 0.0,
+        "tai_minus_utc_ours": 37,
+        "tai_minus_utc_erfa": 37.0
+      },
+      {
+        "utc": "2049-06-01T12:00:00+00:00",
+        "jd_tt_ours": 2469594.000800741,
+        "jd_tt_astropy": 2469594.000800741,
+        "d_tt_us": 0.0,
+        "d_tdb_us": 0.0,
+        "d_jd_utc_us": 0.0,
+        "tai_minus_utc_ours": 37,
+        "tai_minus_utc_erfa": 37.0
+      }
+    ],
+    "max_abs_tt_us": 40.23313522338867,
+    "max_abs_tdb_us": 40.23313522338867,
+    "note": "JD 以 float64 表示，在 JD≈2.46e6 時解析度約 40 µs；表中微秒級差異大多來自浮點而非演算法。"
+  },
+  "frames": {
+    "body": "Mars (499) heliocentric",
+    "rows": [
+      {
+        "jd_tdb": 2461375.5,
+        "pos_diff_km": 3.332000937312528e-08,
+        "relative": 1.3717425619568556e-16
+      },
+      {
+        "jd_tdb": 2461376.5,
+        "pos_diff_km": 0.0,
+        "relative": 0.0
+      }
+    ],
+    "max_pos_diff_km": 3.332000937312528e-08,
+    "horizons_api_version": "1.2"
+  },
+  "kepler_vs_horizons": {
+    "reference": "JPL Horizons (DE441), heliocentric ECLIPJ2000, geometric",
+    "model": "JPL SSD approximate elements Table 1 (1800–2050)",
+    "bodies": {
+      "mercury": {
+        "rows": [
+          {
+            "calendar_tdb": "A.D. 1900-Jan-01 00:00:00.0000",
+            "jd_tdb": 2415020.5,
+            "pos_error_km": 1392.9910040360332,
+            "angular_error_arcsec": 4.467039433931741,
+            "d_lon_arcsec": 4.40274517305852,
+            "d_lat_arcsec": -0.7906757319947388,
+            "d_r_km": 286.95530746877193
+          },
+          {
+            "calendar_tdb": "A.D. 1925-Jan-01 00:00:00.0000",
+            "jd_tdb": 2424151.5,
+            "pos_error_km": 4661.86741435724,
+            "angular_error_arcsec": 19.706410503740678,
+            "d_lon_arcsec": -19.835464020934523,
+            "d_lat_arcsec": -0.6367848796358544,
+            "d_r_km": -381.65884291380644
+          },
+          {
+            "calendar_tdb": "A.D. 1950-Jan-01 00:00:00.0000",
+            "jd_tdb": 2433282.5,
+            "pos_error_km": 3094.6983015959377,
+            "angular_error_arcsec": 11.665722943691309,
+            "d_lon_arcsec": 11.642547592271058,
+            "d_lat_arcsec": 1.0430858984907587,
+            "d_r_km": -1212.1987268179655
+          },
+          {
+            "calendar_tdb": "A.D. 1975-Jan-01 00:00:00.0000",
+            "jd_tdb": 2442413.5,
+            "pos_error_km": 3082.7465976969547,
+            "angular_error_arcsec": 9.090687673877202,
+            "d_lon_arcsec": -9.15310795262485,
+            "d_lat_arcsec": 0.17663026000853677,
+            "d_r_km": 1183.4527129158378
+          },
+          {
+            "calendar_tdb": "A.D. 2000-Jan-01 00:00:00.0000",
+            "jd_tdb": 2451544.5,
+            "pos_error_km": 1036.8367809957572,
+            "angular_error_arcsec": 2.754750654723045,
+            "d_lon_arcsec": 2.753350356158535,
+            "d_lat_arcsec": -0.16345851912333842,
+            "d_r_km": 455.2195948958397
+          },
+          {
+            "calendar_tdb": "A.D. 2025-Jan-01 00:00:00.0000",
+            "jd_tdb": 2460676.5,
+            "pos_error_km": 703.2185621277946,
+            "angular_error_arcsec": 2.1614649150720098,
+            "d_lon_arcsec": 2.1271601758485303,
+            "d_lat_arcsec": -0.39983241107748313,
+            "d_r_km": -245.72868215292692
+          },
+          {
+            "calendar_tdb": "A.D. 2050-Jan-01 00:00:00.0000",
+            "jd_tdb": 2469807.5,
+            "pos_error_km": 2475.4592823787643,
+            "angular_error_arcsec": 10.397726522828012,
+            "d_lon_arcsec": -10.469547494960807,
+            "d_lat_arcsec": -0.17423378254086686,
+            "d_r_km": -364.4788533523679
+          },
+          {
+            "calendar_tdb": "A.D. 2026-Dec-01 00:00:00.0000",
+            "jd_tdb": 2461375.5,
+            "pos_error_km": 2807.618799536375,
+            "angular_error_arcsec": 9.13350422036684,
+            "d_lon_arcsec": -9.129745975747028,
+            "d_lat_arcsec": 0.8021398036834881,
+            "d_r_km": -1005.9631379246712
+          }
+        ],
+        "max_pos_error_km": 4661.86741435724,
+        "max_angular_error_arcsec": 19.706410503740678,
+        "max_abs_d_lon_arcsec": 19.835464020934523,
+        "max_abs_d_lat_arcsec": 1.0430858984907587,
+        "max_abs_d_r_km": 1212.1987268179655,
+        "jpl_nominal_error_lon_lat_arcsec_r_1000km": [
+          15,
+          1,
+          1
+        ]
+      },
+      "venus": {
+        "rows": [
+          {
+            "calendar_tdb": "A.D. 1900-Jan-01 00:00:00.0000",
+            "jd_tdb": 2415020.5,
+            "pos_error_km": 6906.844057534009,
+            "angular_error_arcsec": 10.827651800318405,
+            "d_lon_arcsec": 10.839006743640311,
+            "d_lat_arcsec": 0.4066640529217125,
+            "d_r_km": 3882.051851287484
+          },
+          {
+            "calendar_tdb": "A.D. 1925-Jan-01 00:00:00.0000",
+            "jd_tdb": 2424151.5,
+            "pos_error_km": 3396.397975409973,
+            "angular_error_arcsec": 3.5278331395983633,
+            "d_lon_arcsec": -3.515278911504538,
+            "d_lat_arcsec": -0.3284810058532983,
+            "d_r_km": 2848.8933519870043
+          },
+          {
+            "calendar_tdb": "A.D. 1950-Jan-01 00:00:00.0000",
+            "jd_tdb": 2433282.5,
+            "pos_error_km": 4367.515355255325,
+            "angular_error_arcsec": 8.32244467190783,
+            "d_lon_arcsec": -8.316539031352477,
+            "d_lat_arcsec": 0.3172183140758955,
+            "d_r_km": -427.6149327158928
+          },
+          {
+            "calendar_tdb": "A.D. 1975-Jan-01 00:00:00.0000",
+            "jd_tdb": 2442413.5,
+            "pos_error_km": 7647.020782518804,
+            "angular_error_arcsec": 14.46181460605319,
+            "d_lon_arcsec": 14.448708191366677,
+            "d_lat_arcsec": -0.9351498967447469,
+            "d_r_km": -363.6847210675478
+          },
+          {
+            "calendar_tdb": "A.D. 2000-Jan-01 00:00:00.0000",
+            "jd_tdb": 2451544.5,
+            "pos_error_km": 8142.089643414912,
+            "angular_error_arcsec": 14.889551528626988,
+            "d_lon_arcsec": 14.91316564644194,
+            "d_lat_arcsec": 0.1521726356875419,
+            "d_r_km": 2410.564035207033
+          },
+          {
+            "calendar_tdb": "A.D. 2025-Jan-01 00:00:00.0000",
+            "jd_tdb": 2460676.5,
+            "pos_error_km": 11238.82011391685,
+            "angular_error_arcsec": 21.355194217849363,
+            "d_lon_arcsec": -21.338819652737584,
+            "d_lat_arcsec": -0.9978984676112468,
+            "d_r_km": -1042.725255638361
+          },
+          {
+            "calendar_tdb": "A.D. 2050-Jan-01 00:00:00.0000",
+            "jd_tdb": 2469807.5,
+            "pos_error_km": 2051.3878411838887,
+            "angular_error_arcsec": 1.311136960891097,
+            "d_lon_arcsec": 1.291558766547496,
+            "d_lat_arcsec": -0.22799136939966047,
+            "d_r_km": -1931.199656739831
+          },
+          {
+            "calendar_tdb": "A.D. 2026-Dec-01 00:00:00.0000",
+            "jd_tdb": 2461375.5,
+            "pos_error_km": 2277.496103685244,
+            "angular_error_arcsec": 2.6392921940076057,
+            "d_lon_arcsec": 2.6257619633156537,
+            "d_lat_arcsec": -0.26977193603925365,
+            "d_r_km": -1813.722087174654
+          }
+        ],
+        "max_pos_error_km": 11238.82011391685,
+        "max_angular_error_arcsec": 21.355194217849363,
+        "max_abs_d_lon_arcsec": 21.338819652737584,
+        "max_abs_d_lat_arcsec": 0.9978984676112468,
+        "max_abs_d_r_km": 3882.051851287484,
+        "jpl_nominal_error_lon_lat_arcsec_r_1000km": [
+          20,
+          1,
+          4
+        ]
+      },
+      "emb": {
+        "rows": [
+          {
+            "calendar_tdb": "A.D. 1900-Jan-01 00:00:00.0000",
+            "jd_tdb": 2415020.5,
+            "pos_error_km": 3901.9582770979778,
+            "angular_error_arcsec": 5.201989772639805,
+            "d_lon_arcsec": -5.166271248037901,
+            "d_lat_arcsec": 0.6085558925838384,
+            "d_r_km": 1209.9533008933067
+          },
+          {
+            "calendar_tdb": "A.D. 1925-Jan-01 00:00:00.0000",
+            "jd_tdb": 2424151.5,
+            "pos_error_km": 8179.702280919925,
+            "angular_error_arcsec": 9.410042743165262,
+            "d_lon_arcsec": -9.405869589500071,
+            "d_lat_arcsec": 0.2802215423200499,
+            "d_r_km": 4677.286736398935
+          },
+          {
+            "calendar_tdb": "A.D. 1950-Jan-01 00:00:00.0000",
+            "jd_tdb": 2433282.5,
+            "pos_error_km": 4467.757528366435,
+            "angular_error_arcsec": 6.025513058119156,
+            "d_lon_arcsec": 6.019485221520426,
+            "d_lat_arcsec": -0.26945450598986725,
+            "d_r_km": 1223.268390327692
+          },
+          {
+            "calendar_tdb": "A.D. 1975-Jan-01 00:00:00.0000",
+            "jd_tdb": 2442413.5,
+            "pos_error_km": 13075.298080662655,
+            "angular_error_arcsec": 17.647849464749527,
+            "d_lon_arcsec": 17.647442939164648,
+            "d_lat_arcsec": -0.11978900299543255,
+            "d_r_km": -3544.1178903877735
+          },
+          {
+            "calendar_tdb": "A.D. 2000-Jan-01 00:00:00.0000",
+            "jd_tdb": 2451544.5,
+            "pos_error_km": 1990.0865938005413,
+            "angular_error_arcsec": 2.741112642536398,
+            "d_lon_arcsec": 2.7346687453018603,
+            "d_lat_arcsec": 0.18784401206272958,
+            "d_r_km": -372.67684057354927
+          },
+          {
+            "calendar_tdb": "A.D. 2025-Jan-01 00:00:00.0000",
+            "jd_tdb": 2460676.5,
+            "pos_error_km": 3068.434887661062,
+            "angular_error_arcsec": 4.242384035288122,
+            "d_lon_arcsec": 4.233629453767662,
+            "d_lat_arcsec": -0.27240412159759575,
+            "d_r_km": -511.1560942828655
+          },
+          {
+            "calendar_tdb": "A.D. 2050-Jan-01 00:00:00.0000",
+            "jd_tdb": 2469807.5,
+            "pos_error_km": 4419.799004245339,
+            "angular_error_arcsec": 5.382917687909226,
+            "d_lon_arcsec": 5.373646651082709,
+            "d_lat_arcsec": -0.3157924305167422,
+            "d_r_km": -2190.0389059484005
+          },
+          {
+            "calendar_tdb": "A.D. 2026-Dec-01 00:00:00.0000",
+            "jd_tdb": 2461375.5,
+            "pos_error_km": 3520.9127049680505,
+            "angular_error_arcsec": 2.9460782535497723,
+            "d_lon_arcsec": -2.8662866361855777,
+            "d_lat_arcsec": 0.6810124988913228,
+            "d_r_km": -2820.7514583170414
+          }
+        ],
+        "max_pos_error_km": 13075.298080662655,
+        "max_angular_error_arcsec": 17.647849464749527,
+        "max_abs_d_lon_arcsec": 17.647442939164648,
+        "max_abs_d_lat_arcsec": 0.6810124988913228,
+        "max_abs_d_r_km": 4677.286736398935,
+        "jpl_nominal_error_lon_lat_arcsec_r_1000km": [
+          20,
+          8,
+          6
+        ]
+      },
+      "mars": {
+        "rows": [
+          {
+            "calendar_tdb": "A.D. 1900-Jan-01 00:00:00.0000",
+            "jd_tdb": 2415020.5,
+            "pos_error_km": 23208.42288194347,
+            "angular_error_arcsec": 12.80221521729591,
+            "d_lon_arcsec": -12.806780435266774,
+            "d_lat_arcsec": 0.08407301533592815,
+            "d_r_km": -19090.994010478258
+          },
+          {
+            "calendar_tdb": "A.D. 1925-Jan-01 00:00:00.0000",
+            "jd_tdb": 2424151.5,
+            "pos_error_km": 26682.31457546349,
+            "angular_error_arcsec": 24.28907581635739,
+            "d_lon_arcsec": 24.27002168429908,
+            "d_lat_arcsec": 0.9619458749980894,
+            "d_r_km": 6125.2289711833
+          },
+          {
+            "calendar_tdb": "A.D. 1950-Jan-01 00:00:00.0000",
+            "jd_tdb": 2433282.5,
+            "pos_error_km": 15719.819605719804,
+            "angular_error_arcsec": 4.281277503487012,
+            "d_lon_arcsec": -4.272441428304319,
+            "d_lat_arcsec": 0.3071963044095405,
+            "d_r_km": 14846.545017659664
+          },
+          {
+            "calendar_tdb": "A.D. 1975-Jan-01 00:00:00.0000",
+            "jd_tdb": 2442413.5,
+            "pos_error_km": 13562.739281840335,
+            "angular_error_arcsec": 3.60688178138213,
+            "d_lon_arcsec": 3.582863453345908,
+            "d_lat_arcsec": 0.4160318154803777,
+            "d_r_km": -12961.652749240398
+          },
+          {
+            "calendar_tdb": "A.D. 2000-Jan-01 00:00:00.0000",
+            "jd_tdb": 2451544.5,
+            "pos_error_km": 8238.162947755969,
+            "angular_error_arcsec": 3.657838461072067,
+            "d_lon_arcsec": 3.5771378617482696,
+            "d_lat_arcsec": 0.7692799905505865,
+            "d_r_km": -7365.53283059597
+          },
+          {
+            "calendar_tdb": "A.D. 2025-Jan-01 00:00:00.0000",
+            "jd_tdb": 2460676.5,
+            "pos_error_km": 18631.68925261646,
+            "angular_error_arcsec": 15.293678854484337,
+            "d_lon_arcsec": 15.29126750310752,
+            "d_lat_arcsec": 0.5038566624358864,
+            "d_r_km": 5213.782531231642
+          },
+          {
+            "calendar_tdb": "A.D. 2050-Jan-01 00:00:00.0000",
+            "jd_tdb": 2469807.5,
+            "pos_error_km": 69513.27778508746,
+            "angular_error_arcsec": 58.773418175086704,
+            "d_lon_arcsec": 58.77391425810856,
+            "d_lat_arcsec": -0.9545271545366774,
+            "d_r_km": -6534.503152996302
+          },
+          {
+            "calendar_tdb": "A.D. 2026-Dec-01 00:00:00.0000",
+            "jd_tdb": 2461375.5,
+            "pos_error_km": 15086.877048615796,
+            "angular_error_arcsec": 9.531665419516619,
+            "d_lon_arcsec": -9.535440617992208,
+            "d_lat_arcsec": 0.07495568731377134,
+            "d_r_km": -10080.891689836979
+          }
+        ],
+        "max_pos_error_km": 69513.27778508746,
+        "max_angular_error_arcsec": 58.773418175086704,
+        "max_abs_d_lon_arcsec": 58.77391425810856,
+        "max_abs_d_lat_arcsec": 0.9619458749980894,
+        "max_abs_d_r_km": 19090.994010478258,
+        "jpl_nominal_error_lon_lat_arcsec_r_1000km": [
+          40,
+          2,
+          25
+        ]
+      },
+      "jupiter": {
+        "rows": [
+          {
+            "calendar_tdb": "A.D. 1900-Jan-01 00:00:00.0000",
+            "jd_tdb": 2415020.5,
+            "pos_error_km": 335133.9947903599,
+            "angular_error_arcsec": 44.7644908933975,
+            "d_lon_arcsec": -44.76625835061441,
+            "d_lat_arcsec": 0.5921753650807382,
+            "d_r_km": 285900.34183323383
+          },
+          {
+            "calendar_tdb": "A.D. 1925-Jan-01 00:00:00.0000",
+            "jd_tdb": 2424151.5,
+            "pos_error_km": 691060.2712710797,
+            "angular_error_arcsec": 119.52638206643887,
+            "d_lon_arcsec": -119.52353428050628,
+            "d_lat_arcsec": 0.897234714852535,
+            "d_r_km": -520487.2398942709
+          },
+          {
+            "calendar_tdb": "A.D. 1950-Jan-01 00:00:00.0000",
+            "jd_tdb": 2433282.5,
+            "pos_error_km": 370060.1797204797,
+            "angular_error_arcsec": 16.94813980269994,
+            "d_lon_arcsec": 16.851247299928218,
+            "d_lat_arcsec": -1.82094075381678,
+            "d_r_km": 364762.91140949726
+          },
+          {
+            "calendar_tdb": "A.D. 1975-Jan-01 00:00:00.0000",
+            "jd_tdb": 2442413.5,
+            "pos_error_km": 1174890.7510902258,
+            "angular_error_arcsec": 324.1292946643987,
+            "d_lon_arcsec": -324.1994777379432,
+            "d_lat_arcsec": 2.1337303295256405,
+            "d_r_km": -131238.26107525826
+          },
+          {
+            "calendar_tdb": "A.D. 2000-Jan-01 00:00:00.0000",
+            "jd_tdb": 2451544.5,
+            "pos_error_km": 1150257.3275269317,
+            "angular_error_arcsec": 309.2010762963627,
+            "d_lon_arcsec": 309.2342001143038,
+            "d_lat_arcsec": 4.436953282811373,
+            "d_r_km": 287648.2679299116
+          },
+          {
+            "calendar_tdb": "A.D. 2025-Jan-01 00:00:00.0000",
+            "jd_tdb": 2460676.5,
+            "pos_error_km": 610051.3818276206,
+            "angular_error_arcsec": 124.87071603522712,
+            "d_lon_arcsec": -124.82204538948736,
+            "d_lat_arcsec": -3.6520667428068254,
+            "d_r_km": -400493.6026455164
+          },
+          {
+            "calendar_tdb": "A.D. 2050-Jan-01 00:00:00.0000",
+            "jd_tdb": 2469807.5,
+            "pos_error_km": 1128076.3991967991,
+            "angular_error_arcsec": 259.0714047422798,
+            "d_lon_arcsec": 258.9795007645762,
+            "d_lat_arcsec": 7.102289287793684,
+            "d_r_km": 549523.6024260521
+          },
+          {
+            "calendar_tdb": "A.D. 2026-Dec-01 00:00:00.0000",
+            "jd_tdb": 2461375.5,
+            "pos_error_km": 478493.08602002094,
+            "angular_error_arcsec": 90.76666196259688,
+            "d_lon_arcsec": 90.76083923475835,
+            "d_lat_arcsec": 1.578957589202279,
+            "d_r_km": -325671.8727875948
+          }
+        ],
+        "max_pos_error_km": 1174890.7510902258,
+        "max_angular_error_arcsec": 324.1292946643987,
+        "max_abs_d_lon_arcsec": 324.1994777379432,
+        "max_abs_d_lat_arcsec": 7.102289287793684,
+        "max_abs_d_r_km": 549523.6024260521,
+        "jpl_nominal_error_lon_lat_arcsec_r_1000km": [
+          400,
+          10,
+          600
+        ]
+      },
+      "saturn": {
+        "rows": [
+          {
+            "calendar_tdb": "A.D. 1900-Jan-01 00:00:00.0000",
+            "jd_tdb": 2415020.5,
+            "pos_error_km": 4395661.478973482,
+            "angular_error_arcsec": 544.9315659108142,
+            "d_lon_arcsec": 544.6956992518153,
+            "d_lat_arcsec": -19.077294813657364,
+            "d_r_km": -1873987.9082450867
+          },
+          {
+            "calendar_tdb": "A.D. 1925-Jan-01 00:00:00.0000",
+            "jd_tdb": 2424151.5,
+            "pos_error_km": 1346288.8276253701,
+            "angular_error_arcsec": 184.57410662545334,
+            "d_lon_arcsec": 184.7308999026268,
+            "d_lat_arcsec": 1.4988134992913515,
+            "d_r_km": -291266.9688234329
+          },
+          {
+            "calendar_tdb": "A.D. 1950-Jan-01 00:00:00.0000",
+            "jd_tdb": 2433282.5,
+            "pos_error_km": 436035.4848920769,
+            "angular_error_arcsec": 24.990461454713742,
+            "d_lon_arcsec": 24.881361739971908,
+            "d_lat_arcsec": -2.4775852557556988,
+            "d_r_km": -401741.2011773586
+          },
+          {
+            "calendar_tdb": "A.D. 1975-Jan-01 00:00:00.0000",
+            "jd_tdb": 2442413.5,
+            "pos_error_km": 2362156.4728178205,
+            "angular_error_arcsec": 336.6802580645715,
+            "d_lon_arcsec": 336.2379576529179,
+            "d_lat_arcsec": 17.374955739836786,
+            "d_r_km": 846585.3661231995
+          },
+          {
+            "calendar_tdb": "A.D. 2000-Jan-01 00:00:00.0000",
+            "jd_tdb": 2451544.5,
+            "pos_error_km": 3847977.2378424816,
+            "angular_error_arcsec": 516.8130449071408,
+            "d_lon_arcsec": -517.0918250884938,
+            "d_lat_arcsec": -12.014095585344009,
+            "d_r_km": -1723823.5318107605
+          },
+          {
+            "calendar_tdb": "A.D. 2025-Jan-01 00:00:00.0000",
+            "jd_tdb": 2460676.5,
+            "pos_error_km": 2028168.4520794135,
+            "angular_error_arcsec": 264.3994618042392,
+            "d_lon_arcsec": 264.5087341272756,
+            "d_lat_arcsec": -5.702706459837614,
+            "d_r_km": -839637.2476263046
+          },
+          {
+            "calendar_tdb": "A.D. 2050-Jan-01 00:00:00.0000",
+            "jd_tdb": 2469807.5,
+            "pos_error_km": 2994188.969259387,
+            "angular_error_arcsec": 399.746176748181,
+            "d_lon_arcsec": -399.2574801456158,
+            "d_lat_arcsec": 19.816830262352692,
+            "d_r_km": 762101.1618263721
+          },
+          {
+            "calendar_tdb": "A.D. 2026-Dec-01 00:00:00.0000",
+            "jd_tdb": 2461375.5,
+            "pos_error_km": 1813368.8248034497,
+            "angular_error_arcsec": 265.20835898996256,
+            "d_lon_arcsec": 265.44586961116465,
+            "d_lat_arcsec": 1.4530235040478345,
+            "d_r_km": 88067.03561472893
+          }
+        ],
+        "max_pos_error_km": 4395661.478973482,
+        "max_angular_error_arcsec": 544.9315659108142,
+        "max_abs_d_lon_arcsec": 544.6956992518153,
+        "max_abs_d_lat_arcsec": 19.816830262352692,
+        "max_abs_d_r_km": 1873987.9082450867,
+        "jpl_nominal_error_lon_lat_arcsec_r_1000km": [
+          600,
+          25,
+          1500
+        ]
+      },
+      "uranus": {
+        "rows": [
+          {
+            "calendar_tdb": "A.D. 1900-Jan-01 00:00:00.0000",
+            "jd_tdb": 2415020.5,
+            "pos_error_km": 1221129.7265636814,
+            "angular_error_arcsec": 9.32972466707266,
+            "d_lon_arcsec": 9.06022761823806,
+            "d_lat_arcsec": -2.2262319861754394,
+            "d_r_km": -1214351.0348844528
+          },
+          {
+            "calendar_tdb": "A.D. 1925-Jan-01 00:00:00.0000",
+            "jd_tdb": 2424151.5,
+            "pos_error_km": 541367.9941681304,
+            "angular_error_arcsec": 36.195021253775685,
+            "d_lon_arcsec": 36.16876314686124,
+            "d_lat_arcsec": -1.461035541709954,
+            "d_r_km": 121379.64667272568
+          },
+          {
+            "calendar_tdb": "A.D. 1950-Jan-01 00:00:00.0000",
+            "jd_tdb": 2433282.5,
+            "pos_error_km": 164349.02510530342,
+            "angular_error_arcsec": 11.884113295246912,
+            "d_lon_arcsec": 11.86994049992336,
+            "d_lat_arcsec": 0.582751125766201,
+            "d_r_km": 18581.883673667908
+          },
+          {
+            "calendar_tdb": "A.D. 1975-Jan-01 00:00:00.0000",
+            "jd_tdb": 2442413.5,
+            "pos_error_km": 538307.4677721072,
+            "angular_error_arcsec": 24.59691847698155,
+            "d_lon_arcsec": 24.583700174559908,
+            "d_lat_arcsec": -0.8392785481632359,
+            "d_r_km": 425785.90315818787
+          },
+          {
+            "calendar_tdb": "A.D. 2000-Jan-01 00:00:00.0000",
+            "jd_tdb": 2451544.5,
+            "pos_error_km": 1077526.626880885,
+            "angular_error_arcsec": 70.52107166551957,
+            "d_lon_arcsec": -70.52115485421382,
+            "d_lat_arcsec": 0.8357285101388889,
+            "d_r_km": -350320.0851507187
+          },
+          {
+            "calendar_tdb": "A.D. 2025-Jan-01 00:00:00.0000",
+            "jd_tdb": 2460676.5,
+            "pos_error_km": 1260186.540933801,
+            "angular_error_arcsec": 36.36363660979774,
+            "d_lon_arcsec": 36.355683338263134,
+            "d_lat_arcsec": 0.7764298917459889,
+            "d_r_km": -1149887.2983617783
+          },
+          {
+            "calendar_tdb": "A.D. 2050-Jan-01 00:00:00.0000",
+            "jd_tdb": 2469807.5,
+            "pos_error_km": 1052324.1348944595,
+            "angular_error_arcsec": 79.34233005124297,
+            "d_lon_arcsec": -79.34834932915464,
+            "d_lat_arcsec": -0.427747306874382,
+            "d_r_km": -19480.23639678955
+          },
+          {
+            "calendar_tdb": "A.D. 2026-Dec-01 00:00:00.0000",
+            "jd_tdb": 2461375.5,
+            "pos_error_km": 770947.1079460733,
+            "angular_error_arcsec": 0.5666432890436978,
+            "d_lon_arcsec": -0.5612310718561275,
+            "d_lat_arcsec": -0.07814258629778026,
+            "d_r_km": -770905.7635741234
+          }
+        ],
+        "max_pos_error_km": 1260186.540933801,
+        "max_angular_error_arcsec": 79.34233005124297,
+        "max_abs_d_lon_arcsec": 79.34834932915464,
+        "max_abs_d_lat_arcsec": 2.2262319861754394,
+        "max_abs_d_r_km": 1214351.0348844528,
+        "jpl_nominal_error_lon_lat_arcsec_r_1000km": [
+          50,
+          2,
+          1000
+        ]
+      },
+      "neptune": {
+        "rows": [
+          {
+            "calendar_tdb": "A.D. 1900-Jan-01 00:00:00.0000",
+            "jd_tdb": 2415020.5,
+            "pos_error_km": 1042409.2255688073,
+            "angular_error_arcsec": 22.58224928721459,
+            "d_lon_arcsec": -22.58439263105174,
+            "d_lat_arcsec": 0.37951033647756205,
+            "d_r_km": 920443.334151268
+          },
+          {
+            "calendar_tdb": "A.D. 1925-Jan-01 00:00:00.0000",
+            "jd_tdb": 2424151.5,
+            "pos_error_km": 789911.6805901913,
+            "angular_error_arcsec": 33.94301432517204,
+            "d_lon_arcsec": -33.94026316033205,
+            "d_lat_arcsec": -0.47050904491929835,
+            "d_r_km": 273838.6304779053
+          },
+          {
+            "calendar_tdb": "A.D. 1950-Jan-01 00:00:00.0000",
+            "jd_tdb": 2433282.5,
+            "pos_error_km": 301237.17592086905,
+            "angular_error_arcsec": 12.729347917136563,
+            "d_lon_arcsec": -12.732737144676776,
+            "d_lat_arcsec": 0.19837151501924666,
+            "d_r_km": -111882.40237903595
+          },
+          {
+            "calendar_tdb": "A.D. 1975-Jan-01 00:00:00.0000",
+            "jd_tdb": 2442413.5,
+            "pos_error_km": 635306.3700881501,
+            "angular_error_arcsec": 28.523256546860146,
+            "d_lon_arcsec": -28.52643638598238,
+            "d_lat_arcsec": 0.6503990745744481,
+            "d_r_km": 103091.68863582611
+          },
+          {
+            "calendar_tdb": "A.D. 2000-Jan-01 00:00:00.0000",
+            "jd_tdb": 2451544.5,
+            "pos_error_km": 1099649.5918551295,
+            "angular_error_arcsec": 45.03910724827488,
+            "d_lon_arcsec": -45.01980327613637,
+            "d_lat_arcsec": 1.332192052196579,
+            "d_r_km": -491185.91491508484
+          },
+          {
+            "calendar_tdb": "A.D. 2025-Jan-01 00:00:00.0000",
+            "jd_tdb": 2460676.5,
+            "pos_error_km": 985597.3823811307,
+            "angular_error_arcsec": 30.76525447876263,
+            "d_lon_arcsec": -30.76814817579816,
+            "d_lat_arcsec": 0.5524946289142463,
+            "d_r_km": -725629.255446434
+          },
+          {
+            "calendar_tdb": "A.D. 2050-Jan-01 00:00:00.0000",
+            "jd_tdb": 2469807.5,
+            "pos_error_km": 646933.9437298297,
+            "angular_error_arcsec": 25.266021131077885,
+            "d_lon_arcsec": -25.27606029236722,
+            "d_lat_arcsec": -0.2715235948184791,
+            "d_r_km": -346427.2915945053
+          },
+          {
+            "calendar_tdb": "A.D. 2026-Dec-01 00:00:00.0000",
+            "jd_tdb": 2461375.5,
+            "pos_error_km": 677598.2454059245,
+            "angular_error_arcsec": 31.20069077511856,
+            "d_lon_arcsec": -31.203518748850456,
+            "d_lat_arcsec": 0.6232920222716487,
+            "d_r_km": -45440.71676635742
+          }
+        ],
+        "max_pos_error_km": 1099649.5918551295,
+        "max_angular_error_arcsec": 45.03910724827488,
+        "max_abs_d_lon_arcsec": 45.01980327613637,
+        "max_abs_d_lat_arcsec": 1.332192052196579,
+        "max_abs_d_r_km": 920443.334151268,
+        "jpl_nominal_error_lon_lat_arcsec_r_1000km": [
+          10,
+          1,
+          200
+        ]
+      }
+    }
+  },
+  "de440s_vs_horizons": {
+    "local": "de440s.bsp via jplephem (ICRF, SSB-centered)",
+    "reference": "JPL Horizons 500@0 ICRF (DE441 for planets)",
+    "rows": [
+      {
+        "target": "10",
+        "jd_tdb": 2461375.5,
+        "pos_diff_km": 8.231806349783991e-11
+      },
+      {
+        "target": "199",
+        "jd_tdb": 2461375.5,
+        "pos_diff_km": 7.454217687985916e-09
+      },
+      {
+        "target": "299",
+        "jd_tdb": 2461375.5,
+        "pos_diff_km": 0.0
+      },
+      {
+        "target": "399",
+        "jd_tdb": 2461375.5,
+        "pos_diff_km": 2.9061319835402512e-05
+      },
+      {
+        "target": "301",
+        "jd_tdb": 2461375.5,
+        "pos_diff_km": 0.002356980368423125
+      },
+      {
+        "target": "4",
+        "jd_tdb": 2461375.5,
+        "pos_diff_km": 4.470348358154297e-08
+      },
+      {
+        "target": "5",
+        "jd_tdb": 2461375.5,
+        "pos_diff_km": 0.0
+      },
+      {
+        "target": "6",
+        "jd_tdb": 2461375.5,
+        "pos_diff_km": 4.805480091749757e-07
+      },
+      {
+        "target": "7",
+        "jd_tdb": 2461375.5,
+        "pos_diff_km": 4.2981520598697533e-07
+      },
+      {
+        "target": "8",
+        "jd_tdb": 2461375.5,
+        "pos_diff_km": 2.9802322387695312e-08
+      }
+    ],
+    "max_pos_diff_km": 0.002356980368423125,
+    "segments": [
+      "0->1",
+      "0->10",
+      "0->2",
+      "0->3",
+      "0->4",
+      "0->5",
+      "0->6",
+      "0->7",
+      "0->8",
+      "0->9",
+      "1->199",
+      "2->299",
+      "3->301",
+      "3->399"
+    ]
+  }
+}
