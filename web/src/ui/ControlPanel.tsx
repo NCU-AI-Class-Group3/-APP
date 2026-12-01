@@ -1,111 +1,99 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppStore } from '../app/store';
-import type { ScaleMode } from '../contracts/commands';
 import type { EphemerisProvider } from '../contracts/ephemeris';
-import type { HealthResponse } from '../contracts/api';
-import { julianDateTdbToDate, SECONDS_PER_DAY } from '../core/time';
 import type { WebGLSupport } from '../render/webgl';
+import { postChat } from '../services/api';
+import { AiPanel, type ChatFn } from './AiPanel';
+import type { BackendStatus } from './backendStatus';
+import { BodyList } from './BodyList';
+import { createCommandExecutor, createFocusOnlyAdapter, type FlightAdapter, type FlightStatus } from './flightAdapter';
+import { InfoPanel } from './InfoPanel';
+import { SettingsDialog } from './SettingsDialog';
+import { TimeBar } from './TimeBar';
+import { TopBar } from './TopBar';
+import { useUiStore } from './uiStore';
+
+export type { BackendStatus } from './backendStatus';
 
 /**
- * 控制面板（負責人：D）。只讀取 store，所有變更都以 Command dispatch。
- * Phase 0 為工程測試用面板；正式 UI/UX 由 D 在 Phase 1 起重新設計。
+ * 控制面板（負責人：D）— Phase 0 Integration：由獨立原型移植的正式 UI。
+ * 只讀取 app/store，所有狀態變更都以 Command dispatch；覆蓋層容器 pointer-events: none，
+ * 只有面板本身可互動，3D 場景保持可操作。
+ *
+ * 可選 props（flight、chat）供測試與日後接上真實 Scene API／AI 使用；App（A）目前只傳前三個。
  */
-export type BackendStatus = { state: 'checking' } | { state: 'offline' } | { state: 'online'; health: HealthResponse };
-
 interface Props {
   provider: EphemerisProvider;
   webgl: WebGLSupport;
   backend: BackendStatus;
+  flight?: FlightAdapter;
+  chat?: ChatFn;
 }
 
-const RATES: { label: string; daysPerSecond: number }[] = [
-  { label: '即時', daysPerSecond: 1 / SECONDS_PER_DAY },
-  { label: '1 小時/秒', daysPerSecond: 1 / 24 },
-  { label: '1 天/秒', daysPerSecond: 1 },
-  { label: '30 天/秒', daysPerSecond: 30 },
-];
+type Drawer = 'none' | 'bodies' | 'info';
 
-export function ControlPanel({ provider, webgl, backend }: Props) {
-  const focusId = useAppStore((s) => s.focusId);
-  const scaleMode = useAppStore((s) => s.scaleMode);
-  const paused = useAppStore((s) => s.paused);
-  const rate = useAppStore((s) => s.timeRateDaysPerSecond);
-  const jdTdb = useAppStore((s) => s.simTimeJdTdb);
+export function ControlPanel({ provider, webgl, backend, flight, chat = postChat }: Props) {
   const dispatch = useAppStore((s) => s.dispatch);
-  const frames = useDebugFrames();
+  const reduceMotion = useUiStore((s) => s.reduceMotion);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [drawer, setDrawer] = useState<Drawer>('none');
+  const [flightStatus, setFlightStatus] = useState<FlightStatus>('idle');
+  const [hintVisible, setHintVisible] = useState(true);
+  const settingsBtn = useRef<HTMLButtonElement>(null);
+  const bodies = useMemo(() => provider.listBodies(), [provider]);
 
-  const utc = julianDateTdbToDate(jdTdb);
+  const adapter = useMemo(() => flight ?? createFocusOnlyAdapter(provider, dispatch), [flight, provider, dispatch]);
+  const executor = useMemo(() => createCommandExecutor(provider, dispatch, adapter), [provider, dispatch, adapter]);
+
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-reduce-motion', reduceMotion);
+  }, [reduceMotion]);
+
+  const selectedId = useAppStore((s) => s.selectedId);
+  useEffect(() => {
+    if (selectedId !== null) setHintVisible(false);
+  }, [selectedId]);
+
+  const fly = async (bodyId: string) => {
+    setFlightStatus('running');
+    const r = await adapter.fly(bodyId);
+    setFlightStatus(r.status);
+  };
 
   return (
-    <aside className="panel" aria-label="控制面板">
-      <h1>天文地圖 · Phase 0</h1>
-      <label>
-        焦點天體
-        <select value={focusId} onChange={(e) => dispatch({ type: 'focus', bodyId: e.target.value })} data-testid="focus-select">
-          {provider.listBodies().map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name.zhTW}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        尺度
-        <select
-          value={scaleMode}
-          onChange={(e) => dispatch({ type: 'setScale', mode: e.target.value as ScaleMode })}
-          data-testid="scale-select"
-        >
-          <option value="display">展示尺度</option>
-          <option value="real">真實尺度</option>
-        </select>
-      </label>
-      <label>
-        時間流速
-        <select
-          value={rate}
-          onChange={(e) => dispatch({ type: 'setTimeRate', daysPerSecond: Number(e.target.value) })}
-          data-testid="rate-select"
-        >
-          {RATES.map((r) => (
-            <option key={r.label} value={r.daysPerSecond}>
-              {r.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        <span data-testid="sim-time">{utc.toISOString().slice(0, 19).replace('T', ' ')} UTC</span>
-        <button type="button" onClick={() => dispatch({ type: 'setPaused', paused: !paused })} data-testid="pause-button">
-          {paused ? '播放' : '暫停'}
-        </button>
-      </label>
-      <dl>
-        <dt>WebGL</dt>
-        <dd data-testid="webgl-status">{webgl.webgl2 ? 'WebGL 2' : 'WebGL 1'}</dd>
-        <dt>GPU</dt>
-        <dd>{webgl.renderer ?? '—'}</dd>
-        <dt>已繪製幀數</dt>
-        <dd data-testid="frame-count">{frames}</dd>
-        <dt>星曆</dt>
-        <dd data-testid="provider-id">{provider.id}</dd>
-        <dt>後端</dt>
-        <dd data-testid="backend-status">
-          {backend.state === 'checking' && '檢查中…'}
-          {backend.state === 'online' && `連線（${backend.health.service} v${backend.health.version}）`}
-          {backend.state === 'offline' && '離線（前端仍可運作）'}
-        </dd>
-      </dl>
-      <p className="note">星曆為 Mock 圓軌道，非真實位置。</p>
-    </aside>
-  );
-}
+    <div className="ui-root">
+      <TopBar bodies={bodies} onOpenSettings={() => setSettingsOpen(true)} settingsButtonRef={settingsBtn} />
 
-function useDebugFrames(): number {
-  const [frames, setFrames] = useState(0);
-  useEffect(() => {
-    const id = window.setInterval(() => setFrames(window.__ASTRO_DEBUG__?.frames ?? 0), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  return frames;
+      <div className="ui-drawer-toggles" role="group" aria-label="面板切換">
+        <button type="button" aria-pressed={drawer === 'bodies'} onClick={() => setDrawer(drawer === 'bodies' ? 'none' : 'bodies')}>
+          天體
+        </button>
+        <button type="button" aria-pressed={drawer === 'info'} onClick={() => setDrawer(drawer === 'info' ? 'none' : 'info')}>
+          資訊 / AI
+        </button>
+      </div>
+
+      <aside className="ui-left" data-open={drawer === 'bodies'} aria-label="天體列表與探索模式">
+        <BodyList bodies={bodies} />
+      </aside>
+
+      <aside className="ui-right" data-open={drawer === 'info'} aria-label="天體資訊與 AI 助手">
+        <InfoPanel provider={provider} flightStatus={flightStatus} onFly={(id) => void fly(id)} />
+        <AiPanel chat={chat} executor={executor} />
+      </aside>
+
+      {hintVisible && <div className="ui-hint">拖曳旋轉 · 滾輪縮放 · 點選天體</div>}
+      <TimeBar />
+      <SettingsDialog
+        open={settingsOpen}
+        onClose={() => {
+          setSettingsOpen(false);
+          settingsBtn.current?.focus();
+        }}
+        provider={provider}
+        webgl={webgl}
+        backend={backend}
+      />
+    </div>
+  );
 }
