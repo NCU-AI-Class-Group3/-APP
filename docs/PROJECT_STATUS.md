@@ -14,6 +14,13 @@
 | 1 3D 太陽系 MVP | ⏸ 未開始 |
 | 2–6 | ⏸ 未開始 |
 
+### Phase 0 最終整合（A，2026-12-01）
+
+- 試整合 `development/all` + core + data + 3d + ui：無衝突；typecheck、Vitest 158、build、pytest 19、C 研究 76、D E2E 86（43 × Chromium／Edge）、真實後端 Smoke 5 全部通過（SHA 與環境見 PHASE0_ACCEPTANCE §5）。
+- 定案 Issue #8、#11 與 B 的審查意見：INTERFACES v1（§10）。
+- 關閉誤開到 `main` 的 PR #4、#5、#6；CI 新增 e2e job；新增真實後端 Smoke（`tests/smoke/`）。
+- 新文件：PHASE0_ACCEPTANCE、SCIENTIFIC_VALIDATION、TECHNICAL_DEBT、PHASE1_PLAN、handoff/PHASE1_A–D。
+
 ### Phase 0 已完成（A）
 
 - **需求盤點**：讀取 `NCU-AI-Class-Group6/Midterm-Thematic-Proposal`（commit `58f5b4e`，只含提案 PDF 與空 README，無程式碼），轉成 [PRD.md](PRD.md)、[GDD.md](GDD.md)。該 repo 未做任何修改。
@@ -26,13 +33,6 @@
 - **共用測試資料** `shared/fixtures/`：`bodies.json`、`knowledge.json`、`agent_cases.json`。
 - **GitHub 設定**：CI（`main`、`development/**` 的 push 與 PR）、PR 範本、介面變更 Issue 範本。
 - **文件**：README、AGENTS、CLAUDE、CONTRIBUTING、PRD、GDD、ARCHITECTURE、INTERFACES、DATA_SOURCES、TEST_PLAN、TEAM_WORKFLOW、ROADMAP、本文件。
-
-### Phase 0 最終整合（A，2026-12-01）
-
-- 試整合 `development/all` + core + data + 3d + ui：無衝突；typecheck、Vitest 158、build、pytest 19、C 研究 76、D E2E 86（43 × Chromium／Edge）、真實後端 Smoke 5 全部通過（SHA 與環境見 PHASE0_ACCEPTANCE §5）。
-- 定案 Issue #8、#11 與 B 的審查意見：INTERFACES v1（§10）。
-- 關閉誤開到 `main` 的 PR #4、#5、#6；CI 新增 e2e job；新增真實後端 Smoke（`tests/smoke/`）。
-- 新文件：PHASE0_ACCEPTANCE、SCIENTIFIC_VALIDATION、TECHNICAL_DEBT、PHASE1_PLAN、handoff/PHASE1_A–D。
 
 ### 尚未實作（後續 Phase）
 
