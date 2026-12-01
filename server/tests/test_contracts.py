@@ -58,5 +58,36 @@ def test_chat_endpoint_shape() -> None:
     assert answer["sources"] and "3390" in answer["reply"]
 
 
+def test_chat_kind_and_wire_format() -> None:
+    action = client.post("/api/ai/chat", json={"message": "帶我去火星"}).json()
+    assert action["kind"] == "action"
+    assert action["suggestedCommands"] == []
+    assert "requestId" not in action["commands"][0]  # 未提供時不輸出，前端視為不存在
+    assert not action["reply"].startswith("已")  # 不得宣稱場景操作已完成
+
+    science = client.post("/api/ai/chat", json={"message": "火星有多大？"}).json()
+    assert science["kind"] == "science"
+
+    unknown = client.post("/api/ai/chat", json={"message": "xyzzy plugh"}).json()
+    assert unknown["kind"] == "chat" and unknown["commands"] == [] and unknown["sources"] == []
+
+
+def test_state_vector_omits_unknown_optional_fields() -> None:
+    data = client.get("/api/ephemeris", params={"body": "earth", "jdTdb": 2451545.0}).json()
+    for key in ("velocityKmS", "precision", "stale"):
+        assert key not in data
+
+
+def test_focus_command_request_id_validation() -> None:
+    from pydantic import TypeAdapter, ValidationError
+
+    from app.schemas import Command
+
+    ta = TypeAdapter(Command)
+    assert ta.validate_python({"type": "focus", "bodyId": "mars", "requestId": "ai-1"}).request_id == "ai-1"
+    with pytest.raises(ValidationError):
+        ta.validate_python({"type": "focus", "bodyId": "mars", "requestId": "x" * 65})
+
+
 def test_chat_rejects_empty_message() -> None:
     assert client.post("/api/ai/chat", json={"message": ""}).status_code == 422

@@ -19,8 +19,13 @@ export const LIGHT_YEAR_KM = SPEED_OF_LIGHT_KM_S * 86_400 * 365.25;
 /** 秒差距（km）= 648000/π AU（IAU 2015 B2）。 */
 export const PARSEC_KM = (648_000 / Math.PI) * AU_KM;
 
-/** J2000 平黃赤交角（IAU 2006：84381.406″）。 */
-export const OBLIQUITY_J2000_RAD = (84_381.406 / 3600) * (Math.PI / 180);
+/**
+ * J2000 平黃赤交角 84381.448″（IAU 1976）。
+ * 與 JPL Horizons `REF_PLANE=ECLIPTIC`（Ecliptic of J2000.0）及 NAIF `ECLIPJ2000` 相同，
+ * 讓本專案的 ECLIPJ2000 可直接與 Horizons／SPICE 黃道輸出比對（Issue #8 D1 定案）。
+ * IAU 2006 值為 84381.406″，相差 0.042″；科學層只輸出 ICRF，不受影響。
+ */
+export const OBLIQUITY_J2000_RAD = (84_381.448 / 3600) * (Math.PI / 180);
 
 export const DEG_TO_RAD = Math.PI / 180;
 export const RAD_TO_DEG = 180 / Math.PI;
