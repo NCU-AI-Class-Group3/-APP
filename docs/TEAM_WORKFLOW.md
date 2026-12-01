@@ -23,7 +23,10 @@
 | `web/src/core/`、`web/src/contracts/`、`web/src/app/`、`web/src/services/`、`web/src/mocks/`、`web/src/App.tsx`、`web/src/main.tsx` | A |
 | `web/src/render/`、`web/src/terrain/`（新建）、`web/public/textures/`（新建） | B |
 | `web/src/ephemeris/`、`web/src/data/`（新建） | C |
-| `web/src/ui/`、`web/src/styles.css`、`web/e2e/`（新建） | D |
+| `web/src/ui/`、`web/src/styles.css`、`web/e2e/`（獨立 Playwright package）、`docs/ui/` | D |
+| `web/src/render/docs/`、`web/src/render/dev/`（研究文件與開發用 harness，不進正式 bundle） | B |
+| `web/src/render/ephemerisReference/` | B；Phase 1 移交 C（`web/src/ephemeris/reference/`，INTERFACES §10 #8 D9） |
+| `tests/smoke/`（真實前後端 Smoke） | A |
 | `prototypes/3d-p0/`、`prototypes/data-p0/`、`prototypes/ui-p0/`（新建，Phase 0 原型封存，不進正式建置） | 依序為 B、C、D |
 | `server/app/main.py`、`config.py`、`schemas.py`、`fixtures.py`、`server/app/ai/` | A |
 | `server/app/astro/`、`server/app/rag/`、`server/knowledge/`（新建）、`server/scripts/`（新建，資料下載） | C |
@@ -130,17 +133,19 @@ git push origin development/ui
 - E2E：Playwright 與 axe 依賴由 A 加入 `web/package.json` 後，測試移到 `web/e2e/`，選擇器改用 `data-testid`／role。
 - 移植完成後，原分支 `feature/ui-p0` 留在提案 repo 作為紀錄，不刪除。
 
-## 7. Phase 1 啟動條件
+## 7. Phase 1 啟動條件（2026-12-01 Phase 0 驗收時的狀態）
 
-全部滿足後，由 A 宣布 Phase 1 開始：
+全部滿足後，由 A 宣布 Phase 1 開始。詳見 [PHASE0_ACCEPTANCE.md](PHASE0_ACCEPTANCE.md)。
 
-| # | 條件 | 負責 |
-| --- | --- | --- |
-| 1 | GitHub Actions 已啟用，`development/all` 上 CI 綠燈 | 管理員（LYQjimmy）、A |
-| 2 | PR #3（`development/core` → `development/all`）合併；PR #2（`development/all` → `main`）以 merge commit 合併 | 管理員核准 |
-| 3 | 重複的 PR #4、#5、#6（模組分支 → `main`）關閉 | PR 建立者 |
-| 4 | A/B/C/D 與 GitHub 帳號對應填入 PROJECT_STATUS §3 | 全員 |
-| 5 | B 審查 `SceneController` 草案，A 定稿 | B、A |
-| 6 | 各成員在自己的電腦完成 clone、安裝、`typecheck`／`test`／`build`／`pytest` | B、C、D |
-| 7 | D 的 UI 原型已依 §6.3 搬入 `development/ui`（可與 Phase 1 第一週並行） | D |
+| # | 條件 | 負責 | 狀態 |
+| --- | --- | --- | --- |
+| 1 | GitHub Actions 可執行，Phase 0 整合版本的 CI（web、server、e2e）全綠 | 管理員、A | 見 PHASE0_ACCEPTANCE §6 |
+| 2 | PR #3、#7、#9、#10 經 review 並由管理員核准，以 merge commit 合併進 `development/all` | 管理員（LYQjimmy） | ⏳ 待核准（A 已完成審查與試整合） |
+| 3 | 誤開到 `main` 的 PR #4、#5、#6 關閉 | A | ✅ 已關閉（2026-12-01） |
+| 4 | A/B/C/D 與 GitHub 帳號對照確認 | 使用者 | ⏳ 依 PR／Issue 推定，B 待確認（PROJECT_STATUS §3） |
+| 5 | SceneController 契約定稿 | A、B | ✅ v1（INTERFACES §5） |
+| 6 | Issue #8、#11 決議 | A | ✅（INTERFACES §10）；待 A 在 Issue 留言後關閉 |
+| 7 | D 的 UI 原型移植 | D | ✅ PR #10 |
+| 8 | 共同基準 commit 建立並公布 | A | ⏳ 條件 2 完成後 |
 
+`development/all` → `main` 的發布（PR #2）是使用者的決定，不是 Phase 1 的前置條件。

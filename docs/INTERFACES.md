@@ -8,36 +8,58 @@
 | 跨模組介面 | `web/src/contracts/*.ts`（統一由 `contracts/index.ts` 匯出） | `server/app/schemas.py`、`astro/provider.py`、`rag/knowledge.py` |
 | 測試資料 | `shared/fixtures/*.json`（前後端共用） | 同左 |
 
-## 1. 基本型別
+> **版本：Phase 0 定稿（v1，2026-12-01）**。Issue #8（C）、#11（D）與 B 的審查意見（`web/src/render/docs/INTERFACE_PROPOSALS.md` §6）的決議見 §10。所有新欄位皆為選填，向後相容。
+
+## 1. 基本型別與科學資料模型（`web/src/core/types.ts`）
 
 ```ts
-type BodyId = string;  // 小寫英文，例如 'earth'、'moon'、'mars'、'ganymede'
+type BodyId = string;  // 小寫英文：'sun'、'earth'、'moon'、'mars'…；保留字 'ssb'（太陽系質心，只用於 centerId）
 type BodyKind = 'star' | 'planet' | 'dwarf-planet' | 'moon' | 'asteroid' | 'comet' | 'spacecraft';
 interface Vec3 { x: number; y: number; z: number }           // float64
 type FrameId = 'ICRF' | 'ECLIPJ2000';
 
+interface DataSource { title: string; url: string; retrievedAt: string /* ISO-8601 UTC */; license?: string }
+
+// 「數值怎麼來的」：與精度、是否過期分開，不可混用
+type DataProvenance = 'measured' | 'catalog' | 'derived' | 'ephemeris-high' | 'ephemeris-approx' | 'illustrative' | 'mock';
+
+// 「誤差多大、跟誰比」：必須寫明比較基準
+interface DataPrecision { uncertainty: number; unit: 'km' | 'arcsec' | 'percent' | 's'; statistic: 'typical' | 'max'; basis: string }
+
 interface CelestialBody {
   id: BodyId;
   name: { en: string; zhTW: string };
+  aliases?: string[];               // 搜尋用別名（不含 name）
   kind: BodyKind;
-  parentId: BodyId | null;    // 太陽為 null
-  naifId?: number;            // JPL/SPICE ID：地球 399、火星 499、月球 301
+  parentId: BodyId | null;          // 太陽為 null
+  naifId?: number;                  // 地球本體 399、地月質心 3、火星 499、月球 301
   meanRadiusKm: number;
-  gmKm3S2?: number;           // km³/s²
-  color: string;              // 渲染預設色
+  gmKm3S2?: number;                 // km³/s²；質量 = GM/G 時標示 provenance 'derived'
+  rotationPeriodHours?: number;     // 恆星自轉週期；負值 = 逆行
+  northPoleIcrf?: { raDeg: number; decDeg: number };  // IAU WGCCRE 自轉軸北極（ICRF, J2000）
+  axialTiltDeg?: number;            // 相對軌道面
+  orbitalPeriodDays?: number;       // 恆星軌道週期，供軌道線取樣
+  color: string;                    // 渲染預設色（非科學資料）
+  sources?: DataSource[];
+  provenance?: DataProvenance;
 }
 
 interface StateVector {
-  bodyId: BodyId;
-  frame: FrameId;             // 科學層標準：'ICRF'
-  centerId: BodyId;           // 標準：'sun'（日心）
-  epochJdTdb: number;         // 儒略日 TDB
+  bodyId: BodyId;                   // 目標一律是「天體本體中心」（地球 = 399，不是地月質心）
+  frame: FrameId;                   // 標準：'ICRF'
+  centerId: BodyId;                 // 標準：'sun'（太陽本體中心，Horizons 500@10）；'ssb' = 太陽系質心
+  epochJdTdb: number;               // TDB 儒略日（不是 UTC）
   positionKm: Vec3;
   velocityKmS?: Vec3;
+  provenance?: DataProvenance;
+  precision?: DataPrecision;
+  stale?: boolean;                  // true = 即時來源失敗，回傳過期快取
 }
 ```
 
-單位後綴規範（`Km`、`KmS`、`Au`、`Rad`、`Deg`、`JdTdb`、`JdUtc`、`Units`）見 [ARCHITECTURE.md](ARCHITECTURE.md) §3。
+- **缺值**：選填欄位不存在 = 未知；UI 顯示「無資料」；任何一方不得以 0、空字串代替。後端 JSON 對未知欄位直接省略（不輸出 `null`）。
+- **Mock**：`provenance: 'mock'`（StateVector 或提供者）；UI 以此判斷並標示 Mock，不再依賴 `provider.id` 字串。
+- 單位後綴規範（`Km`、`KmS`、`Au`、`Rad`、`Deg`、`JdTdb`、`JdUtc`、`Units`）見 [ARCHITECTURE.md](ARCHITECTURE.md) §3。
 
 ## 2. Command API（UI 與 AI 共用）
 
@@ -45,79 +67,106 @@ interface StateVector {
 
 | `type` | 欄位 | 效果 |
 | --- | --- | --- |
-| `focus` | `bodyId` | 聚焦並選取天體（成為 floating origin） |
+| `focus` | `bodyId`、`requestId?`（1–64 字元） | 聚焦並選取天體；場景負責鏡頭飛行，並在 `SceneEvent.flight` 帶回同一個 `requestId` |
 | `select` | `bodyId \| null` | 只選取（顯示資訊面板），不移動鏡頭 |
 | `setTime` | `jdTdb` | 跳到指定時間 |
 | `setTimeRate` | `daysPerSecond` | 時間流速，負值＝倒轉 |
 | `setPaused` | `paused` | 暫停／播放 |
 | `setScale` | `mode: 'real' \| 'display'` | 尺度模式 |
 
-- 前端：`useAppStore.getState().dispatch(command)`；任何外部來源（AI、URL、測試資料）先經 `parseCommand(unknown)` 驗證，不合法回傳 `null`。
-- 新增指令：A 同時修改 TS 型別、`parseCommand`、`reduce`、Pydantic 模型與測試。
+- 前端：`useAppStore.getState().dispatch(command)`；任何外部來源（AI、URL、測試資料）先經 `parseCommand(unknown)` 驗證，不合法回傳 `null`。`requestId: null` 視為未提供。
+- 天體存在性：`parseCommand` 只驗證格式；執行前由呼叫端（D 的 command executor）以 `provider.listBodies()` 確認天體存在，不存在即失敗、不猜測、不沿用目前選取。
+- 新增指令：A 同時修改 TS 型別、`parseCommand`、`reduce`、Pydantic 模型與測試。保留（尚未定義）：`setMode('space' | 'surface')`（Phase 4）。
 
-## 3. 全域狀態（`web/src/app/store.ts`）
+## 3. 全域狀態
 
 ```ts
-interface AppState {
-  simTimeJdTdb: number;          // 模擬時間
-  timeRateDaysPerSecond: number; // 預設 1/86400（即時）
+interface AppState {                // web/src/app/store.ts（唯一的核心應用狀態）
+  simTimeJdTdb: number;
+  timeRateDaysPerSecond: number;    // 預設 1/86400（即時）
   paused: boolean;
-  focusId: BodyId;               // 預設 'earth'
+  focusId: BodyId;                  // 預設 'earth'
+  focusRequestId: string | null;    // 最近一次 focus 的 requestId
   selectedId: BodyId | null;
-  scaleMode: 'real' | 'display'; // 預設 'display'
+  scaleMode: 'real' | 'display';    // 預設 'display'
 }
 // 讀：useAppStore((s) => s.focusId)
 // 寫：useAppStore.getState().dispatch(cmd)；tick(dt) 只由 app/useSimulationClock 呼叫
 ```
 
+- **UI 偏好**（減少動態效果、抽屜開關等）放 D 的 `web/src/ui/uiStore.ts`（`useUiStore`），不得放核心狀態，也不得另建第二套核心狀態。
+- App 把 `useUiStore.reduceMotion` 與系統 `prefers-reduced-motion` 合併後，以 `SceneFrameInput.reducedMotion` 傳給場景；場景不讀任何 store。
+
 ## 4. 星曆提供者（C 實作）
 
 ```ts
+interface JdTdbRange { fromJdTdb: number; toJdTdb: number }
+class EphemerisRangeError extends RangeError { bodyId; jdTdb; coverage: JdTdbRange }
+
 interface EphemerisProvider {
-  readonly id: string;                                // 'mock-circular'、'astronomy-engine'…
+  readonly id: string;                               // 'mock-circular'、'astronomy-engine'…
+  readonly provenance?: DataProvenance;              // Mock 必須是 'mock'
   listBodies(): readonly CelestialBody[];
-  getBody(bodyId: BodyId): CelestialBody;             // 未知 id 擲出 Error
-  getState(bodyId: BodyId, jdTdb: number): StateVector; // 日心 ICRF km；同步、純函式、每幀呼叫
+  getBody(bodyId: BodyId): CelestialBody;            // 未知 id 擲出 Error
+  getState(bodyId: BodyId, jdTdb: number): StateVector; // 本體中心、日心 ICRF、km；同步、純函式、每幀呼叫
+  coverage?(bodyId: BodyId): JdTdbRange | null;     // null = 不支援；未實作 = 無限制
 }
 ```
 
-- 接點：`web/src/ephemeris/index.ts` 的 `createEphemerisProvider()`；目前回傳 `MockEphemerisProvider`（Mock 圓軌道）。
+- **時間**：參數是 TDB 儒略日；實作不得經 JS `Date`（astronomy-engine 會把 `Date` 當 UT 並套用自己的 ΔT 模型，2026-12-01 與閏秒表差約 6.4 s）。astronomy-engine 一律用 `AstroTime.FromTerrestrialTime(jdTdb − 2451545.0)`（TDB ≈ TT，差 < 2 ms）。
+- **超出範圍**：個別提供者擲出 `EphemerisRangeError`。降級由「組合提供者」負責：依 [ARCHITECTURE.md](ARCHITECTURE.md) §3.6 的順序換用下一個來源，並在 `StateVector.provenance`／`precision` 如實標示，不得讓近似模型或 Mock 冒充高精度星曆。
+- 接點：`web/src/ephemeris/index.ts` 的 `createEphemerisProvider()`（C）；目前回傳 `MockEphemerisProvider`。
 - 後端對應 Protocol：`server/app/astro/provider.py`（`list_bodies()`、`get_state(body_id, jd_tdb)`），接點 `get_provider()`。
 
-## 5. 3D 場景（B 實作）
+## 5. 3D 場景（B 實作）— SceneController v1
 
-**架構決議（Phase 0）**：採納 B 的「純 3D 核心」——3D 核心是不依賴 React 的 `SceneController`（TypeScript + Three.js），自己持有 renderer／scene／camera 與渲染迴圈；UI 框架只負責掛載與傳入狀態。科學運算不在場景內。React Three Fiber 只作為過渡期宿主（`render/SceneCanvas.tsx`），B 移植完成後可移除。
+**架構**：採納 B 的「純 3D 核心」——`SceneController` 是不依賴 React、不讀任何 store 的 TypeScript + Three.js 物件；UI 只負責掛載與傳入狀態。React Three Fiber 的 `SceneCanvas` 是過渡期宿主。定義於 `web/src/contracts/scene.ts`。
 
 ```ts
-interface SceneFrameInput { jdTdb: number; focusId: BodyId; selectedId: BodyId | null; scaleMode: 'real' | 'display' }
+interface SceneFrameInput {
+  jdTdb: number; focusId: BodyId; focusRequestId: string | null;
+  selectedId: BodyId | null; scaleMode: 'real' | 'display'; reducedMotion: boolean;
+}
 
 type SceneEvent =
-  | { type: 'select'; bodyId: BodyId }                                   // 使用者在 3D 中點選
+  | { type: 'select'; bodyId: BodyId }                       // 3D 中點選（點空白不發出）
   | { type: 'loadState'; state: 'loading' | 'ready' | 'error'; message?: string }
-  | { type: 'flight'; bodyId: BodyId; phase: 'started' | 'arrived' | 'cancelled' };
+  | { type: 'flight'; bodyId: BodyId; requestId: string | null;
+      phase: 'started' | 'arrived' | 'cancelled' | 'failed';
+      reason?: 'superseded' | 'user-input' | 'disposed' | 'unknown-body' | 'out-of-range' }
+  | { type: 'camera'; mode: 'orbit' | 'free'; focusId: BodyId; altitudeKm: number };  // 節流 ≤ 4 Hz
+
+type SceneCommand =                                           // 純相機層，不進全域 store
+  | { type: 'setCameraMode'; mode: 'orbit' | 'free' }
+  | { type: 'setFlySpeedScale'; scale: number }               // 0.1–10，預設 1
+  | { type: 'showOrbits'; visible: boolean }
+  | { type: 'resetCamera' };
 
 interface SceneController {
-  mount(canvas: HTMLCanvasElement): void;           // 只呼叫一次，開始渲染迴圈
-  update(input: SceneFrameInput): void;              // 套用最新狀態；焦點改變時自行處理鏡頭飛行
-  resize(widthPx: number, heightPx: number, devicePixelRatio: number): void;
+  mount(canvas: HTMLCanvasElement): void;     // 每個實例只呼叫一次
+  update(input: SceneFrameInput): void;       // 可每幀呼叫；相同輸入冪等；jdTdb 是唯一時間來源
+  resize(widthPx: number, heightPx: number, devicePixelRatio: number): void;  // 內部 DPR 上限 2
+  command(c: SceneCommand): void;             // 外部輸入先經 parseSceneCommand
   subscribe(listener: (e: SceneEvent) => void): () => void;
-  dispose(): void;                                   // 停止迴圈並釋放 GPU 資源
+  dispose(): void;                            // 停迴圈、移除 SceneInput 監聽、釋放 GPU；進行中飛行 → cancelled(disposed)
 }
 type CreateSceneController = (options: { provider: EphemerisProvider }) => SceneController;
 ```
 
-- 定義：`web/src/contracts/scene.ts`。**狀態：草案**，B 審查後由 A 定稿（Phase 1 啟動條件）。
-- 資料流：store →（App 訂閱）→ `controller.update()`；`SceneEvent` →（App）→ `dispatch(Command)`。場景不 import store。
-- 所有位置經 `render/renderSpace.ts` 轉換（floating origin），禁止把日心絕對座標寫入 Three.js。
-- 過渡期宿主 props：`SceneViewProps { provider, jdTdb, focusId, scaleMode, onSelectBody? }`。
-- 除錯：`window.__ASTRO_DEBUG__ = { frames, renderer, isWebGL2 }`（新核心需保留）。
+- **飛行語意**：每次焦點改變先 `started`，再以 `arrived`／`cancelled`／`failed` 之一結束。`arrived` = 與目標距離誤差 < 1%；`reducedMotion` 時立即到位並 `arrived`。新的 `focus` 取代進行中的飛行 → 舊的 `cancelled(superseded)`；使用者拖曳／縮放 → `cancelled(user-input)`；未知天體 → `failed(unknown-body)`；星曆超出範圍 → `failed(out-of-range)`。
+- **UI／AI 規則**：工具狀態只在收到同一 `requestId` 的 `arrived` 後才顯示「已抵達／已完成」；controller 接上前，D 的 focus-only adapter 維持「Mock：尚無鏡頭飛行動畫」標示。
+- **生命週期**：create → mount → update/resize/command → dispose。dispose 後不可重用；React Strict Mode 的卸載再掛載必須重新 create。
+- **場景輸入**（B 的 `render/sceneInput.ts`，保留）：pointer capture、`pointercancel`、視窗 `blur` 清除按鍵狀態、WASD／QE／Shift、`isEditableTarget` 讓 INPUT／TEXTAREA／SELECT／contentEditable 與 Ctrl/Meta/Alt 組合不觸發場景操作（D 的搜尋框與 AI 輸入框不會移動相機）；`dispose()` 移除所有監聽。
+- **座標**：位置只來自 `provider.getState()`，經 `render/renderSpace.ts`：ICRF →（繞 X 軸 ε = 84381.448″）ECLIPJ2000 →（尺度模式）→（floating origin：相機相對，B 已採用）→ Three.js `(x, y, z) = (x_ecl, z_ecl, −y_ecl)`（右手系、行列式 +1）。展示尺度後的座標只供渲染，不得回寫或當作科學星曆。
+- **除錯**：`window.__ASTRO_DEBUG__: SceneDebugInfo`（`frames`、`renderer`、`isWebGL2` 必備；`scene`、`lastPickId` 選填，僅供測試）。
+- 過渡期宿主 props：`SceneViewProps { provider, jdTdb, focusId, scaleMode, onSelectBody? }`（`render/SceneCanvas.tsx`）。
 
 ### 5.1 UI 原型假設 → 正式介面對照（D 的 `INTEGRATION_HANDOFF.md`）
 
 | D 原型假設 | 正式介面 | 備註 |
 | --- | --- | --- |
 | `selectBody(id)` | `dispatch({type:'select', bodyId})` | |
-| `flyTo(id, {speed})` | `dispatch({type:'focus', bodyId})` + `SceneEvent.flight` | 飛行速度參數：Phase 1 由 B 提案、A 新增 Command |
+| `flyTo(id, {speed})` | `dispatch({type:'focus', bodyId, requestId})` + `SceneEvent.flight`；速度用 `SceneCommand.setFlySpeedScale` | |
 | `setTimeRate(n)` | `dispatch({type:'setTimeRate', daysPerSecond})` | UI 的「N×」= `N / 86400` 天／秒 |
 | `setPlaying(bool)` | `dispatch({type:'setPaused', paused: !bool})` | |
 | `setDate(Date)` | `dispatch({type:'setTime', jdTdb: dateToJulianDateTdb(date)})` | 經 `core/time.ts` |
@@ -125,10 +174,10 @@ type CreateSceneController = (options: { provider: EphemerisProvider }) => Scene
 | `setMode('space' \| 'surface')` | 尚無 | Phase 4 新增 Command |
 | `onSelect(id)` | `SceneEvent.select` | |
 | `onLoadState(state)` | `SceneEvent.loadState` | |
-| `onCameraChange(...)` | 尚無 | 若座標讀數需要，Phase 1 由 B 提案 |
-| `Body { nameZh, nameEn, type, radiusKm, distanceFromSunAU, source }` | `CelestialBody { name.zhTW, name.en, kind, meanRadiusKm }`；距離由星曆計算；`sources` 欄位 Phase 1 新增 | |
+| `onCameraChange(...)` | `SceneEvent.camera` | 節流 ≤ 4 Hz |
+| `Body { nameZh, nameEn, type, radiusKm, distanceFromSunAU, source }` | `CelestialBody { name, aliases, kind, meanRadiusKm, sources, provenance }`；距離由星曆計算 | |
 | AI `message { role, text, sources }` | `ChatResponse { reply, sources }` | 一律以純文字渲染 |
-| AI `toolCall { name, args, status }` | `ChatResponse.commands[]`：UI 逐一 `parseCommand` → `dispatch` → 以 `SceneEvent.flight` 判定完成 | `succeeded` 只在場景回報 `arrived` 後顯示 |
+| AI `toolCall { name, args, status }` | `ChatResponse.commands[]`：UI 逐一 `parseCommand` → 天體存在檢查 → `dispatch`（focus 帶 `requestId`）→ 以同 `requestId` 的 `SceneEvent.flight` 判定 | `succeeded` 只在 `arrived` 後顯示 |
 
 ## 6. REST API（JSON 一律 camelCase；後端啟動後 `http://127.0.0.1:8000/docs` 可互動測試）
 
@@ -138,7 +187,7 @@ type CreateSceneController = (options: { provider: EphemerisProvider }) => Scene
 | GET | `/api/bodies` | — | `{bodies: CelestialBody[], source}` | C | Mock |
 | GET | `/api/ephemeris` | `?body=earth&jdTdb=2451545` | `StateVector & {source}`；未知天體 404 | C | Mock（靜態 J2000） |
 | GET | `/api/knowledge/search` | `?q=火星&k=3`（k ≤ 10） | `{query, passages: KnowledgePassage[], source}` | C | Mock（關鍵字） |
-| POST | `/api/ai/chat` | `{message (1–2000 字), context?: {focusId?, jdTdb?}}` | `{reply, commands: Command[], sources: {title,url}[], engine}` | A | Mock（規則式） |
+| POST | `/api/ai/chat` | `{message (1–2000 字), context?: {focusId?, jdTdb?}}` | `{reply, kind, commands, suggestedCommands, sources, engine}`（§6.1） | A | Mock（規則式） |
 
 ```ts
 interface KnowledgePassage {
@@ -149,6 +198,19 @@ interface KnowledgePassage {
 
 - 前端客戶端：`web/src/services/api.ts`（失敗回傳 `null`，呼叫端要能降級）。`postChat` 會用 `parseCommand` 過濾不合法指令。
 - 錯誤：驗證失敗 422（FastAPI 預設格式）、找不到資源 404。
+
+### 6.1 AI 回覆（`ChatResponse`）
+
+| 欄位 | 說明 |
+| --- | --- |
+| `reply` | 純文字。UI 一律以文字節點渲染（不得 `innerHTML`）。**不得宣稱場景操作已完成**（後端無從得知），例：「將前往火星」而非「已抵達火星」。 |
+| `kind` | `chat` 一般對話／`science` 依知識庫回答（必須附 `sources`，找不到就明說）／`action` 使用者明確要求的操作／`error` 服務端錯誤說明。舊後端缺此欄位時視為 `chat`。 |
+| `commands` | 使用者明確要求、前端應執行的指令；逐一 `parseCommand` → 天體存在檢查 → `dispatch`。不支援或不合法的指令丟棄並在 UI 顯示「無法執行」。 |
+| `suggestedCommands` | 只顯示為建議按鈕，使用者點擊才執行；同樣需驗證。 |
+| `sources` | `{title, url}`；UI 只把 `http(s)` 渲染為連結。 |
+| `engine` | 例：`mock-rules`、`gemini:…`、`ollama:…`；以 `mock` 開頭時 UI 標示 Mock。 |
+
+執行狀態（UI 管理）：`running` →（focus：同 `requestId` 的 `flight`）`succeeded`（只在 `arrived`）／`failed`／`cancelled`；其他指令 dispatch 後即 `succeeded`。目的地無法辨識時後端不產生指令、改以 `chat` 回答，不得沿用目前選取。
 
 ## 7. 後端擴充介面
 
@@ -172,3 +234,29 @@ interface KnowledgePassage {
 
 - 介面變更一律向後相容（新增選填欄位優先）；破壞性變更需在 Issue 中列出受影響模組，並在同一個 PR 內修正所有使用處。
 - `test_contracts.py`（後端）與 `app.test.ts`（前端）以同一份 fixture 檢查兩邊格式一致，變更介面時必須保持通過。
+
+## 10. Phase 0 定案紀錄（Issue #8、#11、B 審查）
+
+| 編號 | 問題 | 決議 |
+| --- | --- | --- |
+| #8 D1 | 黃赤交角 | 改用 **84381.448″**（IAU 1976），與 Horizons `Ecliptic of J2000.0`、NAIF `ECLIPJ2000` 一致；科學輸出仍為 ICRF |
+| #8 D2 | 原點 | 標準 `centerId: 'sun'`（太陽本體中心）；新增保留字 `'ssb'`；非日心結果必須標示 |
+| #8 D3 | 本體 vs 質心 | `getState` 目標一律是天體本體中心；地球 = 399；外行星需要本體時不得用系統質心冒充 |
+| #8 D4 | 時間輸入 | 一律 `jdTdb`；astronomy-engine 用 `AstroTime.FromTerrestrialTime(jdTdb − 2451545)`，不經 `Date`；TDB ≈ TT |
+| #8 D5 | 新欄位 | 採用 `sources`、`stale`；把 C 提案的 `precision` 等級拆成 `provenance`（來源類型）與 `precision`（定量誤差＋比較基準）；另加 `aliases`、`rotationPeriodHours`、`northPoleIcrf`、`axialTiltDeg`、`orbitalPeriodDays`（全部選填，數值由 C 提供） |
+| #8 D6 | 有效範圍 | `coverage(bodyId)` 放在 provider；超出範圍擲 `EphemerisRangeError`，降級由組合提供者處理並標示 |
+| #8 D7 | 授權聲明 | `vite.config.ts` 啟用 `build.license`，建置輸出 `dist/.vite/license.md` |
+| #8 D8 | 後端依賴 | Phase 1 正式後端**不加** `jplephem`／`spiceypy`／`astropy`；高精度後端（Horizons 快取、DE440s）排 Phase 2；研究依賴留在 `prototypes/data-p0/` |
+| #8 D9 | Kepler 參考實作 | 同意由 C 接手，Phase 1 以 `git mv web/src/render/ephemerisReference web/src/ephemeris/reference` 移交（B 同意後由 C 提 PR），只作參考與降級，不接入正式主星曆 |
+| #11-1 | flyTo | 沿用 `focus`（加 `requestId`）；不新增 flyTo 指令 |
+| #11-2 | 飛行失敗 | `flight.phase` 加 `failed`，並加 `reason`、`requestId` |
+| #11-3 | 相機狀態 | `SceneEvent.camera`（節流） |
+| #11-4 | AI 回覆類型 | `ChatResponse.kind`、`suggestedCommands` |
+| #11-5 | 別名 | `CelestialBody.aliases` |
+| #11-6 | 來源／精度／過期 | 同 #8 D5 |
+| #11-7 | 減少動態效果 | `SceneFrameInput.reducedMotion`（App 傳入，場景不讀 store） |
+| #11-8 | 地表模式 | Phase 4 新增 `setMode` |
+| #11-9 | Playwright 與 CI | 維持 `web/e2e/` 獨立 package（D）；CI `e2e` job 執行 Chromium；Edge 由本機執行 |
+| #11-10 | React Testing Library | 不加入；沿用 `react-dom` + `act` |
+| B 6.2 | SceneController | `command(SceneCommand)`、`parseSceneCommand`、Strict Mode 重新 create、`update` 冪等、DPR ≤ 2、選填除錯欄位；相機相對 floating origin 與自有相機核心（取代 OrbitControls）**確認採用** |
+

@@ -1,6 +1,6 @@
 # 專案狀態與 AI 交接
 
-最後更新：2026-12-01（Phase 0 最終整合：CI、PR、規格與移植準備。**尚未開始 Phase 1**，啟動條件見 [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) §7）
+最後更新：2026-12-01（Phase 0 最終整合與共同驗收：**CONDITIONAL PASS**，見 [PHASE0_ACCEPTANCE.md](PHASE0_ACCEPTANCE.md)。尚未開始 Phase 1。）
 
 正式 Repository：<https://github.com/NCU-AI-Class-Group6/-APP>
 
@@ -10,9 +10,16 @@
 
 | Phase | 狀態 |
 | --- | --- |
-| 0 專案初始化與系統架構 | 🔄 最終整合中：程式、文件、分支完成；CI 未能執行、PR #2／#3 待管理員核准 |
+| 0 專案初始化與系統架構 | 🟡 CONDITIONAL PASS：四分支試整合與全部測試通過；待管理員核准合併 PR #3、#7、#9、#10 |
 | 1 3D 太陽系 MVP | ⏸ 未開始 |
 | 2–6 | ⏸ 未開始 |
+
+### Phase 0 最終整合（A，2026-12-01）
+
+- 試整合 `development/all` + core + data + 3d + ui：無衝突；typecheck、Vitest 158、build、pytest 19、C 研究 76、D E2E 86（43 × Chromium／Edge）、真實後端 Smoke 5 全部通過（SHA 與環境見 PHASE0_ACCEPTANCE §5）。
+- 定案 Issue #8、#11 與 B 的審查意見：INTERFACES v1（§10）。
+- 關閉誤開到 `main` 的 PR #4、#5、#6；CI 新增 e2e job；新增真實後端 Smoke（`tests/smoke/`）。
+- 新文件：PHASE0_ACCEPTANCE、SCIENTIFIC_VALIDATION、TECHNICAL_DEBT、PHASE1_PLAN、handoff/PHASE1_A–D。
 
 ### Phase 0 已完成（A）
 
@@ -106,9 +113,9 @@
 | 角色 | GitHub 帳號 |
 | --- | --- |
 | A | Duckkiller0915 |
-| B | （待填） |
-| C | （待填） |
-| D | （待填；`feature/ui-p0` 的作者為 李彥慶，請確認是否為 LYQjimmy） |
+| B | Ryanchen0505（依 PR #9、#13 作者推定，**待使用者確認**；部分 commit 作者顯示為 `compat`） |
+| C | geoffreysugs（Issue #8 自述「C（development/data，geoffreysugs）」） |
+| D | LYQjimmy（Issue #11 自述「成員：D」；PR #10 作者） |
 
 ## 4. 環境實況
 

@@ -63,3 +63,28 @@ CI：`.github/workflows/ci.yml`（Node 24、Python 3.13，ubuntu-latest）。PR 
 - 測試失敗不得以 `skip` 或放寬誤差繞過，除非 PR 中說明理由並經 A 同意。
 - Bug 以 GitHub Issue 回報，標籤：`bug` + 模組（`core`／`3d`／`data`／`ui`）。
 - 回報時附重現步驟、瀏覽器與 GPU、主控台錯誤。
+
+## 7. 共同測試分層（Phase 0 定案）
+
+| 層 | 內容 | 工具／位置 | 負責 | CI |
+| --- | --- | --- | --- | --- |
+| L1 前端單元 | typecheck、store、Command、搜尋、時間、SceneInput、UI 邏輯、契約 | Vitest（`web/src/**/*.test.ts(x)`） | 各模組 | `web` job |
+| L2 後端 | REST、Schema、AI Agent、Command 驗證、錯誤處理 | pytest（`server/tests/`） | A、C | `server` job |
+| L3 科學驗證 | B 的 Kepler／astronomy-engine／Horizons fixture（Vitest）；C 的 76 項研究測試 | Vitest；`prototypes/data-p0`（獨立 venv、研究依賴隔離） | B、C | L3-B 在 `web` job；L3-C 本機執行（依賴不進正式後端） |
+| L4 Mock E2E | 搜尋、選取、時間、AI Mock、Command、XSS、響應式、axe | Playwright `web/e2e/`（`page.route` 模擬後端） | D | `e2e` job（Chromium）；Edge 本機 |
+| L5 真實後端 Smoke | 真實 FastAPI + Vite，不攔截 `/api`；bodies／ephemeris／錯誤碼／搜尋選取／AI 指令與來源 | Playwright `tests/smoke/` | A | `e2e` job |
+| L6 無障礙與瀏覽器 | axe、鍵盤、焦點、五種視窗 | `web/e2e/` | D | `e2e` job（Chromium） |
+| L7 Production Build | `npm run build`、lockfile、bundle 大小、`dist/.vite/license.md` | Vite | A | `web` job |
+
+注意：
+
+- 各套測試可能重疊，**不可直接加總**。Chromium 與 Edge 的 43 項是同一批測試在兩個瀏覽器執行，不是 86 個不同功能。
+- L5 使用規則式 Mock AI（`engine: mock-rules`）：通過只代表 HTTP 連線、格式與 Command 驗證正確，**不代表真實 LLM 推論已驗證**。
+- 執行：
+
+```powershell
+cd web\e2e; npm ci; npx playwright install chromium; npx playwright test            # L4／L6（Chromium＋Edge）
+cd ..\..\tests\smoke; npm ci; npx playwright test                                   # L5（需先建立 server\.venv）
+```
+
+Phase 0 驗收的實際執行結果見 [PHASE0_ACCEPTANCE.md](PHASE0_ACCEPTANCE.md) §5。
