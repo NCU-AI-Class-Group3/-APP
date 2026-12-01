@@ -145,3 +145,12 @@
 - **本機測試（非 CI）**：typecheck 0 錯誤；`npm test` 133 項通過（基準 33＋B 100）；`npm run build` 成功。後端 pytest 未執行。
 - **未完成／待 A、C、D 協調**：場景狀態回報、移動速度控制、選取高亮、場景內時間快捷鍵（契約無對應欄位）；以相機為 floating origin 需 A 確認；外行星精度與原點、地月質心、軌道週期／自轉欄位（C）。
 - **已知問題**：官方 Mock 只有 4 個天體，八大行星場景以 B 的獨立測試畫面驗證；效能數據只在單一機器、120 Hz 螢幕、開發模式量測。
+
+### 8.1 B Phase 1：太陽系探索引擎（`feature/3d-p1-scene-controller`，依賴 PR #9、#3）
+
+- **SceneController**：`render/sceneController.ts`（純 Three.js，實作 A 草案的 mount／update／resize／subscribe／dispose）＋與 WebGL 無關的狀態機 `sceneLogic.ts`（可單元測試）。`SceneCanvas` 只是 React 宿主（props 與 `SceneViewProps` 相容）。
+- **延伸 API（待 A 定案，目前不在共用契約）**：`controller.command(SceneCommand)`——`setCameraMode`、`setFlySpeedScale`（0.1–10）、`showOrbits`、`showLabels`、`resetCamera`、`setReducedMotion`；`subscribeAll()` 收完整事件：`flight` 的 `started／arrived／cancelled／failed`（含 `flightId`、`reason`）與 `cameraMode`；`subscribe()`（契約）只收契約已定義的事件。`SceneCanvas` 選填 props：`selectedId`、`onSceneEvent`、`onController`、`reducedMotion`。
+- **視覺**：星體名稱標籤（防重疊）、選取高亮環、太陽光暈、土星環（簡化）、軌道線依選取／焦點分級、示意星空。**全部是示意，不是科學資料**（`visualStyle.ts`）；無外部貼圖。
+- **資料**：位置、半徑由 Provider；自轉／公轉週期優先讀 C 的目錄欄位（`rotationPeriodHours`、`rotationRetrograde`、`orbitalPeriodDays`，以結構型別讀取），讀不到才退回 B 的暫代值並標示來源。
+- **整合結果**（暫時 worktree 合併 `development/ui`＋C 的 `feature/data-p1-ephemeris`＋本分支，未提交到共用分支）：無衝突；10 個天體（太陽、八大行星、月球）與 8 條軌道線渲染；D 的「飛往選取天體」→ `focus` → 場景 flyTo；尺度、時間倍率、搜尋可用。相機模式／飛行速度／重設在正式 App 內無入口（`App.tsx` 未傳延伸 props），待 A 接線。
+- **本機測試（非 CI）**：typecheck 0 錯誤；`npm test` 15 檔 160 項；`npm run build` 成功（JS 805.8 KB；不再引用 R3F／drei）。
