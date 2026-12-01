@@ -1,16 +1,16 @@
 # AGENTS.md — 跨 AI Agent 共用開發規範
 
 本文件適用於所有參與本專案的 AI Agent（Claude Code、Codex、Cursor 等）與人類開發者。
-本專案由四人（A/B/C/D）平行開發，**分工、目錄權限、共用介面與 Git 流程見 [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)**。
+本專案由四人（A/B/C/D）平行開發，分工與目錄權限見 [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)，介面見 [docs/INTERFACES.md](docs/INTERFACES.md)，分支與 PR 流程見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 1. 接手流程
 
 1. 確認你代表哪位成員（A/B/C/D）、目前 Phase、分支名稱；不清楚就先問使用者。
-2. 依序閱讀：本文件 → `docs/TEAM_WORKFLOW.md` → `docs/PROJECT_STATUS.md` → `docs/ARCHITECTURE.md`（座標／單位相關必讀第 3 節）。
-3. 同步 `development/all`，從它建立 `feature/<模組>-pN` 分支（見 TEAM_WORKFLOW 4.2）。
+2. 依序閱讀：本文件 → `docs/TEAM_WORKFLOW.md` → `CONTRIBUTING.md` → `docs/INTERFACES.md` → `docs/PROJECT_STATUS.md`；座標／單位相關必讀 `docs/ARCHITECTURE.md` 第 3 節；需求見 `docs/PRD.md`、`docs/GDD.md`。
+3. 切換到自己的 `development/<模組>` 分支並合併最新的 `origin/development/all`（見 CONTRIBUTING §3）。
 4. **只修改自己擁有的目錄**；需要改共用型別、依賴套件、核心架構或他人程式碼時，寫 GitHub Issue 草稿給 A，不要自行修改。
 5. 只執行目前指定的 Phase。
-6. 完成後：實際執行測試 → commit → push 自己的分支 → 建立目標為 `development/all` 的 PR → 更新 `docs/PROJECT_STATUS.md` 中自己的段落。
+6. 完成後：實際執行測試 → commit → push 自己的 `development/<模組>` → 建立目標為 `development/all` 的 PR → 更新 `docs/PROJECT_STATUS.md` 中自己的段落。
 
 ## 2. 指令
 
@@ -48,9 +48,9 @@ PR 前必須通過：`typecheck`、`npm test`、`npm run build`、`pytest`。
 
 ## 5. Git
 
-- 分支：`main`（穩定）、`development/all`（整合）、`feature/{core,3d,data,ui}-pN`（個人）。
+- 分支：`main`（穩定）← `development/all`（整合）← `development/{core,3d,data,ui}`（A/B/C/D）；短期分支 `feature/<模組>-pN-<主題>` 選用。
 - **不得**直接修改或 push `main`、`development/all`；不得自行合併 PR；不得 force push。
-- Commit 訊息：`<type>(<scope>): <摘要>`，詳見 TEAM_WORKFLOW 4.6。
+- Commit 訊息：`<type>(<scope>): <摘要>`，詳見 CONTRIBUTING §6。
 
 ## 6. 回報原則
 

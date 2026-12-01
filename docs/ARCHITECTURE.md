@@ -13,11 +13,25 @@
 | 前端天文計算 | 自有 `core/` + astronomy-engine | 純前端即可算出行星位置（VSOP87 截斷，精度約 1 角分），離線／PWA 可用、無需後端 | 全部交給後端（離線失效、延遲） |
 | 後端 | FastAPI（Python） | Python 天文與 AI 生態（Skyfield、astropy、RAG 工具）最完整；自動產生 OpenAPI | Node 後端（天文／AI 套件較少） |
 | 高精度星曆 | Skyfield + JPL DE440s 🔜 | 免費、精度到公尺級；只在需要時由後端提供 | 前端載入 SPICE kernel（檔案過大） |
-| AI 推論 | 本機 Ollama 🔜，雲端 LLM 為選用 | 符合「不依賴付費 API」；金鑰只放後端 | 前端直接呼叫雲端 API（金鑰外洩） |
+| AI 推論 | 可替換的 `LlmClient`：Gemini API 免費額度（主要）🔜 → 本機 Ollama（備援）🔜 → 規則式 ✅ | 期中提案以 Gemini 為核心、本地模型為免費備援；沒有任何額度時規則式仍可運作。金鑰只放後端 | 前端直接呼叫雲端 API（金鑰外洩）、自行訓練模型（提案明確排除） |
+| RAG | 後端檢索 → LLM 生成，回答必附來源 🔜（目前關鍵字 Mock ✅） | 降低幻覺（提案 1.2-四） | 純 LLM 回答 |
 | 狀態管理 | Zustand ✅ | 四人平行開發需要單一狀態來源；API 小、無樣板碼 | Redux（過重）、React Context（每次更新整棵樹重繪） |
-| 測試 | Vitest、pytest | 與 Vite 共用設定；Python 標準 | Jest（需額外設定 ESM） |
+| 測試 | Vitest、pytest ✅；Playwright（E2E）🔜 | 與 Vite 共用設定；Python 標準 | Jest（需額外設定 ESM） |
+| CI | GitHub Actions ✅ | 私人 repo 在免費組織方案每月 2,000 分鐘，足夠 | — |
+| 部署（Phase 5） | 前端：Cloudflare Pages（免費，支援私人 repo）；後端：本機或 Render 免費方案 🔜 | 全部免費；後端為選用，前端可單獨展示 | GitHub Pages（**免費組織的私人 repo 無法使用 Pages**，除非改公開或升級方案） |
 
 套件版本見 `web/package.json` 與 `server/requirements*.txt`。
+
+### 1.1 免費開發與執行環境可行性
+
+| 項目 | 免費方案 | 限制 |
+| --- | --- | --- |
+| 原始碼與協作 | GitHub 免費組織、私人 repo | 分支保護規則需付費方案 → 以 CONTRIBUTING 規範＋PR review 代替 |
+| CI | GitHub Actions | 2,000 分鐘／月（目前每次約 2 分鐘） |
+| 前端執行 | 瀏覽器（WebGL 2） | 需支援硬體加速 |
+| 天文資料 | NASA／JPL／ESA 公開 API | 需快取、限速 |
+| LLM | Gemini 免費額度；Ollama 本機 | 免費額度有速率限制；本機模型需 6 GB+ VRAM 較順 |
+| 部署 | Cloudflare Pages、Render | Render 免費方案閒置會休眠 |
 
 ## 2. 模組架構
 

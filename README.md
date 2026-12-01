@@ -1,8 +1,8 @@
 # 天文地圖 Astro Map
 
-國立中央大學「AI 人工智慧導論」四人團隊專題。目標是結合 3D 太陽系模擬、真實 NASA／JPL 天文資料與 AI Agent 的網頁天文探索平台（靈感來自 NASA Eyes、Google Earth、SpaceEngine）。
+國立中央大學「AI 人工智慧導論」第六組專題（Repository：`NCU-AI-Class-Group6/astronomy-map`，私人）。結合 3D 太陽系模擬、真實 NASA／JPL／ESA 天文資料與 AI 導覽的網頁天文教育平台。需求來源為小組期中提案，見 [docs/PRD.md](docs/PRD.md)。
 
-> **目前進度：Phase 0（專案初始化）完成。** 目前只有最小 3D 測試場景與 Mock 資料，尚無完整太陽系、AI 助手或地形。詳見 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)。
+> **目前進度：Phase 0（專案初始化與平行開發基準）。** 目前只有最小 3D 測試場景、共用介面與 Mock 資料／API，尚無完整太陽系、真實 AI 或地形。詳見 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)。
 
 ## 技術組合
 
@@ -10,27 +10,46 @@
 | --- | --- |
 | 前端 | Vite + React 19 + TypeScript + React Three Fiber（Three.js） |
 | 天文計算（前端） | 自有 `core/` 模組 + [astronomy-engine](https://github.com/cosinekitty/astronomy)（MIT） |
-| 後端（選用） | Python FastAPI（Phase 2 起加入 Skyfield、JPL Horizons 快取；Phase 3 起加入 RAG／本機 LLM） |
-| 測試 | Vitest（前端）、pytest（後端） |
+| 狀態管理 | Zustand（所有變更經 Command） |
+| 後端（選用） | Python FastAPI（Phase 2 起 Skyfield、JPL Horizons 快取；Phase 3 起 RAG、Gemini／Ollama） |
+| 測試／CI | Vitest、pytest、GitHub Actions |
 
-架構與科學規範見 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)，各階段需求見 [docs/ROADMAP.md](docs/ROADMAP.md)。
+## 文件
+
+| 文件 | 內容 |
+| --- | --- |
+| [docs/PRD.md](docs/PRD.md) | 產品需求與驗收標準 |
+| [docs/GDD.md](docs/GDD.md) | 互動、鏡頭、任務設計 |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 技術選型、模組架構、科學規範（單位、座標、時間、浮點精度） |
+| [docs/INTERFACES.md](docs/INTERFACES.md) | 共用型別、Command、REST API |
+| [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) | 天文資料來源與授權 |
+| [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | 測試層級、驗收標準 |
+| [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) | 分工、目錄權限、交付標準 |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 分支、提交、PR 流程 |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | 階段時程 |
+| [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) | 目前進度、測試結果、交接 |
+| [AGENTS.md](AGENTS.md)、[CLAUDE.md](CLAUDE.md) | AI Agent 開發規範 |
 
 ## 環境需求
 
 - Node.js ≥ 20（開發時使用 24.x）
-- Python ≥ 3.11（開發時使用 3.15）
+- Python ≥ 3.11（開發時使用 3.15，CI 使用 3.13）
+- Git（GitHub CLI 為選用）
 - 支援 WebGL 2 的瀏覽器（Chrome / Edge / Firefox 最新版，需開啟硬體加速）
 
 ## 安裝
 
 ```powershell
+git clone https://github.com/NCU-AI-Class-Group6/astronomy-map.git
+cd astronomy-map
+
 # 前端
 cd web
-npm install
+npm ci
 Copy-Item .env.example .env.local
 
-# 後端（另開終端機）
-cd server
+# 後端
+cd ..\server
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 Copy-Item .env.example .env
@@ -88,6 +107,6 @@ docs/            架構、路線圖、協作流程、進度
 
 ## 團隊協作
 
-- 分支：`main`（穩定）← `development/all`（整合）← `feature/{core,3d,data,ui}-pN`（個人）。
+- 分支：`main`（穩定）← `development/all`（整合）← `development/{core,3d,data,ui}`（A/B/C/D），流程見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 - 分工、目錄權限、共用介面與 PR 流程：[docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)。
 - AI Agent（Claude Code、Codex 等）接手前請先讀 [AGENTS.md](AGENTS.md) 與 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)。

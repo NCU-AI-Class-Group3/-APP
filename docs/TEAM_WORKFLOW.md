@@ -1,148 +1,71 @@
-# 團隊協作流程（四人平行開發）
+# TEAM_WORKFLOW — 分工、目錄權限與交付標準
 
-本文件定義分工、目錄權限、共用介面與 Git／GitHub 流程。所有成員與其 AI Agent 開工前必讀。
+四人以各自的 AI Agent 平行開發。本文件定義**誰負責什麼、能改哪裡、交付什麼**。
+分支與 PR 流程見 [CONTRIBUTING.md](../CONTRIBUTING.md)；介面細節見 [INTERFACES.md](INTERFACES.md)。
 
-## 1. 分工
+## 1. 角色與責任
 
-| 成員 | 範圍 | 分支前綴 |
-| --- | --- | --- |
-| **A** | 系統架構、共用介面、狀態管理、後端框架、AI Agent、GitHub 整合、依賴套件 | `feature/core-pN` |
-| **B** | 3D 渲染、太陽系場景、鏡頭與自由飛行、星球地形 | `feature/3d-pN` |
-| **C** | NASA/JPL 資料、天文運算（星曆）、RAG 知識庫 | `feature/data-pN` |
-| **D** | UI/UX、操作介面、品質測試（含 E2E） | `feature/ui-pN` |
-
-`N` 為目前 Phase 編號（例：Phase 1 → `feature/3d-p1`）。
+| 成員 | 分支 | 責任 | 主要介面（實作／提供） |
+| --- | --- | --- | --- |
+| **A** 架構 | `development/core` | 系統架構、技術選型、共用型別與介面、全域狀態、後端框架、AI Agent（Tool Calling、LLM 串接）、GitHub 管理與 PR 合併、系統整合 | `contracts/*`、`app/store.ts`、`services/api.ts`、`schemas.py`、`/api/ai/chat` |
+| **B** 3D | `development/3d` | 3D 渲染、太陽系場景、軌道線、鏡頭與自由飛行、星球地形、渲染效能 | 實作 `SceneViewProps`（`render/SceneCanvas.tsx`） |
+| **C** 資料 | `development/data` | NASA/JPL/ESA 資料取得與驗證、星曆與天文運算、天體目錄、RAG 知識庫內容與檢索、題庫內容 | 實作 `EphemerisProvider`（前端、後端）、`KnowledgeBase`、`/api/bodies`、`/api/ephemeris`、`/api/knowledge/search` |
+| **D** UI/QA | `development/ui` | UI/UX、操作介面（搜尋、資訊面板、時間控制、AI 對話框）、樣式、無障礙、E2E 與整體品質測試 | 只透過 store 與 `dispatch(Command)` 操作狀態 |
 
 ## 2. 目錄權限
 
-「擁有」= 可自由修改；「唯讀」= 只能 import，需要變更請開 Issue 給 A。
+「擁有」＝可自由修改；其他人只能 import／閱讀，需要變更請開 Issue 給 A（[CONTRIBUTING.md](../CONTRIBUTING.md) §5）。
 
-| 路徑 | 擁有者 | 說明 |
+| 路徑 | 擁有者 |
+| --- | --- |
+| `web/src/core/`、`web/src/contracts/`、`web/src/app/`、`web/src/services/`、`web/src/mocks/`、`web/src/App.tsx`、`web/src/main.tsx` | A |
+| `web/src/render/`、`web/src/terrain/`（新建）、`web/public/textures/`（新建） | B |
+| `web/src/ephemeris/`、`web/src/data/`（新建） | C |
+| `web/src/ui/`、`web/src/styles.css`、`web/e2e/`（新建） | D |
+| `server/app/main.py`、`config.py`、`schemas.py`、`fixtures.py`、`server/app/ai/` | A |
+| `server/app/astro/`、`server/app/rag/`、`server/knowledge/`（新建）、`server/scripts/`（新建，資料下載） | C |
+| `server/tests/test_<模組>.py` | 該模組擁有者（`test_contracts.py`、`test_health.py` 為 A） |
+| `shared/fixtures/` | 結構：A；內容：`bodies.json`、`knowledge.json` 為 C，`agent_cases.json` 為 A |
+| `web/package.json`、`package-lock.json`、`server/requirements*.txt`、`vite.config.ts`、`tsconfig.json`、`.github/`、根目錄設定 | A |
+| `README.md`、`AGENTS.md`、`CLAUDE.md`、`CONTRIBUTING.md`、`docs/ARCHITECTURE.md`、`INTERFACES.md`、`TEAM_WORKFLOW.md` | A |
+| `docs/PRD.md`、`GDD.md`、`ROADMAP.md`、`TEST_PLAN.md` | A 維護，全員可提 PR 修改自己相關的段落 |
+| `docs/DATA_SOURCES.md` | C |
+| `docs/PROJECT_STATUS.md` | 全員，只更新自己模組的段落 |
+
+例外：`web/src/render/renderSpace.ts`（科學→渲染座標管線）由 B 擁有，但修改尺度或座標規則的 PR 需 A review。
+
+## 3. 不必等待他人的開發方式
+
+| 你是 | 你依賴的東西 | 現在可用的替代品 |
 | --- | --- | --- |
-| `web/src/core/` | A | 單位、時間、座標系、向量、天體型別（**共用型別**） |
-| `web/src/contracts/` | A | 跨模組介面：星曆、Command、REST DTO、場景 props（**共用介面**） |
-| `web/src/app/` | A | 全域 store（Zustand）、模擬時鐘 |
-| `web/src/services/` | A | 後端 API 客戶端 |
-| `web/src/mocks/` | A | Mock 星曆、Mock 天體 |
-| `web/src/App.tsx`、`main.tsx` | A | 組裝根，只接線不寫業務邏輯 |
-| `web/src/render/`、`web/src/terrain/`（新建） | B | 場景、Floating Origin 管線、鏡頭、地形 |
-| `web/src/ephemeris/`、`web/src/data/`（新建） | C | 前端星曆實作、天體目錄 |
-| `web/src/ui/`、`web/src/styles.css`、`web/e2e/`（新建） | D | 介面元件、樣式、E2E 測試 |
-| `server/app/main.py`、`config.py`、`schemas.py`、`fixtures.py` | A | 後端組裝、設定、**共用 API 格式** |
-| `server/app/ai/` | A | AI Agent、Tool Calling、LLM 串接 |
-| `server/app/astro/` | C | 天體目錄、星曆（Horizons、Skyfield） |
-| `server/app/rag/`、`server/knowledge/`（新建） | C | 知識庫文件、檢索 |
-| `server/tests/test_<模組>.py` | 各模組擁有者 | 測試檔與被測模組同一擁有者；`test_contracts.py`、`test_health.py` 為 A |
-| `shared/fixtures/` | A（格式）＋各資料負責人（內容） | 前後端共用測試資料；改欄位要找 A，增加資料列可自行提交 |
-| `web/package.json`、`package-lock.json`、`server/requirements*.txt` | A | **依賴套件**：需要新套件請開 Issue |
-| `vite.config.ts`、`tsconfig.json`、`.github/`、根目錄設定 | A | 建置與 CI |
-| `docs/ARCHITECTURE.md`、`docs/TEAM_WORKFLOW.md`、`AGENTS.md`、`CLAUDE.md` | A | |
-| `docs/PROJECT_STATUS.md` | 全員 | 各自只更新自己模組的段落 |
+| B | 真實星曆（C） | `createEphemerisProvider()` 回傳的 Mock 圓軌道（會隨時間移動） |
+| B | 時間／焦點／尺度（A、D） | `useAppStore`；可在瀏覽器主控台 `dispatch` 測試 |
+| C | 後端框架（A） | `astro/provider.py`、`rag/knowledge.py` 的 Protocol 與 Mock，直接替換 `get_provider()`／`get_knowledge_base()` |
+| D | 天體資料（C）、AI（A） | `provider.listBodies()`、Mock `/api/ai/chat`（規則式）、`/api/knowledge/search` |
+| A | 星曆、知識庫（C） | 後端 Mock provider 與 Mock 知識庫 |
 
-例外：`renderSpace.ts`（科學→渲染管線）由 B 擁有，但修改尺度或座標規則前需在 PR 中標記 A 審查。
+## 4. 各 Phase 交付標準
 
-## 3. 共用介面（不必等待他人即可開發）
+每個 Phase 結束時，各成員必須：
 
-### 3.1 前端模組接點
+1. `development/<模組>` 上的測試、型別檢查、建置全部通過，CI 綠燈。
+2. 建立 PR 到 `development/all`，描述填寫實際測試結果。
+3. 更新 `docs/PROJECT_STATUS.md` 自己的段落：完成項目、未完成項目、已知問題。
+4. 不得包含其他成員目錄的變更（A 整合時除外）。
 
-| 介面 | 檔案 | 實作方 | 使用方 | 目前替代品 |
+| Phase | A | B | C | D |
 | --- | --- | --- | --- | --- |
-| `EphemerisProvider` | `contracts/ephemeris.ts` | C（`ephemeris/index.ts` 的 `createEphemerisProvider()`） | B、D、A | `MockEphemerisProvider`：Mock 圓軌道，會隨時間移動 |
-| `SceneViewProps` | `contracts/scene.ts` | B（`render/SceneCanvas.tsx`） | A（App） | 現有最小場景 |
-| `Command` + `parseCommand` | `contracts/commands.ts` | A（`app/store.ts` 的 `dispatch`） | D（UI）、A（AI） | 已實作 |
-| `useAppStore` | `app/store.ts` | A | B、D | 已實作：`simTimeJdTdb`、`timeRateDaysPerSecond`、`paused`、`focusId`、`selectedId`、`scaleMode` |
-| REST DTO | `contracts/api.ts` + `services/api.ts` | A | D、B | 已實作，連 Mock 後端 |
+| 0 初始化 | ✅ repo、骨架、介面、Mock、CI、文件 | 環境可執行、讀完文件 | 環境可執行、讀完文件 | 環境可執行、讀完文件 |
+| 1 太陽系 MVP | Command 擴充（`flyTo`）、bundle 拆分、整合 | 8 大行星場景、軌道線、聚焦飛行、點選 | astronomy-engine 星曆、天體目錄、與 Horizons 比對測試 | 時間控制、資訊面板、搜尋、E2E 框架 |
+| 2 自由探索與資料 | 後端快取框架 | 自由飛行、星空、系外系統場景 | Horizons／Exoplanet Archive 資料、資料驗證 | 搜尋與傳送 UI、距離顯示 |
+| 3 AI | Gemini／Ollama 串接、Tool Calling | AI 指令的鏡頭動畫 | RAG 知識庫（embedding）、題庫 | AI 對話框、測驗 UI |
+| 4 地表 | 整合 | 地形 LOD、降落、第一／三人稱 | DEM 資料、地質資訊 | 地表 UI |
+| 5 整合 | 部署、效能 | 效能優化 | 資料更新腳本 | 全面 QA、使用說明 |
 
-規則：
+驗收數字見 [ROADMAP.md](ROADMAP.md) 與 [TEST_PLAN.md](TEST_PLAN.md)。
 
-- 所有狀態變更走 `dispatch(command)`；UI 不直接 `setState`。
-- 3D 場景只透過 props 取得資料，點選天體呼叫 `onSelectBody`。
-- 星曆 `getState(bodyId, jdTdb)` 必須同步且無副作用（每幀呼叫）；回傳日心 ICRF、km。
+## 5. 溝通
 
-### 3.2 後端 REST API（JSON 為 camelCase；啟動後 `/docs` 可互動測試）
-
-| 方法 | 路徑 | 回應 | 實作 | 目前狀態 |
-| --- | --- | --- | --- | --- |
-| GET | `/api/health` | `HealthResponse` | A | ✅ 正式 |
-| GET | `/api/bodies` | `BodiesResponse` | C | Mock（fixture） |
-| GET | `/api/ephemeris?body=earth&jdTdb=2451545` | `EphemerisResponse` | C | Mock（任意時刻回傳 J2000 位置） |
-| GET | `/api/knowledge/search?q=火星&k=3` | `KnowledgeSearchResponse` | C | Mock（關鍵字比對） |
-| POST | `/api/ai/chat` `{message, context?}` | `ChatResponse {reply, commands, sources, engine}` | A | Mock（規則式，不呼叫 LLM） |
-
-後端介面：`astro/provider.py` 的 `EphemerisProvider`（Protocol）、`rag/knowledge.py` 的 `KnowledgeBase`（Protocol）。C 實作新類別後只需修改 `get_provider()`／`get_knowledge_base()`。
-
-### 3.3 共用測試資料 `shared/fixtures/`
-
-| 檔案 | 內容 | 使用者 |
-| --- | --- | --- |
-| `bodies.json` | 4 個天體的物理常數與 J2000 位置 | 前端 Mock、後端 Mock、測試 |
-| `knowledge.json` | RAG 示範段落（含 NASA 出處） | 後端 Mock 知識庫 |
-| `agent_cases.json` | 自然語言 → Command 測試案例 | 後端 Agent 測試、前端 `parseCommand` 測試、D 的 QA |
-
-## 4. Git 與 GitHub 流程
-
-### 4.1 分支
-
-| 分支 | 用途 | 誰可以寫入 |
-| --- | --- | --- |
-| `main` | 穩定版本 | 只透過經審查的 PR（從 `development/all`） |
-| `development/all` | 共同整合 | 只透過 PR，不直接 push |
-| `feature/<模組>-pN` | 個人開發 | 該模組擁有者 |
-
-### 4.2 每個 Phase 的標準流程
-
-```powershell
-# 1. 同步整合分支
-git fetch origin
-git switch development/all
-git pull --ff-only origin development/all
-
-# 2. 從基準 commit 建立自己的分支（以 B、Phase 1 為例）
-git switch -c feature/3d-p1
-
-# 3. 開發 → 測試（見 4.3）→ 提交
-git add <只加自己負責的檔案>
-git commit -m "feat(3d): 加入行星軌道線"
-
-# 4. 推送並建立 PR（目標 development/all）
-git push -u origin feature/3d-p1
-gh pr create --base development/all --fill
-```
-
-開發期間若 `development/all` 有新進度：`git fetch origin; git merge origin/development/all`（**不要 rebase 已推送的分支、不要 force push**）。
-
-### 4.3 PR 前必須通過
-
-```powershell
-cd web; npm run typecheck; npm test; npm run build
-cd ..\server; .\.venv\Scripts\python.exe -m pytest -q
-```
-
-GitHub Actions（`.github/workflows/ci.yml`）會在 PR 上自動執行同樣檢查。
-
-### 4.4 禁止事項
-
-- 直接 push 或修改 `main`、`development/all`；自行合併 PR；`git push --force`。
-- 修改不屬於自己的目錄（含共用型別、依賴套件、核心架構）。
-- 提交 `.env`、API Key、憑證、`node_modules/`、`.venv/`、大型星曆檔（`*.bsp`）。
-- 擅自進入下一個 Phase；重新初始化專案。
-- 虛構測試結果。
-
-### 4.5 跨模組變更
-
-1. 在 GitHub 開 Issue，使用範本「介面／跨模組變更申請」，指派 A。
-2. 等待期間，在自己的模組內用暫時的轉接層（adapter）或 Mock 繼續開發，並在 PR 註明依賴的 Issue。
-3. A 修改共用介面後，在 Issue 中回覆對應 commit，各成員 merge `development/all` 取得更新。
-
-### 4.6 Commit 與 PR 規範
-
-- Commit：`<type>(<scope>): <摘要>`；type ∈ `feat` `fix` `docs` `test` `refactor` `chore`；scope ∈ `core` `3d` `data` `ui`。
-- PR 標題同 commit 格式；內容依 PR 範本填寫測試結果與影響範圍。
-- 一個 PR 只做一件事，盡量 < 500 行變更。
-
-## 5. AI Agent（Claude API 等）使用注意
-
-- 每位成員的 Agent 開工前讀：`AGENTS.md` → 本文件 → `docs/PROJECT_STATUS.md` → 與任務相關的 `docs/ARCHITECTURE.md` 章節。
-- 給 Agent 的指令需寫明：成員代號（A/B/C/D）、Phase、分支名稱、只可修改的目錄。
-- Agent 不得修改權限表以外的檔案；發現需要時，產出 Issue 草稿交由成員提交。
-- Claude API 金鑰只放在自己電腦的環境變數，不寫進 repo。
+- 介面變更、跨模組需求：GitHub Issue（範本 interface-change）。
+- Bug：GitHub Issue，標籤 `bug` + 模組名稱。
+- 每週一次同步：各自更新 PROJECT_STATUS，A 整合 PR 並回報 `development/all` 狀態。
