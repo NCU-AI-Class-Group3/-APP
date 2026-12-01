@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/NCU-AI-Class-Group6/Midterm-Thematic-Proposal/schemas/celestial-body.schema.json",
+  "title": "CelestialBody (DRAFT 0.1 — 待 A 確認後才成為正式共用介面)",
+  "type": "object",
+  "required": ["schema_version", "id", "names", "category", "system_id", "parent_id", "physical", "sources", "quality", "updated_at"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "0.1.0-draft" },
+    "id": {
+      "description": "全域唯一 ID。太陽系天體用小寫英文 slug（與 D 原型 mock 相容：sun, earth, moon）；其他系統加前綴，例如 exoplanet:trappist-1-e、star:trappist-1。",
+      "type": "string",
+      "pattern": "^([a-z]+:)?[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "external_ids": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "naif_id": { "type": "integer", "description": "NAIF/SPICE 整數 ID，例如 499=Mars, 4=Mars barycenter" },
+        "horizons_command": { "type": "string" },
+        "exoplanet_archive_pl_name": { "type": "string" },
+        "gaia_dr3_source_id": { "type": "string", "description": "以字串保存，避免 JS Number 超過 2^53 失真" },
+        "wikidata": { "type": "string", "pattern": "^Q[0-9]+$" }
+      }
+    },
+    "names": {
+      "type": "object",
+      "required": ["en", "zh_TW"],
+      "additionalProperties": false,
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "zh_TW": { "type": "string", "minLength": 1 },
+        "aliases": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "category": { "enum": ["star", "planet", "dwarf_planet", "moon", "exoplanet", "asteroid", "comet", "spacecraft", "barycenter"] },
+    "subcategory": { "enum": ["terrestrial", "gas_giant", "ice_giant", "main_sequence_star", "unknown", null] },
+    "system_id": { "type": "string", "description": "所屬恆星系統，例如 solar-system、trappist-1" },
+    "parent_id": { "type": ["string", "null"], "description": "母天體 id；太陽與系外恆星為 null" },
+    "physical": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mass": { "$ref": "#/$defs/quantity" },
+        "gm": { "$ref": "#/$defs/quantity" },
+        "radius_mean": { "$ref": "#/$defs/quantity" },
+        "radius_equatorial": { "$ref": "#/$defs/quantity" },
+        "radius_polar": { "$ref": "#/$defs/quantity" },
+        "surface_gravity": { "$ref": "#/$defs/quantity" },
+        "rotation_period_sidereal": { "$ref": "#/$defs/quantity" },
+        "rotation_retrograde": { "type": "boolean" },
+        "equilibrium_temperature": { "$ref": "#/$defs/quantity" }
+      }
+    },
+    "orbit": { "$ref": "#/$defs/orbit" },
+    "state": { "$ref": "ephemeris-state.schema.json" },
+    "star_system": {
+      "type": "object",
+      "description": "系外行星所屬恆星與距離資訊",
+      "additionalProperties": false,
+      "properties": {
+        "host_name": { "type": "string" },
+        "distance": { "$ref": "#/$defs/quantity" },
+        "ra_deg": { "type": "number" },
+        "dec_deg": { "type": "number" },
+        "discovery_method": { "type": "string" },
+        "discovery_year": { "type": "integer" }
+      }
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "textures": { "type": "array", "items": { "$ref": "#/$defs/asset" } },
+        "terrain": { "type": "array", "items": { "$ref": "#/$defs/asset" } }
+      }
+    },
+    "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/source" } },
+    "quality": {
+      "type": "object",
+      "required": ["precision_class"],
+      "additionalProperties": false,
+      "properties": {
+        "precision_class": { "$ref": "#/$defs/precision_class" },
+        "missing_fields": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "precision_class": {
+      "description": "high_precision_ephemeris=JPL DE/Horizons/SPICE；catalog_value=官方目錄量測值；derived=由其他值計算；approximate_model=近似軌道，只能展示；display_only=純視覺",
+      "enum": ["high_precision_ephemeris", "catalog_value", "derived", "approximate_model", "display_only"]
+    },
+    "quantity": {
+      "type": "object",
+      "required": ["value", "unit", "source_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": "number" },
+        "unit": { "enum": ["kg", "km", "km^3/s^2", "m/s^2", "d", "h", "s", "K", "pc", "ly", "au", "deg", "M_earth", "R_earth"] },
+        "uncertainty_plus": { "type": ["number", "null"] },
+        "uncertainty_minus": { "type": ["number", "null"] },
+        "source_ref": { "type": "string", "description": "對應 sources[].id" },
+        "precision_class": { "$ref": "#/$defs/precision_class" },
+        "method": { "type": "string", "description": "derived 值的計算方式，例如 mass = GM / G (CODATA 2018)" }
+      }
+    },
+    "orbit": {
+      "type": "object",
+      "required": ["model", "center_id", "frame", "source_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "model": { "enum": ["keplerian_mean_elements", "osculating_elements", "catalog_elements"] },
+        "center_id": { "type": "string" },
+        "frame": { "enum": ["ECLIPJ2000", "ICRF", "SKY_PLANE"] },
+        "epoch_jd_tdb": { "type": ["number", "null"] },
+        "semi_major_axis": { "$ref": "#/$defs/quantity" },
+        "eccentricity": { "type": ["number", "null"], "minimum": 0 },
+        "inclination": { "$ref": "#/$defs/quantity" },
+        "longitude_ascending_node": { "$ref": "#/$defs/quantity" },
+        "longitude_perihelion": { "$ref": "#/$defs/quantity" },
+        "mean_longitude": { "$ref": "#/$defs/quantity" },
+        "orbital_period_sidereal": { "$ref": "#/$defs/quantity" },
+        "rates_per_century": { "type": "object" },
+        "valid_jd_tdb_range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "source_ref": { "type": "string" },
+        "precision_class": { "$ref": "#/$defs/precision_class" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["id", "title", "publisher", "url", "retrieved_at", "license"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "publisher": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "version": { "type": "string" },
+        "retrieved_at": { "type": "string", "format": "date-time" },
+        "license": { "type": "string" },
+        "attribution": { "type": "string" },
+        "citation": { "type": "string" }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "required": ["kind", "url", "license", "license_verified"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["albedo", "normal", "bump", "night_lights", "clouds", "dem", "landmarks"] },
+        "url": { "type": "string", "format": "uri" },
+        "resolution": { "type": "string" },
+        "license": { "type": "string" },
+        "license_verified": { "type": "boolean", "description": "false 表示尚未逐項確認授權，不得進正式產品" },
+        "attribution": { "type": "string" }
+      }
+    }
+  }
+}
