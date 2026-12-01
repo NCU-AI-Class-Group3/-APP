@@ -96,7 +96,7 @@
 
 最後更新：2026-12-01。範圍：只移植 B 的 Phase 0 研究與 PoC，**未開始 Phase 1**。詳細交接：[web/src/render/docs/HANDOFF.md](../web/src/render/docs/HANDOFF.md)，移植對照：[MIGRATION_MAP.md](../web/src/render/docs/MIGRATION_MAP.md)，待協調事項：[INTERFACE_PROPOSALS.md](../web/src/render/docs/INTERFACE_PROPOSALS.md)。
 
-- **完成**：camera-relative 渲染（走 A 的 `renderSpace.ts`）、太陽與行星、軌道線、相機旋轉／縮放／平移／追蹤／FlyTo、自由飛行、天體選取、輸入框聚焦時停用鍵盤；Kepler／JPL Table 1／Horizons 參考實作與精度測試（保留於 `render/ephemerisReference/`，不接入 App）。
-- **本機測試（非 CI）**：typecheck 0 錯誤；`npm test` 112 項通過（基準 33＋B 79）；`npm run build` 成功。後端 pytest 未執行。
+- **完成**：camera-relative 渲染（走 A 的 `renderSpace.ts`）、太陽與行星、軌道線、相機旋轉／縮放／平移／追蹤／FlyTo、自由飛行、天體選取、輸入框聚焦時停用鍵盤、輸入事件生命週期（`sceneInput.ts`）與回歸測試；近地表黑畫面已確認為背光效果；Kepler／JPL Table 1／Horizons 參考實作與精度測試（保留於 `render/ephemerisReference/`，不接入 App）。
+- **本機測試（非 CI）**：typecheck 0 錯誤；`npm test` 133 項通過（基準 33＋B 100）；`npm run build` 成功。後端 pytest 未執行。
 - **未完成／待 A、C、D 協調**：場景狀態回報、移動速度控制、選取高亮、場景內時間快捷鍵（契約無對應欄位）；以相機為 floating origin 需 A 確認；外行星精度與原點、地月質心、軌道週期／自轉欄位（C）。
 - **已知問題**：官方 Mock 只有 4 個天體，八大行星場景以 B 的獨立測試畫面驗證；效能數據只在單一機器、120 Hz 螢幕、開發模式量測。

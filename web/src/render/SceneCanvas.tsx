@@ -7,7 +7,7 @@ import type { BodyId } from '../core/types';
 import { ZERO, type Vec3 } from '../core/vector';
 import { rotationAngleRad } from './bodyAppearance';
 import { CameraController } from './camera/cameraController';
-import { sceneShouldHandleKey } from './inputGuards';
+import { SceneInput } from './sceneInput';
 import { isBehindCamera, pickScreen, type PickItem } from './pick';
 import { SCALE_CONFIGS, toRenderPosition, type ScaleMode } from './renderSpace';
 import {
@@ -86,7 +86,6 @@ function SolarSystem(props: SceneViewProps) {
   const bodies = useMemo(() => provider.listBodies(), [provider]);
   const controller = useMemo(() => new CameraController(), []);
   const groups = useRef(new Map<BodyId, THREE.Group>());
-  const keys = useRef<Record<string, boolean>>({});
   const orbitsVisible = useRef(true);
 
   const textures = useMemo(() => new Map(bodies.map((b, i) => [b.id, makeBodyTexture(b.color, i)] as const)), [bodies]);
@@ -133,44 +132,9 @@ function SolarSystem(props: SceneViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusId, controller]);
 
-  // 輸入：滑鼠（旋轉／平移／縮放／點選）與鍵盤（F、WASD／QE、O）。輸入框聚焦時不處理鍵盤。
+  // 輸入：交給與 React 無關的 SceneInput（綁定／解除對稱；Strict Mode 重複掛載只會留下一組監聽器）。
+  const input = useRef<SceneInput | null>(null);
   useEffect(() => {
-    const el = gl.domElement;
-    let downAt: readonly [number, number] | null = null;
-    const onContextMenu = (e: Event) => e.preventDefault();
-    const onPointerDown = (e: PointerEvent) => {
-      downAt = [e.clientX, e.clientY];
-    };
-    const onPointerMove = (e: PointerEvent) => {
-      if (!e.buttons) return;
-      if (controller.mode === 'free') controller.rotate(-e.movementX * 0.003, -e.movementY * 0.003);
-      else if (e.buttons & 2) controller.pan(e.movementX, e.movementY);
-      else controller.rotate(-e.movementX * 0.005, e.movementY * 0.005);
-    };
-    const onPointerUp = (e: PointerEvent) => {
-      if (downAt && e.button === 0 && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 4) {
-        const rect = el.getBoundingClientRect();
-        const id = pickScreen(projectBodies(rect.width, rect.height), e.clientX - rect.left, e.clientY - rect.top);
-        if (window.__ASTRO_DEBUG__) window.__ASTRO_DEBUG__.lastPickId = id;
-        if (id) propsRef.current.onSelectBody?.(id);
-      }
-      downAt = null;
-    };
-    const onWheel = (e: WheelEvent) => controller.zoom(Math.exp(e.deltaY * 0.001));
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (!sceneShouldHandleKey({ key: e.key, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, target: e.target as HTMLElement | null })) return;
-      const k = e.key.toLowerCase();
-      keys.current[k] = true;
-      if (k === 'f') controller.toggleFree();
-      else if (k === 'o') orbitsVisible.current = !orbitsVisible.current;
-    };
-    const onKeyUp = (e: KeyboardEvent) => {
-      keys.current[e.key.toLowerCase()] = false;
-    };
-    const onBlur = () => {
-      keys.current = {};
-    };
-
     const tmp = new THREE.Vector3();
     function projectBodies(widthPx: number, heightPx: number): PickItem[] {
       const { scaleMode: mode } = propsRef.current;
@@ -190,24 +154,21 @@ function SolarSystem(props: SceneViewProps) {
       }
       return items;
     }
-
-    el.addEventListener('contextmenu', onContextMenu);
-    el.addEventListener('pointerdown', onPointerDown);
-    el.addEventListener('pointermove', onPointerMove);
-    el.addEventListener('pointerup', onPointerUp);
-    el.addEventListener('wheel', onWheel, { passive: true });
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    window.addEventListener('blur', onBlur);
+    const si = new SceneInput(gl.domElement, window, document, {
+      controller,
+      pick: (x, y, w, h) => pickScreen(projectBodies(w, h), x, y),
+      onPick: (id) => {
+        if (window.__ASTRO_DEBUG__) window.__ASTRO_DEBUG__.lastPickId = id;
+        if (id) propsRef.current.onSelectBody?.(id);
+      },
+      onToggleOrbits: () => {
+        orbitsVisible.current = !orbitsVisible.current;
+      },
+    });
+    input.current = si;
     return () => {
-      el.removeEventListener('contextmenu', onContextMenu);
-      el.removeEventListener('pointerdown', onPointerDown);
-      el.removeEventListener('pointermove', onPointerMove);
-      el.removeEventListener('pointerup', onPointerUp);
-      el.removeEventListener('wheel', onWheel);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-      window.removeEventListener('blur', onBlur);
+      si.dispose();
+      if (input.current === si) input.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gl, camera, controller, bodies]);
@@ -227,8 +188,8 @@ function SolarSystem(props: SceneViewProps) {
       focusId: focus,
       focusPositionUnits: worldToThree(focusEcl),
       nearestSurfaceUnits: nearestSurfaceDistanceUnits(controller.fly.positionUnits, surface),
-      flyInput: { fwd: keys.current['w'], back: keys.current['s'], left: keys.current['a'], right: keys.current['d'], up: keys.current['e'], down: keys.current['q'] },
-      boost: keys.current['shift'] === true,
+      flyInput: input.current?.flyInput() ?? {},
+      boost: input.current?.boost ?? false,
     });
 
     // ③ camera-relative：以相機為 floating origin，經 renderSpace 唯一管線後才進入 Three.js

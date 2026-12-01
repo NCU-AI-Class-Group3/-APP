@@ -38,14 +38,14 @@ render/SceneCanvas.tsx（R3F 薄層）：每幀 float64 算相機 → toRenderPo
 | 項目 | 指令 | 結果 |
 |---|---|---|
 | 型別檢查 | `cd web; npm run typecheck` | ✅ 0 錯誤【實測】 |
-| 前端測試 | `cd web; npm test` | ✅ 11 檔、112 項（基準 33＋B 79）【實測】 |
-| Production Build | `cd web; npm run build` | ✅；JS 1,162.8 KB（gzip 321.3 KB），與基準 1,167 KB 相當【實測】 |
+| 前端測試 | `cd web; npm test` | ✅ 14 檔、133 項（基準 33＋B 100）【實測】 |
+| Production Build | `cd web; npm run build` | ✅；JS 1,164.2 KB（gzip 321.8 KB），與基準 1,167 KB 相當【實測】；bundle 內容檢查見 PR_REVIEW_GUIDE §5 |
 | 後端 pytest | — | **未執行**（B 沒有改後端；本機無 Python 環境）【未驗證】 |
 | GitHub Actions | — | 見 PR 狀態；本機結果不代表 CI 通過 |
 
 瀏覽器驗證環境：Claude 桌面 App 內嵌瀏覽器、1920×1080（canvas 2400×1350，DPR 1.25）、Intel 內顯（ANGLE D3D11）、WebGL 2、120 Hz 螢幕；後端未啟動（`/api/health` 502，前端依規範降級）。
 幀時間（harness，Kepler provider，開發模式）：展示尺度總覽 avg 8.35 ms／119.8 FPS／p99 11.7 ms／max 19.8 ms；真實尺度地球 avg 8.35 ms／p99 11.0 ms／max 18.5 ms；真實尺度木星 p99 8.8 ms。**幀時間被 120 Hz 垂直同步鎖定，不代表 GPU 負載或可達最高 FPS**；開發模式 JS heap 約 60–72 MB（含 React 開發版，未做洩漏長測）。
-【未驗證】：RTX 4050 級目標硬體、低階筆電、其他瀏覽器、觸控、真人實體操作手感、`dispose` 後記憶體回收、自轉影像、近距離地表視覺（0.5 單位高度畫面幾乎全黑，推測為背光半球，**未確認**）。
+【未驗證】：RTX 4050 級目標硬體、低階筆電、其他瀏覽器、觸控、真人實體操作手感、`dispose` 後記憶體回收、自轉影像。
 
 ## 4. 已知問題
 1. 官方 App 的場景資料目前只有 4 個天體（A 的 Mock）；八大行星的瀏覽器驗證是用 `dev/harness.html`＋KeplerReferenceProvider 完成，**未接入 App**。
@@ -64,3 +64,10 @@ npm run typecheck; npm test; npm run build
 node src/render/ephemerisReference/tools/fetch-jpl-table1.mjs   # 重新抓官方 Table 1（需網路）
 node src/render/ephemerisReference/tools/fetch-horizons.mjs     # 重新抓 Horizons fixture（需網路）
 ```
+
+## 6. Review 準備補充（2026-12-01）
+- 近地表黑畫面：**已確認為背光效果**（單元測試＋瀏覽器配對實驗），見 NEAR_SURFACE_DIAGNOSIS.md。
+- 相機輸入生命週期抽成 sceneInput.ts（與 React 無關），13 項回歸測試；見 PR_REVIEW_GUIDE §4。
+- Production bundle 靜態防護 undleGuard.test.ts；審查順序與變更分類見 PR_REVIEW_GUIDE.md。
+- 試合併 core＋data＋ui＋本分支（暫時 worktree）：無衝突、typecheck 通過、測試全過、build 成功。
+- 對 A 的 SceneController 草案的意見與待確認項目：INTERFACE_PROPOSALS §6。

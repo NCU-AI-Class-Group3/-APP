@@ -61,3 +61,36 @@
 - Kepler／JPL／Horizons／誤差指標放在 **B 擁有**的 `web/src/render/ephemerisReference/`（因 `web/src/ephemeris/` 屬 C，不得直接修改）。若 A／C 同意，可整體搬到 `web/src/ephemeris/reference/` 由 C 維護。
 - 研究文件原樣保存在 `web/src/render/docs/phase0-research/`（其中 `SCENE_API_SPEC.md`、`INTEGRATION_GUIDE.md`、`EPHEMERIS_PROVIDER_PROPOSAL.md` 為**歷史提案，已被正式 INTERFACES.md 取代**，僅供追溯）。
 - 依賴：未新增任何依賴（`astronomy-engine`、`three`、`vitest` 皆 A 已加入）。
+
+---
+
+## 6. 2026-12-01 更新：對 A 的 `SceneController` 草案（`origin/development/core`，尚未合併進 `development/all`）的 B 審查意見
+
+> 狀態：A 的草案在 `development/core`（`contracts/scene.ts` 新增 `SceneController`、`SceneFrameInput`、`SceneEvent`），PR #3 尚未合併。**B 沒有合併或依賴它；本 PR 的 `SceneViewProps` 實作與草案相容**（草案保留 `SceneViewProps` 作為過渡宿主）。以下為 B 的意見，由 A 定稿。
+> 已用暫時 worktree 試合併 `core`＋`data`＋`ui`＋本 PR（未提交到任何共用分支）：無衝突、typecheck 通過、測試全過、build 成功（見 HANDOFF §3）。
+
+### 6.1 A 草案已涵蓋的先前需求
+| 先前需求 | 草案 | 備註 |
+|---|---|---|
+| `selectedId` | `SceneFrameInput.selectedId` ✅ | 過渡宿主 `SceneViewProps` 尚無；B 在 controller 定稿後加選取高亮 |
+| 場景狀態回報 | `SceneEvent{type:'loadState'}` ✅ | |
+| FlyTo started／arrived／cancelled | `SceneEvent{type:'flight', phase}` ✅ | **缺 `failed`**（見 6.2） |
+| 聚焦即 flyTo | `update()` 內「焦點改變時場景自行處理」 ✅ | B 現已如此實作（指數趨近、追蹤無延遲） |
+
+### 6.2 仍需 A 確認的項目
+1. **`flight` 缺 `failed`，且缺關聯 id／原因**：D 的 `FlightAdapter` 已有 `arrived|cancelled|failed`。建議 `{type:'flight', flightId:number, bodyId, phase:'started'|'arrived'|'cancelled'|'failed', reason?: 'unknown-body'|'superseded'|'user-input'|'disposed'}`。B 建議的語意（**尚未實作**，需契約定稿）：新的 `focus` 取代進行中的飛行 → 前一個 `cancelled(superseded)`；使用者在飛行中手動縮放／拖曳 → `cancelled(user-input)`；未知天體 → `failed(unknown-body)`；**抵達定義**：距離與目標誤差 < 1%。
+2. **移動速度控制**：`SceneFrameInput` 或場景指令新增 `flySpeedScale`（0.1–10，預設 1）。目前速度＝距最近表面距離×0.8／秒，Shift ×5。
+3. **型別化場景指令（相機層，非全域 Command）**：建議 `SceneController.command(c: SceneCommand)`，`SceneCommand = {type:'setCameraMode', mode:'orbit'|'free'} | {type:'setFlySpeedScale', scale:number} | {type:'showOrbits', visible:boolean} | {type:'resetCamera'}`。理由：F／O 鍵目前是場景內部狀態，D 的 UI 與 AI（Phase 3 `enter_orbit` 等）需要能以資料驅動；全域 `Command`（store）不適合放純相機狀態。需經與 `parseCommand` 相同的驗證。
+4. **`mount()`「只能呼叫一次」與 React Strict Mode**：開發模式會「掛載→卸載→再掛載」。建議：宿主在 effect 中 `create → mount`，cleanup `dispose()`，**dispose 後的實例不可重用、再掛載時重新 create**（B 的 `SceneInput` 已用同樣模式驗證）；並在文件寫明。
+5. **`update()` 呼叫頻率**：App 目前每幀因時鐘更新而重繪；建議契約註明 `update()` 可高頻呼叫、controller 內部以 `jdTdb` 為唯一時間來源，且對相同輸入冪等。
+6. **`resize()` 的 DPR**：建議 controller 內部上限 `min(dpr, 2)`（B 現用 R3F 預設 [1,2]）。
+7. **`__ASTRO_DEBUG__`**：草案要求保留；B 另加選填 `scene`／`lastPickId`（僅供測試），請 A 在契約文件列為「可選的除錯欄位」。
+8. **自轉週期**：`CelestialBody` 新增選填 `rotationPeriodHours?`（負值＝逆行）與 `axialTiltDeg?`；目前 B 用 `bodyAppearance.ts` 的暫代值（未核對）。**由 C 提供數值**，A 加欄位。
+9. **軌道週期**：`CelestialBody` 或 Provider 新增選填 `orbitalPeriodDays?`，或 `sampleOrbit(bodyId, jdTdb, count)`。目前 B 用 JPL Table 1 的 a 推算（只含八大行星）。
+10. **科學座標與時間系統（需 A／C 簽核，寫入 INTERFACES.md）**：
+    - 座標：日心 ICRF（已規定）；Provider 回傳須標明 `centerId`；**質心 vs 本體**（地球＝地月質心或本體）需明文。
+    - 時間：`jdTdb`（TDB≈TT；UTC↔TDB 經 `core/time.ts`，閏秒表目前至 2017 的 37 s）。
+    - **NASA/JPL Table 1 的定義為日心座標**；B 的 Kepler 參考實作不切換到太陽系質心。外行星誤差超出官方標稱的原因（原點或擬合基準不同）移交 C，B 不再追查、不開發新星曆。
+
+### 6.3 B 實作 `SceneController` 前的建議順序（Phase 1 前置，需 A 定稿）
+`定稿契約（含 6.2）→ B 把 SceneCanvas 的 R3F 邏輯搬成純 Three.js 的 SceneController（SceneInput、CameraController、sceneModel 都已與 React 無關，可原樣重用）→ 宿主改為 create/mount/update/dispose`。本 PR 刻意不做這一步。
