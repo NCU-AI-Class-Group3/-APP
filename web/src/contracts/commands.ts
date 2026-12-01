@@ -10,7 +10,11 @@ import type { BodyId } from '../core/types';
 export type ScaleMode = 'real' | 'display';
 
 export type Command =
-  | { readonly type: 'focus'; readonly bodyId: BodyId }
+  /**
+   * 聚焦並選取天體；場景負責鏡頭飛行。requestId（選填，≤ 64 字元）會出現在對應的
+   * SceneEvent.flight，讓 UI／AI 判斷「這一次」飛行的結果，避免多個操作互相混淆。
+   */
+  | { readonly type: 'focus'; readonly bodyId: BodyId; readonly requestId?: string }
   | { readonly type: 'select'; readonly bodyId: BodyId | null }
   | { readonly type: 'setTime'; readonly jdTdb: number }
   | { readonly type: 'setTimeRate'; readonly daysPerSecond: number }
@@ -19,13 +23,17 @@ export type Command =
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 const isFiniteNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const isRequestId = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 64;
 
 /** 驗證外部輸入（AI 回應、URL、測試資料）；不合法回傳 null。 */
 export function parseCommand(input: unknown): Command | null {
   if (!isObj(input)) return null;
   switch (input.type) {
-    case 'focus':
-      return typeof input.bodyId === 'string' && input.bodyId ? { type: 'focus', bodyId: input.bodyId } : null;
+    case 'focus': {
+      if (typeof input.bodyId !== 'string' || !input.bodyId) return null;
+      if (input.requestId === undefined || input.requestId === null) return { type: 'focus', bodyId: input.bodyId };
+      return isRequestId(input.requestId) ? { type: 'focus', bodyId: input.bodyId, requestId: input.requestId } : null;
+    }
     case 'select':
       return typeof input.bodyId === 'string' || input.bodyId === null
         ? { type: 'select', bodyId: input.bodyId as BodyId | null }

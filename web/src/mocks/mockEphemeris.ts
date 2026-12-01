@@ -11,6 +11,7 @@ import { getMockBody, MOCK_BODIES, MOCK_EPOCH_JD_TDB, MOCK_STATES_J2000 } from '
  */
 export class MockEphemerisProvider implements EphemerisProvider {
   readonly id = 'mock-circular';
+  readonly provenance = 'mock' as const;
 
   listBodies() {
     return MOCK_BODIES;
@@ -27,6 +28,7 @@ export class MockEphemerisProvider implements EphemerisProvider {
       centerId: 'sun',
       epochJdTdb: jdTdb,
       positionKm: this.helioPosition(bodyId, jdTdb),
+      provenance: 'mock',
     };
   }
 

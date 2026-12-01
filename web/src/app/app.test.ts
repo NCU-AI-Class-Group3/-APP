@@ -10,6 +10,14 @@ describe('parseCommand', () => {
     }
   });
 
+  it('accepts an optional focus requestId and rejects invalid ones', () => {
+    expect(parseCommand({ type: 'focus', bodyId: 'mars', requestId: 'ai-1' })).toEqual({ type: 'focus', bodyId: 'mars', requestId: 'ai-1' });
+    expect(parseCommand({ type: 'focus', bodyId: 'mars', requestId: null })).toEqual({ type: 'focus', bodyId: 'mars' });
+    expect(parseCommand({ type: 'focus', bodyId: 'mars', requestId: '' })).toBeNull();
+    expect(parseCommand({ type: 'focus', bodyId: 'mars', requestId: 'x'.repeat(65) })).toBeNull();
+    expect(parseCommand({ type: 'focus', bodyId: 'mars', requestId: 7 })).toBeNull();
+  });
+
   it('rejects malformed input', () => {
     for (const bad of [null, 'focus', {}, { type: 'focus' }, { type: 'setScale', mode: 'huge' }, { type: 'setTime', jdTdb: Number.NaN }, { type: 'rm -rf' }]) {
       expect(parseCommand(bad)).toBeNull();
@@ -29,7 +37,9 @@ describe('app store', () => {
     dispatch({ type: 'focus', bodyId: 'mars' });
     dispatch({ type: 'setScale', mode: 'real' });
     const s = useAppStore.getState();
-    expect([s.focusId, s.selectedId, s.scaleMode]).toEqual(['mars', 'mars', 'real']);
+    expect([s.focusId, s.selectedId, s.scaleMode, s.focusRequestId]).toEqual(['mars', 'mars', 'real', null]);
+    dispatch({ type: 'focus', bodyId: 'moon', requestId: 'r1' });
+    expect(useAppStore.getState().focusRequestId).toBe('r1');
   });
 
   it('advances time by rate × dt and stops while paused', () => {

@@ -1,7 +1,7 @@
 name: CI
 
 # 觸發：main 與所有 development/** 分支的 push、以 main／development/** 為目標的 PR，
-# 以及在 Actions 頁面手動執行（workflow_dispatch，用於驗證設定而不必建立空 commit）。
+# 以及在 Actions 頁面手動執行（workflow_dispatch，需 ci.yml 已在預設分支 main 上）。
 # 注意：一次 push 超過 3 個分支時 GitHub 不會產生 push 事件。
 on:
   push:
@@ -57,3 +57,45 @@ jobs:
           cache-dependency-path: server/requirements-dev.txt
       - run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
       - run: python -m pytest -q
+
+  # L4 Mock E2E（D 的 web/e2e，後端以 page.route 模擬）＋ L5 真實前後端 Smoke（A 的 tests/smoke）。
+  # 只跑 Chromium；Edge 不在 Linux runner 上，由成員在 Windows 本機執行（見 docs/TEST_PLAN.md）。
+  e2e:
+    name: e2e (Playwright Chromium, mock + real backend)
+    needs: [web, server]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            web/e2e/package-lock.json
+            tests/smoke/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: server/requirements-dev.txt
+      - run: python -m pip install --disable-pip-version-check -r server/requirements-dev.txt
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - run: npm ci --no-audit --no-fund
+        working-directory: web/e2e
+      - run: npx playwright install --with-deps chromium
+        working-directory: web/e2e
+      - name: Mock E2E (D)
+        run: npx playwright test --project=chromium
+        working-directory: web/e2e
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests/smoke
+      - name: Real backend smoke (A)
+        run: npx playwright test
+        working-directory: tests/smoke
+        env:
+          SMOKE_PYTHON: python

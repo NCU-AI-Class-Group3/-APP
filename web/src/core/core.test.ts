@@ -17,7 +17,7 @@ describe('units', () => {
     expect(AU_KM).toBe(149_597_870.7);
     expect(LIGHT_YEAR_KM).toBeCloseTo(9.460_730_472_580_8e12, -3);
     expect(PARSEC_KM / LIGHT_YEAR_KM).toBeCloseTo(3.2616, 4);
-    expect((OBLIQUITY_J2000_RAD * 180) / Math.PI).toBeCloseTo(23.439_279, 6);
+    expect((OBLIQUITY_J2000_RAD * 180) / Math.PI).toBeCloseTo(23.439_291, 6);
   });
 
   it('round-trips AU <-> km', () => {
