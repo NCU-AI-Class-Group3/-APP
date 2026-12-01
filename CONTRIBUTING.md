@@ -1,6 +1,6 @@
 # CONTRIBUTING — 分支、提交與 PR 規範
 
-Repository：`https://github.com/NCU-AI-Class-Group6/astronomy-map`（私人）。分工與目錄權限見 [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)，介面見 [docs/INTERFACES.md](docs/INTERFACES.md)。
+Repository：`https://github.com/NCU-AI-Class-Group6/-APP`（私人；本機資料夾建議命名 `astronomy-map`）。分工與目錄權限見 [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)，介面見 [docs/INTERFACES.md](docs/INTERFACES.md)。
 
 ## 1. 分支模型
 
@@ -25,7 +25,7 @@ main ............................ 穩定版本（每個 Phase 驗收後由 devel
 ## 2. 第一次設定
 
 ```powershell
-git clone https://github.com/NCU-AI-Class-Group6/astronomy-map.git
+git clone https://github.com/NCU-AI-Class-Group6/-APP.git astronomy-map
 cd astronomy-map
 git config user.name "你的名字"
 git config user.email "你的 GitHub noreply 信箱"

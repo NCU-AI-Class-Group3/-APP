@@ -1,6 +1,6 @@
 # 天文地圖 Astro Map
 
-國立中央大學「AI 人工智慧導論」第六組專題（Repository：`NCU-AI-Class-Group6/astronomy-map`，私人）。結合 3D 太陽系模擬、真實 NASA／JPL／ESA 天文資料與 AI 導覽的網頁天文教育平台。需求來源為小組期中提案，見 [docs/PRD.md](docs/PRD.md)。
+國立中央大學「AI 人工智慧導論」第六組專題（Repository：[`NCU-AI-Class-Group6/-APP`](https://github.com/NCU-AI-Class-Group6/-APP)，私人）。結合 3D 太陽系模擬、真實 NASA／JPL／ESA 天文資料與 AI 導覽的網頁天文教育平台。需求來源為小組期中提案，見 [docs/PRD.md](docs/PRD.md)。
 
 > **目前進度：Phase 0（專案初始化與平行開發基準）。** 目前只有最小 3D 測試場景、共用介面與 Mock 資料／API，尚無完整太陽系、真實 AI 或地形。詳見 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)。
 
@@ -40,7 +40,7 @@
 ## 安裝
 
 ```powershell
-git clone https://github.com/NCU-AI-Class-Group6/astronomy-map.git
+git clone https://github.com/NCU-AI-Class-Group6/-APP.git astronomy-map
 cd astronomy-map
 
 # 前端
@@ -110,3 +110,7 @@ docs/            架構、路線圖、協作流程、進度
 - 分支：`main`（穩定）← `development/all`（整合）← `development/{core,3d,data,ui}`（A/B/C/D），流程見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 - 分工、目錄權限、共用介面與 PR 流程：[docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)。
 - AI Agent（Claude Code、Codex 等）接手前請先讀 [AGENTS.md](AGENTS.md) 與 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)。
+
+## 團隊
+
+第六組　組員：蘇靖飛、陳秉渝、李彥慶、陳禹同（沿用原 -APP repo README）。

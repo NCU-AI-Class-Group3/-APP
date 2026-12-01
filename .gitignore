@@ -27,3 +27,10 @@ Thumbs.db
 
 # Claude Code 本機設定
 .claude/settings.local.json
+
+# 暫存與快取（沿用原 -APP repo 的 .gitignore；其餘 C++／CMake 規則與本專案無關，未保留）
+*.tmp
+*.log
+*.bak
+*.swp
+.cache/

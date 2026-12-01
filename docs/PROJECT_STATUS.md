@@ -44,7 +44,8 @@
 
 | 項目 | 狀態 |
 | --- | --- |
-| Repository | `NCU-AI-Class-Group6/astronomy-map`（私人）— 建立與推送結果由 A 在完成後記錄於此 |
+| Repository | 沿用既有私人 repo [`NCU-AI-Class-Group6/-APP`](https://github.com/NCU-AI-Class-Group6/-APP)（四位成員皆已有 write 以上權限）；`astronomy-map` 不存在，未重複建立 |
+| 原有內容 | `main` 的歷史（`9b529c7`、`24de87d`）已透過 merge 保留在基準中；`copilot/app` 分支與 PR #1 未變動 |
 | 分支 | `main`、`development/all`、`development/core`、`development/3d`、`development/data`、`development/ui`，全部從同一個基準 commit 建立 |
 | 本機舊分支 | `claude/development`、`feature/core-p0`：Phase 0 過渡用，不推送 |
 
