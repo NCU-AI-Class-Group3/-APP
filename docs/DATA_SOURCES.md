@@ -76,3 +76,12 @@
 | ICRF→ECLIPJ2000 旋轉 vs Horizons 黃道輸出 | 3.3×10⁻⁸ km |
 | 近似 Kepler（Table 1）vs Horizons，1900–2050 共 8 點 | 角度 17.6″–545″；火星、天王星、海王星黃經與土星距離誤差超出 JPL 名目值，原因未查明 |
 | DE440s（本機）vs Horizons，2026-12-01，10 個目標 | 最大 2.4 m（月球） |
+
+## 7. 授權確認狀態與不進 Git 資料的重建（C，2026-12-01）
+
+- **已確認**（讀過官方頁面）：NAIF SPICE、NASA Exoplanet Archive、ESA Gaia（CC BY-NC 3.0 IGO）。
+- **部分確認**：NASA 網站／媒體（總體政策已確認，第三方素材另計；api.nasa.gov 額度條款未確認）、JPL SSD（有引用要求，未列授權條款）、USGS Astrogeology（USGS 自製為公有領域，非 USGS 素材另計）。
+- **未確認**：USGS/IAU Planetary Nomenclature、NASA PDS 個別資料集、astronomy-engine 的 LICENSE（§2 表中由 A 列為 MIT，C 未核對）、Yale BSC／Hipparcos、所有行星貼圖、Moon/Mars Trek、RAG 用的科普文章。未確認者不得進入正式產品。
+- 詳細依據：[`prototypes/data-p0/docs/07_REBUILD_LIMITS_LICENSES.md`](../prototypes/data-p0/docs/07_REBUILD_LIMITS_LICENSES.md) §3。
+- `de440s.bsp` 等 NAIF 核心：清單 `prototypes/data-p0/data/kernels.manifest.json`，以 `scripts/verify_kernels.py` 下載並驗證（de440s 的 MD5 對照 NAIF 官方 `aa_checksums.txt`；lsk／pck 目錄沒有官方 checksum，只能對照 C 的下載紀錄）。
+- 近似 Kepler 模型只能用於展示；其超出 JPL 名目值的誤差尚未解決（同文件 §2）。

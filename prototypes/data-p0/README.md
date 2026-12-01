@@ -36,6 +36,8 @@
 | `docs/04_PIPELINE_POC.md` | 資料管線 PoC 與故障／快取處理 |
 | `docs/05_RAG_PLAN.md` | RAG 架構與檢索 PoC 評估 |
 | `docs/06_INTEGRATION.md` | 需要 A / B / D 確認的事項 |
+| `docs/07_REBUILD_LIMITS_LICENSES.md` | 不進 Git 資料的重建與完整性驗證、Kepler 未解誤差、授權確認狀態 |
+| `data/kernels.manifest.json` + `scripts/verify_kernels.py` | NAIF 核心（含 de440s）下載來源、版本、雜湊與涵蓋期間；一鍵重建並驗證 |
 | `astrocore/` | Python 原型套件 |
 | `scripts/` | 探測、擷取、驗證、管線、RAG 評估腳本 |
 | `tests/` | 離線 pytest（76 項） |
