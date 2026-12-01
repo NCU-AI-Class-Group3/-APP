@@ -15,15 +15,17 @@
 | 資料 | 來源 | 存取方式 | 授權 | 階段 | 狀態 |
 | --- | --- | --- | --- | --- | --- |
 | 行星、月球即時位置 | [astronomy-engine](https://github.com/cosinekitty/astronomy)（VSOP87／ELP 截斷，約 1 角分） | npm 套件，前端計算 | MIT | P1 | 已安裝，用於測試比對 |
-| 高精度星曆、衛星、小天體、探測器 | [JPL Horizons API](https://ssd-api.jpl.nasa.gov/doc/horizons.html) | 後端代理 + 磁碟快取 | 美國政府公開資料 | P2 | 規劃 |
-| 高精度星曆（離線） | [JPL DE440s](https://ssd.jpl.nasa.gov/planets/eph_export.html) + [Skyfield](https://rhodesmill.org/skyfield/) | 後端下載一次（約 32 MB） | 公開資料／MIT | P2 | 規劃 |
-| 天體物理參數 | [NASA Planetary Fact Sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/)、[JPL SSD 物理參數](https://ssd.jpl.nasa.gov/planets/phys_par.html) | 手動整理成 JSON | 公開資料 | P1 | `shared/fixtures/bodies.json`（4 個天體） |
-| 自轉模型 | IAU WGCCRE 2015 報告 | 手動整理 | 學術公開 | P1 | 規劃 |
-| 小天體 | [JPL SBDB API](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) | 後端代理 | 公開資料 | P2 | 規劃 |
-| 系外行星與恆星系統 | [NASA Exoplanet Archive TAP](https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html) | 後端批次下載 → JSON | 公開資料（需致謝） | P2 | 規劃 |
+| 高精度星曆、衛星、小天體、探測器 | [JPL Horizons API](https://ssd-api.jpl.nasa.gov/doc/horizons.html) | 後端代理 + 磁碟快取（實測無 CORS，前端不能直連） | 頁面未列授權條款；SSD 要求引用「NASA/JPL Solar System Dynamics. Data retrieved on …」 | P2 | P0 已實測（見 §6） |
+| 近似行星軌道（展示／離線降級） | [JPL SSD Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) Table 1（1800–2050） | 一次擷取成 JSON | 同 SSD 引用要求 | P1 | P0 已實測：與 Horizons 差 17.6″–545″，**只能展示** |
+| 高精度星曆（離線） | [JPL DE440s](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp)（NAIF）+ jplephem／[Skyfield](https://rhodesmill.org/skyfield/) | 後端下載一次（32,726,016 bytes） | NAIF 公開檔案，鼓勵致謝；Skyfield MIT | P2 | P0 已實測：與 Horizons 差 ≤ 2.4 m |
+| 天體物理參數 | NAIF `pck00011.tpc`（IAU WGCCRE 2015 半徑／自轉）、`gm_de440.tpc`（GM）；對照 [NASA Planetary Fact Sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | 程式讀取 SPICE 文字核心 → JSON（可重建，不手抄） | NAIF 公開檔案，鼓勵致謝 | P1 | P0 已產出 15 個天體範例（`prototypes/data-p0`）；`shared/fixtures/bodies.json` 尚未更新 |
+| 自轉模型 | IAU WGCCRE 2015（即 NAIF `pck00011.tpc`） | 程式讀取 | 學術公開 | P1 | P0 已讀取 W0、W1 |
+| 小天體 | [JPL SBDB API](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) | 後端代理 | 同 SSD 引用要求 | P2 | P0 已實測連線 |
+| 系外行星與恆星系統 | [NASA Exoplanet Archive TAP](https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html) | 後端批次下載 → JSON | 需加官方致謝文字＋各參數原始文獻（`*_reflink`） | P2 | P0 已實測 5 顆 |
 | 亮星星表 | [Yale Bright Star Catalog 5](http://tdc-www.harvard.edu/catalogs/bsc5.html) 或 Hipparcos | 預處理成二進位 buffer | 公開資料 | P1 | 規劃 |
-| 恆星資料（ESA） | [Gaia DR3](https://gea.esac.esa.int/archive/)（只取亮星子集） | TAP 查詢 → JSON | CC BY-SA 3.0 IGO | P2 | 規劃 |
-| 行星貼圖 | [NASA 3D Resources](https://nasa3d.arc.nasa.gov/)、[USGS Astrogeology](https://astrogeology.usgs.gov/) | 靜態檔（2K 預設） | 多為公有領域，逐一確認 | P1 | 規劃 |
+| 恆星資料（ESA） | [Gaia DR3](https://gea.esac.esa.int/archive/)（只取亮星子集） | TAP 查詢 → JSON | **CC BY-NC 3.0 IGO**（非商業；2026-12-01 讀 [Gaia license 頁](https://www.cosmos.esa.int/web/gaia-users/license) 確認，原表誤植為 BY-SA） | P2 | P0：官方 TAP 端點回傳 HTML（見 §6）；ARI 鏡像可用 |
+| 行星貼圖 | [NASA 3D Resources](https://nasa3d.arc.nasa.gov/)、[USGS Astrogeology](https://astrogeology.usgs.gov/) | 靜態檔（2K 預設） | NASA 網站可能含第三方著作權素材；USGS 自製為公有領域但非 USGS 圖像除外——**逐一確認** | P1 | 規劃（P0 尚未確認任何一張貼圖的授權） |
+| 月球／火星地圖與 DEM 索引 | [USGS Astrogeology STAC API](https://stac.astrogeology.usgs.gov/api/collections) | 前端可直連（CORS `*`）或後端 | 依各 collection 的 license 欄 | P4 | P0 已實測連線 |
 | 月球／火星地形 | [NASA Moon Trek](https://trek.nasa.gov/moon/)、[Mars Trek](https://trek.nasa.gov/mars/) WMTS | 後端圖磚代理 + IndexedDB 快取 | 公開資料 | P4 | 規劃 |
 | 科普知識（RAG） | NASA Science、NASA Fact Sheets、ESA 網站文章 | 下載 → 切段 → 本機 embedding | 依各頁條款；只存摘錄與連結 | P3 | `shared/fixtures/knowledge.json`（4 段示範） |
 | NASA 影像／APOD | [api.nasa.gov](https://api.nasa.gov/) | 後端呼叫，`DEMO_KEY` 或免費金鑰 | 公開資料 | P2（選用） | 規劃 |
@@ -49,3 +51,28 @@
 - 後端快取鍵：`{source}:{bodyId}:{startJd}:{stopJd}:{step}`，存 JSON 於 `server/data/cache/`。
 - 更新：手動執行同步腳本（P2），輸出差異報告供人工確認，不自動覆蓋已驗證資料。
 - 外部 API 呼叫需限速並帶 User-Agent `astro-map-edu`，不得在使用者每次操作時直接打外部 API。
+
+## 6. Phase 0 實測紀錄（C，2026-12-01）
+
+完整報告與腳本見 [`prototypes/data-p0/`](../prototypes/data-p0/README.md)（`data/reports/*.json` 為原始結果）。原型的 User-Agent 為 `ncu-astro-map-phase0/0.1`，Phase 1 正式實作改用 §5 的 `astro-map-edu`。
+
+| 來源 | HTTP | 前端直連（CORS） | 需金鑰 | 備註 |
+| --- | --- | --- | --- | --- |
+| api.nasa.gov（APOD、NeoWs） | 200 | ✅ | 是（`DEMO_KEY` 標頭 `X-RateLimit-Limit: 10`） | 首次 APOD 請求 45 秒逾時、重試成功 → 需逾時與重試；回應可能回顯 `api_key`，記錄前需遮蔽 |
+| JPL Horizons API | 200 | ❌ | 否 | 實測 `signature.version` = 1.2（文件為 1.3）；輸出黃道時表頭為 `Reference frame : Ecliptic of J2000.0` |
+| JPL SSD SBDB、Approximate Positions | 200 | ❌ | 否 | — |
+| NASA Exoplanet Archive TAP | 200 | ❌ | 否 | `pscomppars` **沒有** `pl_refname`、`rowupdate`（ORA-00904），改用 `pl_rade_reflink` 等；部分值為 `CALCULATED_VALUE` 或質量－半徑關係推得，必須標示 |
+| NASA PDS Registry API | 200 | ❌ | 否 | — |
+| USGS Astrogeology STAC | 200 | ✅ | 否 | — |
+| ESA Gaia 官方 TAP（`gea.esac.esa.int/tap-server/tap/sync`） | 200 但回傳 HTML 網頁 | ❌ | 否 | 文件記載的端點未回傳查詢結果；[ARI Heidelberg 鏡像](https://gaia.ari.uni-heidelberg.de/tap) 以 POST ADQL 查 DR3 成功 |
+| NAIF generic kernels | 200 | ❌ | 否 | `naif0012.tls`（2016-07-15）、`pck00011.tpc`（2022-12-27）、`gm_de440.tpc`（2022-12-14）、`de440s.bsp`（2020-12-21） |
+
+數值驗證摘要（詳見原型 `docs/03_COMPUTATION.md`）：
+
+| 項目 | 結果 |
+| --- | --- |
+| 單位換算 vs astropy | 最大相對差 2.1×10⁻¹⁶ |
+| UTC→TT/TDB vs Astropy/ERFA（7 個時間點，含閏秒前後） | 最大 40 µs（float64 儒略日解析度）；TAI−UTC 7/7 一致 |
+| ICRF→ECLIPJ2000 旋轉 vs Horizons 黃道輸出 | 3.3×10⁻⁸ km |
+| 近似 Kepler（Table 1）vs Horizons，1900–2050 共 8 點 | 角度 17.6″–545″；火星、天王星、海王星黃經與土星距離誤差超出 JPL 名目值，原因未查明 |
+| DE440s（本機）vs Horizons，2026-12-01，10 個目標 | 最大 2.4 m（月球） |

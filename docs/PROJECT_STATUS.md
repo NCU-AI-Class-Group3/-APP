@@ -29,6 +29,15 @@
 
 真實星曆、完整太陽系、軌道線、鏡頭飛行、LLM（Gemini／Ollama）、真實 RAG、題庫、系外系統、地形、正式 UI、E2E、PWA、部署。
 
+### Phase 0（C，development/data，GitHub：geoffreysugs）
+
+- **環境**（C 的電腦，2026-12-01 實際執行）：Node 26.14.0／npm 11.21.3、Python 3.12.10、Git 2.56、gh 2.103。`npm ci` → `typecheck` 0 錯誤、`npm test` 33 項通過、`vite build` 成功；`pytest -q` 16 項通過。
+- **已讀文件**：AGENTS、TEAM_WORKFLOW、CONTRIBUTING、INTERFACES、PROJECT_STATUS、DATA_SOURCES。
+- **原型封存**（TEAM_WORKFLOW §6.2-1）：`prototypes/data-p0/`——資料來源實測、資料模型提案、單位／時間／座標／Kepler／DE440s 數值驗證、資料管線 PoC、RAG 檢索 PoC；原型自身 76 項 pytest 通過（需另建 venv，依賴不在 `server/requirements*.txt`）。
+- **DATA_SOURCES 更新**：Gaia 授權更正為 CC BY-NC 3.0 IGO；新增 §6 實測紀錄。
+- **未完成／待 A**：`CelestialBody.sources`、精度等級欄位（將以 interface-change Issue 提出）；`shared/fixtures/bodies.json` 尚未改用真實資料；Phase 1 工作未開始。
+- **已知問題**：近似軌道對火星／天王星／海王星／土星的誤差超出 JPL 名目值（原因未查明）；Gaia 官方 TAP 端點回傳 HTML；尚無任何已確認授權的貼圖。
+
 ## 2. 測試結果（2026-12-01，A 的電腦實際執行）
 
 | 項目 | 指令 | 結果 |
