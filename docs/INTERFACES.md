@@ -35,7 +35,8 @@ interface CelestialBody {
   naifId?: number;                  // 地球本體 399、地月質心 3、火星 499、月球 301
   meanRadiusKm: number;
   gmKm3S2?: number;                 // km³/s²；質量 = GM/G 時標示 provenance 'derived'
-  rotationPeriodHours?: number;     // 恆星自轉週期；負值 = 逆行
+  rotationPeriodHours?: number;     // 恆星自轉週期（小時，正值）
+  rotationRetrograde?: boolean;     // v1.1：true = 逆行（金星、天王星）
   northPoleIcrf?: { raDeg: number; decDeg: number };  // IAU WGCCRE 自轉軸北極（ICRF, J2000）
   axialTiltDeg?: number;            // 相對軌道面
   orbitalPeriodDays?: number;       // 恆星軌道週期，供軌道線取樣
@@ -133,13 +134,14 @@ type SceneEvent =
   | { type: 'loadState'; state: 'loading' | 'ready' | 'error'; message?: string }
   | { type: 'flight'; bodyId: BodyId; requestId: string | null;
       phase: 'started' | 'arrived' | 'cancelled' | 'failed';
-      reason?: 'superseded' | 'user-input' | 'disposed' | 'unknown-body' | 'out-of-range' }
+      reason?: 'superseded' | 'user-input' | 'scale-changed' | 'reset' | 'disposed' | 'unknown-body' | 'out-of-range' }
   | { type: 'camera'; mode: 'orbit' | 'free'; focusId: BodyId; altitudeKm: number };  // 節流 ≤ 4 Hz
 
 type SceneCommand =                                           // 純相機層，不進全域 store
   | { type: 'setCameraMode'; mode: 'orbit' | 'free' }
   | { type: 'setFlySpeedScale'; scale: number }               // 0.1–10，預設 1
   | { type: 'showOrbits'; visible: boolean }
+  | { type: 'showLabels'; visible: boolean }                 // v1.1
   | { type: 'resetCamera' };
 
 interface SceneController {
@@ -153,7 +155,7 @@ interface SceneController {
 type CreateSceneController = (options: { provider: EphemerisProvider }) => SceneController;
 ```
 
-- **飛行語意**：每次焦點改變先 `started`，再以 `arrived`／`cancelled`／`failed` 之一結束。`arrived` = 與目標距離誤差 < 1%；`reducedMotion` 時立即到位並 `arrived`。新的 `focus` 取代進行中的飛行 → 舊的 `cancelled(superseded)`；使用者拖曳／縮放 → `cancelled(user-input)`；未知天體 → `failed(unknown-body)`；星曆超出範圍 → `failed(out-of-range)`。
+- **飛行語意**：每次焦點改變先 `started`，再以 `arrived`／`cancelled`／`failed` 之一結束。`arrived` = 與目標距離誤差 < 1%；`reducedMotion` 時立即到位並 `arrived`。新的 `focus` 取代進行中的飛行 → 舊的 `cancelled(superseded)`；使用者縮放、平移或切換自由飛行 → `cancelled(user-input)`（拖曳旋轉**不**取消，v1.1）；切換尺度 → `cancelled(scale-changed)`；`resetCamera` → `cancelled(reset)`；未知天體 → `failed(unknown-body)`；星曆超出範圍 → `failed(out-of-range)`。
 - **UI／AI 規則**：工具狀態只在收到同一 `requestId` 的 `arrived` 後才顯示「已抵達／已完成」；controller 接上前，D 的 focus-only adapter 維持「Mock：尚無鏡頭飛行動畫」標示。
 - **生命週期**：create → mount → update/resize/command → dispose。dispose 後不可重用；React Strict Mode 的卸載再掛載必須重新 create。
 - **場景輸入**（B 的 `render/sceneInput.ts`，保留）：pointer capture、`pointercancel`、視窗 `blur` 清除按鍵狀態、WASD／QE／Shift、`isEditableTarget` 讓 INPUT／TEXTAREA／SELECT／contentEditable 與 Ctrl/Meta/Alt 組合不觸發場景操作（D 的搜尋框與 AI 輸入框不會移動相機）；`dispose()` 移除所有監聽。
@@ -259,4 +261,45 @@ interface KnowledgePassage {
 | #11-9 | Playwright 與 CI | 維持 `web/e2e/` 獨立 package（D）；CI `e2e` job 執行 Chromium；Edge 由本機執行 |
 | #11-10 | React Testing Library | 不加入；沿用 `react-dom` + `act` |
 | B 6.2 | SceneController | `command(SceneCommand)`、`parseSceneCommand`、Strict Mode 重新 create、`update` 冪等、DPR ≤ 2、選填除錯欄位；相機相對 floating origin 與自有相機核心（取代 OrbitControls）**確認採用** |
+
+## 11. v1.1（Phase 1 整合，2026-12-02）
+
+全部向後相容；依 B、C、D 的既有實作調整，避免重工。
+
+| 項目 | 變更 | 理由 |
+| --- | --- | --- |
+| `FlightReason` | 加入 `scale-changed`、`reset` | B 的實作與 D 的 UI 已使用 |
+| 拖曳旋轉 | 不取消飛行（縮放、平移、自由飛行才取消） | B 的實作；旋轉不改變目的地 |
+| `SceneCommand` | 加入 `showLabels` | B 已實作、D 的 UI 已使用 |
+| 減少動態效果 | 只經 `SceneFrameInput.reducedMotion`；B 的 `setReducedMotion` 場景指令移除 | 單一來源，避免互相覆蓋 |
+| 自轉方向 | `rotationPeriodHours` 為正值＋`rotationRetrograde` 旗標（取代「負值＝逆行」） | C 的目錄、B 的渲染、D 的面板皆用此表示 |
+| 星曆有效範圍 | astronomy-engine provider：`coverage()` = 1850–2150 TDB（C 的 Horizons 驗證區間），超出擲 `EphemerisRangeError`；**不外推、不以 Kepler 代替**（其有效範圍 1800–2050 更窄） | Issue #8 D6 |
+| store 時間範圍 | `AppState.simTimeRangeJdTdb`、`timeLimit`（`'start' \| 'end' \| null`）、`setTimeRange()`；`setTime` 與時鐘在邊界截斷並自動暫停 | 渲染迴圈永遠不以超出範圍的時間呼叫星曆 |
+| `StateVector` | astronomy-engine 回傳 `provenance: 'ephemeris-approx'`；驗證區間內附 `precision`（每個天體對 Horizons 的實測最大方向角） | 來源與精度可顯示 |
+
+### 11.1 D 可直接使用的 App 介面（`web/src/app/`，負責人 A）
+
+```ts
+// app/sceneHub.ts — 場景事件中樞（結構上相容 D 的 SceneBridge：isLive／subscribeLive／subscribe／command）
+interface SceneHub {
+  isLive(): boolean;                                   // 正式場景是否已掛載
+  subscribeLive(listener: () => void): () => void;
+  subscribe(listener: (event: SceneEvent) => void): () => void;   // v1 SceneEvent：select／loadState／flight／camera
+  command(command: SceneCommand): void;                // 相機模式、速度、軌道、標籤、重設
+  lastCamera(): Extract<SceneEvent, { type: 'camera' }> | null;
+}
+
+// app/commandRunner.ts — UI 與 AI 共用的執行流程
+interface CommandRunner {
+  run(input: unknown, signal?: AbortSignal): Promise<RunResult>;   // parseCommand → 天體檢查 → dispatch → (focus) 等場景
+  fly(bodyId: BodyId, signal?: AbortSignal): Promise<FlyResult>;   // 自動產生 requestId
+}
+type FlyResult = { status: 'arrived' | 'cancelled' | 'failed' | 'unverified'; requestId; bodyId;
+                   reason?: FlightReason | 'timeout' | 'aborted' | 'scene-not-mounted' };
+```
+
+- `arrived` 只來自場景的真實 `flight arrived`；場景未掛載為 `unverified`（不是完成）；5 秒內沒有 `started` → `failed(timeout)`。
+- 目前 App 以 `flight={...}` 把 CommandRunner 接到 D 的 Phase 0 `ControlPanel`（`FlightAdapter`：只有真實抵達回報 `arrived`）。D 的 Phase 1 `ControlPanel` 合併後，App 改為傳 `scene={hub}`（`SceneHub` 滿足 D 的 `SceneBridge` 型別），D 的 `FlightTracker` 與 CommandRunner 可二擇一或共用 `requestId`。
+- 時間範圍：`useAppStore((s) => s.simTimeRangeJdTdb)`、`useAppStore((s) => s.timeLimit)`；星曆範圍：`provider.coverage?.(id)`。
+- 開發／E2E 測試介面（只在 dev server）：`window.__ASTRO_TEST__ = { run, fly, sceneCommand, events, state, isSceneLive }`。
 

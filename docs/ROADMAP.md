@@ -1,66 +1,79 @@
-# 路線圖：功能需求、階段時程與驗收標準
+# 路線圖：長期開發階段與驗收標準
 
-時程以每週約 10–15 小時／人、四人團隊估計；實際依課程時程調整。每個 Phase 結束須更新 `PROJECT_STATUS.md` 並經使用者確認後才進入下一階段。
+2026-12-02 起採用以下九個階段（取代先前的 Phase 0–6 編號）。每個 Phase 結束須更新 `PROJECT_STATUS.md`，並經使用者確認後才進入下一階段。**目前只實作 Phase 1。**
 
-## 功能需求總表
-
-| 編號 | 需求 | Phase |
+| Phase | 主題 | 狀態 |
 | --- | --- | --- |
-| F1 | 3D 太陽系：太陽、八大行星、主要衛星，含軌道線 | 1 |
-| F2 | 時間控制：暫停、倍速、倒轉、跳到指定日期 | 1 |
-| F3 | 真實／展示尺度切換 | 0（骨架）、1 |
-| F4 | 點選與聚焦天體、資訊面板 | 1 |
-| F5 | 宇宙自由飛行、星球搜尋、快速傳送 | 2 |
-| F6 | NASA／JPL 真實資料整合（Horizons、小天體、探測器） | 2 |
-| F7 | 恆星背景（真實星表） | 2 |
-| F8 | AI 天文問答（RAG） | 3 |
-| F9 | 自然語言控制地圖（Tool Calling → Command API） | 3 |
-| F10 | 月球、火星登陸與地表探索 | 4 |
-| F11 | PWA 離線、部署 | 5 |
-| F12 | 生成式世界與進階模擬（選做） | 6 |
+| 0 | 技術研究與共同框架 | ✅ 完成（共同基準 `ef8e362`，見 PHASE0_ACCEPTANCE） |
+| 1 | 太陽系核心探索 | 🔄 進行中（[PHASE1_PLAN.md](PHASE1_PLAN.md)） |
+| 2 | AI 助理與 RAG | ⏸ |
+| 3 | 行星地表探索 | ⏸ |
+| 4 | 恆星與星際探索 | ⏸ |
+| 5 | 系外行星與適居帶 | ⏸ |
+| 6 | 銀河系與深空探索 | ⏸ |
+| 7 | 教育與互動功能 | ⏸ |
+| 8 | 效能最佳化與正式部署 | ⏸ |
 
-## Phase 0：專案初始化與系統架構（約 1 週）✅
+## 舊編號對照
 
-- 交付：可執行前後端骨架、科學座標管線、Mock 資料、測試、核心文件。
-- 驗收：`npm run typecheck`、`npm test`、`npm run build`、`pytest` 全部通過；瀏覽器顯示 WebGL 2 場景並確實繪製；前端可取得後端 health。
+既有文件（ARCHITECTURE、INTERFACES、TECHNICAL_DEBT、DATA_SOURCES 等）中的 Phase 編號依下表換算，逐步更新：
 
-## Phase 1：3D 太陽系 MVP（約 2–3 週）
+| 舊 | 內容 | 新 |
+| --- | --- | --- |
+| Phase 1 太陽系 MVP | 太陽系、時間、聚焦飛行、資訊面板 | **Phase 1** |
+| Phase 2 自由探索與真實資料 | 自由飛行、Horizons／DE440s 後端、小天體 | Phase 1（自由飛行、搜尋）＋ Phase 4（星表）＋ Phase 8（後端快取部署） |
+| Phase 3 AI | LLM、RAG、Tool Calling | **Phase 2** |
+| Phase 4 地表 | 月球／火星地形、降落 | **Phase 3** |
+| Phase 5 整合部署 | PWA、部署、E2E | **Phase 8** |
+| Phase 6 生成式世界（選做） | — | Phase 6／7 視情況 |
 
-- 交付：星曆提供者介面（astronomy-engine 實作）、八大行星＋月球即時位置、軌道線、時間控制、聚焦與飛行補間、資訊面板、行星貼圖、Zustand 狀態、Command API 雛形。
-- 驗收：
-  - 任意日期（1900–2100）行星日心位置與 JPL Horizons 相差 < 0.01°（單元測試抽樣比對）。
-  - 時間倍速 1 秒 ～ 1 年／秒可切換，畫面維持 ≥ 60 FPS（RTX 4050 級筆電、1080p）。
-  - 兩種尺度皆可正常聚焦每個天體，無抖動、無 z-fighting。
+## Phase 0：技術研究與共同框架 ✅
 
-## Phase 2：自由探索與真實天文資料（約 2–3 週）
+共同架構、契約 v1、Mock、CI、四人 Phase 0 成果整合。驗收見 [PHASE0_ACCEPTANCE.md](PHASE0_ACCEPTANCE.md)。
 
-- 交付：自由飛行鏡頭（速度隨距離縮放）、相機為 Floating Origin、搜尋與傳送、後端 Horizons 代理與快取、小天體／探測器軌跡、真實星空。
-- 驗收：從地球飛至海王星、再降到月球 1 km 高度全程無精度抖動；搜尋 100 筆以上天體 < 100 ms；後端離線時前端仍可使用 Phase 1 功能。
+## Phase 1：太陽系核心探索（目前）
 
-## Phase 3：AI 助手與 Agentic AI（約 2–3 週）
+- **內容**：正式星曆（astronomy-engine）的太陽、八大行星、月球；正式 SceneController；FlyTo 與飛行事件；相機模式與速度；搜尋與選取；日期、時間倍率與星曆有效範圍；真實／展示尺度；資料來源與精度顯示；UI 與 AI 共用 Command 流程。
+- **驗收**：見 [PHASE1_PLAN.md](PHASE1_PLAN.md) §5（Horizons 方向角 ≤ 36″、只有真實 `arrived` 才顯示完成、CI 全綠等）。
 
-- 交付：本機 LLM（Ollama）串接、天文知識庫 RAG（含出處）、Tool Calling 把自然語言轉成 Command、規則式 fallback。
-- 驗收：預先定義 30 題問答測試集，引用出處正確率 ≥ 80%；20 條自然語言指令（如「帶我去火星」「把時間調到 2030 年日食」）成功率 ≥ 85%；不需付費 API 即可運作。
+## Phase 2：AI 助理與 RAG
 
-## Phase 4：星球登陸與地形探索（約 3 週）
+- **內容**：Gemini 免費額度／本機 Ollama 的 `LlmClient`；Tool Calling 產生 Command（帶 `requestId`）；RAG（C 的知識庫、embedding）；回答附來源；`ChatResponse.kind`、`suggestedCommands`。
+- **驗收**：30 題問答測試集附正確來源 ≥ 80%；≥ 20 條自然語言指令成功率 ≥ 85%；沒有付費額度時規則式 fallback 可用。
 
-- 交付：月球、火星 DEM 四元樹 LOD 地形、從軌道到地表的連續過渡、地表座標（經緯度、高度）顯示。
-- 驗收：從軌道降落到地表 ≤ 10 秒、全程 ≥ 30 FPS；地表 GPU 記憶體 < 1.5 GB；經緯度顯示與 NASA Trek 對照誤差 < 0.1°。
+## Phase 3：行星地表探索
 
-## Phase 5：整合、測試、優化與部署（約 2 週）
+- **內容**：月球或火星局部 DEM 地形、從軌道到地表的過渡、第一／第三人稱、地表座標、`setMode('space' | 'surface')`。
+- **驗收**：降落 ≤ 10 秒、≥ 30 FPS；經緯度與 NASA Trek 對照誤差 < 0.1°；地形素材授權已確認。
 
-- 交付：E2E 測試、效能調校、PWA（離線可看太陽系）、免費平台部署（如 GitHub Pages / Cloudflare Pages + 選用後端）、使用說明與展示影片。
-- 驗收：Lighthouse PWA 可安裝；主要流程 E2E 測試通過；首屏載入（快取前）< 5 秒。
+## Phase 4：恆星與星際探索
 
-## Phase 6：生成式世界與進階模擬（選做）
+- **內容**：真實星表（Hipparcos／Gaia 子集，授權確認後）、太陽系外的自由飛行、近鄰恆星系統。
+- **擴充準備（Phase 1 已具備）**：`BodyKind` 含 `'star'`；`parentId` 可建立恆星系統階層；`StateVector.centerId` 可為任意天體（非日心時須標示）；科學座標為 float64 km，銀河尺度（10⁵ 光年 ≈ 9.5×10¹⁷ km）仍有約 100 m 解析度；渲染採相機相對 floating origin。新增天體種類時以選填欄位擴充，不破壞既有契約。
 
-- 方向：程序化系外行星、N-body 模擬、AI 生成導覽路線。依剩餘時間評估。
+## Phase 5：系外行星與適居帶
 
-## 建議分工
+- **內容**：NASA Exoplanet Archive 資料、代表性系外系統、適居帶計算與視覺化。
+- **契約預留**：`BodyKind` 屆時新增 `'exoplanet'`（Issue #8 已登記）；資料必須標示 `provenance`（多為 catalog／derived／illustrative）。
+
+## Phase 6：銀河系與深空探索
+
+- **內容**：銀河結構、星團、星雲、深空天體；多尺度場景切換。
+
+## Phase 7：教育與互動功能
+
+- **內容**：任務、測驗（題庫＋AI 出題）、導覽路線、分級解說（GDD §5）。
+
+## Phase 8：效能最佳化與正式部署
+
+- **內容**：bundle 拆分與 lazy loading、資源分級載入、PWA、Cloudflare Pages 部署、後端（Horizons 快取、DE440s）部署、E2E 擴充（Firefox、WebKit、觸控、螢幕閱讀器）。
+- **驗收**：首屏 < 5 秒；Lighthouse PWA 可安裝；主要流程 E2E 全綠。
+
+## 建議分工（各 Phase 共通）
 
 | 成員 | 主要負責 |
 | --- | --- |
-| A | 渲染引擎、鏡頭、地形 |
-| B | 天文資料、星曆、後端資料 API |
-| C | AI Agent、RAG、Tool Calling |
-| D | UI/UX、整合、測試、部署 |
+| A | 架構、共用契約、整合、後端、AI、CI |
+| B | 3D 渲染、場景、相機、地形 |
+| C | 科學資料、星曆、天文運算、知識庫 |
+| D | UI/UX、操作介面、品質驗證 |
