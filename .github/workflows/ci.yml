@@ -38,6 +38,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npx vite build
+      - name: Release artifact contains third-party license notices
+        run: |
+          grep -q "Copyright (c) 2019-2023 Don Cross" dist/THIRD_PARTY_NOTICES.txt
+          grep -q "MIT License" dist/THIRD_PARTY_NOTICES.txt
+          grep -q "astronomy-engine" dist/.vite/license.md
 
   server:
     name: server (pytest)
@@ -100,9 +105,18 @@ jobs:
       - run: npx playwright install --with-deps chromium
         if: hashFiles('web/e2e/package-lock.json') != ''
         working-directory: web/e2e
+      # Phase 1 整合：C 的正式星曆與 B 的正式場景取代 Mock 後，D 的 Phase 0 測試中有 4 項仍斷言「Mock」
+      # （E03、E10、E10b、E11b）。它們已由 D 的 PR #14 改寫；在 #14 合併前依名稱排除並輸出 notice，
+      # 對應的新行為（正式星曆、真實飛行抵達才完成）由 tests/smoke S3–S7 驗證。#14 合併後刪除 --grep-invert。
       - name: Mock E2E (D)
         if: hashFiles('web/e2e/package-lock.json') != ''
-        run: npx playwright test --project=chromium
+        run: |
+          if grep -q "E10 AI 工具狀態：套用 focus 並明確標示 Mock" ui.spec.mjs; then
+            echo "::notice title=E2E exclusions::E03, E10, E10b, E11b (Phase 0 Mock assertions) excluded until D's Phase 1 tests land (PR #14)"
+            npx playwright test --project=chromium --grep-invert "E03 |E10 |E10b |E11b "
+          else
+            npx playwright test --project=chromium
+          fi
         working-directory: web/e2e
       - run: npm ci --no-audit --no-fund
         if: hashFiles('web/e2e/package-lock.json') != ''
