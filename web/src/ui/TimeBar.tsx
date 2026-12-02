@@ -16,7 +16,7 @@ export function TimeBar() {
   };
 
   return (
-    <footer className="ui-bottom" role="toolbar" aria-label="時間與尺度控制">
+    <div className="ui-bottom" role="toolbar" aria-label="時間與尺度控制">
       <div className="ui-grp" role="group" aria-label="時間">
         <button type="button" onClick={() => step(-1)} disabled={i === 0} aria-label="減速">
           ⏪
@@ -44,6 +44,6 @@ export function TimeBar() {
           {scaleMode === 'real' ? '真實尺度' : '展示尺度'}
         </output>
       </div>
-    </footer>
+    </div>
   );
 }

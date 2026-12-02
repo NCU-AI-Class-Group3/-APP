@@ -41,6 +41,13 @@
 - **Mock／缺口**：無 `flyTo`、無場景事件、無地表模式（見 `docs/ui/INTEGRATION_NOTES.md`）；飛行以 focus-only Mock adapter 呈現，標示為 Mock。
 - 測試：Vitest 54 項、Playwright（獨立 package `web/e2e/`）Chromium 43／Edge 43；詳見 `docs/ui/TEST_RESULTS.md`、`docs/ui/MIGRATION_MAP.md`。Playwright 尚未納入共用依賴／CI，待 A 決定。
 
+### Phase 1（D，`feature/ui-p1-solar-system`）
+
+- 資訊面板接正式資料欄位（半徑、推導質量、自轉、公轉、即時距離、來源、精度，缺值「暫無資料」）；星曆徽章與說明由 provider 決定（不再寫死 Mock）；超出驗證範圍警告；區塊級錯誤隔離。
+- `SceneBridge`／`FlightTracker`：以 `requestId`（或 B 的 `flightId` 退回）判定 started／arrived／cancelled／failed；「已抵達」只在場景回報後顯示；未接線時明確為 Mock。
+- 相機控制：模式、飛行速度、重設、軌道線、名稱標籤；AI 回覆類型與建議操作。
+- 需要 A 在 `App.tsx` 接線並處理 B／C 的介面落差：見 `docs/ui/A_WIRING.md`。測試：`docs/ui/TEST_RESULTS.md`。
+
 ### 尚未實作（後續 Phase）
 
 真實星曆、完整太陽系、軌道線、鏡頭飛行、LLM（Gemini／Ollama）、真實 RAG、題庫、系外系統、地形、正式 UI、E2E、PWA、部署。

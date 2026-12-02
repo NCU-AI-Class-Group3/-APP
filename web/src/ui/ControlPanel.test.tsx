@@ -102,7 +102,7 @@ describe('ControlPanel ↔ Zustand store', () => {
     click(q('.ui-fly button'));
     await flush();
     const st = q('[data-testid=flight-status]');
-    expect(st?.getAttribute('data-status')).toBe('mock-applied');
+    expect(st?.getAttribute('data-status')).toBe('mock');
     expect(st?.textContent).not.toContain('已抵達');
     expect(useAppStore.getState().focusId).toBe('mars');
   });
@@ -122,7 +122,7 @@ describe('AiPanel security & states', () => {
   const failing: CommandExecutor = async () => ({ status: 'failed', message: `找不到天體「${evil}」` });
 
   it('renders all untrusted fields as text only', async () => {
-    render(<AiPanel chat={async () => response} executor={failing} />);
+    render(<AiPanel provider={provider} chat={async () => response} executor={failing} />);
     submitChat(evil);
     await flush();
     const log = q('.ui-chat')!;
@@ -138,7 +138,7 @@ describe('AiPanel security & states', () => {
   it('tool status goes running → succeeded (deferred executor)', async () => {
     let resolve!: (v: { status: 'succeeded'; message: string }) => void;
     const slow: CommandExecutor = () => new Promise((r) => (resolve = r));
-    render(<AiPanel chat={async () => ({ reply: 'ok', commands: [{ type: 'focus', bodyId: 'mars' }], sources: [], engine: 'mock-x' })} executor={slow} />);
+    render(<AiPanel provider={provider} chat={async () => ({ reply: 'ok', commands: [{ type: 'focus', bodyId: 'mars' }], sources: [], engine: 'mock-x' })} executor={slow} />);
     submitChat('去火星');
     await flush();
     expect(q('.ui-tool')?.getAttribute('data-status')).toBe('running');
@@ -153,6 +153,7 @@ describe('AiPanel security & states', () => {
     let called = 0;
     render(
       <AiPanel
+        provider={provider}
         chat={async () => null}
         executor={async () => {
           called++;

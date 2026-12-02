@@ -6,7 +6,8 @@
   "scripts": {
     "test": "playwright test",
     "test:chromium": "playwright test --project=chromium",
-    "test:edge": "playwright test --project=edge"
+    "test:edge": "playwright test --project=edge",
+    "test:firefox": "playwright test --project=firefox"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
