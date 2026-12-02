@@ -85,7 +85,7 @@ FlyTo 的 `failed`（B 目前沒有可穩定觸發的情境，僅 Vitest 驗證�
 
 | 環境 | typecheck | Vitest | build | Chromium | Edge |
 | --- | --- | --- | --- | --- | --- |
-| 本分支（已合併最新 `development/all`，Mock 星曆、未接線） | ✅ | ✅ 186 項 | ✅ | 45 通過／17 skip／0 失敗（見下） | 同左 |
+| 本分支（已合併最新 `development/all`，Mock 星曆、未接線） | ✅ | ✅ 186 項 | ✅ | 44 通過／18 skip／0 失敗 | 同左 |
 | 暫時 worktree：本分支 + `feature/core-p1-integration`（#15），`App.tsx` 依 #16 改 `scene={hub}` 並移除 `flight`／`toFlightResult` | ✅ 0 錯誤 | ✅ 266 項 | — | **62／62** | **62／62** |
 
 - 62 項 = Phase 0 的 43 項（含取代 E03／E10／E10b／E11b 的版本）＋ Phase 1 的 19 項（含 `timeLimit` 邊界與相機高度）。全部 serious/critical axe = 0、XSS 回歸通過。
