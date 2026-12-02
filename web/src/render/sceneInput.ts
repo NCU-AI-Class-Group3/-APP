@@ -35,6 +35,8 @@ export interface SceneInputHooks {
   readonly pick: (xPx: number, yPx: number, widthPx: number, heightPx: number) => string | null;
   readonly onPick?: (bodyId: string | null) => void;
   readonly onToggleOrbits?: () => void;
+  /** F 鍵：省略時直接呼叫 controller.toggleFree()；提供時改由呼叫端處理（例如發出事件）。 */
+  readonly onToggleFree?: () => void;
 }
 
 /** 點擊與拖曳的判定距離（像素）：小於此值視為點擊。 */
@@ -168,7 +170,7 @@ export class SceneInput {
     if (!sceneShouldHandleKey({ key: e.key, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, target: e.target as HTMLElement | null })) return;
     const k = e.key.toLowerCase();
     this.keys[k] = true;
-    if (k === 'f') this.hooks.controller.toggleFree();
+    if (k === 'f') (this.hooks.onToggleFree ?? (() => this.hooks.controller.toggleFree()))();
     else if (k === 'o') this.hooks.onToggleOrbits?.();
   }
 }

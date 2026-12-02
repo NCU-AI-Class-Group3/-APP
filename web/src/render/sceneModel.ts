@@ -74,3 +74,24 @@ export function nearestSurfaceDistanceUnits(
   }
   return Number.isFinite(near) ? near : 1;
 }
+
+/**
+ * 軌道取樣快取：每個天體的一整圈取樣（科學層 km）只在時間偏離超過 1/20 週期時重算；
+ * 每幀只需把已快取的 km 取樣點轉成相機相對座標。
+ */
+export class OrbitSampleCache {
+  private readonly entries = new Map<BodyId, { samplesKm: Vec3[]; atJdTdb: number }>();
+
+  constructor(
+    private readonly provider: EphemerisProvider,
+    private readonly sampleCount = 192,
+  ) {}
+
+  get(id: BodyId, jdTdb: number, periodDays: number): readonly Vec3[] {
+    const e = this.entries.get(id);
+    if (e && Math.abs(jdTdb - e.atJdTdb) <= periodDays / 20) return e.samplesKm;
+    const samplesKm = sampleOrbitKm(this.provider, id, jdTdb, periodDays, this.sampleCount);
+    this.entries.set(id, { samplesKm, atJdTdb: jdTdb });
+    return samplesKm;
+  }
+}
