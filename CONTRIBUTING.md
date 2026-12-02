@@ -26,6 +26,7 @@ PR 合併規則：
 
 - CI 綠燈 + 至少 1 位其他成員 review + **管理員（LYQjimmy）核准**後才合併；成員與其 AI Agent 不得自行合併。
 - 一律使用 **Create a merge commit**，不要 Squash 或 Rebase（保留共同基準與作者歷史）。
+- **有依賴關係的 PR 依序合併**：被依賴的 PR（例如契約或接線）先合併；後合併的 PR 須先更新到最新目標分支並等 CI 綠燈再合併（Phase 1 曾因 #14 先於 #15 合併而使 `development/all` 建置失敗）。
 - 模組分支不得直接開 PR 到 `main`；誤開的 PR 請關閉後改開到 `development/all`。
 - 免費組織的私人 repo 無法設定分支保護，以上規則靠自律與 review 維持。
 
