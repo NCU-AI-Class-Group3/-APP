@@ -9,6 +9,7 @@ import type { BackendStatus } from './backendStatus';
 import { BodyList } from './BodyList';
 import { CameraBar } from './CameraBar';
 import { coverageOf, rangeStatus, rangeText, safeIsoDate } from './ephemerisProfile';
+import { selectTimeLimit } from './storeCompat';
 import { createCommandExecutor, reasonText, startFocus, type ExecutorDeps } from './flightAdapter';
 import { FlightTracker, type FlightRequestStatus } from './flightTracker';
 import { InfoPanel } from './InfoPanel';
@@ -110,6 +111,7 @@ export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, ch
   // 模擬時間是否超出星曆驗證範圍（以小時為單位訂閱）。
   useAppStore((s) => Math.floor(s.simTimeJdTdb * 24));
   const jd = useAppStore.getState().simTimeJdTdb;
+  const timeLimit = useAppStore(selectTimeLimit);
   const range = rangeStatus(provider, jd);
   const covText = range.coverage ? rangeText(range.coverage) : null;
   const firstCov = coverageOf(provider, bodies[0]?.id ?? '');
@@ -119,7 +121,12 @@ export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, ch
       <div className="ui-top-stack">
       <TopBar provider={provider} bodies={bodies} onOpenSettings={() => setSettingsOpen(true)} settingsButtonRef={settingsBtn} />
 
-      {!range.inRange && (
+      {timeLimit && (
+        <div className="ui-banner" role="status" data-testid="time-limit-banner" data-limit={timeLimit}>
+          {`已到達星曆有效範圍的${timeLimit === 'start' ? '起點' : '終點'}${covText ? `（${covText}）` : ''}：模擬時間已停在邊界並自動暫停，不會外推。`}
+        </div>
+      )}
+      {!timeLimit && !range.inRange && (
         <div className="ui-banner" role="status" data-testid="out-of-range-banner">
           {Number.isFinite(jd)
             ? `模擬日期 ${safeIsoDate(jd)} 超出星曆驗證範圍${covText ? `（${covText}）` : ''}：位置為未經驗證的外推結果。`

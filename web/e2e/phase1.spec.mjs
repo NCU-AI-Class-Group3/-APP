@@ -63,7 +63,7 @@ test.describe('正式星曆資料', () => {
     expect(t).not.toMatch(/NaN|undefined|null/);
   });
 
-  test('日期變更後即時距離確實改變；超出驗證範圍顯示警告並可恢復', async ({ page }) => {
+  test('日期變更後即時距離確實改變', async ({ page }) => {
     await open(page);
     await needReal(page);
     await page.getByTestId('pause-button').click();
@@ -73,18 +73,30 @@ test.describe('正式星曆資料', () => {
     await page.fill('input[type=date]', '2026-07-04'); // 遠日點附近
     const d2 = await distText(page);
     expect(d1).not.toBe(d2);
-    await expect(page.getByTestId('out-of-range-banner')).toHaveCount(0);
+    await expect(page.getByTestId('time-limit-banner')).toHaveCount(0);
+  });
+
+  test('星曆範圍邊界：時間停在 1850／2150、自動暫停並顯示 timeLimit 橫幅，頁面仍可操作', async ({ page }) => {
+    await open(page);
+    await needReal(page);
+    test.skip(!(await page.evaluate(() => 'timeLimit' in (window.__ASTRO_TEST__?.state?.() ?? {}))), '需要 A 的 store.timeLimit（PR #15）');
+    const banner = page.getByTestId('time-limit-banner');
     await page.fill('input[type=date]', '2300-01-01');
-    await expect(page.getByTestId('out-of-range-banner')).toContainText('超出星曆驗證範圍');
-    await expect(page.getByTestId('out-of-range-banner')).toContainText('1850');
-    await expect(page.getByTestId('info-out-of-range')).toBeVisible();
-    // 頁面仍可操作
-    await body(page, 'mars').click();
+    await expect(banner).toHaveAttribute('data-limit', 'end');
+    await expect(banner).toContainText('終點');
+    await expect(banner).toContainText('2150');
+    await expect(banner).toContainText('不會外推');
+    expect(await dateVal(page)).toBe('2150-01-01'); // 被截斷，不是外推
+    await expect(page.getByTestId('pause-button')).toHaveAttribute('aria-label', '播放'); // 自動暫停
+    await expect(page.getByTestId('out-of-range-banner')).toHaveCount(0);
+    await body(page, 'mars').click(); // 仍可操作
     await expect(page.locator('[data-testid=info-body] h3')).toContainText('火星');
     await page.fill('input[type=date]', '1700-01-01');
-    await expect(page.getByTestId('out-of-range-banner')).toBeVisible();
+    await expect(banner).toHaveAttribute('data-limit', 'start');
+    await expect(banner).toContainText('起點');
+    expect(await dateVal(page)).toBe('1850-01-01');
     await page.fill('input[type=date]', '2026-12-01');
-    await expect(page.getByTestId('out-of-range-banner')).toHaveCount(0);
+    await expect(banner).toHaveCount(0);
   });
 
   test('日期欄位清空／無效輸入不會破壞頁面', async ({ page }) => {
@@ -132,7 +144,7 @@ test.describe('正式場景整合（SceneController）', () => {
     await expect(st).toHaveAttribute('data-status', /pending|running|arrived/);
     await expect(st).toHaveAttribute('data-status', 'arrived', { timeout: 30000 });
     await expect(st).toContainText('已抵達');
-    // 註：A 契約的 SceneEvent.camera（相機高度）B 尚未發出，故不驗證 camera-altitude（見 docs/ui/INTEGRATION_NOTES.md）。
+    await expect(page.getByTestId('camera-altitude')).toBeVisible({ timeout: 10000 }); // A 的 SceneHub 轉送 camera 事件（≤4 Hz）
   });
 
   test('連續選取不同目的地：舊飛行不會被當成新飛行完成', async ({ page }) => {
@@ -230,7 +242,7 @@ test.describe('正式場景整合（SceneController）', () => {
 
 test.describe('Phase 1 無障礙', () => {
   for (const [w, h] of [[1440, 900], [375, 812]]) {
-    test(`資訊面板＋相機列＋超出範圍警告 axe @${w}`, async ({ page }) => {
+    test(`資訊面板＋相機列＋範圍邊界橫幅 axe @${w}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await open(page);
       await needReal(page);

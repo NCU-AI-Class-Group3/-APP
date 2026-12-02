@@ -18,15 +18,12 @@ export interface ProviderProfile {
   readonly isMock: boolean;
 }
 
-/** C 以 Horizons 實際驗證的區間 1850-01-01 ～ 2150-01-01（TDB）；見 ephemeris/astronomyEngineProvider.ts。僅在 provider 未提供 coverage() 時使用。 */
-const ENGINE_VALIDATED: JdTdbRange = { fromJdTdb: 2_396_758.5, toJdTdb: 2_506_331.5 };
-
 export function profileOf(provider: EphemerisProvider): ProviderProfile {
   const prov = provider.provenance;
   if (prov === 'mock' || (prov === undefined && provider.id.startsWith('mock'))) {
     return { tone: 'mock', badge: 'Mock 測試資料', detail: '開發用假資料（簡化圓軌道），不是科學資料。', isMock: true };
   }
-  if (provider.id === 'astronomy-engine' || prov === 'ephemeris-approx') {
+  if (prov === 'ephemeris-approx') {
     return {
       tone: 'engine',
       badge: 'Astronomy Engine 星曆',
@@ -43,16 +40,14 @@ export function profileOf(provider: EphemerisProvider): ProviderProfile {
   return { tone: 'unknown', badge: '星曆來源未標示', detail: `星曆提供者「${provider.id}」未標示資料來源類型。`, isMock: false };
 }
 
-/** 有效範圍：優先用 provider.coverage()；僅 astronomy-engine 退回已知驗證區間。null = 無限制／未知。 */
+/** 有效範圍：只用 provider.coverage()（契約欄位）；沒有則 null = 無限制／未知。 */
 export function coverageOf(provider: EphemerisProvider, bodyId: BodyId): JdTdbRange | null {
-  if (provider.coverage) {
-    try {
-      return provider.coverage(bodyId);
-    } catch {
-      return null;
-    }
+  if (!provider.coverage) return null;
+  try {
+    return provider.coverage(bodyId);
+  } catch {
+    return null;
   }
-  return provider.id === 'astronomy-engine' ? ENGINE_VALIDATED : null;
 }
 
 export interface RangeStatus {

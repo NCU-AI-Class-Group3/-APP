@@ -40,7 +40,8 @@ const state = (id: string, jd: number): StateVector => {
   return { bodyId: id, frame: 'ICRF', centerId: 'sun', epochJdTdb: jd, positionKm: vec3(1.5e8 * i + jd * 1e-3, 0, 0), precision: { uncertainty: 36, unit: 'arcsec', statistic: 'max', basis: 'vs JPL Horizons, 1900–2050' } };
 };
 class FormalLikeProvider implements EphemerisProvider {
-  readonly id = 'astronomy-engine';
+  readonly id = 'formal-test';
+  readonly provenance = 'ephemeris-approx' as const;
   listBodies() { return BODIES; }
   getBody(id: string) { const b = BODIES.find((x) => x.id === id); if (!b) throw new Error('unknown'); return b; }
   getState(id: string, jd: number) { this.getBody(id); return state(id, jd); }
@@ -88,7 +89,7 @@ describe('data & provenance (no hard-coded "Mock")', () => {
     expect(profileOf(formal).detail).toContain('並非 NASA 即時觀測資料');
     render(panel(mock));
     expect(q('[data-testid=provider-badge]')?.textContent).toBe('Mock 測試資料');
-    expect(profileOf({ ...formal, id: 'x', listBodies: () => [], getBody: formal.getBody, getState: formal.getState } as EphemerisProvider).tone).toBe('unknown');
+    expect(profileOf({ id: 'x', listBodies: () => [], getBody: formal.getBody, getState: formal.getState } as EphemerisProvider).tone).toBe('unknown');
   });
   it('info panel shows fields, "暫無資料" for gaps, sources (http(s) only), precision', () => {
     render(panel(formal));
@@ -130,7 +131,26 @@ describe('search (extensible, aliases)', () => {
   });
 });
 
-describe('validated range & invalid dates', () => {
+describe('time limit (store.timeLimit from PR 15) replaces extrapolation', () => {
+  it('shows boundary banners for start/end and hides the extrapolation banner', () => {
+    render(panel(formal));
+    expect(q('[data-testid=time-limit-banner]')).toBeNull();
+    act(() => useAppStore.setState({ timeLimit: 'end', paused: true } as never));
+    const b = q('[data-testid=time-limit-banner]');
+    expect(b?.getAttribute('data-limit')).toBe('end');
+    expect(b?.textContent).toContain('終點');
+    expect(b?.textContent).toContain('1850–2150');
+    expect(b?.textContent).toContain('不會外推');
+    expect(q('[data-testid=out-of-range-banner]')).toBeNull();
+    act(() => useAppStore.setState({ timeLimit: 'start' } as never));
+    expect(q('[data-testid=time-limit-banner]')?.textContent).toContain('起點');
+    act(() => useAppStore.setState({ timeLimit: null } as never));
+    expect(q('[data-testid=time-limit-banner]')).toBeNull();
+    useAppStore.setState({ timeLimit: undefined } as never);
+  });
+});
+
+describe('validated range & invalid dates (stores without timeLimit)', () => {
   it('detects out-of-range and shows a warning banner without losing control', () => {
     render(panel(formal));
     expect(q('[data-testid=out-of-range-banner]')).toBeNull();
@@ -152,7 +172,7 @@ describe('validated range & invalid dates', () => {
     expect(q('[data-testid=info-body]')).not.toBeNull();
   });
   it('a provider that throws only breaks the info block, not the page', () => {
-    const bad = { ...formal, id: 'astronomy-engine', listBodies: () => BODIES, getBody: formal.getBody, getState: () => { throw new Error('boom'); }, coverage: () => RANGE } as EphemerisProvider;
+    const bad = { id: 'formal-test', provenance: 'ephemeris-approx' as const, listBodies: () => BODIES, getBody: formal.getBody, getState: () => { throw new Error('boom'); }, coverage: () => RANGE } as EphemerisProvider;
     useAppStore.setState({ selectedId: 'mars' });
     render(panel(bad));
     expect(q('[data-testid=info-body]')?.textContent).toContain('位置資料載入失敗');
