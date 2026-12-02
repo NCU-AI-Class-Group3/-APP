@@ -1,0 +1,86 @@
+﻿# Kepler model (JPL Table 1) vs NASA/JPL Horizons DE441
+# Table 1 source: https://ssd.jpl.nasa.gov/planets/approx_pos.html (retrieved 2026-12-01T10:15:22.384Z, valid 1800 AD - 2050 AD)
+# Reference: geometric cartesian, ecliptic and mean equinox of J2000, km, TIME_TYPE=TDB; fetched 2026-12-01T10:16:08.401Z; targets = planetary system barycenters; center = Sun (500@10)
+# Metrics are separate: vec3d = |p-r| [km]; radial = |p|-|r| [km]; lon/lat = ecliptic longitude/latitude difference [arcsec]; ang3d = angle between p and r [arcsec].
+body	epochJD	vec3d_km	radial_km	lon_arcsec	lat_arcsec	ang3d_arcsec
+mercury	2415020.5	1393	287	4.4	-0.8	4.5
+mercury	2440000.5	1927	121	6.6	-0.5	6.6
+mercury	2451545	1030	473	2.7	-0.2	2.7
+mercury	2461375.5	2808	-1006	-9.1	0.8	9.1
+mercury	2469807.5	2475	-364	-10.5	-0.2	10.4
+mercury	2488068.5	2098	1806	-3.4	0.3	3.4
+venus	2415020.5	6907	3882	10.8	0.4	10.8
+venus	2440000.5	6358	-1521	-11.7	-0.9	11.8
+venus	2451545	8112	2465	14.8	0.1	14.8
+venus	2461375.5	2277	-1814	2.6	-0.3	2.6
+venus	2469807.5	2051	-1931	1.3	-0.2	1.3
+venus	2488068.5	11231	4402	-19.6	-1.2	19.6
+earth	2415020.5	3902	1210	-5.2	0.6	5.2
+earth	2440000.5	5268	-3256	5.6	0.5	5.6
+earth	2451545	2006	-380	2.8	0.2	2.8
+earth	2461375.5	3521	-2821	-2.9	0.7	2.9
+earth	2469807.5	4420	-2190	5.4	-0.3	5.4
+earth	2488068.5	4022	1059	-5.4	-0.3	5.4
+mars	2415020.5	23208	-19091	-12.8	0.1	12.8
+mars	2440000.5	65186	-13275	-57.2	-1.9	57.3
+mars	2451545	8193	-7264	3.7	0.8	3.8
+mars	2461375.5	15087	-10081	-9.5	0.1	9.5
+mars	2469807.5	69513	-6535	58.8	-1.0	58.8
+mars	2488068.5	39221	30103	-22.9	-1.8	23.0
+jupiter	2415020.5	334948	285713	-44.8	0.6	44.8
+jupiter	2440000.5	189497	-102847	40.6	0.4	40.6
+jupiter	2451545	1149745	287987	309.1	4.4	309.0
+jupiter	2461375.5	478503	-325724	90.8	1.6	90.8
+jupiter	2469807.5	1128015	549429	259.0	7.1	259.1
+jupiter	2488068.5	542178	181929	129.2	0.5	129.2
+saturn	2415020.5	4395687	-1874219	544.7	-19.1	544.9
+saturn	2440000.5	3281015	404450	479.2	1.3	478.7
+saturn	2451545	3848253	-1724186	-517.1	-12.0	516.8
+saturn	2461375.5	1813575	87913	265.5	1.4	265.2
+saturn	2469807.5	2993937	761938	-399.2	19.8	399.7
+saturn	2488068.5	6202159	-2138521	-831.8	-5.3	831.1
+uranus	2415020.5	1220939	-1214620	8.7	-2.2	9.0
+uranus	2440000.5	1091138	-732683	60.9	-0.5	60.9
+uranus	2451545	1077769	-349715	-70.6	0.8	70.6
+uranus	2461375.5	771913	-771879	-0.5	-0.1	0.5
+uranus	2469807.5	1048280	-20249	-79.0	-0.4	79.0
+uranus	2488068.5	1931554	1279369	-99.9	-1.0	99.9
+neptune	2415020.5	1042363	920902	-22.5	0.4	22.5
+neptune	2440000.5	418395	-118347	18.3	0.3	18.2
+neptune	2451545	1099195	-490458	-45.0	1.3	45.0
+neptune	2461375.5	677717	-45097	-31.2	0.6	31.2
+neptune	2469807.5	647305	-345955	-25.3	-0.3	25.3
+neptune	2488068.5	1852654	-1655997	37.9	1.1	37.9
+
+# Worst case over epochs 1900-2050 vs JPL-stated nominal errors (JPL: lon[arcsec], lat[arcsec], dist[km])
+body	max|lon|	JPL lon	max|lat|	JPL lat	max|radial|km	JPL dist km	max vec3d km
+mercury	10.5	15	0.8	1	1006	1000	2808
+venus	14.8	20	0.9	1	3882	4000	8112
+earth	5.6	20	0.7	8	3256	6000	5268
+mars	58.8	40	1.9	2	19091	25000	69513
+jupiter	309.1	400	7.1	10	549429	600000	1149745
+saturn	544.7	600	19.8	25	1874219	1500000	4395687
+uranus	79.0	50	2.2	2	1214620	1000000	1220939
+neptune	45.0	10	1.3	1	920902	200000	1099195
+
+# Reference-definition sensitivity (informational): max over epochs of
+earth(EMB vs Earth body): 4912 km
+mercury(barycenter vs body center): 0 km
+venus(barycenter vs body center): 0 km
+mars(barycenter vs body center): 0 km
+jupiter(barycenter vs body center): 195 km
+saturn(barycenter vs body center): 300 km
+uranus(barycenter vs body center): 4581 km
+neptune(barycenter vs body center): 2267 km
+Sun-centered vs solar-system-barycenter-centered reference (same target), max |difference| km: mercury 1267751, venus 1267751, earth 1267751, mars 1267751, jupiter 1267751, saturn 1267751, uranus 1267751, neptune 1267751
+Model error vs SSB-centered reference (what you get if origin is wrongly assumed), vec3d km at 2026-12-01 [sun-centered | ssb-centered]: mercury 2808|758274, venus 2277|753447, earth 3521|752307, mars 15087|753695, jupiter 478503|292604, saturn 1813575|2535915, uranus 771913|214148, neptune 677717|139621
+
+# Origin test: worst vec3d km over 1900-2050 if the reference is Sun-centered vs solar-system-barycenter-centered
+mercury sun-centered 2808 | SSB-centered 1147568
+venus sun-centered 8112 | SSB-centered 1142328
+earth sun-centered 5268 | SSB-centered 1145124
+mars sun-centered 69513 | SSB-centered 1141790
+jupiter sun-centered 1149745 | SSB-centered 1617918
+saturn sun-centered 4395687 | SSB-centered 3969559
+uranus sun-centered 1220939 | SSB-centered 1526622
+neptune sun-centered 1099195 | SSB-centered 277510
