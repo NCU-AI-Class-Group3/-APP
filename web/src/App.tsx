@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { createCommandRunner, type CommandRunner, type FlyResult } from './app/commandRunner';
+import { createCommandRunner, type CommandRunner } from './app/commandRunner';
 import { createSceneHub, type SceneHub } from './app/sceneHub';
 import { useAppStore, type AppState } from './app/store';
 import { useSimulationClock } from './app/useSimulationClock';
@@ -11,13 +11,14 @@ import { toContractEvent } from './render/sceneLogic';
 import { detectWebGL } from './render/webgl';
 import { fetchHealth } from './services/api';
 import { ControlPanel, type BackendStatus } from './ui/ControlPanel';
-import type { FlightAdapter, FlightResult } from './ui/flightAdapter';
 import { useUiStore } from './ui/uiStore';
 
 /**
  * 組裝根元件（負責人：A）。只負責接線，不放業務邏輯：
  *   星曆（C）→ store 的時間範圍；store → 正式 SceneController（B）；
- *   場景事件 → SceneHub → 指令執行器／UI（D）／測試介面；UI 與 AI 的指令都走同一個 CommandRunner。
+ *   場景事件 → SceneHub → D 的 ControlPanel（`scene` prop：FlightTracker、相機狀態與指令）／測試介面。
+ *   UI 與 AI 的指令都經 D 的 command executor → dispatch(Command) → 場景 → 同一 requestId 的 flight 事件；
+ *   CommandRunner 是同一流程的程式介面（測試介面與非 UI 呼叫端使用）。
  */
 
 /** 所有天體 coverage 的交集；提供者沒有 coverage() 時不限制。 */
@@ -32,33 +33,6 @@ export function timeRangeOf(provider: EphemerisProvider): JdTdbRange | null {
     to = Math.min(to, c.toJdTdb);
   }
   return Number.isFinite(from) && Number.isFinite(to) && from <= to ? { fromJdTdb: from, toJdTdb: to } : null;
-}
-
-const REASON_TEXT: Record<string, string> = {
-  superseded: '被新的目的地取代',
-  'user-input': '使用者操作相機',
-  'scale-changed': '切換尺度',
-  reset: '重設相機',
-  disposed: '場景已關閉',
-  'unknown-body': '找不到天體',
-  'out-of-range': '超出星曆有效範圍',
-  timeout: '場景沒有回應',
-  aborted: '已中止',
-};
-
-/** 把 CommandRunner 的真實飛行結果轉成 D 的 FlightAdapter 介面（只有真實 arrived 才是「已抵達」）。 */
-export function toFlightResult(r: FlyResult): FlightResult {
-  const why = r.reason ? `（${REASON_TEXT[r.reason] ?? r.reason}）` : '';
-  switch (r.status) {
-    case 'arrived':
-      return { status: 'arrived', message: '已抵達' };
-    case 'cancelled':
-      return { status: 'cancelled', message: `飛行已取消${why}` };
-    case 'failed':
-      return { status: 'failed', message: `飛行失敗${why}` };
-    case 'unverified':
-      return { status: 'mock-applied', message: '場景尚未就緒：只切換焦點，未確認飛行完成' };
-  }
 }
 
 export function App() {
@@ -77,10 +51,6 @@ export function App() {
   useSimulationClock();
 
   const runner = useMemo(() => createCommandRunner({ provider, dispatch, scene: hub }), [provider, dispatch, hub]);
-  const flight = useMemo<FlightAdapter>(
-    () => ({ kind: 'scene', fly: async (bodyId, signal) => toFlightResult(await runner.fly(bodyId, signal)) }),
-    [runner],
-  );
 
   useEffect(() => setTimeRange(timeRangeOf(provider)), [provider, setTimeRange]);
   useEffect(() => installTestInterface(hub, runner), [hub, runner]);
@@ -119,7 +89,7 @@ export function App() {
         }}
         onController={(c) => hub.attach(c)}
       />
-      <ControlPanel provider={provider} webgl={webgl} backend={backend} flight={flight} />
+      <ControlPanel provider={provider} webgl={webgl} backend={backend} scene={hub} />
     </div>
   );
 }

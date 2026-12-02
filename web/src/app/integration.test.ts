@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { timeRangeOf, toFlightResult } from '../App';
+import { timeRangeOf } from '../App';
+import { SceneLogic, toContractEvent } from '../render/sceneLogic';
+import type { AppState } from './store';
 import type { EphemerisProvider } from '../contracts/ephemeris';
 import type { SceneEvent } from '../contracts/scene';
 import { createEphemerisProvider, VALIDATED_RANGE_JD_TDB } from '../ephemeris';
@@ -134,11 +136,91 @@ describe('CommandRunner: one execution path for UI and AI; arrived only from the
   });
 });
 
-describe('toFlightResult (A → D FlightAdapter)', () => {
-  it('maps only a real arrival to "arrived"; no scene → mock-applied (not completed)', () => {
-    expect(toFlightResult({ status: 'arrived', requestId: 'r', bodyId: 'mars' }).status).toBe('arrived');
-    expect(toFlightResult({ status: 'unverified', requestId: 'r', bodyId: 'mars', reason: 'scene-not-mounted' }).status).toBe('mock-applied');
-    expect(toFlightResult({ status: 'cancelled', requestId: 'r', bodyId: 'mars', reason: 'user-input' }).message).toContain('使用者操作相機');
-    expect(toFlightResult({ status: 'failed', requestId: 'r', bodyId: 'mars', reason: 'out-of-range' }).message).toContain('超出星曆有效範圍');
+describe('SceneHub + CommandRunner on the real scene core (B) and real ephemeris (C)', () => {
+  // 與 App 相同的接線，但不需要 WebGL：B 的 SceneLogic 是與 DOM 無關的場景狀態機。
+  function wire() {
+    const provider = createEphemerisProvider();
+    const hub = createSceneHub();
+    const logic = new SceneLogic(provider);
+    logic.subscribe((e) => {
+      const c = toContractEvent(e);
+      if (c) hub.emit(c);
+    });
+    let state: AppState = { ...initialAppState(new Date('2026-12-02T00:00:00Z')), simTimeRangeJdTdb: { fromJdTdb: VALIDATED_RANGE_JD_TDB[0], toJdTdb: VALIDATED_RANGE_JD_TDB[1] } };
+    const toInput = (s: AppState) => ({
+      jdTdb: s.simTimeJdTdb,
+      focusId: s.focusId,
+      focusRequestId: s.focusRequestId,
+      selectedId: s.selectedId,
+      scaleMode: s.scaleMode,
+      reducedMotion: false,
+    });
+    logic.applyInput(toInput(state));
+    const events: SceneEvent[] = [];
+    hub.subscribe((e) => events.push(e));
+    const runner = createCommandRunner({
+      provider,
+      scene: hub,
+      dispatch: (c) => {
+        state = reduce(state, c);
+        logic.applyInput(toInput(state));
+      },
+    });
+    const frames = (seconds: number) => {
+      for (let t = 0; t < seconds; t += 1 / 60) logic.frame(1 / 60, {}, false);
+    };
+    return { hub, logic, runner, events, frames, getState: () => state };
+  }
+
+  it('fly → real started/arrived for the same requestId; state follows', async () => {
+    const w = wire();
+    w.hub.attach({ command: (c) => w.logic.command(c) });
+    const pending = w.runner.fly('saturn');
+    w.frames(6);
+    const r = await pending;
+    expect(r.status).toBe('arrived');
+    const flights = w.events.filter((e) => e.type === 'flight');
+    expect(flights.map((e) => e.type === 'flight' && [e.phase, e.requestId])).toEqual([
+      ['started', r.requestId],
+      ['arrived', r.requestId],
+    ]);
+    expect([w.getState().focusId, w.getState().focusRequestId]).toEqual(['saturn', r.requestId]);
+  });
+
+  it('a new destination supersedes the running flight; user zoom cancels with user-input', async () => {
+    const w = wire();
+    w.hub.attach({ command: (c) => w.logic.command(c) });
+    const first = w.runner.fly('neptune');
+    w.frames(0.05);
+    const second = w.runner.fly('mars');
+    w.frames(0.05);
+    w.logic.camera.zoom(1.2); // 使用者縮放（SceneInput 的滾輪）
+    w.frames(1 / 60); // 場景在下一幀送出事件
+    expect(await first).toMatchObject({ status: 'cancelled', reason: 'superseded' });
+    expect(await second).toMatchObject({ status: 'cancelled', reason: 'user-input' });
+  });
+
+  it('scene-reported failure reaches the caller with the requestId (unknown body bypassing the runner check)', () => {
+    const w = wire();
+    w.logic.applyInput({ jdTdb: w.getState().simTimeJdTdb, focusId: 'pluto', focusRequestId: 'direct-1', selectedId: null, scaleMode: 'display', reducedMotion: false });
+    expect(w.events.filter((e) => e.type === 'flight')).toEqual([
+      { type: 'flight', bodyId: 'pluto', phase: 'failed', requestId: 'direct-1', reason: 'unknown-body' },
+    ]);
+  });
+
+  it('camera commands through the hub change the mode and emit camera events', () => {
+    const w = wire();
+    w.hub.attach({ command: (c) => w.logic.command(c) });
+    w.hub.command({ type: 'setCameraMode', mode: 'free' });
+    w.frames(0.3);
+    expect(w.hub.lastCamera()).toMatchObject({ type: 'camera', mode: 'free' });
+    w.hub.command({ type: 'resetCamera' });
+    w.frames(0.3);
+    expect(w.hub.lastCamera()).toMatchObject({ mode: 'orbit' });
+  });
+
+  it('without a mounted scene the result is unverified, never arrived', async () => {
+    const w = wire();
+    expect(await w.runner.fly('mars')).toMatchObject({ status: 'unverified', reason: 'scene-not-mounted' });
   });
 });
