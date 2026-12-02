@@ -3,7 +3,7 @@ import type { ScaleMode } from './commands';
 import type { EphemerisProvider } from './ephemeris';
 
 /**
- * 3D 場景介面（負責人：介面 A／實作 B）。Phase 0 定稿（v1）。
+ * 3D 場景介面（負責人：介面 A／實作 B）。v1.1（Phase 1 整合：加入 B 的 scale-changed／reset 原因與 showLabels）。
  *
  * 架構（Phase 0 決議，採納 B 的「純 3D 核心」）：
  * - 3D 核心是不依賴 React 的 `SceneController`（純 TypeScript + Three.js），自己持有
@@ -33,8 +33,20 @@ export type SceneLoadState = 'loading' | 'ready' | 'error';
 
 export type FlightPhase = 'started' | 'arrived' | 'cancelled' | 'failed';
 
-/** cancelled／failed 的原因。 */
-export type FlightReason = 'superseded' | 'user-input' | 'disposed' | 'unknown-body' | 'out-of-range';
+/**
+ * cancelled／failed 的原因（v1.1 加入 B 實作的 scale-changed、reset）。
+ * - superseded：新的 focus 取代；user-input：使用者縮放、平移或切換自由飛行（拖曳旋轉**不**取消飛行）；
+ * - scale-changed：切換尺度時直接對焦；reset：resetCamera；disposed：場景銷毀；
+ * - unknown-body：未知天體；out-of-range：星曆超出有效範圍。
+ */
+export type FlightReason =
+  | 'superseded'
+  | 'user-input'
+  | 'scale-changed'
+  | 'reset'
+  | 'disposed'
+  | 'unknown-body'
+  | 'out-of-range';
 
 export type CameraMode = 'orbit' | 'free';
 
@@ -69,6 +81,8 @@ export type SceneCommand =
   /** 自由飛行速度倍率，0.1–10，預設 1。 */
   | { readonly type: 'setFlySpeedScale'; readonly scale: number }
   | { readonly type: 'showOrbits'; readonly visible: boolean }
+  /** v1.1：天體名稱標籤顯示（B 已實作）。 */
+  | { readonly type: 'showLabels'; readonly visible: boolean }
   | { readonly type: 'resetCamera' };
 
 export const FLY_SPEED_SCALE_MIN = 0.1;
@@ -86,6 +100,8 @@ export function parseSceneCommand(input: unknown): SceneCommand | null {
         : null;
     case 'showOrbits':
       return typeof c.visible === 'boolean' ? { type: 'showOrbits', visible: c.visible } : null;
+    case 'showLabels':
+      return typeof c.visible === 'boolean' ? { type: 'showLabels', visible: c.visible } : null;
     case 'resetCamera':
       return { type: 'resetCamera' };
     default:

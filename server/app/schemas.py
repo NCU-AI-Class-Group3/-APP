@@ -71,6 +71,7 @@ class CelestialBody(ApiModel):
     mean_radius_km: float
     gm_km3_s2: float | None = Field(alias="gmKm3S2", **_omit_none())
     rotation_period_hours: float | None = Field(**_omit_none())
+    rotation_retrograde: bool | None = Field(**_omit_none())
     north_pole_icrf: NorthPole | None = Field(**_omit_none())
     axial_tilt_deg: float | None = Field(**_omit_none())
     orbital_period_days: float | None = Field(**_omit_none())
