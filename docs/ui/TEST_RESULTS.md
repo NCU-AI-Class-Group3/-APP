@@ -77,3 +77,17 @@ npx playwright test --project=edge       # 43 項，需已安裝 Edge
 
 ## 尚未驗證
 FlyTo 的 `failed`（B 目前沒有可穩定觸發的情境，僅 Vitest 驗證）；相機高度（B 未發出事件）；Firefox／WebKit／實機觸控／螢幕閱讀器；真實後端 AI（e2e 以 route 模擬）；CI。
+
+
+---
+
+# Phase 1 最終（PR #14 更新；對照 A 的 PR #15）
+
+| 環境 | typecheck | Vitest | build | Chromium | Edge |
+| --- | --- | --- | --- | --- | --- |
+| 本分支（已合併最新 `development/all`，Mock 星曆、未接線） | ✅ | ✅ 186 項 | ✅ | 45 通過／17 skip／0 失敗（見下） | 同左 |
+| 暫時 worktree：本分支 + `feature/core-p1-integration`（#15），`App.tsx` 依 #16 改 `scene={hub}` 並移除 `flight`／`toFlightResult` | ✅ 0 錯誤 | ✅ 266 項 | — | **62／62** | **62／62** |
+
+- 62 項 = Phase 0 的 43 項（含取代 E03／E10／E10b／E11b 的版本）＋ Phase 1 的 19 項（含 `timeLimit` 邊界與相機高度）。全部 serious/critical axe = 0、XSS 回歸通過。
+- Firefox：**無法在本機啟動**。`firefox.exe` 回報 Windows「並排組態不正確」（SxS）而無法執行，判斷為缺少 Visual C++ 執行階段，屬環境問題而非程式問題；安裝 VC++ Redistributable 後可用 `npm run test:firefox` 執行。本輪未取得 Firefox 結果。WebKit 未安裝。
+- 未驗證：真實後端的 `tests/smoke`（A 的 CI 執行）、實機觸控、螢幕閱讀器、CI（見 PR）。

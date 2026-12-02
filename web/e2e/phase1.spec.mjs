@@ -86,7 +86,7 @@ test.describe('正式星曆資料', () => {
     await expect(banner).toContainText('終點');
     await expect(banner).toContainText('2150');
     await expect(banner).toContainText('不會外推');
-    expect(await dateVal(page)).toBe('2150-01-01'); // 被截斷，不是外推
+    expect(await dateVal(page)).toMatch(/^(2149-12-31|2150-01-01)$/); // 截斷在邊界（TDB 午夜換成 UTC 會是前一天 23:58），不是 2300
     await expect(page.getByTestId('pause-button')).toHaveAttribute('aria-label', '播放'); // 自動暫停
     await expect(page.getByTestId('out-of-range-banner')).toHaveCount(0);
     await body(page, 'mars').click(); // 仍可操作
@@ -94,7 +94,7 @@ test.describe('正式星曆資料', () => {
     await page.fill('input[type=date]', '1700-01-01');
     await expect(banner).toHaveAttribute('data-limit', 'start');
     await expect(banner).toContainText('起點');
-    expect(await dateVal(page)).toBe('1850-01-01');
+    expect(await dateVal(page)).toMatch(/^(1849-12-31|1850-01-01)$/);
     await page.fill('input[type=date]', '2026-12-01');
     await expect(banner).toHaveCount(0);
   });
