@@ -27,8 +27,8 @@ export type SceneCommand =
   | { readonly type: 'setFlySpeedScale'; readonly scale: number }
   | { readonly type: 'showOrbits'; readonly visible: boolean }
   | { readonly type: 'showLabels'; readonly visible: boolean }
-  | { readonly type: 'resetCamera' }
-  | { readonly type: 'setReducedMotion'; readonly enabled: boolean };
+  | { readonly type: 'resetCamera' };
+// 減少動態效果改由 SceneFrameInput.reducedMotion 傳入（INTERFACES §5 v1），不再是場景指令。
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 
@@ -46,8 +46,6 @@ export function parseSceneCommand(input: unknown): SceneCommand | null {
       return typeof input.visible === 'boolean' ? { type: 'showLabels', visible: input.visible } : null;
     case 'resetCamera':
       return { type: 'resetCamera' };
-    case 'setReducedMotion':
-      return typeof input.enabled === 'boolean' ? { type: 'setReducedMotion', enabled: input.enabled } : null;
     default:
       return null;
   }
@@ -59,13 +57,19 @@ export interface RenderFlightEvent {
   readonly bodyId: BodyId;
   readonly phase: FlightPhase;
   readonly flightId?: number;
+  /** 觸發這次飛行的 focus 指令 requestId（INTERFACES §5 v1）；場景自行發起（例如首次對焦）時為 null。 */
+  readonly requestId: string | null;
   readonly reason?: FlightReason;
 }
 
 export type RenderSceneEvent =
   | Exclude<SceneEvent, { readonly type: 'flight' }>
   | RenderFlightEvent
-  | { readonly type: 'cameraMode'; readonly mode: CameraMode };
+  | { readonly type: 'cameraMode'; readonly mode: CameraMode }
+  | Extract<SceneEvent, { readonly type: 'camera' }>;
+
+/** 相機事件節流間隔（INTERFACES §5：≤ 4 Hz）。 */
+export const CAMERA_EVENT_INTERVAL_S = 0.25;
 
 export interface FrameBody {
   readonly body: CelestialBody;
@@ -108,6 +112,11 @@ export class SceneLogic {
   private readonly bodies: readonly CelestialBody[];
   private readonly orbitCache: OrbitSampleCache;
   private listeners = new Set<(e: RenderSceneEvent) => void>();
+  /** flightId → requestId（A 整合：v1 契約要求 flight 事件帶回 focus 的 requestId）。 */
+  private readonly flightRequests = new Map<number, string | null>();
+  /** 下一個 started／failed 事件要對應的 requestId。 */
+  private pendingRequestId: string | null = null;
+  private cameraEventElapsedS = Number.POSITIVE_INFINITY;
 
   constructor(private readonly provider: EphemerisProvider) {
     this.bodies = provider.listBodies();
@@ -142,6 +151,15 @@ export class SceneLogic {
     const prev = this.input;
     this.input = next;
     this.selectedId = next.selectedId;
+    this.reducedMotion = next.reducedMotion;
+    const newRequest = next.focusRequestId !== null && next.focusRequestId !== prev?.focusRequestId;
+    if (newRequest) this.pendingRequestId = next.focusRequestId;
+    // 同一天體再次要求聚焦（例如 AI 再說一次「帶我去火星」）：相機已在目標，立即回報 started → arrived。
+    if (prev && newRequest && next.focusId === prev.focusId && next.scaleMode === prev.scaleMode && this.known(next.focusId)) {
+      this.pendingRequestId = null;
+      this.emit({ type: 'flight', bodyId: next.focusId, phase: 'started', requestId: next.focusRequestId });
+      this.emit({ type: 'flight', bodyId: next.focusId, phase: 'arrived', requestId: next.focusRequestId });
+    }
     if (!prev) {
       if (this.known(next.focusId)) this.focusId = next.focusId;
       else this.camera.failFlight(next.focusId);
@@ -166,7 +184,10 @@ export class SceneLogic {
       case 'setCameraMode': {
         const before = this.camera.mode;
         this.camera.setMode(c.mode);
-        if (this.camera.mode !== before) this.emit({ type: 'cameraMode', mode: this.camera.mode });
+        if (this.camera.mode !== before) {
+          this.emit({ type: 'cameraMode', mode: this.camera.mode });
+          this.cameraEventElapsedS = Number.POSITIVE_INFINITY; // 下一幀立即送出 camera 事件
+        }
         break;
       }
       case 'setFlySpeedScale':
@@ -184,9 +205,6 @@ export class SceneLogic {
         if (before !== 'orbit') this.emit({ type: 'cameraMode', mode: 'orbit' });
         break;
       }
-      case 'setReducedMotion':
-        this.reducedMotion = c.enabled;
-        break;
     }
     this.flushCameraEvents();
   }
@@ -249,6 +267,11 @@ export class SceneLogic {
     }
 
     this.flushCameraEvents();
+    this.cameraEventElapsedS += Math.max(0, dtSeconds);
+    if (this.cameraEventElapsedS >= CAMERA_EVENT_INTERVAL_S) {
+      this.cameraEventElapsedS = 0;
+      this.emit({ type: 'camera', mode: this.camera.mode, focusId: this.focusId, altitudeKm: this.altitudeKm(mode) });
+    }
     return {
       mode: this.camera.mode,
       focusId: this.focusId,
@@ -267,24 +290,58 @@ export class SceneLogic {
     this.listeners.clear();
   }
 
+  /**
+   * 相機到焦點天體表面的距離（km）。真實尺度為實際高度；展示尺度下半徑經對數放大，
+   * 此值以場景距離 × kmPerUnit 換算，只供參考（INTERFACES §5）。
+   */
+  private altitudeKm(mode: ScaleMode): number {
+    const cfg = SCALE_CONFIGS[mode];
+    const body = this.bodies.find((b) => b.id === this.focusId);
+    if (this.camera.mode === 'orbit') {
+      const surfaceUnits = this.camera.orbit.distanceUnits - (body ? cfg.radiusToUnits(body) : 0);
+      return Math.max(0, surfaceUnits * cfg.kmPerUnit);
+    }
+    const input = this.input;
+    if (!input) return 0;
+    const worldEcl = allWorldPositions(this.provider, input.jdTdb, mode);
+    const surface = this.bodies.map((b) => ({ positionUnits: worldToThree(worldEcl.get(b.id) ?? ZERO), radiusUnits: cfg.radiusToUnits(b) }));
+    return Math.max(0, nearestSurfaceDistanceUnits(this.camera.fly.positionUnits, surface) * cfg.kmPerUnit);
+  }
+
   private flushCameraEvents(): void {
-    for (const e of this.camera.drainEvents()) this.emit(toRenderFlightEvent(e));
+    for (const e of this.camera.drainEvents()) {
+      let requestId: string | null;
+      if (e.phase === 'started' || (e.phase === 'failed' && !this.flightRequests.has(e.flightId))) {
+        requestId = this.pendingRequestId;
+        this.pendingRequestId = null;
+        this.flightRequests.set(e.flightId, requestId);
+      } else {
+        requestId = this.flightRequests.get(e.flightId) ?? null;
+      }
+      if (e.phase !== 'started') this.flightRequests.delete(e.flightId);
+      this.emit(toRenderFlightEvent(e, requestId));
+    }
   }
 }
 
-function toRenderFlightEvent(e: FlightEvent): RenderFlightEvent {
+function toRenderFlightEvent(e: FlightEvent, requestId: string | null): RenderFlightEvent {
   return e.reason === undefined
-    ? { type: 'flight', bodyId: e.bodyId, phase: e.phase, flightId: e.flightId }
-    : { type: 'flight', bodyId: e.bodyId, phase: e.phase, flightId: e.flightId, reason: e.reason };
+    ? { type: 'flight', bodyId: e.bodyId, phase: e.phase, flightId: e.flightId, requestId }
+    : { type: 'flight', bodyId: e.bodyId, phase: e.phase, flightId: e.flightId, requestId, reason: e.reason };
 }
 
-/** 轉成 A 草案的 `SceneEvent`；契約尚未定義的事件（flight `failed`、`cameraMode`）回傳 null。 */
+/**
+ * 轉成正式契約 v1 的 `SceneEvent`（INTERFACES §5）。`cameraMode` 不在契約中——模式改變會在下一幀以
+ * `camera` 事件送出，因此這裡回傳 null；`flightId` 為 B 的內部編號，不輸出。
+ */
 export function toContractEvent(e: RenderSceneEvent): SceneEvent | null {
   switch (e.type) {
     case 'cameraMode':
       return null;
     case 'flight':
-      return e.phase === 'failed' ? null : { type: 'flight', bodyId: e.bodyId, phase: e.phase };
+      return e.reason === undefined
+        ? { type: 'flight', bodyId: e.bodyId, phase: e.phase, requestId: e.requestId }
+        : { type: 'flight', bodyId: e.bodyId, phase: e.phase, requestId: e.requestId, reason: e.reason };
     default:
       return e;
   }

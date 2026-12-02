@@ -55,9 +55,18 @@ export function orbitPeriodDays(body: CelestialBody): number | null {
 
 /** 以 provider 取樣一整個公轉週期（以 jdTdb 為中心）的日心 ICRF 位置（km）；count+1 點、首尾近似閉合。 */
 export function sampleOrbitKm(provider: EphemerisProvider, id: BodyId, jdTdb: number, periodDays: number, count: number): Vec3[] {
+  // 取樣窗預設為 jdTdb ± 半週期；若超出星曆 coverage（INTERFACES §4），把窗平移到範圍內，
+  // 週期比 coverage 還長時只取樣整個 coverage——不得以超出範圍的時間呼叫 getState（A，Phase 1 整合）。
+  let start = jdTdb - periodDays / 2;
+  let span = periodDays;
+  const cov = provider.coverage?.(id);
+  if (cov) {
+    span = Math.min(periodDays, cov.toJdTdb - cov.fromJdTdb);
+    start = Math.min(Math.max(start, cov.fromJdTdb), cov.toJdTdb - span);
+  }
   const out: Vec3[] = [];
   for (let i = 0; i <= count; i++) {
-    out.push(provider.getState(id, jdTdb - periodDays / 2 + (periodDays * i) / count).positionKm);
+    out.push(provider.getState(id, start + (span * i) / count).positionKm);
   }
   return out;
 }

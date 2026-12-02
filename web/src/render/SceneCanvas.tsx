@@ -17,13 +17,15 @@ export type { RenderDebugInfo, SceneDebugInfo } from './sceneDebug';
  */
 export interface SceneCanvasProps extends SceneViewProps {
   readonly selectedId?: BodyId | null;
+  /** 目前焦點的 focus 指令 requestId（store 的 focusRequestId），場景會在 flight 事件帶回。 */
+  readonly focusRequestId?: string | null;
   readonly onSceneEvent?: (event: RenderSceneEvent) => void;
   readonly onController?: (controller: RenderSceneController | null) => void;
   readonly reducedMotion?: boolean;
 }
 
 export function SceneCanvas(props: SceneCanvasProps) {
-  const { provider, jdTdb, focusId, scaleMode, selectedId, reducedMotion } = props;
+  const { provider, jdTdb, focusId, scaleMode, selectedId, reducedMotion, focusRequestId } = props;
   const hostRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<RenderSceneController | null>(null);
   const propsRef = useRef(props);
@@ -49,8 +51,14 @@ export function SceneCanvas(props: SceneCanvasProps) {
     });
     c.setLabelContainer(labels);
     const p = propsRef.current;
-    c.update({ jdTdb: p.jdTdb, focusId: p.focusId, selectedId: p.selectedId ?? null, scaleMode: p.scaleMode });
-    c.command({ type: 'setReducedMotion', enabled: !!p.reducedMotion });
+    c.update({
+      jdTdb: p.jdTdb,
+      focusId: p.focusId,
+      focusRequestId: p.focusRequestId ?? null,
+      selectedId: p.selectedId ?? null,
+      scaleMode: p.scaleMode,
+      reducedMotion: !!p.reducedMotion,
+    });
     c.mount(canvas);
     const fit = () => {
       const r = host.getBoundingClientRect();
@@ -75,12 +83,15 @@ export function SceneCanvas(props: SceneCanvasProps) {
 
   // 每次 props 改變（含時鐘每幀）把最新狀態交給場景；update() 對相同輸入冪等。
   useEffect(() => {
-    controllerRef.current?.update({ jdTdb, focusId, selectedId: selectedId ?? null, scaleMode });
+    controllerRef.current?.update({
+      jdTdb,
+      focusId,
+      focusRequestId: focusRequestId ?? null,
+      selectedId: selectedId ?? null,
+      scaleMode,
+      reducedMotion: !!reducedMotion,
+    });
   });
-
-  useEffect(() => {
-    controllerRef.current?.command({ type: 'setReducedMotion', enabled: !!reducedMotion });
-  }, [reducedMotion]);
 
   return <div ref={hostRef} className="scene-host" style={{ position: 'relative', width: '100%', height: '100%' }} />;
 }

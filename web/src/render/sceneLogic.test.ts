@@ -8,9 +8,18 @@ import { parseSceneCommand, SceneLogic, toContractEvent, type RenderSceneEvent }
 import { markerDiameterUnits, orbitLineStyle, ORBIT_COLOR_SELECTED } from './visualStyle';
 import { CameraController } from './camera/cameraController';
 import { ZERO } from '../core/vector';
+import { sampleOrbitKm } from './sceneModel';
 
 const JD = 2461375.5;
-const input = (o: Partial<SceneFrameInput> = {}): SceneFrameInput => ({ jdTdb: JD, focusId: 'earth', selectedId: null, scaleMode: 'display', ...o });
+const input = (o: Partial<SceneFrameInput> = {}): SceneFrameInput => ({
+  jdTdb: JD,
+  focusId: 'earth',
+  focusRequestId: null,
+  selectedId: null,
+  scaleMode: 'display',
+  reducedMotion: false,
+  ...o,
+});
 
 function make(provider = new KeplerReferenceProvider()) {
   const logic = new SceneLogic(provider);
@@ -101,9 +110,8 @@ describe('SceneLogic: flyTo events (started / arrived / cancelled / failed)', ()
 
   it('reduced motion: flyTo snaps and emits started+arrived immediately', () => {
     const { logic, flights, run } = make();
-    logic.applyInput(input());
-    logic.command({ type: 'setReducedMotion', enabled: true });
-    logic.applyInput(input({ focusId: 'jupiter' }));
+    logic.applyInput(input({ reducedMotion: true }));
+    logic.applyInput(input({ focusId: 'jupiter', reducedMotion: true }));
     expect(flights().map((e) => e.type === 'flight' && e.phase)).toEqual(['started', 'arrived']);
     run(0.1);
     expect(logic.camera.orbit.distanceUnits).toBeCloseTo(4 * 0.5 + 4 * 2 * Math.log10(69911 / 1000 + 1), 0); // 4 × 展示半徑
@@ -171,7 +179,7 @@ describe('SceneLogic: commands, selection, frame model', () => {
     logic.pickBody('venus');
     expect(events.at(-1)).toEqual({ type: 'select', bodyId: 'venus' });
     logic.pickBody('no-such'); // 未知天體不發事件
-    expect(events).toHaveLength(1);
+    expect(events.filter((e) => e.type === 'select')).toHaveLength(1);
   });
 
   it('frame model is camera-relative: the camera body is at distance, all positions are small near the camera (real scale, 30 AU)', () => {
@@ -211,11 +219,93 @@ describe('scene command validation and contract event mapping', () => {
     expect(parseSceneCommand({ type: 'nope' })).toBeNull();
   });
 
-  it('toContractEvent: failed flights and cameraMode are extensions (not in A’s draft), others pass through', () => {
+  it('toContractEvent (v1): flight keeps requestId/reason and drops flightId; cameraMode is internal', () => {
     expect(toContractEvent({ type: 'cameraMode', mode: 'free' })).toBeNull();
-    expect(toContractEvent({ type: 'flight', bodyId: 'mars', phase: 'failed', flightId: 1, reason: 'unknown-body' })).toBeNull();
-    expect(toContractEvent({ type: 'flight', bodyId: 'mars', phase: 'arrived', flightId: 1 })).toEqual({ type: 'flight', bodyId: 'mars', phase: 'arrived' });
+    expect(toContractEvent({ type: 'flight', bodyId: 'mars', phase: 'failed', flightId: 1, requestId: 'r1', reason: 'unknown-body' })).toEqual({
+      type: 'flight',
+      bodyId: 'mars',
+      phase: 'failed',
+      requestId: 'r1',
+      reason: 'unknown-body',
+    });
+    expect(toContractEvent({ type: 'flight', bodyId: 'mars', phase: 'arrived', flightId: 1, requestId: null })).toEqual({
+      type: 'flight',
+      bodyId: 'mars',
+      phase: 'arrived',
+      requestId: null,
+    });
     expect(toContractEvent({ type: 'select', bodyId: 'mars' })).toEqual({ type: 'select', bodyId: 'mars' });
+  });
+});
+
+describe('SceneLogic: v1 contract integration (A)', () => {
+  it('orbit sampling stays inside the provider coverage near its edges (no EphemerisRangeError)', () => {
+    const provider = createEphemerisProvider();
+    const cov = provider.coverage!('neptune')!;
+    for (const jd of [cov.fromJdTdb, cov.toJdTdb, cov.toJdTdb - 1]) {
+      const pts = sampleOrbitKm(provider, 'neptune', jd, 60_190, 64);
+      expect(pts).toHaveLength(65);
+      expect(pts.every((p) => Number.isFinite(p.x))).toBe(true);
+    }
+    expect(() => sampleOrbitKm(provider, 'neptune', cov.toJdTdb, 1e6, 8)).not.toThrow(); // 週期 > coverage
+  });
+
+  const flightsOf = (events: RenderSceneEvent[]) =>
+    events.flatMap((e) => (e.type === 'flight' ? [{ phase: e.phase, requestId: e.requestId, reason: e.reason }] : []));
+
+  it('carries the focus requestId through started → arrived', () => {
+    const { logic, events, run } = make();
+    logic.applyInput(input());
+    logic.applyInput(input({ focusId: 'mars', focusRequestId: 'req-1' }));
+    run(5);
+    expect(flightsOf(events)).toEqual([
+      { phase: 'started', requestId: 'req-1', reason: undefined },
+      { phase: 'arrived', requestId: 'req-1', reason: undefined },
+    ]);
+  });
+
+  it('superseded flight keeps its own requestId; the new one gets the new requestId', () => {
+    const { logic, events, run } = make();
+    logic.applyInput(input());
+    logic.applyInput(input({ focusId: 'mars', focusRequestId: 'a' }));
+    run(0.05);
+    logic.applyInput(input({ focusId: 'jupiter', focusRequestId: 'b' }));
+    run(5);
+    const f = flightsOf(events);
+    expect(f).toContainEqual({ phase: 'cancelled', requestId: 'a', reason: 'superseded' });
+    expect(f.at(-1)).toEqual({ phase: 'arrived', requestId: 'b', reason: undefined });
+  });
+
+  it('unknown body fails with the request id', () => {
+    const { logic, events } = make();
+    logic.applyInput(input());
+    logic.applyInput(input({ focusId: 'pluto', focusRequestId: 'x' }));
+    expect(flightsOf(events)).toEqual([{ phase: 'failed', requestId: 'x', reason: 'unknown-body' }]);
+  });
+
+  it('re-requesting the current focus reports started + arrived immediately for that requestId', () => {
+    const { logic, events } = make();
+    logic.applyInput(input());
+    logic.applyInput(input({ focusRequestId: 'again' }));
+    expect(flightsOf(events)).toEqual([
+      { phase: 'started', requestId: 'again', reason: undefined },
+      { phase: 'arrived', requestId: 'again', reason: undefined },
+    ]);
+  });
+
+  it('emits throttled camera events (≤ 4 Hz) with a non-negative altitude', () => {
+    const { logic, events, run } = make();
+    logic.applyInput(input());
+    run(1);
+    const cams = events.filter((e) => e.type === 'camera');
+    expect(cams.length).toBeGreaterThanOrEqual(3);
+    expect(cams.length).toBeLessThanOrEqual(5);
+    for (const c of cams) {
+      if (c.type !== 'camera') continue;
+      expect(c.focusId).toBe('earth');
+      expect(c.mode).toBe('orbit');
+      expect(c.altitudeKm).toBeGreaterThanOrEqual(0);
+    }
   });
 });
 
