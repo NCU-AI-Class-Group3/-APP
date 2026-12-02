@@ -55,7 +55,7 @@ describe('CameraController', () => {
     const c = new CameraController();
     c.pan(100, 50);
     expect(length(c.panOffsetUnits)).toBeGreaterThan(0);
-    c.flyToRadius(6.4);
+    c.flyTo('a', 6.4);
     expect(length(c.panOffsetUnits)).toBe(0);
     for (let i = 0; i < 300; i++) c.update({ ...baseInput, focusId: 'a', focusPositionUnits: ZERO });
     expect(c.orbit.distanceUnits).toBeCloseTo(6.4 * FOCUS_DISTANCE_RADII, 3);
@@ -63,7 +63,7 @@ describe('CameraController', () => {
 
   it('manual zoom cancels the flyTo goal', () => {
     const c = new CameraController();
-    c.flyToRadius(10);
+    c.flyTo('a', 10);
     c.zoom(2);
     const d = c.orbit.distanceUnits;
     for (let i = 0; i < 60; i++) c.update({ ...baseInput, focusId: 'a', focusPositionUnits: ZERO });

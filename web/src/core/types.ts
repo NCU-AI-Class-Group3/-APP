@@ -76,8 +76,10 @@ export interface CelestialBody {
   readonly meanRadiusKm: number;
   /** 標準重力參數 GM（km³/s²）。質量若顯示，須標示為 derived（GM / G）。 */
   readonly gmKm3S2?: number;
-  /** 恆星自轉週期（小時）；負值 = 逆行自轉（例：金星）。 */
+  /** 恆星自轉週期（小時，正值）。v1.1：方向改由 rotationRetrograde 表示（C、B、D 的既有實作）。 */
   readonly rotationPeriodHours?: number;
+  /** true = 逆行自轉（金星、天王星）。 */
+  readonly rotationRetrograde?: boolean;
   /** 自轉軸北極方向（IAU WGCCRE，ICRF，J2000）。 */
   readonly northPoleIcrf?: { readonly raDeg: number; readonly decDeg: number };
   /** 轉軸傾角（相對於軌道面，度）。 */
