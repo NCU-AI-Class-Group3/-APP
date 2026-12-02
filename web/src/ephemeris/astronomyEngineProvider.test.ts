@@ -5,6 +5,7 @@ import { AU_KM } from '../core/units';
 import { distance, length, vec3 } from '../core/vector';
 import { AstronomyEngineProvider, isWithinValidatedRange, VALIDATED_RANGE_JD_TDB } from './astronomyEngineProvider';
 import { createEphemerisProvider } from './index';
+import { EphemerisRangeError } from '../contracts/ephemeris';
 
 const JD_2026_12_01 = 2_461_375.5;
 const strict = new AstronomyEngineProvider();
@@ -116,14 +117,37 @@ describe('createEphemerisProvider()', () => {
     const p = createEphemerisProvider();
     expect(p.id).toBe('astronomy-engine');
     expect(p.listBodies()).toHaveLength(10);
-    // App 的時間可被使用者調到任意日期；為避免渲染迴圈中擲錯，App 使用 'extrapolate'（Issue #8 D6 待定）
-    expect((p as AstronomyEngineProvider).outOfRange).toBe('extrapolate');
+    // Issue #8 D6 定案：超出範圍擲錯；App 的 store 把時間限制在 coverage() 內
+    expect((p as AstronomyEngineProvider).outOfRange).toBe('throw');
   });
 
-  it('computes all bodies well within one frame budget', () => {
+  it('follows the v1 contract: provenance, coverage, precision, EphemerisRangeError', () => {
     const p = createEphemerisProvider();
-    const t0 = performance.now();
-    for (let k = 0; k < 200; k++) for (const b of p.listBodies()) p.getState(b.id, JD_2026_12_01 + k);
-    expect((performance.now() - t0) / 200).toBeLessThan(1); // INTERFACES／TEAM_WORKFLOW §6.2：< 1 ms／幀
+    expect(p.provenance).toBe('ephemeris-approx');
+    expect(p.coverage?.('mars')).toEqual({ fromJdTdb: VALIDATED_RANGE_JD_TDB[0], toJdTdb: VALIDATED_RANGE_JD_TDB[1] });
+    expect(p.coverage?.('pluto')).toBeNull();
+    const s = p.getState('mars', JD_2026_12_01);
+    expect(s.provenance).toBe('ephemeris-approx');
+    expect(s.precision).toMatchObject({ unit: 'arcsec', statistic: 'max' });
+    expect(s.precision?.basis).toContain('Horizons');
+    expect(() => p.getState('mars', VALIDATED_RANGE_JD_TDB[1] + 1)).toThrow(EphemerisRangeError);
+  });
+
+  it('computes all bodies within the 1 ms frame budget (median of batches after warm-up)', () => {
+    // 目標不變：一幀算完全部天體 < 1 ms。以暖機後多批次的中位數量測，避免 GC／CI 共用 CPU 造成的單次尖峰誤判。
+    const p = createEphemerisProvider();
+    const bodies = p.listBodies();
+    const frame = (jd: number) => {
+      for (const b of bodies) p.getState(b.id, jd);
+    };
+    for (let k = 0; k < 100; k++) frame(JD_2026_12_01 + k);
+    const perFrameMs: number[] = [];
+    for (let batch = 0; batch < 15; batch++) {
+      const t0 = performance.now();
+      for (let k = 0; k < 20; k++) frame(JD_2026_12_01 + batch * 20 + k);
+      perFrameMs.push((performance.now() - t0) / 20);
+    }
+    perFrameMs.sort((a, b) => a - b);
+    expect(perFrameMs[Math.floor(perFrameMs.length / 2)]).toBeLessThan(1);
   });
 });

@@ -21,9 +21,9 @@
  * SOFTWARE.
  */
 import { AstroTime, Body, HelioState } from 'astronomy-engine';
-import type { EphemerisProvider } from '../contracts/ephemeris';
+import { EphemerisRangeError, type EphemerisProvider, type JdTdbRange } from '../contracts/ephemeris';
 import { J2000_JD, SECONDS_PER_DAY } from '../core/time';
-import type { BodyId, StateVector } from '../core/types';
+import type { BodyId, DataPrecision, StateVector } from '../core/types';
 import { AU_KM } from '../core/units';
 import { vec3, ZERO } from '../core/vector';
 import { BODY_CATALOG, findCatalogEntry, type BodyCatalogEntry } from '../data/bodyCatalog';
@@ -74,12 +74,38 @@ const ENGINE_BODY: Readonly<Record<BodyId, Body>> = {
 
 const KM_PER_S_PER_AU_PER_DAY = AU_KM / SECONDS_PER_DAY;
 
+/** 契約形式的驗證區間（`coverage()` 回傳值）。 */
+export const VALIDATED_COVERAGE: JdTdbRange = Object.freeze({
+  fromJdTdb: VALIDATED_RANGE_JD_TDB[0],
+  toJdTdb: VALIDATED_RANGE_JD_TDB[1],
+});
+
+const PRECISION_BASIS = 'vs JPL Horizons (DE441), heliocentric ICRF, body centre, 8 epochs 1850–2150 TDB';
+
+/**
+ * 每個天體的實測最大方向角誤差（horizonsRegression.test.ts 註解中的 2026-12-01 實測值）。
+ * 這是「在驗證區間內、與 Horizons 比較」的結果，不是任意日期的精度保證。月球以地心距離誤差（< 50 km 護欄）表示。
+ */
+const MEASURED_PRECISION: Readonly<Record<BodyId, DataPrecision>> = {
+  mercury: { uncertainty: 14.42, unit: 'arcsec', statistic: 'max', basis: PRECISION_BASIS },
+  venus: { uncertainty: 6.69, unit: 'arcsec', statistic: 'max', basis: PRECISION_BASIS },
+  earth: { uncertainty: 1.25, unit: 'arcsec', statistic: 'max', basis: PRECISION_BASIS },
+  mars: { uncertainty: 3.31, unit: 'arcsec', statistic: 'max', basis: PRECISION_BASIS },
+  jupiter: { uncertainty: 8.78, unit: 'arcsec', statistic: 'max', basis: PRECISION_BASIS },
+  saturn: { uncertainty: 19.19, unit: 'arcsec', statistic: 'max', basis: PRECISION_BASIS },
+  uranus: { uncertainty: 17.25, unit: 'arcsec', statistic: 'max', basis: PRECISION_BASIS },
+  neptune: { uncertainty: 19.34, unit: 'arcsec', statistic: 'max', basis: PRECISION_BASIS },
+  moon: { uncertainty: 50, unit: 'km', statistic: 'max', basis: 'geocentric distance vs JPL Horizons, 8 epochs 1850–2150 TDB (regression guard)' },
+};
+
 export function isWithinValidatedRange(jdTdb: number): boolean {
   return Number.isFinite(jdTdb) && jdTdb >= VALIDATED_RANGE_JD_TDB[0] && jdTdb <= VALIDATED_RANGE_JD_TDB[1];
 }
 
 export class AstronomyEngineProvider implements EphemerisProvider {
   readonly id = 'astronomy-engine';
+  /** astronomy-engine 是截斷的解析理論（VSOP87／ELP 等），屬近似星曆，不是 JPL 高精度星曆。 */
+  readonly provenance = 'ephemeris-approx' as const;
   readonly engineVersion = '2.1.19';
   readonly validatedRangeJdTdb = VALIDATED_RANGE_JD_TDB;
   readonly outOfRange: OutOfRangePolicy;
@@ -98,15 +124,28 @@ export class AstronomyEngineProvider implements EphemerisProvider {
     return entry;
   }
 
+  /** 契約 `coverage()`：所有天體共用 Horizons 驗證區間（1850–2150 TDB）。未知天體回傳 null。 */
+  coverage(bodyId: BodyId): JdTdbRange | null {
+    return findCatalogEntry(bodyId) ? VALIDATED_COVERAGE : null;
+  }
+
   getState(bodyId: BodyId, jdTdb: number): StateVector {
     this.getBody(bodyId); // 未知 id 擲出 Error
     if (!Number.isFinite(jdTdb)) throw new RangeError(`Invalid jdTdb: ${jdTdb}`);
     if (this.outOfRange === 'throw' && !isWithinValidatedRange(jdTdb)) {
-      throw new RangeError(
-        `jdTdb ${jdTdb} is outside the validated range ${VALIDATED_RANGE_JD_TDB[0]}–${VALIDATED_RANGE_JD_TDB[1]} (1850–2150 TDB)`,
-      );
+      // 契約（INTERFACES §4、Issue #8 D6 定案）：超出有效範圍擲出 EphemerisRangeError（RangeError 子類別）。
+      throw new EphemerisRangeError(bodyId, jdTdb, VALIDATED_COVERAGE);
     }
-    const base = { bodyId, frame: 'ICRF', centerId: 'sun', epochJdTdb: jdTdb } as const;
+    const inRange = isWithinValidatedRange(jdTdb);
+    const precision = inRange ? MEASURED_PRECISION[bodyId] : undefined;
+    const base = {
+      bodyId,
+      frame: 'ICRF',
+      centerId: 'sun',
+      epochJdTdb: jdTdb,
+      provenance: 'ephemeris-approx',
+      ...(precision ? { precision } : {}),
+    } as const;
     if (bodyId === 'sun') return { ...base, positionKm: ZERO, velocityKmS: ZERO };
 
     const engineBody = ENGINE_BODY[bodyId];
