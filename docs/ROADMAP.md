@@ -1,11 +1,11 @@
 # 路線圖：長期開發階段與驗收標準
 
-2026-12-02 起採用以下九個階段（取代先前的 Phase 0–6 編號）。每個 Phase 結束須更新 `PROJECT_STATUS.md`，並經使用者確認後才進入下一階段。**目前只實作 Phase 1。**
+2026-12-02 起採用以下九個階段（取代先前的 Phase 0–6 編號）。每個 Phase 結束須更新 `PROJECT_STATUS.md`，並經使用者確認後才進入下一階段。**Phase 1 已結案；Phase 2 尚未開始。**
 
 | Phase | 主題 | 狀態 |
 | --- | --- | --- |
 | 0 | 技術研究與共同框架 | ✅ 完成（共同基準 `ef8e362`，見 PHASE0_ACCEPTANCE） |
-| 1 | 太陽系核心探索 | 🔄 進行中（[PHASE1_PLAN.md](PHASE1_PLAN.md)） |
+| 1 | 太陽系核心探索 | ✅ 完成（2026-12-02；驗收見 PROJECT_STATUS「Phase 1 結案」） |
 | 2 | AI 助理與 RAG | ⏸ |
 | 3 | 行星地表探索 | ⏸ |
 | 4 | 恆星與星際探索 | ⏸ |
@@ -31,12 +31,12 @@
 
 共同架構、契約 v1、Mock、CI、四人 Phase 0 成果整合。驗收見 [PHASE0_ACCEPTANCE.md](PHASE0_ACCEPTANCE.md)。
 
-## Phase 1：太陽系核心探索（目前）
+## Phase 1：太陽系核心探索 ✅
 
 - **內容**：正式星曆（astronomy-engine）的太陽、八大行星、月球；正式 SceneController；FlyTo 與飛行事件；相機模式與速度；搜尋與選取；日期、時間倍率與星曆有效範圍；真實／展示尺度；資料來源與精度顯示；UI 與 AI 共用 Command 流程。
 - **驗收**：見 [PHASE1_PLAN.md](PHASE1_PLAN.md) §5（Horizons 方向角 ≤ 36″、只有真實 `arrived` 才顯示完成、CI 全綠等）。
 
-## Phase 2：AI 助理與 RAG
+## Phase 2：AI 助理與 RAG（下一階段，尚未開始）
 
 - **內容**：Gemini 免費額度／本機 Ollama 的 `LlmClient`；Tool Calling 產生 Command（帶 `requestId`）；RAG（C 的知識庫、embedding）；回答附來源；`ChatResponse.kind`、`suggestedCommands`。
 - **驗收**：30 題問答測試集附正確來源 ≥ 80%；≥ 20 條自然語言指令成功率 ≥ 85%；沒有付費額度時規則式 fallback 可用。

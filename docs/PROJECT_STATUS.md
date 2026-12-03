@@ -1,6 +1,6 @@
 # 專案狀態與 AI 交接
 
-最後更新：2026-12-01（Phase 0 最終整合與共同驗收：**CONDITIONAL PASS**，見 [PHASE0_ACCEPTANCE.md](PHASE0_ACCEPTANCE.md)。尚未開始 Phase 1。）
+最後更新：2026-12-02（**Phase 1 太陽系核心探索：整合完成並驗收**，見下方「Phase 1 結案」。Phase 2 尚未開始。）
 
 正式 Repository：<https://github.com/NCU-AI-Class-Group6/-APP>
 
@@ -11,8 +11,15 @@
 | Phase | 狀態 |
 | --- | --- |
 | 0 專案初始化與系統架構 | 🟡 CONDITIONAL PASS：四分支試整合與全部測試通過；待管理員核准合併 PR #3、#7、#9、#10 |
-| 1 3D 太陽系 MVP | ⏸ 未開始 |
+| 1 太陽系核心探索 | ✅ 整合完成；驗收通過（最終修復 PR 待管理員核准合併後，`development/all` CI 為最終依據） |
 | 2–6 | ⏸ 未開始 |
+
+### Phase 1 結案（A，2026-12-02）
+
+- **合併順序**：#12（C）、#13（B）經 #15 納入；#14（D）於 #15 前合併 → `development/all` `5e430c5` CI 失敗（run 46823918545，App.tsx 5 個型別錯誤）。以分支 `feature/core-p1-final` 修正：App 改為 `scene={hub}`、移除已淘汰的 FlightAdapter 介面；以真實場景核心＋正式星曆的 SceneHub／CommandRunner 測試取代舊測試；移除 CI 的 E2E 排除；Smoke S4 逐幀驗證「只有 arrived 才顯示完成」。
+- **產品功能（實際操作驗證）**：太陽、八大行星、月球（astronomy-engine）；搜尋、選取、高亮、資訊面板（來源、資料類型、對 Horizons 的實測精度）；真實 FlyTo（running → arrived，requestId 對應）；縮放取消（user-input）、新目的地取代（superseded）、未知天體拒絕；相機模式、飛行速度（×0.1–×10，送達場景）、重設、軌道線、名稱標籤；日期、倍率、暫停；1850／2150 邊界截斷＋自動暫停＋提示；真實／展示尺度；AI（規則式 Mock）指令觸發真實飛行並在抵達後才完成；XSS 與無效指令不影響場景；第三方授權（`THIRD_PARTY_NOTICES.txt`、`.vite/license.md`）。
+- **測試**：typecheck；Vitest 271／271；pytest 19／19；build（JS 895 KB）；D 的 E2E Chromium 62／62、Edge 62／62（0 skipped，含 XSS、axe、響應式）；真實後端 Smoke 9／9；互動驗收腳本 29／29。Firefox：Playwright 瀏覽器無法在本機啟動（未驗證）。
+- **AI**：仍為規則式 Mock，未整合真實 LLM／RAG（Phase 2）。
 
 ### Phase 0 最終整合（A，2026-12-01）
 
@@ -158,7 +165,7 @@
 - 不要直接 import `web/src/mocks/`；一律透過 `createEphemerisProvider()`、store、`services/api.ts`。
 - `.claude/launch.json` 使用相對路徑，任何成員電腦都可用。
 
-## 7. Phase 1（尚未開始）
+## 7. Phase 1（已結案，見 §1「Phase 1 結案」）
 
 啟動條件與目前狀態見 [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) §7；各成員的原型移植步驟見同文件 §6。
 

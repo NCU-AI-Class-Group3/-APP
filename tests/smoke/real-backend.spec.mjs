@@ -51,6 +51,22 @@ test.describe('真實前後端 HTTP Smoke', () => {
 
   test('S4 AI 指令與 UI 共用執行流程：真實後端 focus → 場景真實飛行 → 抵達後才顯示完成', async ({ page }) => {
     await openApp(page);
+    // 每一幀檢查：UI 只要顯示 succeeded，事件中就必須已有 moon 的 arrived；記錄實際飛行時間（不用固定 sleep）。
+    await page.evaluate(() => {
+      const w = window;
+      w.__s4 = { violation: null, t0: performance.now(), startedAt: null, arrivedAt: null, succeededAt: null };
+      const tick = () => {
+        const flights = w.__ASTRO_TEST__.events().filter((e) => e.type === 'flight' && e.bodyId === 'moon');
+        const now = performance.now() - w.__s4.t0;
+        if (w.__s4.startedAt === null && flights.some((f) => f.phase === 'started')) w.__s4.startedAt = now;
+        if (w.__s4.arrivedAt === null && flights.some((f) => f.phase === 'arrived')) w.__s4.arrivedAt = now;
+        const ok = document.querySelector('.ui-chat .ui-tool[data-status=succeeded]');
+        if (ok && w.__s4.succeededAt === null) w.__s4.succeededAt = now;
+        if (ok && w.__s4.arrivedAt === null) w.__s4.violation = 'succeeded shown before arrived';
+        if (w.__s4.succeededAt === null) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
     const reply = page.waitForResponse((r) => r.url().endsWith('/api/ai/chat') && r.request().method() === 'POST');
     await page.fill('#ui-chat-in', '帶我去月球');
     await page.press('#ui-chat-in', 'Enter');
@@ -60,6 +76,13 @@ test.describe('真實前後端 HTTP Smoke', () => {
     const tool = page.locator('.ui-chat .ui-tool').last();
     await expect(tool).toHaveAttribute('data-status', 'succeeded', { timeout: 20_000 });
     await expect(tool).toContainText('已抵達');
+    const s4 = await page.evaluate(() => window.__s4);
+    expect(s4.violation).toBeNull();
+    expect(s4.arrivedAt).not.toBeNull();
+    expect(s4.succeededAt).toBeGreaterThanOrEqual(s4.arrivedAt);
+    // 5 秒逾時只針對「started」（場景收到 focus 後立即送出），不是整段飛行
+    expect(s4.startedAt).toBeLessThan(5_000);
+    test.info().annotations.push({ type: 'flight-ms', description: `started ${Math.round(s4.startedAt)} ms, arrived ${Math.round(s4.arrivedAt)} ms` });
     const flights = await page.evaluate(() => window.__ASTRO_TEST__.events().filter((e) => e.type === 'flight' && e.bodyId === 'moon'));
     expect(flights.map((f) => f.phase)).toEqual(['started', 'arrived']);
     expect(flights[0].requestId).toBeTruthy();
