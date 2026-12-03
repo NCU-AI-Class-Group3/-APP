@@ -57,3 +57,12 @@
 | TD-P1-3 | Kepler 參考實作仍在 `web/src/render/ephemerisReference/`（#8 D9 移交 C 未執行） | 目錄邊界 | P3 | B、C | 2 | `git mv` 至 `web/src/ephemeris/reference/` |
 | TD-P1-4 | 後端 `/api/bodies` 仍是 Phase 0 Mock（4 天體），與前端正式目錄（10 天體）不同 | 後端資料 | P2 | C、A | 2 | 後端改讀同一份目錄或標示為 Mock |
 | TD-P1-5 | Claude 預覽面板隱藏時 `requestAnimationFrame` 暫停，無法在該環境持續觀察 3D | 開發工具 | P3 | — | — | 以 Playwright（headless Chromium）做互動驗收（已採用） |
+
+## Phase 2 M0 新增
+
+| ID | 項目 | 影響範圍 | 優先 | 負責 | Phase | 驗收條件 |
+| --- | --- | --- | --- | --- | --- | --- |
+| TD-P2-1 | `POST /api/ai/chat` 為同步端點：前端 abort 後後端仍跑完目前的模型呼叫（最多 `ASTRO_LLM_TIMEOUT_S`） | 雲端用量、資源 | P2 | A | 2A | 評估非同步端點＋斷線偵測；UI 文案只寫「已停止等待」 |
+| TD-P2-2 | 尚無具型別的 API 結果（`postChat` 失敗一律 `null`）與 `GET /api/ai/status` | D 的錯誤／雲端狀態顯示 | P1 | A | 2A | 依 PHASE2_PLAN §9 R4、R5 實作並有測試 |
+| TD-P2-3 | HTTP 413／422 本體為 FastAPI `{"detail"}` 格式，不是 `ChatError` | 前端錯誤對照 | P3 | A | 2A | 前端依狀態碼對照（R4）；如需統一格式另議 |
+| TD-P2-4 | B、C 尚未審查 M0 契約 | 契約完整性 | P1 | B、C | M0 | B、C 在 PR #18 留下審查意見，阻擋事項處理完畢 |
