@@ -57,7 +57,10 @@ export interface KnowledgeSearchResponse {
 
 /**
  * 對話請求限制（必須與 server/app/schemas.py 的 CHAT_* 常數相同；契約測試會比對）。
- * 超過字數／輪數 → 後端 422；超過位元組 → 413。前端送出前用 app/sceneContext.ts 的 trimHistory 截斷。
+ * - 字數 = Unicode code point（JS 以 Array.from 計算；不是 String.length 的 UTF-16 code unit）。
+ * - maxRequestBytes = 完整 JSON 本體的 UTF-8 位元組（後端硬性上限，超過 413）。
+ * 超過字數／輪數 → 後端 422；含孤立 surrogate → 422。
+ * 前端送出前用 app/sceneContext.ts 的 prepareChatRequest 檢查並裁剪歷史；後端驗證才是安全邊界。
  */
 export const CHAT_LIMITS = {
   maxMessageChars: 2000,
@@ -66,6 +69,9 @@ export const CHAT_LIMITS = {
   maxBodyIds: 64,
   maxRequestBytes: 32768,
 } as const;
+
+/** 前端軟性位元組預算（28 KiB，比後端 32 KiB 保留 4 KiB 餘裕）；只用於使用者體驗，不是安全邊界。 */
+export const CHAT_SOFT_REQUEST_BYTES = 28 * 1024;
 
 export interface ChatTurn {
   role: 'user' | 'assistant';
@@ -113,21 +119,55 @@ export type AnswerStatus = 'answered' | 'insufficient-evidence' | 'out-of-scope'
 
 export type LlmProvider = 'gemini' | 'ollama' | 'rules';
 
+/**
+ * 降級原因（契約 v2.1，固定列舉；與 server/app/schemas.py FallbackReason 相同）。UI 以代碼對照繁體中文，不顯示後端字串。
+ * - 未啟用：cloud-disabled（雲端 AI 未經授權開啟）
+ * - 未設定：missing-api-key、no-base-url
+ * - 呼叫失敗：unavailable（連線失敗）、timeout（推論逾時）、rate-limited（速率限制）、
+ *   quota-exceeded（免費額度用盡）、invalid-response（模型回應不合法）
+ * 舊版或更新版後端可能送出未知值，UI 須以通用文案處理。
+ */
+export type FallbackReason =
+  | 'cloud-disabled'
+  | 'missing-api-key'
+  | 'no-base-url'
+  | 'unavailable'
+  | 'timeout'
+  | 'rate-limited'
+  | 'quota-exceeded'
+  | 'invalid-response';
+
 /** 實際產生回答的引擎；fallback=true 表示首選引擎失敗後降級。 */
 export interface ModelInfo {
   provider: LlmProvider;
   model: string;
   fallback: boolean;
-  fallbackReason?: string;
+  fallbackReason?: FallbackReason;
 }
 
-export type ChatErrorCode = 'timeout' | 'rate-limited' | 'unavailable' | 'invalid-request' | 'internal';
+/**
+ * API 層錯誤碼（契約 v2.1）。invalid-request＝使用者請求不合法（HTTP 422）；payload-too-large＝超過 32 KiB（HTTP 413）；
+ * quota-exceeded 不應自動重試。HTTP 錯誤沒有 ChatResponse 本體，前端依狀態碼對照：
+ * 413→payload-too-large、422→invalid-request、429→rate-limited、5xx→internal（見 PHASE2_PLAN R4）。
+ */
+export type ChatErrorCode =
+  | 'timeout'
+  | 'rate-limited'
+  | 'quota-exceeded'
+  | 'unavailable'
+  | 'invalid-request'
+  | 'payload-too-large'
+  | 'internal';
 
 export interface ChatError {
   code: ChatErrorCode;
+  /** 後端固定的安全文字（不含例外細節）；UI 應以 code 顯示繁體中文提示 */
   message: string;
   retryable: boolean;
 }
+
+/** 非正常回答：commands、suggestedCommands 必為空（後端強制，前端 postChat 再防禦一次）。 */
+export const NON_ANSWER_STATUSES: readonly AnswerStatus[] = ['insufficient-evidence', 'out-of-scope', 'refused', 'error'];
 
 /**
  * AI 回覆類型：chat 一般對話／science 依知識庫回答（應附來源）／action 使用者要求的操作／error 服務錯誤。

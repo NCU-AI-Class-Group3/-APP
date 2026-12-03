@@ -15,7 +15,7 @@ export type {
 export type { FrameId } from '../core/frames';
 export type { Vec3 } from '../core/vector';
 export type * from './api';
-export { CHAT_LIMITS, SCIENCE_TOOL_NAMES } from './api';
+export { CHAT_LIMITS, CHAT_SOFT_REQUEST_BYTES, NON_ANSWER_STATUSES, SCIENCE_TOOL_NAMES } from './api';
 export { parseCommand, type Command, type ScaleMode } from './commands';
 export { EphemerisRangeError, type EphemerisProvider, type JdTdbRange } from './ephemeris';
 export {

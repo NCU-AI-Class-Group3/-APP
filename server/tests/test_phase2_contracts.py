@@ -9,17 +9,20 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.ai.body_limit import BodySizeLimitMiddleware
-from app.ai.llm import get_llm_clients, plan_providers
+from app.ai.llm import CHAT_ERROR_MESSAGES, LLM_TO_CHAT_ERROR, LlmError, chat_error_from_llm, get_llm_clients, plan_providers
 from app.ai.router import get_agent
 from app.config import Settings
 from app.main import app
 from app.rag.knowledge import get_knowledge_base
 from app.schemas import (
+    CHAT_MAX_HISTORY_CHARS,
     CHAT_MAX_HISTORY_TURNS,
+    CHAT_MAX_MESSAGE_CHARS,
     CHAT_MAX_REQUEST_BYTES,
     ChatRequest,
     ChatResponse,
     KnowledgeRecord,
+    ModelInfo,
     ToolCall,
 )
 
@@ -163,6 +166,68 @@ def test_other_paths_are_not_buffered() -> None:
     assert sent[0]["status"] == 200
 
 
+# ---- Unicode 字數（code point）與孤立 surrogate（契約 v2.1）----------------------------
+
+BS = "\\"  # 反斜線；用來組出 JSON 內的 \uXXXX 跳脫
+
+
+def _post_raw(raw: str):
+    return client.post("/api/ai/chat", content=raw.encode("utf-8"), headers={"Content-Type": "application/json"})
+
+
+@pytest.mark.parametrize(
+    "unit",
+    ["a", "天", "😀", "\U00020000", "\u0001", '"', "\\"],
+    ids=["ascii", "cjk", "emoji", "cjk-ext-b", "control", "quote", "backslash"],
+)
+def test_message_limit_counts_unicode_code_points(unit: str) -> None:
+    """2000 個 code point 通過、2001 個 422；emoji／擴充漢字（JS 長度 2）也只算 1。"""
+    assert len(unit) == 1
+    assert client.post("/api/ai/chat", json={"message": unit * CHAT_MAX_MESSAGE_CHARS}).status_code == 200
+    assert client.post("/api/ai/chat", json={"message": unit * (CHAT_MAX_MESSAGE_CHARS + 1)}).status_code == 422
+
+
+def test_escaped_surrogate_pairs_count_as_one_code_point() -> None:
+    pair = BS + "ud83d" + BS + "ude00"  # 😀 以 JSON 跳脫的 surrogate pair 送出
+    assert _post_raw('{"message":"' + pair * CHAT_MAX_MESSAGE_CHARS + '"}').status_code == 200
+    assert _post_raw('{"message":"' + pair * (CHAT_MAX_MESSAGE_CHARS + 1) + '"}').status_code == 422
+
+
+def test_history_budget_counts_code_points() -> None:
+    turns = [{"role": "user" if i % 2 == 0 else "assistant", "content": "😀" * 2000} for i in range(4)]
+    assert client.post("/api/ai/chat", json={"message": "hi", "history": turns}).status_code == 200  # 剛好 8000
+    over = [*turns, {"role": "user", "content": "😀"}]
+    assert sum(len(t["content"]) for t in over) == CHAT_MAX_HISTORY_CHARS + 1
+    assert client.post("/api/ai/chat", json={"message": "hi", "history": over}).status_code == 422
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        '{"message":"' + BS + 'ud83d hi"}',
+        '{"message":"hi ' + BS + 'ude00"}',
+        '{"message":"hi","requestId":"' + BS + 'ud83d"}',
+        '{"message":"hi","history":[{"role":"user","content":"' + BS + 'udc00"}]}',
+        '{"message":"hi","context":{"focusId":"' + BS + 'ud800"}}',
+    ],
+    ids=["message-high", "message-low", "request-id", "history", "context"],
+)
+def test_lone_surrogates_are_rejected_with_422_not_500(raw: str) -> None:
+    """孤立 surrogate 無法編成 UTF-8：一律 422，且回應本體可正常編碼（FastAPI 預設 422 處理器回顯輸入時會 500）。"""
+    r = _post_raw(raw)
+    assert r.status_code == 422
+    r.content.decode("utf-8")
+    assert r.json()["detail"][0]["type"] in {"string_unicode", "value_error"}
+
+
+def test_control_characters_are_counted_but_json_bytes_hit_413() -> None:
+    """字數全部合法（8000＋2000 個 U+0001），但 JSON 跳脫後約 61 KB → 413。字數檢查不能取代位元組檢查。"""
+    turns = [{"role": "user" if i % 2 == 0 else "assistant", "content": "\u0001" * 2000} for i in range(4)]
+    body = {"message": "\u0001" * 2000, "history": turns}
+    assert len(json.dumps(body).encode()) > CHAT_MAX_REQUEST_BYTES
+    assert client.post("/api/ai/chat", json=body).status_code == 413
+
+
 def test_v1_request_still_works() -> None:
     data = client.post("/api/ai/chat", json={"message": "帶我去火星"}).json()
     assert data["commands"] == [{"type": "focus", "bodyId": "mars"}]
@@ -202,6 +267,113 @@ def test_response_model_round_trips_v2_fields() -> None:
     dumped = res.model_dump(by_alias=True)
     assert dumped["model"]["fallbackReason"] == "timeout"
     assert dumped["error"]["retryable"] is True
+
+
+# ---- 非正常回答不得帶操作指令（契約 v2.1）----------------------------------------
+
+MARS = {"type": "focus", "bodyId": "mars"}
+GOOD_SOURCE = {"title": "NASA", "url": "https://nasa.gov", "id": "mars.radius", "kind": "knowledge-base"}
+
+
+@pytest.mark.parametrize("status", ["insufficient-evidence", "out-of-scope", "refused", "error"])
+def test_non_answer_statuses_never_carry_commands(status: str) -> None:
+    res = ChatResponse.model_validate(
+        {"reply": "x", "kind": "action", "commands": [MARS], "suggestedCommands": [MARS], "sources": [GOOD_SOURCE],
+         "engine": "test", "answerStatus": status}
+    )
+    assert (res.commands, res.suggested_commands) == ([], [])
+    dumped = res.model_dump(by_alias=True)
+    assert dumped["commands"] == [] and dumped["suggestedCommands"] == []
+    if status == "insufficient-evidence":
+        assert res.sources == []
+
+
+def test_error_object_clears_commands_even_without_status() -> None:
+    res = ChatResponse.model_validate(
+        {"reply": "x", "kind": "action", "commands": [MARS], "suggestedCommands": [MARS], "sources": [], "engine": "test",
+         "error": {"code": "timeout", "message": "model inference timed out", "retryable": True}}
+    )
+    assert (res.commands, res.suggested_commands) == ([], [])
+
+
+@pytest.mark.parametrize("kind", ["science", "chat", "error"])
+def test_only_action_kind_may_carry_commands(kind: str) -> None:
+    """Phase 2A：科學問答／一般對話不得自行觸發場景操作；建議按鈕（需使用者點擊）可保留。"""
+    res = ChatResponse.model_validate(
+        {"reply": "x", "kind": kind, "commands": [MARS], "suggestedCommands": [MARS], "sources": [GOOD_SOURCE],
+         "engine": "test", "answerStatus": "answered"}
+    )
+    assert res.commands == []
+    assert len(res.suggested_commands) == 1
+    assert len(res.sources) == 1
+
+
+def test_explicit_action_keeps_commands() -> None:
+    res = ChatResponse.model_validate(
+        {"reply": "將前往火星。", "kind": "action", "commands": [MARS], "sources": [], "engine": "test", "answerStatus": "answered"}
+    )
+    assert res.model_dump(by_alias=True)["commands"] == [MARS]
+
+
+def test_endpoint_sanitizes_unsafe_agent_output_without_500(monkeypatch: pytest.MonkeyPatch) -> None:
+    """即使 Agent（日後的 LLM）回傳越權內容，HTTP 回應仍為 200 且不含指令與來源，不會 500。"""
+
+    class UnsafeAgent:
+        def chat(self, req: ChatRequest) -> ChatResponse:
+            return ChatResponse.model_validate(
+                {"reply": "我不確定。", "kind": "action", "commands": [MARS], "suggestedCommands": [MARS],
+                 "sources": [GOOD_SOURCE], "engine": "test", "answerStatus": "insufficient-evidence"}
+            )
+
+    monkeypatch.setattr("app.ai.router.get_agent", lambda: UnsafeAgent())
+    r = client.post("/api/ai/chat", json={"message": "帶我去火星"})
+    assert r.status_code == 200
+    data = r.json()
+    assert (data["commands"], data["suggestedCommands"], data["sources"]) == ([], [], [])
+
+
+def test_rule_based_insufficient_evidence_is_inert() -> None:
+    data = client.post("/api/ai/chat", json={"message": "xyzzy plugh"}).json()
+    assert (data["commands"], data["suggestedCommands"], data["sources"]) == ([], [], [])
+
+
+# ---- 降級原因與錯誤碼（契約 v2.1）-------------------------------------------------
+
+
+def test_fallback_reason_is_union_of_disabled_reasons_and_llm_errors() -> None:
+    from typing import get_args
+
+    from app import schemas as s
+
+    assert set(get_args(s.FallbackReason)) == set(get_args(s.ProviderDisabledReason)) | set(get_args(s.LlmErrorCode))
+    assert {"quota-exceeded", "payload-too-large", "invalid-request"} <= set(get_args(s.ChatErrorCode))
+    with pytest.raises(ValidationError):
+        ModelInfo.model_validate({"provider": "rules", "model": "x", "fallback": True, "fallbackReason": "something went wrong"})
+
+
+def test_llm_error_to_chat_error_mapping_is_total_and_safe() -> None:
+    from typing import get_args
+
+    from app import schemas as s
+
+    assert set(LLM_TO_CHAT_ERROR) == set(get_args(s.LlmErrorCode))
+    assert set(CHAT_ERROR_MESSAGES) == set(get_args(s.ChatErrorCode))
+    assert LLM_TO_CHAT_ERROR["quota-exceeded"] == ("quota-exceeded", False)  # 額度用盡不自動重試
+    for code in get_args(s.LlmErrorCode):
+        err = chat_error_from_llm(LlmError(code, r"boom key=AIzaSECRET at C:\srv\app\ai\gemini.py", retryable=True))
+        assert err.code in get_args(s.ChatErrorCode)
+        assert "SECRET" not in err.message and "gemini.py" not in err.message
+
+
+def test_provider_plan_reasons_use_the_shared_vocabulary() -> None:
+    from typing import get_args
+
+    from app import schemas as s
+
+    cases = [Settings(_env_file=None), Settings(_env_file=None, ai_cloud_enabled=True)]
+    reasons = {p.reason for c in cases for p in plan_providers(c) if p.reason}
+    assert reasons == {"cloud-disabled", "missing-api-key", "no-base-url"}
+    assert reasons <= set(get_args(s.ProviderDisabledReason))
 
 
 def test_tool_calls_are_limited_to_read_only_science_tools() -> None:
@@ -298,6 +470,7 @@ def test_typescript_contract_matches_python() -> None:
         ("AnswerStatus", s.AnswerStatus),
         ("LlmProvider", s.LlmProvider),
         ("ChatErrorCode", s.ChatErrorCode),
+        ("FallbackReason", s.FallbackReason),
         ("KnowledgeCategory", s.KnowledgeCategory),
         ("SourceKind", s.SourceKind),
         ("ChatKind", s.ChatKind),

@@ -16,9 +16,36 @@ from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol, TypedDict
 
 from app.config import Settings
+from app.schemas import ChatError, ChatErrorCode, LlmErrorCode, ProviderDisabledReason
 
 LlmProviderName = Literal["gemini", "ollama"]
-LlmErrorCode = Literal["timeout", "rate-limited", "unavailable", "invalid-response", "quota", "disabled"]
+
+#: LlmErrorCode（provider 層）→ ChatErrorCode（API 層）與是否可重試。只在所有 provider（含規則式）都無法回答時使用；
+#: 一般情況下 provider 失敗會降級，並以 ModelInfo.fallback_reason（= LlmErrorCode 原值）回報。
+LLM_TO_CHAT_ERROR: dict[LlmErrorCode, tuple[ChatErrorCode, bool]] = {
+    "unavailable": ("unavailable", True),
+    "timeout": ("timeout", True),
+    "rate-limited": ("rate-limited", True),
+    "quota-exceeded": ("quota-exceeded", False),
+    "invalid-response": ("internal", True),
+}
+
+#: ChatError.message 一律使用固定文字，不得傳出例外訊息、金鑰或內部路徑。
+CHAT_ERROR_MESSAGES: dict[ChatErrorCode, str] = {
+    "timeout": "model inference timed out",
+    "rate-limited": "model rate limit reached, please retry later",
+    "quota-exceeded": "free model quota exhausted",
+    "unavailable": "model service unavailable",
+    "invalid-request": "invalid chat request",
+    "payload-too-large": "chat request too large",
+    "internal": "internal error",
+}
+
+
+def chat_error_from_llm(error: "LlmError") -> ChatError:
+    """把 provider 例外轉成可安全傳給前端的 ChatError（忽略例外的 message）。"""
+    code, retryable = LLM_TO_CHAT_ERROR[error.code]
+    return ChatError(code=code, message=CHAT_ERROR_MESSAGES[code], retryable=retryable)
 
 
 class ChatMessage(TypedDict):
@@ -70,7 +97,8 @@ class LlmResult:
 
 
 class LlmError(Exception):
-    """模型呼叫失敗。retryable=True 時呼叫端可改用下一個 provider，但同一 provider 不重試超過 1 次。"""
+    """模型呼叫失敗。retryable=True 時呼叫端可改用下一個 provider，但同一 provider 不重試超過 1 次。
+    message 僅供後端日誌（不得含金鑰），不得傳給前端；對外一律經 chat_error_from_llm 轉換。"""
 
     def __init__(self, code: LlmErrorCode, message: str, *, retryable: bool) -> None:
         super().__init__(message)
@@ -96,7 +124,7 @@ class ProviderPlan:
     provider: LlmProviderName
     model: str
     enabled: bool
-    reason: str | None = None  # enabled=False 的原因
+    reason: ProviderDisabledReason | None = None  # enabled=False 的原因
 
 
 def plan_providers(settings: Settings) -> list[ProviderPlan]:

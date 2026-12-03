@@ -215,6 +215,9 @@ class KnowledgeSearchResponse(ApiModel):
 # ---- AI 對話（Phase 2 M0：契約 v2，向後相容）------------------------------------
 
 #: 請求大小與上下文上限（防止無限制使用 token）。前端 web/src/contracts/api.ts 的 CHAT_LIMITS 必須相同。
+#: 字數一律為 Unicode code point（Python len()；前端以 Array.from 計算），不是 UTF-16 code unit。
+#: 位元組上限以實際讀入的 HTTP 本體（UTF-8 JSON）計算，由 app/ai/body_limit.py 強制（413）。
+#: 含孤立 surrogate（無法編成 UTF-8）的字串一律 422，不會進入 Agent 或 LLM。
 CHAT_MAX_MESSAGE_CHARS = 2000
 CHAT_MAX_HISTORY_TURNS = 10
 CHAT_MAX_HISTORY_CHARS = 8000
@@ -259,7 +262,25 @@ class ChatRequest(ApiModel):
     def _history_budget(self) -> "ChatRequest":
         if sum(len(t.content) for t in self.history) > CHAT_MAX_HISTORY_CHARS:
             raise ValueError(f"history exceeds {CHAT_MAX_HISTORY_CHARS} characters")
+        # Pydantic 只在部分 str 欄位拒絕孤立 surrogate（`str | None` 聯集欄位不會）；這裡統一檢查所有文字，
+        # 確保之後送 LLM、寫日誌時的 UTF-8 編碼不會失敗。
+        if not _is_well_formed(self.model_dump(mode="python")):
+            raise ValueError("text contains lone surrogates (not valid UTF-8)")
         return self
+
+
+def _is_well_formed(value: object) -> bool:
+    if isinstance(value, str):
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError:
+            return False
+        return True
+    if isinstance(value, dict):
+        return all(_is_well_formed(v) for v in value.values())
+    if isinstance(value, list):
+        return all(_is_well_formed(v) for v in value)
+    return True
 
 
 class SourceRef(ApiModel):
@@ -281,29 +302,61 @@ AnswerStatus = Literal["answered", "insufficient-evidence", "out-of-scope", "ref
 LlmProvider = Literal["gemini", "ollama", "rules"]
 
 
+# ---- 降級原因與錯誤碼（契約 v2.1）--------------------------------------------------
+# 三層詞彙，皆為固定列舉，前端以代碼對照繁體中文提示，不顯示後端字串：
+#   ProviderDisabledReason：設定層，provider 未被使用的原因（app/ai/llm.py ProviderPlan.reason）
+#   LlmErrorCode：provider 層，呼叫模型失敗的原因（app/ai/llm.py LlmError.code）
+#   FallbackReason = 上述兩者聯集：ModelInfo.fallback_reason，說明為何沒有使用首選引擎
+#   ChatErrorCode：API 層，ChatResponse.error 與 HTTP 狀態對應；LlmErrorCode → ChatErrorCode 見 llm.LLM_TO_CHAT_ERROR
+
+#: 未啟用（cloud-disabled：雲端 AI 未經授權開啟）／未設定（missing-api-key、no-base-url）
+ProviderDisabledReason = Literal["cloud-disabled", "missing-api-key", "no-base-url"]
+#: unavailable＝連線失敗或服務不可用；timeout＝推論逾時；rate-limited＝速率限制（可稍後重試）；
+#: quota-exceeded＝免費額度用盡（不自動重試）；invalid-response＝模型回應不合法（格式錯誤、虛構引用、越權指令）
+LlmErrorCode = Literal["unavailable", "timeout", "rate-limited", "quota-exceeded", "invalid-response"]
+FallbackReason = Literal[
+    "cloud-disabled", "missing-api-key", "no-base-url",
+    "unavailable", "timeout", "rate-limited", "quota-exceeded", "invalid-response",
+]
+#: invalid-request＝使用者請求不合法（HTTP 422）；payload-too-large＝請求超過 32 KB（HTTP 413）；
+#: internal＝伺服器內部錯誤或模型回應不合法且無可用備援
+ChatErrorCode = Literal[
+    "timeout", "rate-limited", "quota-exceeded", "unavailable", "invalid-request", "payload-too-large", "internal",
+]
+
+
 class ModelInfo(ApiModel):
     """實際產生回答的引擎。fallback=True 表示首選引擎失敗後降級。"""
 
     provider: LlmProvider
     model: str
     fallback: bool = False
-    #: 降級原因：timeout／rate-limited／unavailable／invalid-response／disabled
-    fallback_reason: str | None = Field(default=None, exclude_if=lambda v: v is None)
-
-
-ChatErrorCode = Literal["timeout", "rate-limited", "unavailable", "invalid-request", "internal"]
+    #: 降級原因（固定列舉；首選 provider 未使用或失敗的原因）
+    fallback_reason: FallbackReason | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class ChatError(ApiModel):
     code: ChatErrorCode
+    #: 固定的安全說明文字（不得含例外訊息、金鑰、內部路徑）；UI 應以 code 對照繁體中文提示
     message: str
     retryable: bool
+
+
+#: 非正常回答：不得觸發任何場景操作（commands、suggested_commands 一律清空）
+NON_ANSWER_STATUSES: frozenset[str] = frozenset({"insufficient-evidence", "out-of-scope", "refused", "error"})
 
 
 class ChatResponse(ApiModel):
     """AI 回覆。commands = 使用者明確要求、前端應執行的指令；suggested_commands = 只顯示為建議按鈕、不自動執行。
 
     回覆文字不得宣稱場景操作已完成：是否完成由前端依 SceneEvent.flight 判定。
+
+    操作安全（契約 v2.1，由 _enforce_operation_safety 在建立回應時強制，不依賴 System Prompt）：
+    - answer_status 屬於 NON_ANSWER_STATUSES、或帶有 error → commands 與 suggested_commands 清空。
+    - commands 只允許出現在 kind='action'（使用者明確要求的操作）；科學問答等其他 kind 一律清空，
+      因此 Phase 2A 的 LLM 科學回答不能自行觸發場景操作。
+    - insufficient-evidence → sources 清空（不得附虛構或不適用的引用）。
+    策略為「清除」而非拋出驗證錯誤：不合法的模型輸出不會造成 HTTP 500，回答文字仍可顯示。
     """
 
     reply: str
@@ -318,6 +371,18 @@ class ChatResponse(ApiModel):
     model: ModelInfo | None = Field(default=None, exclude_if=lambda v: v is None)
     request_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     error: ChatError | None = Field(default=None, exclude_if=lambda v: v is None)
+
+    @model_validator(mode="after")
+    def _enforce_operation_safety(self) -> "ChatResponse":
+        non_answer = self.answer_status in NON_ANSWER_STATUSES or self.error is not None
+        # 模型為 frozen；此處是建立過程的最後一步，直接寫入欄位
+        if non_answer or self.kind != "action":
+            object.__setattr__(self, "commands", [])
+        if non_answer:
+            object.__setattr__(self, "suggested_commands", [])
+        if self.answer_status == "insufficient-evidence":
+            object.__setattr__(self, "sources", [])
+        return self
 
 
 # ---- 唯讀科學工具（Phase 2B 預留；M0 只定義名稱與參數，不實作）-------------------------
