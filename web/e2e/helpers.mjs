@@ -1,0 +1,47 @@
+export const body = (page, id) => page.locator(`.ui-list li[data-id=${id}]`);
+export const selectedId = (page) => page.evaluate(() => document.querySelector('.ui-list li[aria-selected="true"]')?.dataset.id ?? null);
+export const lastTool = (page) => page.locator('.ui-chat .ui-tool').last();
+export const toolCount = (page) => page.locator('.ui-chat .ui-tool').count();
+
+/** 模擬後端：health 回報線上；chat 由 handler(message) 回傳 ChatResponse 物件，或回傳 null＝服務錯誤。 */
+export async function open(page, { chat, qs = '' } = {}) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push('console: ' + m.text()));
+  await page.route('**/api/health', (r) =>
+    r.fulfill({ json: { status: 'ok', service: 'mock-backend', version: '0.0.0', timeUtc: '2000-01-01T00:00:00Z' } }),
+  );
+  await page.route('**/api/ai/chat', async (r) => {
+    const message = r.request().postDataJSON().message;
+    const out = chat ? chat(message) : { reply: `（模擬後端）收到：${message}`, commands: [], sources: [], engine: 'mock-e2e' };
+    if (out === null) return r.fulfill({ status: 503, body: 'down' });
+    return r.fulfill({ json: out });
+  });
+  await page.goto('/' + qs);
+  await page.locator('.ui-root').waitFor();
+  return errors;
+}
+
+export async function ask(page, text) {
+  await page.fill('#ui-chat-in', text);
+  await page.press('#ui-chat-in', 'Enter');
+}
+
+/** 手機／平板（<1024）側欄為抽屜；先開啟再操作。 */
+export async function openDrawer(page, name) {
+  if ((page.viewportSize()?.width ?? 1440) < 1024) {
+    const btn = page.getByRole('button', { name, exact: true });
+    if ((await btn.getAttribute('aria-pressed')) !== 'true') await btn.click();
+  }
+}
+
+/** 場景是否已接上真實 SceneController（A 的 App 接線 + B 的 controller）。 */
+export const isLive = async (page, waitMs = 2000) => {
+  // controller 在場景掛載後才 attach；短暫等待，未接線時逾時後回傳 false。
+  await page.waitForFunction(() => document.querySelector('[data-testid=camera-bar]')?.getAttribute('data-live') === 'true', null, { timeout: waitMs }).catch(() => {});
+  return (await page.getByTestId('camera-bar').getAttribute('data-live')) === 'true';
+};
+/** 無法在場景抵達前就確定 arrived；未接線 = mock，已接線 = succeeded（飛行抵達）。 */
+export const focusStatus = async (page) => ((await isLive(page)) ? 'succeeded' : 'mock');
+/** 星曆提供者是否為正式 Astronomy Engine（C 的 PR #12）。 */
+export const isRealProvider = async (page) => ((await page.getByTestId('provider-badge').innerText()).includes('Astronomy Engine'));

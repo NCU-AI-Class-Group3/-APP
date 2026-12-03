@@ -1,0 +1,155 @@
+import { test, expect } from '@playwright/test';
+
+// 真實前後端 Smoke Test（負責人：A）。
+// - 不使用 page.route：所有 /api 請求經 Vite proxy 打到真實 FastAPI（埠 8010）。
+// - 前端使用正式星曆（astronomy-engine）與正式 SceneController（B）；飛行結果來自場景的真實事件。
+// - 後端 AI 為規則式 Mock（engine = 'mock-rules'）：通過只代表 HTTP 連線、格式與 Command 流程正確，
+//   不代表真實 LLM 推論已驗證。後端 /api/bodies 仍是 Phase 0 的 Mock 目錄（4 個天體）。
+// - Phase 1 場景能力以 dev server 的 window.__ASTRO_TEST__（A 的測試介面）驗證，D 的正式 UI 完成前也能測。
+
+const PLANETS = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
+
+async function openApp(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto('/');
+  await page.locator('.ui-root').waitFor();
+  await page.waitForFunction(() => window.__ASTRO_TEST__?.isSceneLive() === true, null, { timeout: 30_000 });
+  return errors;
+}
+
+test.describe('真實前後端 HTTP Smoke', () => {
+  test('S1 前端經 Vite proxy 連到真實後端：health、bodies、ephemeris', async ({ request }) => {
+    const health = await request.get('/api/health');
+    expect(health.status()).toBe(200);
+    expect((await health.json()).service).toBe('astro-map-api');
+    const bodies = await (await request.get('/api/bodies')).json();
+    expect(bodies.bodies.map((b) => b.id)).toEqual(['sun', 'earth', 'moon', 'mars']);
+    const s = await (await request.get('/api/ephemeris?body=earth&jdTdb=2451545')).json();
+    expect([s.frame, s.centerId]).toEqual(['ICRF', 'sun']);
+  });
+
+  test('S2 錯誤處理：未知天體 404、空訊息 422', async ({ request }) => {
+    expect((await request.get('/api/ephemeris?body=pluto&jdTdb=2451545')).status()).toBe(404);
+    expect((await request.post('/api/ai/chat', { data: { message: '' } })).status()).toBe(422);
+  });
+
+  test('S3 正式星曆：UI 列出太陽、八大行星與月球（含後端 Mock 目錄的全部天體）；搜尋選取同步', async ({ page, request }) => {
+    const errors = await openApp(page);
+    const uiIds = await page.locator('.ui-list li[data-id]').evaluateAll((els) => els.map((e) => e.dataset.id));
+    expect(uiIds.sort()).toEqual(['sun', ...PLANETS, 'moon'].sort());
+    const apiIds = (await (await request.get('/api/bodies')).json()).bodies.map((b) => b.id);
+    for (const id of apiIds) expect(uiIds).toContain(id);
+    await expect(page.getByTestId('provider-id')).toHaveCount(0); // 設定對話框未開啟
+    await page.fill('#ui-q', '土星');
+    await page.press('#ui-q', 'Enter');
+    await expect(page.locator('.ui-list li[data-id=saturn]')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('[data-testid=info-body]')).toContainText('astronomy-engine');
+    expect(errors).toEqual([]);
+  });
+
+  test('S4 AI 指令與 UI 共用執行流程：真實後端 focus → 場景真實飛行 → 抵達後才顯示完成', async ({ page }) => {
+    await openApp(page);
+    // 每一幀檢查：UI 只要顯示 succeeded，事件中就必須已有 moon 的 arrived；記錄實際飛行時間（不用固定 sleep）。
+    await page.evaluate(() => {
+      const w = window;
+      w.__s4 = { violation: null, t0: performance.now(), startedAt: null, arrivedAt: null, succeededAt: null };
+      const tick = () => {
+        const flights = w.__ASTRO_TEST__.events().filter((e) => e.type === 'flight' && e.bodyId === 'moon');
+        const now = performance.now() - w.__s4.t0;
+        if (w.__s4.startedAt === null && flights.some((f) => f.phase === 'started')) w.__s4.startedAt = now;
+        if (w.__s4.arrivedAt === null && flights.some((f) => f.phase === 'arrived')) w.__s4.arrivedAt = now;
+        const ok = document.querySelector('.ui-chat .ui-tool[data-status=succeeded]');
+        if (ok && w.__s4.succeededAt === null) w.__s4.succeededAt = now;
+        if (ok && w.__s4.arrivedAt === null) w.__s4.violation = 'succeeded shown before arrived';
+        if (w.__s4.succeededAt === null) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    const reply = page.waitForResponse((r) => r.url().endsWith('/api/ai/chat') && r.request().method() === 'POST');
+    await page.fill('#ui-chat-in', '帶我去月球');
+    await page.press('#ui-chat-in', 'Enter');
+    const body = await (await reply).json();
+    expect([body.engine, body.kind]).toEqual(['mock-rules', 'action']);
+    expect(body.commands).toEqual([{ type: 'focus', bodyId: 'moon' }]);
+    const tool = page.locator('.ui-chat .ui-tool').last();
+    await expect(tool).toHaveAttribute('data-status', 'succeeded', { timeout: 20_000 });
+    await expect(tool).toContainText('已抵達');
+    const s4 = await page.evaluate(() => window.__s4);
+    expect(s4.violation).toBeNull();
+    expect(s4.arrivedAt).not.toBeNull();
+    expect(s4.succeededAt).toBeGreaterThanOrEqual(s4.arrivedAt);
+    // 5 秒逾時只針對「started」（場景收到 focus 後立即送出），不是整段飛行
+    expect(s4.startedAt).toBeLessThan(5_000);
+    test.info().annotations.push({ type: 'flight-ms', description: `started ${Math.round(s4.startedAt)} ms, arrived ${Math.round(s4.arrivedAt)} ms` });
+    const flights = await page.evaluate(() => window.__ASTRO_TEST__.events().filter((e) => e.type === 'flight' && e.bodyId === 'moon'));
+    expect(flights.map((f) => f.phase)).toEqual(['started', 'arrived']);
+    expect(flights[0].requestId).toBeTruthy();
+    expect(flights[1].requestId).toBe(flights[0].requestId);
+  });
+
+  test('S5 AI：科學問題回傳附來源的回答、不產生指令', async ({ page }) => {
+    await openApp(page);
+    const reply = page.waitForResponse((r) => r.url().endsWith('/api/ai/chat'));
+    await page.fill('#ui-chat-in', '火星有多大？');
+    await page.press('#ui-chat-in', 'Enter');
+    const body = await (await reply).json();
+    expect([body.kind, body.commands]).toEqual(['science', []]);
+    await expect(page.locator('.ui-chat .ui-msg[data-engine=mock-rules] a').first()).toHaveAttribute('href', /^https:\/\//);
+    await expect(page.locator('.ui-chat .ui-tool')).toHaveCount(0);
+  });
+});
+
+test.describe('Phase 1 場景能力（A 的測試介面，正式 SceneController）', () => {
+  test('S6 FlyTo：started → arrived，requestId 一致', async ({ page }) => {
+    await openApp(page);
+    const r = await page.evaluate(() => window.__ASTRO_TEST__.fly('jupiter'));
+    expect(r).toMatchObject({ status: 'arrived', bodyId: 'jupiter' });
+    const st = await page.evaluate(() => window.__ASTRO_TEST__.state());
+    expect([st.focusId, st.selectedId, st.focusRequestId]).toEqual(['jupiter', 'jupiter', r.requestId]);
+  });
+
+  test('S7 飛行取消（被新目的地取代）與失敗（未知天體被拒）', async ({ page }) => {
+    await openApp(page);
+    const [first, second] = await page.evaluate(async () => {
+      const t = window.__ASTRO_TEST__;
+      const a = t.fly('neptune');
+      await new Promise((res) => setTimeout(res, 50));
+      const b = t.fly('mercury');
+      return Promise.all([a, b]);
+    });
+    expect(first).toMatchObject({ status: 'cancelled', reason: 'superseded' });
+    expect(second).toMatchObject({ status: 'arrived', bodyId: 'mercury' });
+    const bad = await page.evaluate(() => window.__ASTRO_TEST__.run({ type: 'focus', bodyId: 'pluto' }));
+    expect(bad).toMatchObject({ status: 'rejected', reason: 'unknown-body' });
+  });
+
+  test('S8 時間倍率與星曆有效範圍：超出 1850–2150 被截斷並暫停，不外推', async ({ page }) => {
+    const errors = await openApp(page);
+    await page.evaluate(() => window.__ASTRO_TEST__.run({ type: 'setTime', jdTdb: 2_600_000 }));
+    let st = await page.evaluate(() => window.__ASTRO_TEST__.state());
+    expect([st.simTimeJdTdb, st.timeLimit]).toEqual([2_506_331.5, 'end']);
+    await page.evaluate(async () => {
+      const t = window.__ASTRO_TEST__;
+      await t.run({ type: 'setTime', jdTdb: 2_506_331.5 - 2 });
+      await t.run({ type: 'setTimeRate', daysPerSecond: 30 });
+      await t.run({ type: 'setPaused', paused: false });
+    });
+    await page.waitForFunction(() => window.__ASTRO_TEST__.state().timeLimit === 'end', null, { timeout: 10_000 });
+    st = await page.evaluate(() => window.__ASTRO_TEST__.state());
+    expect([st.paused, st.simTimeJdTdb]).toEqual([true, 2_506_331.5]);
+    expect(errors).toEqual([]);
+  });
+
+  test('S9 尺度切換與相機指令：camera 事件、切換自由飛行', async ({ page }) => {
+    await openApp(page);
+    await page.evaluate(() => window.__ASTRO_TEST__.run({ type: 'setScale', mode: 'real' }));
+    await page.evaluate(() => window.__ASTRO_TEST__.sceneCommand({ type: 'setCameraMode', mode: 'free' }));
+    await page.waitForFunction(() => window.__ASTRO_TEST__.events().some((e) => e.type === 'camera' && e.mode === 'free'), null, { timeout: 5_000 });
+    const cam = await page.evaluate(() => window.__ASTRO_TEST__.events().filter((e) => e.type === 'camera').at(-1));
+    expect(cam.altitudeKm).toBeGreaterThanOrEqual(0);
+    expect((await page.evaluate(() => window.__ASTRO_TEST__.state())).scaleMode).toBe('real');
+    await expect.poll(() => page.evaluate(() => window.__ASTRO_DEBUG__?.frames ?? 0)).toBeGreaterThan(10);
+  });
+});

@@ -1,0 +1,40 @@
+{
+  "_meta": {
+    "owner": "C",
+    "description": "RAG 知識庫 Mock 段落。正式知識庫由 C 於 Phase 3 建立；每段必須附出處。數值取自 NASA Planetary Fact Sheet。"
+  },
+  "passages": [
+    {
+      "id": "earth-basic",
+      "bodyId": "earth",
+      "title": "地球基本資料",
+      "text": "地球平均半徑約 6371 公里，距離太陽平均約 1 天文單位（1.496 億公里），公轉週期約 365.256 天。",
+      "sourceTitle": "NASA Planetary Fact Sheet - Earth",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html"
+    },
+    {
+      "id": "moon-basic",
+      "bodyId": "moon",
+      "title": "月球基本資料",
+      "text": "月球平均半徑約 1737 公里，與地球平均距離約 38.4 萬公里，恆星月週期約 27.32 天。",
+      "sourceTitle": "NASA Moon Fact Sheet",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+    },
+    {
+      "id": "mars-basic",
+      "bodyId": "mars",
+      "title": "火星基本資料",
+      "text": "火星平均半徑約 3390 公里，距離太陽平均約 1.52 天文單位，公轉週期約 687 天，有火衛一與火衛二兩顆衛星。",
+      "sourceTitle": "NASA Mars Fact Sheet",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html"
+    },
+    {
+      "id": "sun-basic",
+      "bodyId": "sun",
+      "title": "太陽基本資料",
+      "text": "太陽平均半徑約 69.57 萬公里，約為地球的 109 倍，質量占太陽系總質量的 99.8% 以上。",
+      "sourceTitle": "NASA Sun Fact Sheet",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
+    }
+  ]
+}

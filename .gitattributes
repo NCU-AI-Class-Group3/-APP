@@ -1,0 +1,5 @@
+# 統一以 LF 存入版本庫與工作目錄，避免 Windows / macOS 組員之間出現整檔換行差異
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.bsp binary

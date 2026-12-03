@@ -1,0 +1,10 @@
+{
+  "name": "天文地圖 Astro Map",
+  "short_name": "AstroMap",
+  "description": "3D 太陽系探索與 AI 天文助手",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "icons": []
+}

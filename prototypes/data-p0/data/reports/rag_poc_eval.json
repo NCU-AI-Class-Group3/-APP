@@ -1,0 +1,182 @@
+{
+  "n_queries": 14,
+  "n_chunks": 39,
+  "recall_at_1": 0.7857142857142857,
+  "recall_at_3": 1.0,
+  "mrr": 0.869047619047619,
+  "rows": [
+    {
+      "query": "火星的半徑是多少？",
+      "expected": "mars#physical",
+      "rank": 1,
+      "top3": [
+        "mars#physical",
+        "mars#rotation_orbit",
+        "moon#physical"
+      ]
+    },
+    {
+      "query": "木星有多重",
+      "expected": "jupiter#physical",
+      "rank": 3,
+      "top3": [
+        "jupiter#caveats",
+        "jupiter#rotation_orbit",
+        "jupiter#physical"
+      ]
+    },
+    {
+      "query": "金星自轉方向為什麼是逆行？自轉週期多長",
+      "expected": "venus#rotation_orbit",
+      "rank": 1,
+      "top3": [
+        "venus#rotation_orbit",
+        "uranus#rotation_orbit",
+        "moon#rotation_orbit"
+      ]
+    },
+    {
+      "query": "地球的表面重力",
+      "expected": "earth#physical",
+      "rank": 1,
+      "top3": [
+        "earth#physical",
+        "moon#physical",
+        "mars#physical"
+      ]
+    },
+    {
+      "query": "土星公轉一圈要多久",
+      "expected": "saturn#rotation_orbit",
+      "rank": 1,
+      "top3": [
+        "saturn#rotation_orbit",
+        "saturn#physical",
+        "exoplanet:trappist-1-e#rotation_orbit"
+      ]
+    },
+    {
+      "query": "月球的質量",
+      "expected": "moon#physical",
+      "rank": 1,
+      "top3": [
+        "moon#physical",
+        "moon#rotation_orbit",
+        "moon#caveats"
+      ]
+    },
+    {
+      "query": "海王星離太陽多遠 半長軸",
+      "expected": "neptune#rotation_orbit",
+      "rank": 1,
+      "top3": [
+        "neptune#rotation_orbit",
+        "neptune#physical",
+        "uranus#rotation_orbit"
+      ]
+    },
+    {
+      "query": "TRAPPIST-1 e 的半徑",
+      "expected": "exoplanet:trappist-1-e#physical",
+      "rank": 2,
+      "top3": [
+        "exoplanet:trappist-1-e#caveats",
+        "exoplanet:trappist-1-e#physical",
+        "exoplanet:trappist-1-e#rotation_orbit"
+      ]
+    },
+    {
+      "query": "Proxima Cen b 質量是真實質量嗎",
+      "expected": "exoplanet:proxima-cen-b#caveats",
+      "rank": 3,
+      "top3": [
+        "exoplanet:proxima-cen-b#physical",
+        "exoplanet:proxima-cen-b#rotation_orbit",
+        "exoplanet:proxima-cen-b#caveats"
+      ]
+    },
+    {
+      "query": "Kepler-452 b 公轉週期",
+      "expected": "exoplanet:kepler-452-b#rotation_orbit",
+      "rank": 1,
+      "top3": [
+        "exoplanet:kepler-452-b#rotation_orbit",
+        "exoplanet:kepler-452-b#physical",
+        "exoplanet:proxima-cen-b#rotation_orbit"
+      ]
+    },
+    {
+      "query": "天王星自轉週期",
+      "expected": "uranus#rotation_orbit",
+      "rank": 1,
+      "top3": [
+        "uranus#rotation_orbit",
+        "neptune#rotation_orbit",
+        "moon#rotation_orbit"
+      ]
+    },
+    {
+      "query": "水星的質量",
+      "expected": "mercury#physical",
+      "rank": 1,
+      "top3": [
+        "mercury#physical",
+        "mercury#rotation_orbit",
+        "moon#physical"
+      ]
+    },
+    {
+      "query": "太陽半徑",
+      "expected": "sun#physical",
+      "rank": 1,
+      "top3": [
+        "sun#physical",
+        "sun#rotation_orbit",
+        "sun#caveats"
+      ]
+    },
+    {
+      "query": "51 Peg b 軌道半長軸",
+      "expected": "exoplanet:51-peg-b#rotation_orbit",
+      "rank": 1,
+      "top3": [
+        "exoplanet:51-peg-b#rotation_orbit",
+        "exoplanet:51-peg-b#physical",
+        "exoplanet:51-peg-b#caveats"
+      ]
+    }
+  ],
+  "out_of_domain_example": {
+    "query": "黑洞的事件視界溫度",
+    "top_scores": []
+  },
+  "sample_hit": {
+    "score": 3.7034,
+    "chunk_id": "mars#physical",
+    "text": "火星（Mars）的平均半徑約 3390 km，質量約 6.4169e+23 kg，表面重力約 3.73 m/s^2。分類：planet。",
+    "metadata": {
+      "body_id": "mars",
+      "category": "planet",
+      "system_id": "solar-system",
+      "sources": [
+        {
+          "id": "naif_gm_de440",
+          "title": "gm_de440.tpc (DE440 GM values)",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged"
+        },
+        {
+          "id": "naif_pck00011",
+          "title": "PCK pck00011.tpc (IAU WGCCRE 2015 rotation & shape)",
+          "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+          "retrieved_at": "2026-12-01T10:17:15+00:00",
+          "license": "NAIF generic kernel, publicly available; acknowledgement encouraged (naif.jpl.nasa.gov/naif/rules.html)"
+        }
+      ],
+      "precision_class": "catalog_value",
+      "lang": "zh-TW",
+      "data_updated_at": "2026-12-01T10:17:15+00:00"
+    }
+  }
+}

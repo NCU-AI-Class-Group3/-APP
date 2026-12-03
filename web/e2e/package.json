@@ -1,0 +1,16 @@
+{
+  "name": "astro-map-web-e2e",
+  "private": true,
+  "version": "0.0.1",
+  "description": "D 的隔離式 Playwright E2E（獨立 package，不修改 web/package.json；納入共用依賴／CI 需經 A）",
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:edge": "playwright test --project=edge",
+    "test:firefox": "playwright test --project=firefox"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.49.0"
+  }
+}
