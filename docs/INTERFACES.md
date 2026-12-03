@@ -311,7 +311,7 @@ type FlyResult = { status: 'arrived' | 'cancelled' | 'failed' | 'unverified'; re
 | 介面 | v2 變更（全部選填，舊前端／舊後端仍可用） |
 | --- | --- |
 | `ChatRequest` | `history: ChatTurn[]`（≤ 10 輪、合計 ≤ 8000 字、角色只允許 user／assistant）、`requestId`（≤ 64） |
-| 限制 | `CHAT_LIMITS`：訊息 2000 字、10 輪、8000 字、64 個天體 id、請求 32 KB（超過 413；其他超限 422） |
+| 限制 | `CHAT_LIMITS`：訊息 2000 字、10 輪、8000 字、64 個天體 id、請求 32 KB（以實際讀入的本體位元組計，含 chunked／無 Content-Length，超過 413；其他超限 422） |
 | `ChatContext` | `selectedId`、`scaleMode`、`validRangeJdTdb`、`bodyIds`、`capabilities`；前端用 `buildChatContext(state, provider)` 建立 |
 | `ChatResponse` | `answerStatus`（answered／insufficient-evidence／out-of-scope／refused／error）、`model: ModelInfo`（provider gemini／ollama／rules、model、fallback、fallbackReason）、`requestId`（原樣回傳）、`error: ChatError`（code、message、retryable）。`engine` 字串保留 |
 | `SourceRef` | `id`（知識庫文件 id 或官方 API 名稱）、`kind`、`retrievedAt`、`license`。**引用的每個 id 必須來自本次實際檢索結果** |

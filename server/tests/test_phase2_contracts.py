@@ -1,5 +1,6 @@
 """Phase 2 M0 契約測試（負責人：A）。不需要任何 API Key、網路或模型。"""
 
+import asyncio
 import json
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app.ai.body_limit import BodySizeLimitMiddleware
 from app.ai.llm import get_llm_clients, plan_providers
 from app.ai.router import get_agent
 from app.config import Settings
@@ -62,6 +64,103 @@ def test_oversized_request_is_rejected_with_413() -> None:
     raw = json.dumps({"message": "hi", "padding": "x" * (CHAT_MAX_REQUEST_BYTES + 10)})
     r = client.post("/api/ai/chat", content=raw, headers={"Content-Type": "application/json"})
     assert r.status_code == 413
+
+
+def _chunks(total_bytes: int, size: int = 4096):
+    """產生 JSON 本體的分塊；httpx 以 chunked 傳送、不帶 Content-Length。"""
+    raw = json.dumps({"message": "hi", "padding": "x" * total_bytes}).encode()
+    for i in range(0, len(raw), size):
+        yield raw[i : i + size]
+
+
+def test_chunked_request_without_content_length_over_limit_is_413() -> None:
+    r = client.post("/api/ai/chat", content=_chunks(CHAT_MAX_REQUEST_BYTES * 4), headers={"Content-Type": "application/json"})
+    assert "content-length" not in r.request.headers
+    assert r.status_code == 413
+    assert r.json() == {"detail": f"request body exceeds {CHAT_MAX_REQUEST_BYTES} bytes"}
+
+
+def test_chunked_request_within_limit_keeps_normal_handling() -> None:
+    raw = json.dumps({"message": "帶我去火星"}).encode()
+    r = client.post("/api/ai/chat", content=iter([raw[:5], raw[5:]]), headers={"Content-Type": "application/json"})
+    assert "content-length" not in r.request.headers
+    assert r.status_code == 200
+    assert r.json()["commands"] == [{"type": "focus", "bodyId": "mars"}]
+
+
+def test_chunked_request_within_limit_still_validates_with_422() -> None:
+    raw = json.dumps({"message": "x" * 2001}).encode()
+    r = client.post("/api/ai/chat", content=iter([raw]), headers={"Content-Type": "application/json"})
+    assert r.status_code == 422
+
+
+# 直接以 ASGI 驅動中介層，模擬標頭不實、多段本體等 TestClient 難以產生的情況。
+
+
+async def _drive(middleware: BodySizeLimitMiddleware, headers: list, parts: list[bytes]):
+    queue = [{"type": "http.request", "body": p, "more_body": i < len(parts) - 1} for i, p in enumerate(parts)]
+    received = 0
+    sent: list = []
+
+    async def receive():
+        nonlocal received
+        received += 1
+        return queue.pop(0) if queue else {"type": "http.disconnect"}
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {"type": "http", "method": "POST", "path": "/api/ai/chat", "headers": headers}
+    await middleware(scope, receive, send)
+    return sent, received
+
+
+def _limited(inner_calls: list) -> BodySizeLimitMiddleware:
+    async def inner(scope, receive, send):
+        message = await receive()
+        inner_calls.append(message["body"])
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    return BodySizeLimitMiddleware(inner, max_bytes=100, paths=["/api/ai/chat"])
+
+
+def test_false_small_content_length_does_not_bypass_limit() -> None:
+    calls: list = []
+    sent, received = asyncio.run(_drive(_limited(calls), [(b"content-length", b"10")], [b"a" * 60, b"b" * 60, b"c" * 60]))
+    assert sent[0]["status"] == 413
+    assert calls == []  # 後方路由未被呼叫
+    assert received == 2  # 第二段超限即停止讀取，第三段未讀入
+
+
+def test_large_declared_content_length_is_rejected_before_reading() -> None:
+    calls: list = []
+    sent, received = asyncio.run(_drive(_limited(calls), [(b"content-length", b"101")], [b"a"]))
+    assert sent[0]["status"] == 413
+    assert (calls, received) == ([], 0)
+
+
+def test_body_exactly_at_limit_is_reassembled_and_forwarded() -> None:
+    calls: list = []
+    sent, _ = asyncio.run(_drive(_limited(calls), [], [b"a" * 40, b"b" * 60]))
+    assert sent[0]["status"] == 200
+    assert calls == [b"a" * 40 + b"b" * 60]
+
+
+def test_other_paths_are_not_buffered() -> None:
+    calls: list = []
+    middleware = _limited(calls)
+    sent: list = []
+    big = {"type": "http.request", "body": b"z" * 500, "more_body": False}
+
+    async def receive():
+        return big
+
+    async def send(message):
+        sent.append(message)
+
+    asyncio.run(middleware({"type": "http", "path": "/api/health", "headers": []}, receive, send))
+    assert sent[0]["status"] == 200
 
 
 def test_v1_request_still_works() -> None:

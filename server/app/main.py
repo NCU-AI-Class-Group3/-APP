@@ -14,11 +14,13 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
+from app.ai.body_limit import BodySizeLimitMiddleware
+from app.ai.router import CHAT_PATH
 from app.ai.router import router as ai_router
 from app.astro.router import router as astro_router
 from app.config import get_settings
 from app.rag.router import router as rag_router
-from app.schemas import HealthResponse
+from app.schemas import CHAT_MAX_REQUEST_BYTES, HealthResponse
 
 core_router = APIRouter(tags=["core"])
 
@@ -36,6 +38,8 @@ def health() -> HealthResponse:
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(title="Astro Map API", version=__version__)
+    # 先加入者在內層：CORS 包在外層，413 回應仍帶 CORS 標頭，瀏覽器才能讀到狀態碼。
+    app.add_middleware(BodySizeLimitMiddleware, max_bytes=CHAT_MAX_REQUEST_BYTES, paths=[CHAT_PATH])
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
