@@ -303,3 +303,24 @@ type FlyResult = { status: 'arrived' | 'cancelled' | 'failed' | 'unverified'; re
 - 時間範圍：`useAppStore((s) => s.simTimeRangeJdTdb)`、`useAppStore((s) => s.timeLimit)`；星曆範圍：`provider.coverage?.(id)`。
 - 開發／E2E 測試介面（只在 dev server）：`window.__ASTRO_TEST__ = { run, fly, sceneCommand, events, state, isSceneLive }`。
 
+
+## 12. Phase 2 M0：AI 契約 v2（2026-12-03，向後相容）
+
+計畫與資料流見 [PHASE2_PLAN.md](PHASE2_PLAN.md)。Python：`server/app/schemas.py`、`server/app/ai/llm.py`；TypeScript：`web/src/contracts/api.ts`、`web/src/app/sceneContext.ts`。兩邊的限制與列舉由 `server/tests/test_phase2_contracts.py` 自動比對。
+
+| 介面 | v2 變更（全部選填，舊前端／舊後端仍可用） |
+| --- | --- |
+| `ChatRequest` | `history: ChatTurn[]`（≤ 10 輪、合計 ≤ 8000 字、角色只允許 user／assistant）、`requestId`（≤ 64） |
+| 限制 | `CHAT_LIMITS`：訊息 2000 字、10 輪、8000 字、64 個天體 id、請求 32 KB（超過 413；其他超限 422） |
+| `ChatContext` | `selectedId`、`scaleMode`、`validRangeJdTdb`、`bodyIds`、`capabilities`；前端用 `buildChatContext(state, provider)` 建立 |
+| `ChatResponse` | `answerStatus`（answered／insufficient-evidence／out-of-scope／refused／error）、`model: ModelInfo`（provider gemini／ollama／rules、model、fallback、fallbackReason）、`requestId`（原樣回傳）、`error: ChatError`（code、message、retryable）。`engine` 字串保留 |
+| `SourceRef` | `id`（知識庫文件 id 或官方 API 名稱）、`kind`、`retrievedAt`、`license`。**引用的每個 id 必須來自本次實際檢索結果** |
+| `KnowledgeRecord`（新） | 靜態知識庫一筆文件：`id, bodyId|null, title, text, category, sourceTitle, sourceUrl(http/https), retrievedAt, license, language(zh-TW/en), version`，全部必填 |
+| `KnowledgePassage` | 加選填 `category, retrievedAt, license, language, retriever` |
+| `KnowledgeBase` | Protocol 不變：`search(query, k)`；C 的新實作回傳 v2 欄位 |
+| `LlmClient`（`ai/llm.py`） | `generate(LlmRequest) -> LlmResult`；`LlmRequest`：system、messages、responseSchema、tools、maxOutputTokens、timeoutS；失敗擲 `LlmError(code, retryable)`；`plan_providers(settings)` 依設定排序與停用原因 |
+| `ToolCall`（預留 2B） | `name ∈ {getBodyInfo, getDistance, compareBodies, getSceneContext}`（唯讀）；場景操作只能經既有 `Command`。M0 不實作 |
+
+- **取消**：前端以 `AbortController` 中止 fetch；後端單次呼叫有逾時（`ASTRO_LLM_TIMEOUT_S`），不提供伺服器端取消端點。
+- **降級**：Gemini →（失敗或停用）Ollama →（失敗或停用）RuleBasedAgent；降級時 `model.fallback = true` 並附原因；全部失敗才回 `kind: 'error'`、`answerStatus: 'error'`。
+- **不確定**：檢索不足時 `answerStatus: 'insufficient-evidence'`、`sources: []`，回覆明確說不確定。

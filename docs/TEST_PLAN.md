@@ -13,7 +13,7 @@
 | WebGL 煙霧測試 | 瀏覽器 + `window.__ASTRO_DEBUG__` | 手動或預覽工具 | B | 每個 PR（手動） |
 | E2E | Playwright（Phase 1 由 D 建立） | `web/e2e/` | D | Phase 1 起於 CI |
 | 效能 | 瀏覽器 Performance 面板、`__ASTRO_DEBUG__` 幀數 | 手動紀錄於 PROJECT_STATUS | B | 每個 Phase 結束 |
-| AI 品質 | `agent_cases.json`（指令）、問答測試集（Phase 3） | `server/tests/` | A | 同上 |
+| AI 品質 | `agent_cases.json`（指令）、問答測試集（Phase 2A；真實 LLM 評估標記 `llm_eval`，不在一般 CI） | `server/tests/` | A | 同上 |
 
 ## 2. 每個 PR 必須通過（CI 自動執行）
 
