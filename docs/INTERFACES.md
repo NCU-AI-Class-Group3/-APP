@@ -303,3 +303,57 @@ type FlyResult = { status: 'arrived' | 'cancelled' | 'failed' | 'unverified'; re
 - 時間範圍：`useAppStore((s) => s.simTimeRangeJdTdb)`、`useAppStore((s) => s.timeLimit)`；星曆範圍：`provider.coverage?.(id)`。
 - 開發／E2E 測試介面（只在 dev server）：`window.__ASTRO_TEST__ = { run, fly, sceneCommand, events, state, isSceneLive }`。
 
+
+## 12. Phase 2 M0：AI 契約 v2（2026-12-03，向後相容）
+
+計畫與資料流見 [PHASE2_PLAN.md](PHASE2_PLAN.md)。Python：`server/app/schemas.py`、`server/app/ai/llm.py`；TypeScript：`web/src/contracts/api.ts`、`web/src/app/sceneContext.ts`。兩邊的限制與列舉由 `server/tests/test_phase2_contracts.py` 自動比對。
+
+| 介面 | v2 變更（全部選填，舊前端／舊後端仍可用） |
+| --- | --- |
+| `ChatRequest` | `history: ChatTurn[]`（≤ 10 輪、合計 ≤ 8000 字、角色只允許 user／assistant）、`requestId`（≤ 64） |
+| 限制 | `CHAT_LIMITS`：訊息 2000 字、10 輪、8000 字、64 個天體 id、請求 32 KiB（以實際讀入的本體位元組計，含 chunked／無 Content-Length，超過 413；其他超限 422）。**字數＝Unicode code point**（見 §12.1） |
+| `ChatContext` | `selectedId`、`scaleMode`、`validRangeJdTdb`、`bodyIds`、`capabilities`；前端用 `buildChatContext(state, provider)` 建立 |
+| `ChatResponse` | `answerStatus`（answered／insufficient-evidence／out-of-scope／refused／error）、`model: ModelInfo`（provider gemini／ollama／rules、model、fallback、`fallbackReason: FallbackReason`）、`requestId`（原樣回傳）、`error: ChatError`（code、message、retryable）。`engine` 字串保留。非正常回答不帶指令（§12.3） |
+| `SourceRef` | `id`（知識庫文件 id 或官方 API 名稱）、`kind`、`retrievedAt`、`license`。**引用的每個 id 必須來自本次實際檢索結果** |
+| `KnowledgeRecord`（新） | 靜態知識庫一筆文件：`id, bodyId|null, title, text, category, sourceTitle, sourceUrl(http/https), retrievedAt, license, language(zh-TW/en), version`，全部必填 |
+| `KnowledgePassage` | 加選填 `category, retrievedAt, license, language, retriever` |
+| `KnowledgeBase` | Protocol 不變：`search(query, k)`；C 的新實作回傳 v2 欄位 |
+| `LlmClient`（`ai/llm.py`） | `generate(LlmRequest) -> LlmResult`；`LlmRequest`：system、messages、responseSchema、tools、maxOutputTokens、timeoutS；失敗擲 `LlmError(code, retryable)`；`plan_providers(settings)` 依設定排序與停用原因 |
+| `ToolCall`（預留 2B） | `name ∈ {getBodyInfo, getDistance, compareBodies, getSceneContext}`（唯讀）；場景操作只能經既有 `Command`。M0 不實作 |
+
+- **取消**：前端以 `AbortController` 中止 fetch；後端單次呼叫有逾時（`ASTRO_LLM_TIMEOUT_S`），不提供伺服器端取消端點。
+- **降級**：Gemini →（失敗或停用）Ollama →（失敗或停用）RuleBasedAgent；降級時 `model.fallback = true` 並附原因；全部失敗才回 `kind: 'error'`、`answerStatus: 'error'`。
+- **不確定**：檢索不足時 `answerStatus: 'insufficient-evidence'`、`sources: []`，回覆明確說不確定。
+
+### 12.1 契約 v2.1：字數、位元組與請求準備（D 審查 B1）
+
+| 項目 | 定義 |
+| --- | --- |
+| 字數 | **Unicode code point**。Python `len()`；TS `codePointLength()`（`Array.from`／`for…of`），**不是** `String.length`。emoji、擴充漢字（U+20000 等）算 1；ZWJ 組合依 code point 計。 |
+| 孤立 surrogate | 無法編成 UTF-8。後端：任何文字欄位（含 `context`、`requestId`）含孤立 surrogate → **422**（自訂 422 處理器清理回顯內容，不會 500）。前端：`toWellFormed()` 換成 U+FFFD。 |
+| 位元組 | 完整 `JSON.stringify(request)` 的 UTF-8 位元組（`chatRequestBytes()`）。後端硬性上限 32 KiB（413）；前端軟性預算 `CHAT_SOFT_REQUEST_BYTES` = 28 KiB。控制字元 JSON 跳脫為 6 bytes，字數合法仍可能超過位元組上限。 |
+| `trimHistory` | 由新到舊保留**整則**訊息、最舊先丟；空白訊息略過；單則超過 2000 字的**歷史**訊息依 code point 截斷並以「…」結尾（不拆 surrogate pair）；結果**一定以 user 開頭**。 |
+| `prepareChatRequest(draft, budget?)` | D 送出前呼叫。回傳 `{ok:true, request, bytes, droppedTurns, replacedInvalidChars}` 或 `{ok:false, issue}`；`issue.code`：`empty-message`、`message-too-long`（**本次輸入不截斷**）、`request-too-large`（移除全部歷史後仍超過預算）。超過預算時只移除最舊歷史，不改 `message`、`context`。 |
+
+前端檢查只改善使用者體驗；**後端驗證才是安全邊界**。
+
+### 12.2 降級原因與錯誤碼（D 審查 B2）
+
+| 列舉 | 層級 | 值 |
+| --- | --- | --- |
+| `ProviderDisabledReason`（Python） | 設定：`ProviderPlan.reason` | `cloud-disabled`（未啟用）、`missing-api-key`、`no-base-url`（未設定） |
+| `LlmErrorCode`（Python） | provider 呼叫：`LlmError.code` | `unavailable`（連線失敗）、`timeout`（推論逾時）、`rate-limited`、`quota-exceeded`（免費額度用盡）、`invalid-response`（模型回應不合法） |
+| `FallbackReason`（TS＋Python） | `ModelInfo.fallbackReason` | 上面兩者的聯集（8 個值）；不再是自由字串 |
+| `ChatErrorCode`（TS＋Python） | API：`ChatError.code` | `timeout`、`rate-limited`、`quota-exceeded`、`unavailable`、`invalid-request`（使用者請求不合法，422）、`payload-too-large`（413）、`internal` |
+
+`LlmErrorCode → ChatErrorCode`（`llm.LLM_TO_CHAT_ERROR`，只在所有 provider 含規則式都無法回答時使用）：unavailable→unavailable（可重試）、timeout→timeout（可重試）、rate-limited→rate-limited（可重試）、quota-exceeded→quota-exceeded（**不重試**）、invalid-response→internal（可重試）。`ChatError.message` 一律取自固定表 `CHAT_ERROR_MESSAGES`（`chat_error_from_llm()`），不含例外訊息、金鑰或路徑；UI 以 `code` 顯示繁體中文。HTTP 錯誤沒有 `ChatResponse` 本體：前端依狀態碼對照 413→payload-too-large、422→invalid-request、429→rate-limited、5xx→internal。
+
+### 12.3 非正常回答不得觸發場景操作（D 審查 R7）
+
+`ChatResponse` 建立時由 validator 強制（不依賴 System Prompt；策略為**清除**而非拋錯，因此不會 500）：
+
+1. `answerStatus ∈ NON_ANSWER_STATUSES`（insufficient-evidence、out-of-scope、refused、error）或帶 `error` → `commands = []`、`suggestedCommands = []`。
+2. `commands` 只允許 `kind: 'action'`（使用者明確要求的操作，Phase 1 規則式）。科學問答等其他 kind 一律清空 → 2A 的 LLM 科學回答不能自行操作場景；建議按鈕仍需使用者點擊。
+3. `insufficient-evidence` → `sources = []`。
+
+前端 `postChat` 再防禦一次（非正常回答或帶 `error` 時丟棄全部指令）；D 的 UI 另行防禦。飛行完成仍只依 `SceneEvent.flight` 的 `arrived`。

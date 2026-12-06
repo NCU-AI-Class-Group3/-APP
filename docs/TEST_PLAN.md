@@ -13,7 +13,7 @@
 | WebGL 煙霧測試 | 瀏覽器 + `window.__ASTRO_DEBUG__` | 手動或預覽工具 | B | 每個 PR（手動） |
 | E2E | Playwright（Phase 1 由 D 建立） | `web/e2e/` | D | Phase 1 起於 CI |
 | 效能 | 瀏覽器 Performance 面板、`__ASTRO_DEBUG__` 幀數 | 手動紀錄於 PROJECT_STATUS | B | 每個 Phase 結束 |
-| AI 品質 | `agent_cases.json`（指令）、問答測試集（Phase 3） | `server/tests/` | A | 同上 |
+| AI 品質 | `agent_cases.json`（指令）、問答測試集（Phase 2A；真實 LLM 評估標記 `llm_eval`，不在一般 CI） | `server/tests/` | A | 同上 |
 
 ## 2. 每個 PR 必須通過（CI 自動執行）
 
@@ -88,3 +88,13 @@ cd ..\..\tests\smoke; npm ci; npx playwright test                               
 ```
 
 Phase 0 驗收的實際執行結果見 [PHASE0_ACCEPTANCE.md](PHASE0_ACCEPTANCE.md) §5。
+
+## 8. Phase 2 AI 契約測試（M0 v2.1）
+
+不需要 API Key、網路或模型；CI 一律使用 RuleBasedAgent。
+
+| 檔案 | 涵蓋 |
+| --- | --- |
+| `server/tests/test_phase2_contracts.py` | 32 KiB 實際本體上限（chunked、無／不實 Content-Length、邊界值、非 AI 路徑）；字數＝code point（ASCII、中文、emoji、擴充漢字、控制字元、JSON 跳脫，恰好 2000／2001；歷史 8000／8001）；孤立 surrogate 一律 422 不 500（message、requestId、history、context）；控制字元字數合法但位元組 413；非正常回答與非 action 不帶指令、`insufficient-evidence` 無來源、端點收到越權 Agent 輸出仍 200；`FallbackReason`＝停用原因 ∪ `LlmErrorCode`；`LlmErrorCode→ChatErrorCode` 映射完整且不外洩例外訊息；Python↔TypeScript 列舉與限制一致；`test_backend_catalog_matches_frontend_catalog` 為 strict xfail（C 修正目錄後移除） |
+| `web/src/app/sceneContext.test.ts` | `codePointLength`、`toWellFormed`、`trimHistory`（整則保留、以 user 開頭、code point 截斷不拆 surrogate pair）、`prepareChatRequest`（各類字元的 2000／2001 邊界且不截斷本次輸入、空白輸入、孤立 surrogate 取代、28 KiB 預算先丟最舊歷史、結果符合全部契約上限、無法縮減時 `request-too-large`、預算不得超過 32 KiB） |
+| `web/src/services/api.test.ts` | `postChat` 對非正常回答／帶 `error` 的回應丟棄全部指令；`answered` 與 v1 回應仍保留經 `parseCommand` 驗證的指令 |
