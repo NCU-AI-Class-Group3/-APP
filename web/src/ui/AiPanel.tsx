@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { buildChatContext, newChatRequestId, prepareChatRequest, trimHistory } from '../app/sceneContext';
 import { useAppStore } from '../app/store';
 import type {
@@ -182,26 +182,40 @@ export function AiPanel({ provider, chat, executor }: Props) {
   const idRef = useRef(0);
   const logRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const statusAbortRef = useRef<AbortController | null>(null);
   const mounted = useRef(true);
   const busyRef = useRef(false);
   const historyRef = useRef<ChatTurn[]>([]);
   const nextId = () => ++idRef.current;
 
+  const refreshAiStatus = useCallback(async () => {
+    statusAbortRef.current?.abort();
+    const ctrl = new AbortController();
+    statusAbortRef.current = ctrl;
+    setStatusLoading(true);
+    try {
+      const value = await fetchAiStatus(ctrl.signal);
+      if (mounted.current && !ctrl.signal.aborted && statusAbortRef.current === ctrl) {
+        setStatus(value);
+        if (!value?.cloudEnabled) setAllowCloud(false);
+      }
+    } finally {
+      if (statusAbortRef.current === ctrl) {
+        statusAbortRef.current = null;
+        if (mounted.current) setStatusLoading(false);
+      }
+    }
+  }, []);
+
   useEffect(() => {
     mounted.current = true;
-    const ctrl = new AbortController();
-    void fetchAiStatus(ctrl.signal).then((value) => {
-      if (mounted.current && !ctrl.signal.aborted) {
-        setStatus(value);
-        setStatusLoading(false);
-      }
-    });
+    void refreshAiStatus();
     return () => {
       mounted.current = false;
-      ctrl.abort();
+      statusAbortRef.current?.abort();
       abortRef.current?.abort();
     };
-  }, []);
+  }, [refreshAiStatus]);
   useEffect(() => {
     const el = logRef.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -227,6 +241,8 @@ export function AiPanel({ provider, chat, executor }: Props) {
   const ask = async (text: string) => {
     const message = text.trim();
     if (!message || busyRef.current) return;
+    const allowCloudForRequest = allowCloud;
+    setAllowCloud(false);
     busyRef.current = true;
     setBusy(true);
     push({ kind: 'user', id: nextId(), text: message });
@@ -234,6 +250,7 @@ export function AiPanel({ provider, chat, executor }: Props) {
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     setRequestPending(true);
+    let statusRefreshStarted = false;
     try {
       const appState = useAppStore.getState();
       const prepared = prepareChatRequest({
@@ -241,7 +258,7 @@ export function AiPanel({ provider, chat, executor }: Props) {
         context: buildChatContext(appState, provider),
         history: historyRef.current,
         requestId: newChatRequestId(),
-        allowCloud,
+        allowCloud: allowCloudForRequest,
       });
       if (!prepared.ok) {
         const textByCode = {
@@ -253,7 +270,12 @@ export function AiPanel({ provider, chat, executor }: Props) {
         return;
       }
 
-      const result = asResult(await chat(prepared.request, ctrl.signal));
+      const output = await chat(prepared.request, ctrl.signal);
+      if (mounted.current) {
+        void refreshAiStatus();
+        statusRefreshStarted = true;
+      }
+      const result = asResult(output);
       if (!mounted.current) return;
       if (ctrl.signal.aborted || (!result.ok && result.kind === 'aborted')) {
         push({ kind: 'error', id: nextId(), text: '已停止等待；同步後端可能仍會完成目前的模型呼叫。' });
@@ -319,6 +341,7 @@ export function AiPanel({ provider, chat, executor }: Props) {
     } finally {
       if (abortRef.current === ctrl) abortRef.current = null;
       if (mounted.current) {
+        if (!statusRefreshStarted) void refreshAiStatus();
         setRequestPending(false);
         setBusy(false);
       }
@@ -359,7 +382,7 @@ export function AiPanel({ provider, chat, executor }: Props) {
           <input
             type="checkbox"
             checked={allowCloud}
-            disabled={!status?.cloudEnabled}
+            disabled={!status?.cloudEnabled || statusLoading || busy}
             onChange={(event) => setAllowCloud(event.currentTarget.checked)}
             data-testid="ai-allow-cloud"
           />

@@ -330,6 +330,32 @@ describe('AI panel: kinds, tool states, suggested actions', () => {
     expect(q('[role=alert]')?.textContent).toContain('後端可能仍會完成');
   });
 
+  it('does not execute scene commands from a successful reply that arrives after cancellation', async () => {
+    let resolveChat: ((response: ChatResponse) => void) | undefined;
+    const sceneCommand = vi.fn();
+    const bridge = createSceneBridge();
+    act(() => bridge.attach({ command: sceneCommand }));
+    const chat: ChatFn = () =>
+      new Promise((resolve) => {
+        resolveChat = resolve;
+      });
+    render(panel(formal, { scene: bridge, chat }));
+    await flush();
+    sceneCommand.mockClear();
+    type(q<HTMLInputElement>('#ui-chat-in')!, '帶我去火星');
+    act(() => q<HTMLFormElement>('.ui-chat-form')!.requestSubmit());
+    await flush();
+    click(q('[data-testid=ai-cancel]'));
+    await flush();
+    await act(async () => {
+      if (!resolveChat) throw new Error('Chat request did not start');
+      resolveChat({ reply: '已準備前往火星', commands: [{ type: 'focus', bodyId: 'mars' }], sources: [], engine: 'mock-rules' });
+      await Promise.resolve();
+    });
+    expect(sceneCommand).not.toHaveBeenCalled();
+    expect(q('.ui-tool')).toBeNull();
+  });
+
   it('labels insufficient evidence and renders empty source URLs as non-links with citation metadata', async () => {
     render(panel(formal, {
       chat: async () => ({

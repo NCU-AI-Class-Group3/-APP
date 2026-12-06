@@ -11,16 +11,18 @@ export async function open(page, { chat, aiStatus, qs = '' } = {}) {
   await page.route('**/api/health', (r) =>
     r.fulfill({ json: { status: 'ok', service: 'mock-backend', version: '0.0.0', timeUtc: '2000-01-01T00:00:00Z' } }),
   );
-  await page.route('**/api/ai/status', (r) =>
-    r.fulfill({
-      json: aiStatus ?? {
+  await page.route('**/api/ai/status', async (r) => {
+    const value = typeof aiStatus === 'function' ? await aiStatus(r) : aiStatus;
+    if (value === null) return r.fulfill({ status: 503, body: 'status unavailable' });
+    return r.fulfill({
+      json: value ?? {
         cloudEnabled: false,
         providers: [{ provider: 'rules', model: 'mock-e2e', configured: true, enabled: true, health: 'unknown' }],
         knowledgeBase: 'mock-e2e@1',
         retriever: 'mock-keyword',
       },
-    }),
-  );
+    });
+  });
   await page.route('**/api/ai/chat', async (r) => {
     const request = r.request().postDataJSON();
     const out = chat ? await chat(request.message, request, r.request()) : { reply: `（模擬後端）收到：${request.message}`, commands: [], sources: [], engine: 'mock-e2e' };

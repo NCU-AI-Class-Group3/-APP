@@ -91,11 +91,63 @@ test.describe('Phase 2A AI 對話（Mock API）', () => {
     await expect(page.locator('.ui-tool')).toHaveCount(0);
     expect(requests).toHaveLength(2);
     expect(requests[0].allowCloud).toBe(true);
-    expect(requests[1].allowCloud).toBe(true);
+    expect(requests[1].allowCloud).toBe(false);
     expect(requests[1].history).toEqual([
       { role: 'user', content: '火星半徑是多少？' },
       { role: 'assistant', content: 'Mock 回答：火星半徑是多少？' },
     ]);
+  });
+
+  test('雲端授權僅用於下一次請求，並在回覆後刷新狀態；狀態失敗時安全停用', async ({ page }) => {
+    const requests = [];
+    const externalRequests = [];
+    let chatCount = 0;
+    page.on('request', (request) => {
+      if (!['127.0.0.1', 'localhost'].includes(new URL(request.url()).hostname)) externalRequests.push(request.url());
+    });
+    await open(page, {
+      aiStatus: () => {
+        if (chatCount === 0) {
+          return {
+            cloudEnabled: true,
+            providers: [{ provider: 'gemini', model: 'gemini-before', configured: true, enabled: true, health: 'unknown' }],
+            knowledgeBase: 'knowledge-before@1',
+            retriever: 'keyword-before',
+          };
+        }
+        if (chatCount === 1) {
+          return {
+            cloudEnabled: true,
+            providers: [{ provider: 'ollama', model: 'ollama-after', configured: true, enabled: true, health: 'ok' }],
+            knowledgeBase: 'knowledge-after@2',
+            retriever: 'hybrid-after',
+          };
+        }
+        return null;
+      },
+      chat: (_message, request) => {
+        requests.push(request);
+        chatCount = requests.length;
+        return { reply: 'Mock 規則式回覆', commands: [], sources: [], engine: 'mock-e2e' };
+      },
+    });
+
+    const status = page.getByTestId('ai-status');
+    const cloud = page.getByTestId('ai-allow-cloud');
+    await expect(status).toContainText('gemini-before');
+    await cloud.check();
+    await ask(page, '第一次請求');
+    await expect(status).toContainText('ollama-after');
+    await expect(status).toContainText('knowledge-after@2');
+    await expect(status).toContainText('hybrid-after');
+    await expect(cloud).not.toBeChecked();
+
+    await ask(page, '第二次請求');
+    await expect(status).toContainText('尚未取得後端 AI 狀態');
+    await expect(cloud).toBeDisabled();
+    await expect(cloud).not.toBeChecked();
+    expect(requests.map((request) => request.allowCloud)).toEqual([true, false]);
+    expect(externalRequests).toEqual([]);
   });
 });
 
