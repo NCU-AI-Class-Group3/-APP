@@ -2,7 +2,7 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initialAppState, useAppStore } from '../app/store';
-import type { ChatResponse } from '../contracts/api';
+import type { ChatRequest, ChatResponse } from '../contracts/api';
 import type { EphemerisProvider, JdTdbRange } from '../contracts/ephemeris';
 import type { BodyKind, CelestialBody, StateVector } from '../core/types';
 import { dateToJulianDateTdb } from '../core/time';
@@ -10,6 +10,7 @@ import { vec3 } from '../core/vector';
 import { MockEphemerisProvider } from '../mocks/mockEphemeris';
 import { buildFields, massKg, NO_DATA, precisionText } from './bodyInfo';
 import { ControlPanel } from './ControlPanel';
+import type { ChatFn } from './AiPanel';
 import { coverageOf, profileOf, rangeStatus, safeIsoDate } from './ephemerisProfile';
 import { createSceneBridge, type SceneBridgeHost } from './sceneBridge';
 import { searchBodies } from './search';
@@ -73,7 +74,7 @@ const type = (input: HTMLInputElement, value: string) =>
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
 const webgl = { webgl1: true, webgl2: true };
-const panel = (p: EphemerisProvider, extra: { scene?: SceneBridgeHost; chat?: () => Promise<ChatResponse | null> } = {}) => (
+const panel = (p: EphemerisProvider, extra: { scene?: SceneBridgeHost; chat?: ChatFn } = {}) => (
   <ControlPanel provider={p} webgl={webgl} backend={{ state: 'offline' }} chat={extra.chat ?? (async () => null)} {...(extra.scene ? { scene: extra.scene } : {})} />
 );
 
@@ -296,6 +297,65 @@ describe('AI panel: kinds, tool states, suggested actions', () => {
     await flush();
     expect(q('.ui-tool')).not.toBeNull();
     expect(useAppStore.getState().focusId).toBe('mars');
+  });
+
+  it('sends successful turns as history for the next request', async () => {
+    const requests: ChatRequest[] = [];
+    const chat: ChatFn = async (request) => {
+      requests.push(request);
+      return { reply: `回答 ${requests.length}`, kind: 'science', commands: [], sources: [], engine: 'mock-rules' };
+    };
+    render(panel(formal, { chat }));
+    await ask('火星有多大？');
+    await ask('那它的衛星呢？');
+    expect(requests[1]?.history).toEqual([
+      { role: 'user', content: '火星有多大？' },
+      { role: 'assistant', content: '回答 1' },
+    ]);
+  });
+
+  it('cancels the pending request and reports that only waiting stopped', async () => {
+    const chat: ChatFn = (_request, signal) =>
+      new Promise((resolve) => {
+        signal?.addEventListener('abort', () => resolve({ ok: false, kind: 'aborted', retryable: false }), { once: true });
+      });
+    render(panel(formal, { chat }));
+    type(q<HTMLInputElement>('#ui-chat-in')!, '火星資料');
+    act(() => q<HTMLFormElement>('.ui-chat-form')!.requestSubmit());
+    await flush();
+    expect(q('[data-testid=ai-loading]')).not.toBeNull();
+    click(q('[data-testid=ai-cancel]'));
+    await flush();
+    expect(q('[role=alert]')?.textContent).toContain('已停止等待');
+    expect(q('[role=alert]')?.textContent).toContain('後端可能仍會完成');
+  });
+
+  it('labels insufficient evidence and renders empty source URLs as non-links with citation metadata', async () => {
+    render(panel(formal, {
+      chat: async () => ({
+        reply: '資料不足。',
+        kind: 'science',
+        answerStatus: 'insufficient-evidence',
+        commands: [{ type: 'focus', bodyId: 'mars' }],
+        sources: [{
+          title: '計算紀錄',
+          url: '',
+          id: 'calc-1',
+          kind: 'computation',
+          evidence: 'derived',
+          retrievedAt: '2026-12-06',
+          license: 'own-wording',
+          version: 2,
+        }],
+        engine: 'mock-rules',
+      }),
+    }));
+    await ask('今天火星多大？');
+    expect(q('[data-answer-status=insufficient-evidence]')?.textContent).toContain('資料不足');
+    expect(q('[data-testid=ai-source] a')).toBeNull();
+    expect(q('[data-testid=ai-source]')?.textContent).toContain('版本 2');
+    expect(q('[data-testid=ai-source]')?.textContent).toContain('授權：own-wording');
+    expect(q('.ui-tool')).toBeNull();
   });
 
   it('unknown destination from the backend fails without moving anything', async () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import sharedCatalog from '../../../shared/catalog/bodyCatalog.json';
+import frontendCatalog from './bodyCatalog.json';
 import fixture from '../../../shared/fixtures/bodies.json';
 import { BODY_CATALOG, BODY_CATALOG_META, findCatalogEntry } from './bodyCatalog';
 
@@ -66,6 +67,7 @@ describe('body catalog (NAIF pck00011 / gm_de440, JPL Table 1)', () => {
 
   it('loads from shared/catalog/bodyCatalog.json and supplies display color on the frontend', () => {
     expect(BODY_CATALOG.map((b) => b.id)).toEqual(sharedCatalog.bodies.map((b) => b.id));
+    expect(frontendCatalog).toEqual(sharedCatalog);
     for (const b of BODY_CATALOG) {
       expect(b.color).toMatch(/^#[0-9a-f]{6}$/i);
     }

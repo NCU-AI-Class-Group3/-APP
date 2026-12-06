@@ -3,17 +3,27 @@ export const selectedId = (page) => page.evaluate(() => document.querySelector('
 export const lastTool = (page) => page.locator('.ui-chat .ui-tool').last();
 export const toolCount = (page) => page.locator('.ui-chat .ui-tool').count();
 
-/** 模擬後端：health 回報線上；chat 由 handler(message) 回傳 ChatResponse 物件，或回傳 null＝服務錯誤。 */
-export async function open(page, { chat, qs = '' } = {}) {
+/** 模擬後端：status 與 chat 都可注入；chat handler 可讀取完整請求。 */
+export async function open(page, { chat, aiStatus, qs = '' } = {}) {
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push('console: ' + m.text()));
   await page.route('**/api/health', (r) =>
     r.fulfill({ json: { status: 'ok', service: 'mock-backend', version: '0.0.0', timeUtc: '2000-01-01T00:00:00Z' } }),
   );
+  await page.route('**/api/ai/status', (r) =>
+    r.fulfill({
+      json: aiStatus ?? {
+        cloudEnabled: false,
+        providers: [{ provider: 'rules', model: 'mock-e2e', configured: true, enabled: true, health: 'unknown' }],
+        knowledgeBase: 'mock-e2e@1',
+        retriever: 'mock-keyword',
+      },
+    }),
+  );
   await page.route('**/api/ai/chat', async (r) => {
-    const message = r.request().postDataJSON().message;
-    const out = chat ? chat(message) : { reply: `（模擬後端）收到：${message}`, commands: [], sources: [], engine: 'mock-e2e' };
+    const request = r.request().postDataJSON();
+    const out = chat ? await chat(request.message, request, r.request()) : { reply: `（模擬後端）收到：${request.message}`, commands: [], sources: [], engine: 'mock-e2e' };
     if (out === null) return r.fulfill({ status: 503, body: 'down' });
     return r.fulfill({ json: out });
   });

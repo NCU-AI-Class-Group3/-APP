@@ -4,6 +4,101 @@ import { body, open, selectedId, lastTool, toolCount, ask, openDrawer, isLive, f
 
 const focusMars = () => ({ reply: '正在前往火星。', commands: [{ type: 'focus', bodyId: 'mars' }], sources: [], engine: 'mock-e2e' });
 
+test.describe('Phase 2A AI 對話（Mock API）', () => {
+  test('後端停用雲端時，前端不能允許或啟用雲端服務', async ({ page }) => {
+    let requestBody;
+    await open(page, {
+      chat: (_message, request) => {
+        requestBody = request;
+        return { reply: 'Mock 規則式回覆', commands: [], sources: [], engine: 'mock-e2e' };
+      },
+    });
+    const cloud = page.getByTestId('ai-allow-cloud');
+    await expect(cloud).toBeDisabled();
+    await expect(cloud).not.toBeChecked();
+    await expect(page.getByTestId('ai-status')).toContainText('雲端 AI 由後端關閉');
+    await ask(page, '火星有多大？');
+    await expect(page.getByTestId('ai-engine')).toContainText('Mock／規則式，非 LLM');
+    expect(requestBody.allowCloud).toBe(false);
+  });
+
+  test('顯示服務狀態、雲端限制、引用中繼資料、多輪歷史、降級與資料不足', async ({ page }) => {
+    const requests = [];
+    await open(page, {
+      aiStatus: {
+        cloudEnabled: true,
+        providers: [
+          { provider: 'gemini', model: 'gemini-test', configured: true, enabled: true, health: 'unknown' },
+          { provider: 'ollama', model: 'qwen3:4b', configured: true, enabled: true, health: 'unknown' },
+          { provider: 'rules', model: 'mock-e2e', configured: true, enabled: true, health: 'unknown' },
+        ],
+        knowledgeBase: 'mock-knowledge@2',
+        retriever: 'mock-hybrid-rrf',
+      },
+      chat: (message, request) => {
+        requests.push(request);
+        if (requests.length === 1) {
+          return {
+            reply: `Mock 回答：${message}`,
+            kind: 'science',
+            answerStatus: 'answered',
+            commands: [],
+            sources: [{
+              title: '測試來源',
+              url: '',
+              id: 'test-source',
+              kind: 'knowledge-base',
+              evidence: 'derived',
+              retrievedAt: '2026-12-06',
+              license: 'own-wording',
+              version: 3,
+            }],
+            engine: 'mock-e2e',
+            model: { provider: 'ollama', model: 'qwen3:4b', fallback: true, fallbackReason: 'quota-exceeded' },
+          };
+        }
+        return {
+          reply: '目前知識庫沒有足夠資料回答。',
+          kind: 'science',
+          answerStatus: 'insufficient-evidence',
+          commands: [{ type: 'focus', bodyId: 'mars' }],
+          sources: [],
+          engine: 'mock-e2e',
+        };
+      },
+    });
+
+    const status = page.getByTestId('ai-status');
+    await expect(status).toContainText('Gemini（gemini-test）');
+    await expect(status).toContainText('mock-knowledge@2');
+    await expect(status).toContainText('mock-hybrid-rrf');
+    const cloud = page.getByTestId('ai-allow-cloud');
+    await expect(cloud).not.toBeChecked();
+    await cloud.check();
+
+    await ask(page, '火星半徑是多少？');
+    const source = page.getByTestId('ai-source');
+    await expect(source).toContainText('測試來源');
+    await expect(source).toContainText('證據：推導');
+    await expect(source).toContainText('版本 3');
+    await expect(source).toContainText('授權：own-wording');
+    await expect(source.locator('a')).toHaveCount(0);
+    await expect(page.getByTestId('ai-fallback')).toContainText('額度用盡');
+
+    await ask(page, '它的來源版本呢？');
+    await expect(page.locator('[data-answer-status="insufficient-evidence"]')).toContainText('資料不足');
+    await expect(page.locator('.ui-evidence-warning')).toContainText('目前資料不足以支持明確回答');
+    await expect(page.locator('.ui-tool')).toHaveCount(0);
+    expect(requests).toHaveLength(2);
+    expect(requests[0].allowCloud).toBe(true);
+    expect(requests[1].allowCloud).toBe(true);
+    expect(requests[1].history).toEqual([
+      { role: 'user', content: '火星半徑是多少？' },
+      { role: 'assistant', content: 'Mock 回答：火星半徑是多少？' },
+    ]);
+  });
+});
+
 test.describe('基本流程（原 E01–E13）', () => {
   test('E01 載入完成、3D 場景繪製、無 console error', async ({ page }) => {
     const errors = await open(page);

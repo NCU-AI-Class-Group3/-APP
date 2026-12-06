@@ -11,12 +11,27 @@ const PLANETS = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uran
 
 async function openApp(page) {
   const errors = [];
+  let aiStatusMissing = false;
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !m.text().startsWith('Failed to load resource:')) errors.push(m.text());
+  });
+  page.on('response', (response) => {
+    const url = new URL(response.url());
+    if (url.pathname === '/api/ai/status' && response.status() === 404) {
+      aiStatusMissing = true;
+      return;
+    }
+    if (!response.ok()) errors.push(`HTTP ${response.status()} ${url.pathname}`);
+  });
+  page.on('requestfailed', (request) => {
+    const failure = request.failure()?.errorText ?? 'Request failed';
+    if (failure !== 'net::ERR_ABORTED') errors.push(`${failure} ${request.url()}`);
+  });
   await page.goto('/');
   await page.locator('.ui-root').waitFor();
   await page.waitForFunction(() => window.__ASTRO_TEST__?.isSceneLive() === true, null, { timeout: 30_000 });
-  return errors;
+  return { errors, aiStatusMissing };
 }
 
 test.describe('真實前後端 HTTP Smoke', () => {
@@ -36,7 +51,8 @@ test.describe('真實前後端 HTTP Smoke', () => {
   });
 
   test('S3 正式星曆：UI 列出太陽、八大行星與月球（含後端 Mock 目錄的全部天體）；搜尋選取同步', async ({ page, request }) => {
-    const errors = await openApp(page);
+    const { errors, aiStatusMissing } = await openApp(page);
+    if (aiStatusMissing) await expect(page.getByTestId('ai-status')).toContainText('尚未取得後端 AI 狀態');
     const uiIds = await page.locator('.ui-list li[data-id]').evaluateAll((els) => els.map((e) => e.dataset.id));
     expect(uiIds.sort()).toEqual(['sun', ...PLANETS, 'moon'].sort());
     const apiIds = (await (await request.get('/api/bodies')).json()).bodies.map((b) => b.id);
@@ -96,7 +112,7 @@ test.describe('真實前後端 HTTP Smoke', () => {
     await page.press('#ui-chat-in', 'Enter');
     const body = await (await reply).json();
     expect([body.kind, body.commands]).toEqual(['science', []]);
-    await expect(page.locator('.ui-chat .ui-msg[data-engine=mock-rules] a').first()).toHaveAttribute('href', /^https:\/\//);
+    await expect(page.locator('.ui-chat [data-testid=ai-source] a').first()).toHaveAttribute('href', /^https:\/\//);
     await expect(page.locator('.ui-chat .ui-tool')).toHaveCount(0);
   });
 });
@@ -126,7 +142,7 @@ test.describe('Phase 1 場景能力（A 的測試介面，正式 SceneController
   });
 
   test('S8 時間倍率與星曆有效範圍：超出 1850–2150 被截斷並暫停，不外推', async ({ page }) => {
-    const errors = await openApp(page);
+    const { errors } = await openApp(page);
     await page.evaluate(() => window.__ASTRO_TEST__.run({ type: 'setTime', jdTdb: 2_600_000 }));
     let st = await page.evaluate(() => window.__ASTRO_TEST__.state());
     expect([st.simTimeJdTdb, st.timeLimit]).toEqual([2_506_331.5, 'end']);

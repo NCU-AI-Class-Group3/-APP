@@ -3,7 +3,7 @@ import { useAppStore } from '../app/store';
 import type { EphemerisProvider } from '../contracts/ephemeris';
 import type { CameraMode } from '../contracts/scene';
 import type { WebGLSupport } from '../render/webgl';
-import { postChat } from '../services/api';
+import { postChatResult } from '../services/api';
 import { AiPanel, type ChatFn } from './AiPanel';
 import type { BackendStatus } from './backendStatus';
 import { BodyList } from './BodyList';
@@ -37,6 +37,7 @@ interface Props {
 }
 
 type Drawer = 'none' | 'bodies' | 'info' | 'camera';
+const defaultChat: ChatFn = (request, signal) => postChatResult(request, { signal });
 
 /** 區塊層級的錯誤邊界：單一面板出錯時不讓整個頁面失去操作能力。 */
 class Boundary extends Component<{ name: string; children: ReactNode }, { error: Error | null }> {
@@ -62,7 +63,7 @@ class Boundary extends Component<{ name: string; children: ReactNode }, { error:
   }
 }
 
-export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, chat = postChat }: Props) {
+export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, chat = defaultChat }: Props) {
   const dispatch = useAppStore((s) => s.dispatch);
   const reduceMotion = useUiStore((s) => s.reduceMotion);
   const [settingsOpen, setSettingsOpen] = useState(false);
