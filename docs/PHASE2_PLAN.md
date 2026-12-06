@@ -1,11 +1,12 @@
 # PHASE2_PLAN — AI 助理與 RAG
 
-狀態：**M0（共同架構與契約 v2.1，PR #18 審查中）**。基準：`main` `226e008`（v0.1.0）、`development/all` `fdc843c`。M0 合併且 CI 通過後，A 公布 Phase 2 共同基準 SHA，2A 才開始。
-契約細節：[INTERFACES.md](INTERFACES.md) §12。
+狀態：**Phase 2A Baseline（M0 PR #18 已於 `5c26b19` 合併，現由 C／D 雙人依 Issue #19 補齊契約基準）**。
+基準：`main` `226e008`（v0.1.0）、`development/all` `5c26b19`。
+契約細節：[INTERFACES.md](INTERFACES.md) §12；A/B 交接見 [HANDOVER_AB.md](HANDOVER_AB.md)。
 
 ## 1. 已定案方向（專案負責人）
 
-雲端與本機混合；先科學問答，再場景操作與自主導覽；經審核的靜態知識庫為主，RAG 與官方科學 API 為輔；不新增付費訂閱、不自動產生付費用量；保留 Phase 1 全部功能。
+雲端與本機混合；先科學問答，再場景操作與自主導覽；經審核的靜態知識庫為主（採最佳化混合 RRF，fp32 預設／qint8 選用，模型檔不進 Git），RAG 與官方科學 API 為輔；不新增付費訂閱、不自動產生付費用量（雲端預設關閉、Neon 維持選用）；保留 Phase 1 全部功能。
 
 ## 2. 範圍
 
@@ -45,16 +46,14 @@ B：SceneController → flight started/arrived → SceneHub → D FlightTracker�
 
 所有模型名稱、順序、逾時、輸出上限皆在 `server/.env`（`ASTRO_GEMINI_MODEL` 等），核心程式不寫死。**雲端預設關閉**（`ASTRO_AI_CLOUD_ENABLED=false`）。
 
-## 5. 四人介面與模組邊界
+## 5. 雙人介面與模組邊界（接管原四人分工）
 
 | 成員 | 分支 | 擁有 | Phase 2 介面 |
 | --- | --- | --- | --- |
-| A | `feature/core-p2-ai-agent` | `server/app/ai/`、`schemas.py`、`config.py`、`web/src/contracts/`、`app/`、`services/`、App、CI | `LlmClient.generate`、provider 降級、`ChatResponse` v2、`buildChatContext`、`prepareChatRequest`／`trimHistory`、契約測試 |
-| B | `feature/3d-p2-ai-tools` | `web/src/render/` | `getSceneContext` 所需的場景資訊（相機、可見天體）；既有 SceneEvent 相容；導覽時的飛行事件 |
-| C | `feature/data-p2-rag` | `server/app/rag/`、`server/app/astro/`、`web/src/data/`、`web/src/ephemeris/`、知識庫內容 | `KnowledgeRecord`（JSONL）、`KnowledgeBase.search`、檢索評估、**單一天體目錄**（前後端共用，修正後移除 xfail 測試）、唯讀科學工具的資料來源 |
-| D | `feature/ui-p2-ai-assistant` | `web/src/ui/`、`web/e2e/` | AI 面板：多輪、引用（id／取得日期／授權）、`answerStatus`、`model`（含降級）、`error`、取消（AbortController）、操作狀態；E2E |
+| **C** | `feature/backend-p2a`／`feature/data-p2-rag` | `server/app/{main,config,fixtures}.py`、`.env.example`、`server/requirements*.txt`（新增依賴需 D 審查）、`server/app/{ai,astro,rag}/`、`server/tests/test_<模組>.py`、`web/src/{data,ephemeris}/`、知識庫與評估集內容 | `LlmClient.generate`、provider 降級、`/api/ai/status`、`KnowledgeRecord`（JSONL）、`KnowledgeBase.search`（含內部篩選與最佳化混合 RRF）、**單一天體目錄內容**（`shared/catalog/bodyCatalog.json`，修正後協調 D 移除 xfail）、`shared/eval/qa.jsonl` 資料內容 |
+| **D** | `feature/core-p2a-baseline`／`feature/ui-p2-ai-assistant` | `server/app/schemas.py`、契約／健康測試、`web/src/{contracts,core,app,services,mocks,render,ui}/`、`web/e2e/`、`tests/smoke/`、`shared/` 結構、CI/CD 與整合 | 共用契約（v2.1＋Issue #19）、`buildChatContext`、`prepareChatRequest`／`trimHistory`、`postChatResult`／`fetchAiStatus`、`getSceneContext` 場景資訊、AI 面板（多輪、引用、狀態、模型／降級、取消／逾時）、E2E／Smoke |
 
-共用契約由 A 修改；其他成員以 Issue 提出。
+共用契約與 `shared/` 結構由 **D** 管理；其他變更以 Issue 協調。
 
 ## 6. 驗收標準
 
@@ -71,12 +70,12 @@ B：SceneController → flight started/arrived → SceneHub → D FlightTracker�
 | 無模型環境 | RuleBasedAgent 可正常操作 | — |
 | Phase 1 回歸 | 全部通過 | — |
 
-評估集格式（2A 由 A／C 建立）：問答 `shared/eval/qa.jsonl`（`id, question, expectedFacts[], acceptableSourceIds[], bodyId`）；指令 `shared/fixtures/agent_cases.json` 擴充（`expected: Command[] | null`，含不合法輸入）。
+評估集格式（C 建立內容、D 管理結構）：問答 `shared/eval/qa.jsonl`（`id, question, language, split, bodyId, expectedFacts[], acceptableSourceIds[], answerable`，保留 C 已鎖定之 `dev`／`test` 切分與雜湊）；指令 `shared/fixtures/agent_cases.json` 擴充（`expected: Command[] | null`，含不合法輸入）。
 
 ## 7. CI 策略
 
-- 一般 CI（每個 PR）：只用 RuleBasedAgent 與 Mock／fixture，**不需要任何 API Key、不連外部模型**；pytest 預設排除 `llm_eval` 標記。
-- 真實 LLM 評估：`pytest -m llm_eval`，在有金鑰或本機 Ollama 的電腦手動執行，結果另記於 PROJECT_STATUS（模型、日期、題數、分數），**不與 CI 結果合併**。
+- 一般 CI（每個 PR）：只測試 BM25、RRF、模擬 Embedding、RuleBasedAgent 與 Mock／fixture，**不需要任何 API Key、不連外部模型或 Neon**；模型權重不進 Git；pytest 預設排除 `llm_eval` 標記。
+- 真實 ONNX（`onnxruntime`、`tokenizers`、`numpy`）／LLM／Neon 評估：`pytest -m llm_eval` 或本機腳本另行驗證並記錄於 `PROJECT_STATUS.md`，**不與 CI 結果合併**。
 - 契約一致性：`server/tests/test_phase2_contracts.py` 比對 Python 與 TypeScript 的限制與列舉。
 
 ## 8. 需專案負責人決定的事項
@@ -96,13 +95,14 @@ B：SceneController → flight started/arrived → SceneHub → D FlightTracker�
 | D B1 | 32 KiB 以實際讀入本體強制（chunked／不實 Content-Length） | 已處理（`app/ai/body_limit.py`） |
 | D B2／R3 | `FallbackReason` 固定列舉、`LlmErrorCode`／`ProviderPlan.reason` 統一詞彙、`ChatErrorCode` 補 `quota-exceeded`、`payload-too-large`、映射表 | 已處理（INTERFACES §12.2） |
 | D R7 | 非正常回答 `commands`／`suggestedCommands` 為空；`commands` 只限 `kind: action` | 已處理（INTERFACES §12.3） |
-| B | 場景上下文、capabilities、座標區別、飛行事件相容性 | **待 B 審查**（PR #18 尚無 B 的意見） |
-| C | `KnowledgeRecord`／`KnowledgePassage`／`KnowledgeBase`、`SourceRef` 追蹤、單一天體目錄、RAG 評估契約 | **待 C 審查**（PR #18 尚無 C 的意見） |
+| B | 場景上下文、capabilities、座標區別、飛行事件相容性 | 已由 D 接管並於 PR #18 核准 |
+| C | `KnowledgeRecord`／`KnowledgePassage`／`KnowledgeBase`、`SourceRef` 追蹤、單一天體目錄、RAG 評估契約 | 已審查 Approve，並於 Issue #19 補齊至 2A baseline |
 
-2A 正式實作前要完成的介面協調（M0 不實作）：
+2A 正式實作前完成之介面契約（於 `feature/core-p2a-baseline` 定稿，真實 LLM／後端端點實作由 C 於 2A 執行）：
 
-- **R4 具型別的 API Client**（A）：新增 `postChatResult(request, {signal, timeoutMs})`，回傳 `{ok:true, data} | {ok:false, kind:'aborted'|'timeout'|'offline'|'http'|'backend', status?, code?: ChatErrorCode, retryable}`；區分 aborted、timeout、offline、413、422、429、5xx 與後端 `ChatError`；`cancelled` 只存在於前端，不是後端錯誤碼。保留 `postChat()`。
-- **R5 AI 狀態與雲端權限**（A＋專案負責人）：`GET /api/ai/status` 回報 `cloudEnabled`、各 provider `{provider, model, configured, enabled, reason?: ProviderDisabledReason, health?: 'unknown'|'ok'|'down'}`；有 API Key 只代表 `configured`，不得宣稱可用；不回傳金鑰。請求端選項只能縮減（`allowCloud?: false`），前端不能開啟雲端。雲端維持預設關閉。
-- **R6 科學資料引用**（A、C；2B）：`SourceKind` 預留 `computation`；`retrievedAt` 定為 ISO-8601（日期或 UTC 時間）；`url` 可為空字串時 UI 不渲染連結；計算結果需記錄輸入（天體、時刻 JD TDB、星曆來源）。
-- **R7 取消與逾時**（A、D）：`POST /api/ai/chat` 是同步端點，在執行緒池執行；**前端 abort 後後端仍會跑完目前的模型呼叫**（受 `ASTRO_LLM_TIMEOUT_S`=15 s 限制），UI 只能寫「已停止等待」。2A 規劃：每個 provider 單次逾時 15 s、同一 provider 不重試、整體降級預算 ≤ 20 s；前端逾時 25 s（大於後端預算）；舊回應以 `requestId` 比對後丟棄，不執行其指令。是否改為非同步端點並偵測斷線（避免雲端用量）於 2A 評估。
+- **R4 具型別的 API Client**（D）：已於 `web/src/services/api.ts` 完成 `postChatResult(request, {signal, timeoutMs})`（預設 25 s 逾時），回傳 `{ok:true, data} | {ok:false, kind:'aborted'|'timeout'|'offline'|'http'|'backend', status?, code?: ChatErrorCode, retryable, error?, data?}`；區分 aborted、timeout、offline、413、422、429、5xx 與後端 `ChatError`；`cancelled` 只存在於前端，不是後端錯誤碼。保留 `postChat()`。
+- **R5 AI 狀態與雲端權限**（D 契約／C 後端端點）：`GET /api/ai/status` DTO（`AiStatusResponse`、`AiProviderStatus`）已加入共用契約；有 API Key 只代表 `configured`，不得宣稱可用；不回傳金鑰。`ChatRequest.allowCloud` 只能縮減（`false` 時本次不使用雲端；後端關閉時 `true` 不會開啟雲端）。雲端維持預設關閉、Neon 維持選用。
+- **R6 科學資料引用**（D 契約／C 實作）：`SourceKind` 已加入 `computation`；`retrievedAt` 與 `sourceUpdatedAt` 驗證 ISO-8601（日期或 UTC 時間）；`url` 可為空字串時 UI 不渲染連結；2B 計算結果需記錄輸入（天體、時刻 JD TDB、星曆來源）。
+- **R7 取消與逾時**（C、D）：`POST /api/ai/chat` 是同步端點，在執行緒池執行；**前端 abort 後後端仍會跑完目前的模型呼叫**（受 `ASTRO_LLM_TIMEOUT_S`=15 s 限制），UI 只能寫「已停止等待」。2A 規劃：每個 provider 單次逾時 15 s、同一 provider 不重試、整體降級預算 ≤ 20 s；前端逾時 25 s（`CHAT_DEFAULT_TIMEOUT_MS`，大於後端預算）；舊回應以 `requestId` 比對後丟棄，不執行其指令。是否改為非同步端點並偵測斷線（避免雲端用量）於 2A 評估。
+- **Issue #19 補充**（D 契約／C 實作）：`EvidenceType`、`LicenseId`、`additionalSources`、`version`、`sourceUpdatedAt`、`contentHash`、`shared/catalog/bodyCatalog.json`（含 `derivedFields`／`fieldProvenance`）、`shared/eval/qa.jsonl` Schema 已納入共用契約；`KnowledgeBase.search` 篩選參數由 C 於後端自行加入，不需同步 TS。
 - **R8 非必要**：SSE 串流、句內引用、引用原始片段、自主導覽、多步驟場景操作，不阻擋 2A。

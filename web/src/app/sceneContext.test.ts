@@ -223,6 +223,14 @@ describe('prepareChatRequest', () => {
     const r = prepareChatRequest({ message: 'hi', history: pair(1, 1999, '\u0001').concat(pair(2, 1999, '\u0001')) }, 10_000_000);
     expect(r.ok && r.bytes).toBeLessThanOrEqual(CHAT_LIMITS.maxRequestBytes);
   });
+
+  it('forwards allowCloud when specified and accounts for it in bytes', () => {
+    const r = prepareChatRequest({ message: '火星多大？', allowCloud: false });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.request.allowCloud).toBe(false);
+    expect(r.bytes).toBe(new TextEncoder().encode(JSON.stringify(r.request)).byteLength);
+  });
 });
 
 describe('contract constants', () => {

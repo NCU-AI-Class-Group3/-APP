@@ -2,15 +2,16 @@ import type { BodyId, CelestialBody, StateVector } from '../core/types';
 import type { Command, ScaleMode } from './commands';
 
 /**
- * REST API 資料格式（負責人：A）。JSON 一律 camelCase。
+ * REST API 資料格式（契約負責人：D；後端實作：C）。JSON 一律 camelCase。
  * 後端對應：server/app/schemas.py；完整互動文件：後端啟動後的 /docs（OpenAPI）。
  *
- * | 方法 | 路徑                          | 回應                | 實作負責 |
- * | GET  | /api/health                   | HealthResponse      | A |
- * | GET  | /api/bodies                   | BodiesResponse      | C |
- * | GET  | /api/ephemeris?body=&jdTdb=   | StateVector         | C |
+ * | 方法 | 路徑                          | 回應                    | 實作負責 |
+ * | GET  | /api/health                   | HealthResponse          | C |
+ * | GET  | /api/bodies                   | BodiesResponse          | C |
+ * | GET  | /api/ephemeris?body=&jdTdb=   | StateVector             | C |
  * | GET  | /api/knowledge/search?q=&k=   | KnowledgeSearchResponse | C |
- * | POST | /api/ai/chat                  | ChatResponse        | A |
+ * | GET  | /api/ai/status                | AiStatusResponse        | C |
+ * | POST | /api/ai/chat                  | ChatResponse            | C |
  */
 
 export interface HealthResponse {
@@ -27,10 +28,31 @@ export interface BodiesResponse {
 
 export type EphemerisResponse = StateVector & { source: string };
 
-/** 知識分類（Phase 2 契約 v2；與 server/app/schemas.py KnowledgeCategory 相同）。 */
-export type KnowledgeCategory = 'physical' | 'orbit' | 'surface' | 'atmosphere' | 'exploration' | 'concept' | 'phenomenon' | 'other';
+/** 知識分類（Phase 2A 契約；與 server/app/schemas.py KnowledgeCategory 相同）。 */
+export type KnowledgeCategory =
+  | 'physical'
+  | 'orbit'
+  | 'surface'
+  | 'atmosphere'
+  | 'moons-rings'
+  | 'exploration'
+  | 'concept'
+  | 'phenomenon'
+  | 'other';
 
-export type SourceKind = 'knowledge-base' | 'official-api' | 'catalog';
+export type SourceKind = 'knowledge-base' | 'official-api' | 'catalog' | 'computation';
+
+/** 知識證據類型（Issue #19 C1；與 server/app/schemas.py EvidenceType 相同）。 */
+export type EvidenceType = 'measured' | 'catalog' | 'derived' | 'definition' | 'explanation';
+
+/** 知識庫受控授權代碼（Issue #19 C2；unverified 載入時應拒絕收錄）。 */
+export type LicenseId =
+  | 'us-gov-public-domain'
+  | 'jpl-ssd-citation'
+  | 'naif-free-use'
+  | 'cc-by-4.0'
+  | 'own-wording'
+  | 'unverified';
 
 export interface KnowledgePassage {
   id: string;
@@ -42,9 +64,11 @@ export interface KnowledgePassage {
   score: number;
   /** v2 選填 */
   category?: KnowledgeCategory;
+  evidence?: EvidenceType;
   retrievedAt?: string;
   license?: string;
   language?: 'zh-TW' | 'en';
+  version?: number;
   /** 檢索方法，例：'bm25'、'dense-e5-small'、'hybrid-rrf' */
   retriever?: string;
 }
@@ -52,6 +76,7 @@ export interface KnowledgePassage {
 export interface KnowledgeSearchResponse {
   query: string;
   passages: KnowledgePassage[];
+  /** 格式為 "{id}@{version}"（Phase 2A C4）或舊版 id */
   source: string;
 }
 
@@ -72,6 +97,9 @@ export const CHAT_LIMITS = {
 
 /** 前端軟性位元組預算（28 KiB，比後端 32 KiB 保留 4 KiB 餘裕）；只用於使用者體驗，不是安全邊界。 */
 export const CHAT_SOFT_REQUEST_BYTES = 28 * 1024;
+
+/** 前端預設 AI 請求逾時（25 秒，大於後端整體降級預算約 20 秒，見 PHASE2_PLAN §9 R7）。 */
+export const CHAT_DEFAULT_TIMEOUT_MS = 25_000;
 
 export interface ChatTurn {
   role: 'user' | 'assistant';
@@ -99,16 +127,25 @@ export interface ChatRequest {
   history?: ChatTurn[];
   /** v2：前端請求編號（1–64 字元），後端原樣回傳；取消以 AbortController 中止 fetch */
   requestId?: string;
+  /**
+   * 選填：僅能縮減雲端使用（Issue #19 / R5）。
+   * false 時本次不使用雲端模型；true 不會開啟後端已關閉的雲端（雲端預設關閉）。
+   */
+  allowCloud?: boolean;
 }
 
 export interface SourceRef {
   title: string;
+  /** 公開網址（僅 http(s) 會渲染為連結；官方 API／目錄無網址時可為空字串）。 */
   url: string;
   /** v2：對應的知識庫文件 id 或官方 API 名稱 */
   id?: string;
   kind?: SourceKind;
+  evidence?: EvidenceType;
+  /** ISO-8601 日期（YYYY-MM-DD）或 UTC 時間 */
   retrievedAt?: string;
   license?: string;
+  version?: number;
 }
 
 /**
@@ -127,6 +164,8 @@ export type LlmProvider = 'gemini' | 'ollama' | 'rules';
  *   quota-exceeded（免費額度用盡）、invalid-response（模型回應不合法）
  * 舊版或更新版後端可能送出未知值，UI 須以通用文案處理。
  */
+export type ProviderDisabledReason = 'cloud-disabled' | 'missing-api-key' | 'no-base-url';
+export type LlmErrorCode = 'unavailable' | 'timeout' | 'rate-limited' | 'quota-exceeded' | 'invalid-response';
 export type FallbackReason =
   | 'cloud-disabled'
   | 'missing-api-key'
@@ -199,4 +238,64 @@ export type ScienceToolName = (typeof SCIENCE_TOOL_NAMES)[number];
 export interface ToolCall {
   name: ScienceToolName;
   arguments: Record<string, string | number | boolean | null>;
+}
+
+/** GET /api/ai/status 契約（Issue #19 / PHASE2_PLAN §9 R5）。只反映既有狀態，不主動探測雲端，絕不回傳金鑰。 */
+export type AiProviderHealth = 'unknown' | 'ok' | 'down';
+
+export interface AiProviderStatus {
+  provider: LlmProvider;
+  model: string;
+  /** 設定齊全（有金鑰或 base URL），不代表可用 */
+  configured: boolean;
+  /** 依目前後端設定是否會被嘗試 */
+  enabled: boolean;
+  reason?: ProviderDisabledReason;
+  health: AiProviderHealth;
+  lastError?: LlmErrorCode;
+}
+
+export interface AiStatusResponse {
+  cloudEnabled: boolean;
+  /** 依嘗試順序排列；最後一筆永遠是 rules */
+  providers: AiProviderStatus[];
+  /** "{id}@{version}" */
+  knowledgeBase: string;
+  retriever: string;
+}
+
+/**
+ * 前端 AI 請求結果契約（PHASE2_PLAN §9 R4、R7）：
+ * - aborted：使用者中止等待（前端停止等待，後端同步端點仍可能跑完當前呼叫，最多受 ASTRO_LLM_TIMEOUT_S 限制）
+ * - timeout：前端等待逾時（預設 CHAT_DEFAULT_TIMEOUT_MS = 25s）
+ * - offline：網路無法連線
+ * - http：非 2xx 回應（413／422／429／5xx）
+ * - backend：200 回應但 answerStatus==='error'、帶有 ChatError 或回應格式異常
+ */
+export type ChatFailureKind = 'aborted' | 'timeout' | 'offline' | 'http' | 'backend';
+
+export type ChatResult =
+  | { ok: true; data: ChatResponse }
+  | {
+      ok: false;
+      kind: ChatFailureKind;
+      status?: number;
+      code?: ChatErrorCode;
+      retryable: boolean;
+      error?: ChatError;
+      data?: ChatResponse;
+    };
+
+/** 評估集格式（shared/eval/qa.jsonl，Issue #19 #6；結構由 D 管理、資料由 C 維護）。 */
+export interface EvalQuestion {
+  id: string;
+  question: string;
+  language: 'zh-TW' | 'en';
+  split: 'dev' | 'test';
+  bodyId: BodyId | null;
+  expectedFacts: string[];
+  acceptableSourceIds: string[];
+  answerable: boolean;
+  history?: ChatTurn[];
+  trap?: string;
 }

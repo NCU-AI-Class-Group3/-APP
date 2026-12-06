@@ -114,6 +114,8 @@ export interface ChatRequestDraft {
   /** 完整對話紀錄（舊到新，不含本次；不含失敗或已取消的回合） */
   history?: readonly ChatTurn[];
   requestId?: string;
+  /** 只能縮減雲端使用（false 時本次不用雲端；後端關閉時 true 不會開啟雲端）。 */
+  allowCloud?: boolean;
 }
 
 /**
@@ -135,6 +137,7 @@ export function prepareChatRequest(draft: ChatRequestDraft, budgetBytes: number 
     if (draft.context) request.context = draft.context;
     if (history.length > 0) request.history = history;
     if (draft.requestId) request.requestId = draft.requestId;
+    if (draft.allowCloud !== undefined) request.allowCloud = draft.allowCloud;
     return request;
   };
 

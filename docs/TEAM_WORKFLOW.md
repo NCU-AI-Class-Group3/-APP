@@ -1,63 +1,56 @@
 # TEAM_WORKFLOW — 分工、目錄權限與交付標準
 
-四人以各自的 AI Agent 平行開發。本文件定義**誰負責什麼、能改哪裡、交付什麼**。
+原由四人（A/B/C/D）平行開發，自 Phase 2A 起由 **C／D 雙人**接手推進（A/B 交接見 [HANDOVER_AB.md](HANDOVER_AB.md)）。本文件定義**誰負責什麼、能改哪裡、交付什麼**。
 
 **正式 Repository**：<https://github.com/NCU-AI-Class-Group6/-APP>（私人）。`Midterm-Thematic-Proposal` 只保存期中提案，不放程式碼。
 分支與 PR 流程見 [CONTRIBUTING.md](../CONTRIBUTING.md)；介面細節見 [INTERFACES.md](INTERFACES.md)。
 
-## 1. 角色與責任
+## 1. 角色與責任（雙人分工）
 
 | 成員 | 分支 | 責任 | 主要介面（實作／提供） |
 | --- | --- | --- | --- |
-| **A** 架構 | `development/core` | 系統架構、技術選型、共用型別與介面、全域狀態、後端框架、AI Agent（Tool Calling、LLM 串接）、GitHub 管理與 PR 合併、系統整合 | `contracts/*`、`app/store.ts`、`services/api.ts`、`schemas.py`、`/api/ai/chat` |
-| **B** 3D | `development/3d` | 3D 渲染、太陽系場景、軌道線、鏡頭與自由飛行、星球地形、渲染效能 | 實作 `SceneViewProps`（`render/SceneCanvas.tsx`） |
-| **C** 資料 | `development/data` | NASA/JPL/ESA 資料取得與驗證、星曆與天文運算、天體目錄、RAG 知識庫內容與檢索、題庫內容 | 實作 `EphemerisProvider`（前端、後端）、`KnowledgeBase`、`/api/bodies`、`/api/ephemeris`、`/api/knowledge/search` |
-| **D** UI/QA | `development/ui` | UI/UX、操作介面（搜尋、資訊面板、時間控制、AI 對話框）、樣式、無障礙、E2E 與整體品質測試 | 只透過 store 與 `dispatch(Command)` 操作狀態 |
+| **C** | `development/data`、`feature/data-*`、`feature/backend-*` | 後端、LLM、AI Agent、RAG、天文資料、星曆、資料管線、Neon 評估（接管原 A 後端／AI 與 C 資料） | `server/app/main.py`、`config.py`、`ai/*`、`astro/*`、`rag/*`、`EphemerisProvider`、`KnowledgeBase`、`/api/bodies`、`/api/ephemeris`、`/api/knowledge/search`、`/api/ai/chat`、`/api/ai/status` |
+| **D** | `development/ui`、`development/core`、`feature/core-*`、`feature/ui-*` | 前端 UI、3D 渲染、共用契約、架構、應用狀態、API Client、CI/CD、QA 及系統整合（接管原 A 架構／契約與 B 3D） | `server/app/schemas.py`、`web/src/contracts/*`、`core/*`、`app/*`、`services/*`、`render/*`、`ui/*`、`App.tsx`、契約／E2E／Smoke 測試 |
 
 ## 2. 目錄權限
 
-「擁有」＝可自由修改；其他人只能 import／閱讀，需要變更請開 Issue 給 A（[CONTRIBUTING.md](../CONTRIBUTING.md) §5）。
+「擁有」＝可自由修改；其他人只能 import／閱讀，需要變更請開 Issue（共用契約／前端／結構變更給 **D**；後端實作／資料內容給 **C**；見 [CONTRIBUTING.md](../CONTRIBUTING.md) §5）。
 
 | 路徑 | 擁有者 |
 | --- | --- |
-| `web/src/core/`、`web/src/contracts/`、`web/src/app/`、`web/src/services/`、`web/src/mocks/`、`web/src/App.tsx`、`web/src/main.tsx` | A |
-| `web/src/render/`、`web/src/terrain/`（新建）、`web/public/textures/`（新建） | B |
-| `web/src/ephemeris/`、`web/src/data/`（新建） | C |
-| `web/src/ui/`、`web/src/styles.css`、`web/e2e/`（獨立 Playwright package）、`docs/ui/` | D |
-| `web/src/render/docs/`、`web/src/render/dev/`（研究文件與開發用 harness，不進正式 bundle） | B |
-| `web/src/render/ephemerisReference/` | B；Phase 1 移交 C（`web/src/ephemeris/reference/`，INTERFACES §10 #8 D9） |
-| `tests/smoke/`（真實前後端 Smoke） | A |
-| `prototypes/3d-p0/`、`prototypes/data-p0/`、`prototypes/ui-p0/`（新建，Phase 0 原型封存，不進正式建置） | 依序為 B、C、D |
-| `server/app/main.py`、`config.py`、`schemas.py`、`fixtures.py`、`server/app/ai/` | A |
-| `server/app/astro/`、`server/app/rag/`、`server/knowledge/`（新建）、`server/scripts/`（新建，資料下載） | C |
-| `server/tests/test_<模組>.py` | 該模組擁有者（`test_contracts.py`、`test_health.py` 為 A） |
-| `shared/fixtures/` | 結構：A；內容：`bodies.json`、`knowledge.json` 為 C，`agent_cases.json` 為 A |
-| `web/package.json`、`package-lock.json`、`server/requirements*.txt`、`vite.config.ts`、`tsconfig.json`、`.github/`、根目錄設定 | A |
-| `README.md`、`AGENTS.md`、`CLAUDE.md`、`CONTRIBUTING.md`、`docs/ARCHITECTURE.md`、`INTERFACES.md`、`TEAM_WORKFLOW.md` | A |
-| `docs/PRD.md`、`GDD.md`、`ROADMAP.md`、`TEST_PLAN.md` | A 維護，全員可提 PR 修改自己相關的段落 |
-| `docs/DATA_SOURCES.md` | C |
-| `docs/PROJECT_STATUS.md` | 全員，只更新自己模組的段落 |
-
-例外：`web/src/render/renderSpace.ts`（科學→渲染座標管線）由 B 擁有，但修改尺度或座標規則的 PR 需 A review。
+| `server/app/main.py`、`server/app/config.py`、`server/app/fixtures.py`、`server/.env.example` | **C** |
+| `server/app/ai/`、`server/app/astro/`、`server/app/rag/`、`server/knowledge/`、`server/scripts/` | **C** |
+| `server/tests/test_<模組>.py`（AI／Astro／RAG 等後端模組測試） | **C** |
+| `server/requirements*.txt` | **C 維護（新增依賴需 D 審查）** |
+| `web/src/ephemeris/`、`web/src/data/`、`docs/DATA_SOURCES.md` | **C** |
+| `server/app/schemas.py`、`server/tests/test_contracts.py`、`server/tests/test_phase2_contracts.py`、`server/tests/test_health.py` | **D** |
+| `web/src/contracts/`、`web/src/core/`、`web/src/app/`、`web/src/services/`、`web/src/mocks/`、`web/src/App.tsx`、`web/src/main.tsx` | **D** |
+| `web/src/render/`（含 `renderSpace.ts`、`docs/`、`dev/`、`ephemerisReference/`）、`web/src/terrain/`、`web/public/textures/` | **D** |
+| `web/src/ui/`、`web/src/styles.css`、`web/e2e/`（獨立 Playwright package）、`docs/ui/`、`tests/smoke/` | **D** |
+| `web/package.json`、`web/package-lock.json`、`web/vite.config.ts`、`web/tsconfig.json`、`.github/`、根目錄設定 | **D** |
+| `README.md`、`AGENTS.md`、`CLAUDE.md`、`CONTRIBUTING.md`、`docs/ARCHITECTURE.md`、`INTERFACES.md`、`TEAM_WORKFLOW.md`、`HANDOVER_AB.md` | **D** |
+| `docs/PRD.md`、`GDD.md`、`ROADMAP.md`、`TEST_PLAN.md`、`PHASE2_PLAN.md`、`TECHNICAL_DEBT.md` | **D 維護，C 可提 PR 修改後端／資料段落** |
+| `shared/catalog/`、`shared/eval/`、`shared/fixtures/` | **D 管理結構、C 維護資料內容** |
+| `docs/PROJECT_STATUS.md` | **C、D，各更新自己模組的段落** |
+| `prototypes/3d-p0/`、`prototypes/data-p0/`、`prototypes/ui-p0/`（Phase 0 原型封存，不進正式建置） | 歷史封存（D／C／D） |
 
 ## 3. 不必等待他人的開發方式
 
 | 你是 | 你依賴的東西 | 現在可用的替代品 |
 | --- | --- | --- |
-| B | 真實星曆（C） | `createEphemerisProvider()` 回傳的 Mock 圓軌道（會隨時間移動） |
-| B | 時間／焦點／尺度（A、D） | `useAppStore`；可在瀏覽器主控台 `dispatch` 測試 |
-| C | 後端框架（A） | `astro/provider.py`、`rag/knowledge.py` 的 Protocol 與 Mock，直接替換 `get_provider()`／`get_knowledge_base()` |
-| D | 天體資料（C）、AI（A） | `provider.listBodies()`、Mock `/api/ai/chat`（規則式）、`/api/knowledge/search` |
-| A | 星曆、知識庫（C） | 後端 Mock provider 與 Mock 知識庫 |
+| C | 前端共用契約變更（D） | 以 `server/app/schemas.py` 現有模型與 Issue #19 定稿契約開發 |
+| D | 後端真實星曆、知識庫、LLM（C） | 前端 `AstronomyEngineProvider`；UI E2E 使用 `page.route` Mock；後端離線可降級運作 |
 
 ## 4. 各 Phase 交付標準
 
-每個 Phase 結束時，各成員必須：
+每個 Phase 結束時，C 與 D 必須：
 
-1. `development/<模組>` 上的測試、型別檢查、建置全部通過，CI 綠燈。
-2. 建立 PR 到 `development/all`，描述填寫實際測試結果。
+1. 工作分支上的測試、型別檢查、建置全部通過，CI 綠燈。
+2. 建立 PR 到 `development/all`，描述填寫實際測試結果；經對方 review 並由管理員（`LYQjimmy`）核准後以 merge commit 合併。
 3. 更新 `docs/PROJECT_STATUS.md` 自己的段落：完成項目、未完成項目、已知問題。
-4. 不得包含其他成員目錄的變更（A 整合時除外）。
+4. 不得包含對方目錄的變更（跨模組整合時除外）。
+
+> 下方 §6–§7 為 Phase 0／1 歷史紀錄，予以保留不改寫。
 
 | Phase | A | B | C | D |
 | --- | --- | --- | --- | --- |
