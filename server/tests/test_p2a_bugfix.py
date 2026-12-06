@@ -203,3 +203,130 @@ def test_a3_negated_command_clause_does_not_leak_into_qa_search() -> None:
     assert [c.model_dump(by_alias=True) for c in res.commands] == [{"type": "setPaused", "paused": True}]
     assert res.sources == []
     assert "火星" not in res.reply
+
+
+# ---- A2：科學問題引用不相關天體的回歸案例（待正式 RAG 接線後驗收） ---------------
+
+
+def test_a2_unrelated_body_question_never_triggers_commands() -> None:
+    """即便尚未接線正式 RAG，此題也不得誤觸飛行指令。"""
+    from app.ai.router import get_agent
+    from app.schemas import ChatRequest
+
+    res = get_agent().chat(ChatRequest(message="去年的木星大紅斑有變小嗎"))
+    assert res.commands == []
+    assert res.kind != "action"
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="A2 待整合：目前仍使用 MockKnowledgeBase 單字重疊計分，需等 C2 正式 RAG 與證據不足判定接線後移除 xfail 驗收",
+)
+def test_a2_unrelated_body_question_should_be_insufficient_evidence() -> None:
+    from app.ai.router import get_agent
+    from app.schemas import ChatRequest
+
+    res = get_agent().chat(ChatRequest(message="去年的木星大紅斑有變小嗎"))
+    assert res.answer_status == "insufficient-evidence"
+    assert res.sources == []
+    assert res.commands == []
+
+
+# ---- A6：以 Spy KnowledgeBase 驗證實際檢索來源與伺服器端過濾 ---------------------
+
+
+class _SpyKnowledgeBase:
+    id = "spy-kb"
+
+    def __init__(self, inner) -> None:
+        self._inner = inner
+        self.calls: list[tuple[str, int, list]] = []
+
+    def search(self, query: str, k: int = 3):
+        result = self._inner.search(query, k=k)
+        self.calls.append((query, k, list(result)))
+        return result
+
+
+@pytest.mark.parametrize("question", ["火星有多大？", "月球距離地球多遠", "暫停一下，月球多大？"])
+def test_a6_cited_sources_match_actual_spy_retrieval(question: str) -> None:
+    from app.ai.agent import RuleBasedAgent
+    from app.astro.provider import get_provider
+    from app.rag.knowledge import get_knowledge_base
+    from app.schemas import ChatRequest
+
+    spy_kb = _SpyKnowledgeBase(get_knowledge_base())
+    agent = RuleBasedAgent(get_provider(), spy_kb)
+    res = agent.chat(ChatRequest(message=question))
+
+    assert len(spy_kb.calls) == 1
+    actual_passages = {p.id: p for p in spy_kb.calls[0][2]}
+    assert res.sources
+    for src in res.sources:
+        assert src.id in actual_passages
+        assert src.url == actual_passages[src.id].source_url
+        assert src.title == actual_passages[src.id].source_title
+        assert src.kind == "knowledge-base"
+
+
+def test_a6_spy_detects_custom_retrieval_results() -> None:
+    """驗證 Agent 確實使用注入的檢索結果，而非另外查詢全域知識庫。"""
+    from app.ai.agent import RuleBasedAgent
+    from app.astro.provider import get_provider
+    from app.schemas import ChatRequest, KnowledgePassage
+
+    custom_passage = KnowledgePassage(
+        id="custom.mars.water",
+        body_id="mars",
+        title="火星古河道",
+        text="火星表面保留古代液態水沖刷的河道地貌。",
+        source_title="NASA Mars Exploration",
+        source_url="https://science.nasa.gov/mars/",
+        score=0.95,
+        retrieved_at="2026-12-06T00:00:00Z",
+        license="Public domain (NASA)",
+    )
+
+    class _FixedKb:
+        id = "fixed-kb"
+
+        def search(self, query: str, k: int = 3):
+            return [custom_passage]
+
+    spy_kb = _SpyKnowledgeBase(_FixedKb())
+    agent = RuleBasedAgent(get_provider(), spy_kb)
+    res = agent.chat(ChatRequest(message="火星過去有水嗎？"))
+
+    assert len(spy_kb.calls) == 1
+    assert res.kind == "science"
+    assert res.commands == []
+    assert [s.id for s in res.sources] == ["custom.mars.water"]
+    assert res.sources[0].url == "https://science.nasa.gov/mars/"
+
+
+def test_a6_filter_sources_by_retrieved_strips_fabricated_and_normalizes_urls() -> None:
+    from app.ai.agent import filter_sources_by_retrieved
+    from app.schemas import KnowledgePassage, SourceRef
+
+    retrieved = [
+        KnowledgePassage(
+            id="mars-basic",
+            body_id="mars",
+            title="火星基本資料",
+            text="火星平均半徑約 3390 公里。",
+            source_title="NASA Mars Fact Sheet",
+            source_url="https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+            score=0.9,
+        )
+    ]
+    raw_sources = [
+        SourceRef(id="fabricated-id", title="Fake", url="https://example.com/fake", kind="knowledge-base"),
+        SourceRef(id=None, title="Missing ID", url="https://example.com/noid", kind="knowledge-base"),
+        SourceRef(id="mars-basic", title="Tampered", url="https://evil.example/mars", kind="knowledge-base"),
+        SourceRef(id="mars-basic", title="Duplicate", url="https://evil.example/dup", kind="knowledge-base"),
+    ]
+    filtered = filter_sources_by_retrieved(raw_sources, retrieved)
+    assert len(filtered) == 1
+    assert filtered[0].id == "mars-basic"
+    assert filtered[0].title == "NASA Mars Fact Sheet"
+    assert filtered[0].url == "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html"

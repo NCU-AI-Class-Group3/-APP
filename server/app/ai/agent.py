@@ -14,6 +14,7 @@ from app.schemas import (
     ChatResponse,
     Command,
     FocusCommand,
+    KnowledgePassage,
     SetPausedCommand,
     SetScaleCommand,
     SourceRef,
@@ -50,6 +51,47 @@ _RESUME = re.compile(r"繼續|播放|resume|play", re.IGNORECASE)
 _INSUFFICIENT_REPLY = (
     "目前的知識庫沒有足夠資料回答這個問題，我不確定答案。（規則式模式：知識庫僅含少量示範段落）"
 )
+
+
+def filter_sources_by_retrieved(
+    sources: list[SourceRef],
+    retrieved: list[KnowledgePassage],
+) -> list[SourceRef]:
+    """只保留 id 存在於本次實際檢索結果中的來源，並以檢索結果欄位為準（防止虛構引用）。"""
+    by_id = {p.id: p for p in retrieved}
+    filtered: list[SourceRef] = []
+    seen: set[str] = set()
+    for src in sources:
+        if not src.id or src.id in seen or src.id not in by_id:
+            continue
+        passage = by_id[src.id]
+        seen.add(src.id)
+        filtered.append(
+            SourceRef(
+                title=passage.source_title,
+                url=passage.source_url,
+                id=passage.id,
+                kind="knowledge-base",
+                retrieved_at=passage.retrieved_at,
+                license=passage.license,
+            )
+        )
+    return filtered
+
+
+def _sources_from_passages(passages: list[KnowledgePassage]) -> list[SourceRef]:
+    raw = [
+        SourceRef(
+            title=p.source_title,
+            url=p.source_url,
+            id=p.id,
+            kind="knowledge-base",
+            retrieved_at=p.retrieved_at,
+            license=p.license,
+        )
+        for p in passages
+    ]
+    return filter_sources_by_retrieved(raw, passages)
 
 
 class RuleBasedAgent:
@@ -129,22 +171,11 @@ class RuleBasedAgent:
             if question_text:
                 passages = self._kb.search(question_text, k=2)
                 if passages:
-                    sources = [
-                        SourceRef(
-                            title=p.source_title,
-                            url=p.source_url,
-                            id=p.id,
-                            kind="knowledge-base",
-                            retrieved_at=p.retrieved_at,
-                            license=p.license,
-                        )
-                        for p in passages
-                    ]
                     return ChatResponse(
                         reply=f"{action_reply}\n{passages[0].text}",
                         kind="action",
                         commands=commands,
-                        sources=sources,
+                        sources=_sources_from_passages(passages),
                         answer_status="answered",
                         **common,
                     )
@@ -173,10 +204,7 @@ class RuleBasedAgent:
             reply=passages[0].text,
             kind="science",
             commands=[],
-            sources=[
-                SourceRef(title=p.source_title, url=p.source_url, id=p.id, kind="knowledge-base", retrieved_at=p.retrieved_at, license=p.license)
-                for p in passages
-            ],
+            sources=_sources_from_passages(passages),
             answer_status="answered",
             **common,
         )
