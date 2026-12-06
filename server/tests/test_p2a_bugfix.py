@@ -164,3 +164,42 @@ def test_a1_valid_rule_based_commands_remain_working(message: str, expected: lis
     res = get_agent().chat(ChatRequest(message=message))
     assert res.kind == "action"
     assert [c.model_dump(by_alias=True) for c in res.commands] == expected
+
+
+# ---- A3：同時要求場景操作與科學問答時，不得靜默忽略問題 ---------------------------
+
+
+def test_a3_command_with_science_question_answers_both() -> None:
+    from app.ai.router import get_agent
+    from app.schemas import ChatRequest
+
+    res = get_agent().chat(ChatRequest(message="暫停一下，月球多大？"))
+    assert res.kind == "action"
+    assert res.answer_status == "answered"
+    assert [c.model_dump(by_alias=True) for c in res.commands] == [{"type": "setPaused", "paused": True}]
+    assert "暫停" in res.reply
+    assert "1737" in res.reply
+    assert any(s.id == "moon-basic" for s in res.sources)
+
+
+def test_a3_command_with_unknown_question_does_not_silently_drop_question() -> None:
+    from app.ai.router import get_agent
+    from app.schemas import ChatRequest
+
+    res = get_agent().chat(ChatRequest(message="暫停一下，xyzzy plugh？"))
+    assert res.kind == "action"
+    assert [c.model_dump(by_alias=True) for c in res.commands] == [{"type": "setPaused", "paused": True}]
+    assert "暫停" in res.reply
+    assert "不確定" in res.reply
+    assert res.sources == []
+
+
+def test_a3_negated_command_clause_does_not_leak_into_qa_search() -> None:
+    from app.ai.router import get_agent
+    from app.schemas import ChatRequest
+
+    res = get_agent().chat(ChatRequest(message="不要去火星，先暫停"))
+    assert res.kind == "action"
+    assert [c.model_dump(by_alias=True) for c in res.commands] == [{"type": "setPaused", "paused": True}]
+    assert res.sources == []
+    assert "火星" not in res.reply

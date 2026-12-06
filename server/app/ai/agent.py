@@ -47,6 +47,11 @@ _PAUSE = re.compile(r"暫停|pause", re.IGNORECASE)
 _RESUME = re.compile(r"繼續|播放|resume|play", re.IGNORECASE)
 
 
+_INSUFFICIENT_REPLY = (
+    "目前的知識庫沒有足夠資料回答這個問題，我不確定答案。（規則式模式：知識庫僅含少量示範段落）"
+)
+
+
 class RuleBasedAgent:
     def __init__(self, provider: EphemerisProvider, kb: KnowledgeBase) -> None:
         self._kb = kb
@@ -79,7 +84,11 @@ class RuleBasedAgent:
             stripped = clause.strip()
             if not stripped:
                 continue
-            if _NEGATION.search(stripped) or _QUESTION.search(stripped):
+            if _NEGATION.search(stripped):
+                if _QUESTION.search(stripped):
+                    remaining.append(stripped)
+                continue
+            if _QUESTION.search(stripped):
                 remaining.append(stripped)
                 continue
             clause_commands: list[Command] = []
@@ -113,14 +122,47 @@ class RuleBasedAgent:
         """規則式回答（無模型環境的最終備援）。v2：標示 answer_status、model、request_id；
         檢索不到時明確回報 insufficient-evidence 且不附任何來源。"""
         common = {"engine": ENGINE_ID, "model": RULES_MODEL, "request_id": req.request_id}
-        commands, replies = self.parse_commands(req.message)
+        commands, replies, remaining = self._parse_clauses(req.message)
         if commands:
-            return ChatResponse(reply="".join(replies), kind="action", commands=commands, sources=[], answer_status="answered", **common)
+            action_reply = "".join(replies)
+            question_text = "".join(remaining).strip()
+            if question_text:
+                passages = self._kb.search(question_text, k=2)
+                if passages:
+                    sources = [
+                        SourceRef(
+                            title=p.source_title,
+                            url=p.source_url,
+                            id=p.id,
+                            kind="knowledge-base",
+                            retrieved_at=p.retrieved_at,
+                            license=p.license,
+                        )
+                        for p in passages
+                    ]
+                    return ChatResponse(
+                        reply=f"{action_reply}\n{passages[0].text}",
+                        kind="action",
+                        commands=commands,
+                        sources=sources,
+                        answer_status="answered",
+                        **common,
+                    )
+                if _QUESTION.search(question_text):
+                    return ChatResponse(
+                        reply=f"{action_reply}\n{_INSUFFICIENT_REPLY}",
+                        kind="action",
+                        commands=commands,
+                        sources=[],
+                        answer_status="answered",
+                        **common,
+                    )
+            return ChatResponse(reply=action_reply, kind="action", commands=commands, sources=[], answer_status="answered", **common)
 
         passages = self._kb.search(req.message, k=2)
         if not passages:
             return ChatResponse(
-                reply="目前的知識庫沒有足夠資料回答這個問題，我不確定答案。（規則式模式：知識庫僅含少量示範段落）",
+                reply=_INSUFFICIENT_REPLY,
                 kind="chat",
                 commands=[],
                 sources=[],
