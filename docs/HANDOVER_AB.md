@@ -1,7 +1,7 @@
 # HANDOVER_AB — A／B 開發成果交接與責任轉移
 
-日期：2026-12-06  
-基準：`development/all` `5c26b19`（Phase 1 結案 `fdc843c` + PR #18 merge commit）  
+日期：2026-12-06
+基準：`development/all` `5c26b19`（Phase 1 結案 `fdc843c` + PR #18 merge commit）
 來源盤點：GitHub Issue [#20](https://github.com/NCU-AI-Class-Group6/-APP/issues/20)（C 審查）
 
 因原四人小組（A/B/C/D）僅餘 **C** 與 **D** 繼續開發，本文件記錄 A、B 既有成果的接手歸屬與技術債處置。**所有既有成果與 Git 歷史完整保留，不重寫專案、不刪除歷史分支。**
