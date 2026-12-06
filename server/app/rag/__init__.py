@@ -26,11 +26,15 @@ from app.rag.models import (
     DEFAULT_MODELS_LOCK_PATH,
     INDEX_FORMAT_VERSION,
     AdditionalSource,
+    EvidenceType,
+    KnowledgeCategory,
+    LicenseId,
     PreprocessConfig,
     QuantizationMode,
     RagConfig,
     RagHit,
     RagRecord,
+    validate_iso8601_date_or_utc,
 )
 from app.rag.rrf import HybridRRFRetriever, Retriever, reciprocal_rank_fusion
 
@@ -49,12 +53,15 @@ __all__ = [
     "DenseRetriever",
     "Embedder",
     "EmbeddingCache",
+    "EvidenceType",
     "ExpandedBM25Retriever",
     "GLOSSARY_ZH_EN",
     "HybridRRFRetriever",
     "INDEX_FORMAT_VERSION",
+    "KnowledgeCategory",
     "KnowledgeValidationError",
     "LangBalancedDenseRetriever",
+    "LicenseId",
     "LoadedKnowledgeBase",
     "MockEmbedder",
     "ModelSpec",
@@ -75,4 +82,5 @@ __all__ = [
     "reciprocal_rank_fusion",
     "to_knowledge_passage",
     "tokenize",
+    "validate_iso8601_date_or_utc",
 ]

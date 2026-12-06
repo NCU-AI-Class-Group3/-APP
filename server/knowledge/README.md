@@ -14,9 +14,18 @@
 
 ## 授權與資料準則
 
-- 每筆知識紀錄皆須具備 `sourceTitle`、`sourceUrl`、`retrievedAt`、`license`、`licenseId`、`evidence`。
-- 載入器（`app.rag.loader`）嚴格拒絕任何 `unverified`、未知授權或缺少來源欄位的紀錄。
+- 每筆知識紀錄皆須對齊 `app.schemas.KnowledgeRecord`（PR #24 / Issue #19），具備 `sourceTitle`、`sourceUrl`、`retrievedAt`（合法 `YYYY-MM-DD` 或含時區 ISO-8601 時間戳）、`license`、`licenseId`、`evidence`、`version`。
+- 載入器（`app.rag.loader`）嚴格採用受控授權白名單（`us-gov-public-domain`、`jpl-ssd-citation`、`naif-free-use`、`cc-by-4.0`、`own-wording`），拒絕任何 `unverified`、未核准授權或缺少來源欄位的紀錄。
 - `eval/qa.jsonl` 的 `test` 切分已封存，正式檢索與拒答設計完全鎖定前**不得**用於調參或提前評估。
+
+## 評估集單一正式來源遷移規劃（`shared/eval/`）
+
+目前本分支嚴守 RAG 模組修改邊界，暫保留 `server/knowledge/eval/qa.jsonl`（SHA-256 `62b791b7…`）與 `SPLIT_LOCK.json` 原樣不動，且已通過 `app.schemas.EvalQuestion` 逐筆格式驗證（72 題全數相容）。
+
+後續與 D 協作整合時之單一來源遷移步驟：
+1. 以 `git mv` 將 `server/knowledge/eval/qa.jsonl` 與 `server/knowledge/eval/SPLIT_LOCK.json` 移至 `shared/eval/`（與 `shared/eval/README.md` 並列），**不留第二份複本**。
+2. 更新 `SPLIT_LOCK.json` 的 `"file"` 欄位（或於評估腳本指定路徑），確認 `qa.jsonl` 的檔案 SHA-256 維持 `62b791b7f1859171093671e153f8a11247f6b9a65509f7c65fd1bd45c21c72de` 逐位元不變、`dev`/`test` 36/36 切分不變。
+3. 更新 `server/tests/test_rag_loader.py` 的評估集鎖定路徑指向 `shared/eval/qa.jsonl` 與 `shared/eval/SPLIT_LOCK.json`。
 
 ## 模型與本機快取（不進 Git）
 

@@ -1,8 +1,8 @@
 """KnowledgeBase.search 介面配接層（Adapter）。
 
-本模組負責將 RAG 內部檢索結果（RagHit / RagRecord）轉換為既有共用契約的 KnowledgePassage，
-實作 app.rag.knowledge.KnowledgeBase Protocol，以便在 Issue #19 共用契約定案與整合階段
-無痛切換 get_knowledge_base()，同時不提前修改 schemas.py、agent.py、config.py 或現行預設 Mock。
+本模組負責將 RAG 內部檢索結果（RagHit / RagRecord）轉換為 PR #24 / Issue #19 共用契約的
+KnowledgePassage，實作 app.rag.knowledge.KnowledgeBase Protocol（含 version 與 body_ids／
+languages／categories 篩選參數），以便整合階段無痛切換 get_knowledge_base()。
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from app.rag.cache import CachedEmbeddings, EmbeddingCache
 from app.rag.dense import DenseRetriever, LangBalancedDenseRetriever
 from app.rag.embedder import Embedder, MockEmbedder, OnnxE5Embedder
 from app.rag.loader import LoadedKnowledgeBase, load_knowledge_jsonl
-from app.rag.models import RagConfig, RagHit, RagRecord
+from app.rag.models import KnowledgeCategory, KnowledgeLanguage, RagConfig, RagHit, RagRecord
 from app.rag.rrf import HybridRRFRetriever, Retriever
 from app.schemas import KnowledgePassage
 
@@ -24,10 +24,10 @@ RagMode = Literal["hybrid-onnx", "bm25-degraded", "hybrid-mock"]
 
 
 def to_knowledge_passage(hit: RagHit, record: RagRecord) -> KnowledgePassage:
-    """將內部 RagHit 與 RagRecord 轉為現行契約 KnowledgePassage。
+    """將內部 RagHit 與 RagRecord 轉為共用契約 KnowledgePassage（對齊 PR #24 / Issue #19）。
 
-    註：Issue #19 提案欄位（evidence、licenseId、additionalSources、contentHash）
-    仍保留於 hit.record 中，待共用契約正式更新後再於此函式對映輸出。
+    映射包含 evidence、version、category、retrieved_at、license、language、retriever 等全部契約欄位；
+    額外內部資訊（license_id、additional_sources、content_hash、source_updated_at）仍保留於 hit.record。
     """
     return KnowledgePassage(
         id=record.id,
@@ -38,9 +38,11 @@ def to_knowledge_passage(hit: RagHit, record: RagRecord) -> KnowledgePassage:
         source_url=record.source_url,
         score=round(float(hit.score), 6),
         category=record.category,
+        evidence=record.evidence,
         retrieved_at=record.retrieved_at,
         license=record.license,
         language=record.language,
+        version=record.version,
         retriever=hit.retriever or None,
     )
 
@@ -54,6 +56,7 @@ class RagKnowledgeBase:
         retriever: Retriever,
         *,
         kb_id: str | None = None,
+        version: str = "1",
         mode: RagMode = "bm25-degraded",
         degraded_reason: str | None = None,
         cache_info: CachedEmbeddings | None = None,
@@ -62,9 +65,15 @@ class RagKnowledgeBase:
         self._by_id = {r.id: r for r in self._records}
         self._retriever = retriever
         self.id = kb_id or retriever.name
+        self.version = version
         self.mode: RagMode = mode
         self.degraded_reason = degraded_reason
         self.cache_info = cache_info
+
+    @property
+    def source_id(self) -> str:
+        """對齊 KnowledgeSearchResponse.source 格式：'{id}@{version}'（Phase 2A C4）。"""
+        return f"{self.id}@{self.version}"
 
     @property
     def records(self) -> tuple[RagRecord, ...]:
@@ -93,6 +102,7 @@ class RagKnowledgeBase:
             kb.records,
             bm25,
             kb_id=f"rag-{bm25.name}",
+            version=kb.data_sha256[:12],
             mode="bm25-degraded",
             degraded_reason=degraded_reason,
         )
@@ -159,25 +169,78 @@ class RagKnowledgeBase:
             depth=cfg.rrf_depth,
             name=hybrid_name,
         )
-        return cls(kb.records, hybrid, kb_id=hybrid.name, mode=mode, cache_info=cache_info)
+        return cls(
+            kb.records,
+            hybrid,
+            kb_id=hybrid.name,
+            version=kb.data_sha256[:12],
+            mode=mode,
+            cache_info=cache_info,
+        )
 
-    def search_hits(self, query: str, k: int = 3) -> list[RagHit]:
-        """回傳包含完整內部 RagRecord 的檢索結果（供評估與未來新契約使用）。"""
+    def search_hits(
+        self,
+        query: str,
+        k: int = 3,
+        *,
+        body_ids: Sequence[str] | None = None,
+        languages: Sequence[KnowledgeLanguage] | None = None,
+        categories: Sequence[KnowledgeCategory] | None = None,
+    ) -> list[RagHit]:
+        """回傳包含完整內部 RagRecord 的檢索結果，支援 Issue #19 篩選參數。"""
         if k <= 0 or not query.strip():
             return []
-        hits = self._retriever.search(query, k=k)
-        return [
-            RagHit(
-                id=h.id,
-                score=h.score,
-                retriever=h.retriever or self.id,
-                record=h.record or self._by_id.get(h.id),
-            )
-            for h in hits
-            if h.id in self._by_id
-        ]
 
-    def search(self, query: str, k: int = 3) -> list[KnowledgePassage]:
-        """實作 KnowledgeBase.search，回傳相容現行契約的 KnowledgePassage 清單。"""
-        hits = self.search_hits(query, k=k)
+        has_filter = body_ids is not None or languages is not None or categories is not None
+        body_set = set(body_ids) if body_ids is not None else None
+        lang_set = set(languages) if languages is not None else None
+        cat_set = set(categories) if categories is not None else None
+        if (body_set is not None and not body_set) or (lang_set is not None and not lang_set) or (
+            cat_set is not None and not cat_set
+        ):
+            return []
+
+        fetch_k = len(self._records) if has_filter else k
+        hits = self._retriever.search(query, k=fetch_k)
+
+        filtered: list[RagHit] = []
+        for h in hits:
+            rec = h.record or self._by_id.get(h.id)
+            if rec is None:
+                continue
+            if body_set is not None and rec.body_id not in body_set:
+                continue
+            if lang_set is not None and rec.language not in lang_set:
+                continue
+            if cat_set is not None and rec.category not in cat_set:
+                continue
+            filtered.append(
+                RagHit(
+                    id=h.id,
+                    score=h.score,
+                    retriever=h.retriever or self.id,
+                    record=rec,
+                )
+            )
+            if len(filtered) >= k:
+                break
+        return filtered
+
+    def search(
+        self,
+        query: str,
+        k: int = 3,
+        *,
+        body_ids: Sequence[str] | None = None,
+        languages: Sequence[KnowledgeLanguage] | None = None,
+        categories: Sequence[KnowledgeCategory] | None = None,
+    ) -> list[KnowledgePassage]:
+        """實作 KnowledgeBase.search，回傳對齊共用契約的 KnowledgePassage 清單。"""
+        hits = self.search_hits(
+            query,
+            k=k,
+            body_ids=body_ids,
+            languages=languages,
+            categories=categories,
+        )
         return [to_knowledge_passage(h, self._by_id[h.id]) for h in hits]

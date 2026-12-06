@@ -1,45 +1,54 @@
-"""RAG 獨立內部資料模型（Phase 2A）。
+"""RAG 內部資料模型與設定（Phase 2A，對齊 PR #24 / Issue #19 共用契約）。
 
-在 Issue #19 正式共用契約定案前，本模組使用獨立內部模型，不修改 app/schemas.py。
+共用列舉型別（KnowledgeCategory、EvidenceType、LicenseId、DataSource）直接匯入自 app.schemas，
+確保與共用契約單一來源完全一致；本模組額外強制載入期授權白名單（拒絕 unverified）。
 """
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
+from datetime import date, datetime
 from pathlib import Path
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-KnowledgeCategory = Literal[
-    "physical",
-    "orbit",
-    "surface",
-    "atmosphere",
-    "exploration",
-    "concept",
-    "phenomenon",
-    "other",
-]
+from app.schemas import DataSource, EvidenceType, KnowledgeCategory, LicenseId
+
 KnowledgeLanguage = Literal["zh-TW", "en"]
-EvidenceType = Literal["catalog", "derived", "definition", "explanation"]
 QuantizationMode = Literal["fp32", "qint8"]
 
-#: 經審核允許進入知識庫的授權識別碼白名單
+#: 經審核允許進入知識庫的受控授權代碼白名單（與 app.schemas.LicenseId 對齊，明確排除 'unverified'）
 ALLOWED_LICENSE_IDS: frozenset[str] = frozenset(
     {
         "us-gov-public-domain",
+        "jpl-ssd-citation",
         "naif-free-use",
-        "own-wording",
         "cc-by-4.0",
-        "cc0-1.0",
-        "mit",
+        "own-wording",
     }
 )
 
 _FORBIDDEN_LICENSE_TOKENS = ("unverified", "unknown", "tbd", "todo", "none", "n/a")
-_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$")
+_ISO_DATE_ONLY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def validate_iso8601_date_or_utc(value: str) -> str:
+    """驗證為合法 ISO-8601 日期（YYYY-MM-DD）或含時區資訊之日期時間（UTC／offset）。
+
+    與 app.schemas._validate_iso8601_date_or_utc 規則一致：
+    - 接受合法日曆日期 YYYY-MM-DD（拒絕 2026-02-30 等不存在日期）
+    - 接受含時區之 ISO-8601 timestamp（例如 2026-12-06T00:00:00Z 或 +00:00），拒絕無時區時間戳
+    """
+    cleaned = value.strip()
+    if _ISO_DATE_ONLY_RE.match(cleaned):
+        date.fromisoformat(cleaned)
+        return cleaned
+    parsed = datetime.fromisoformat(cleaned)
+    if parsed.tzinfo is None:
+        raise ValueError(f"時間戳必須包含時區（如 Z 或 +00:00）或為 YYYY-MM-DD，收到：{value!r}")
+    return cleaned
 
 
 def _to_camel(s: str) -> str:
@@ -58,59 +67,61 @@ class RagInternalModel(BaseModel):
 
 
 class AdditionalSource(RagInternalModel):
-    """知識紀錄的補充官方來源（Issue #19 提案欄位）。"""
+    """知識紀錄的補充官方來源（結構對齊 app.schemas.DataSource）。"""
 
     title: str = Field(min_length=1, max_length=300)
     url: str = Field(pattern=r"^https?://")
     retrieved_at: str
+    license: str | None = None
 
     @field_validator("retrieved_at")
     @classmethod
     def _check_date(cls, v: str) -> str:
-        if not _ISO_DATE_RE.match(v.strip()):
-            raise ValueError(f"retrieved_at 必須為 ISO-8601 日期格式，收到：{v!r}")
-        return v.strip()
+        return validate_iso8601_date_or_utc(v)
+
+    def to_data_source(self) -> DataSource:
+        """轉換為共用契約 app.schemas.DataSource。"""
+        return DataSource(
+            title=self.title,
+            url=self.url,
+            retrieved_at=self.retrieved_at,
+            license=self.license,
+        )
 
 
 class RagRecord(RagInternalModel):
-    """單筆經來源與授權驗證的知識紀錄（對應 knowledge.jsonl 一行）。"""
+    """單筆經來源與授權驗證的知識紀錄（對應 knowledge.jsonl 一行，對齊 app.schemas.KnowledgeRecord）。"""
 
     id: str = Field(min_length=1, max_length=128, pattern=r"^[a-z0-9][a-z0-9._-]*$")
     body_id: str | None = None
     title: str = Field(min_length=1, max_length=200)
     text: str = Field(min_length=1, max_length=4000)
     category: KnowledgeCategory
+    evidence: EvidenceType
     source_title: str = Field(min_length=1, max_length=300)
     source_url: str = Field(pattern=r"^https?://")
+    additional_sources: list[AdditionalSource] = Field(default_factory=list)
     retrieved_at: str
+    source_updated_at: str | None = None
     license: str = Field(min_length=1, max_length=300)
-    license_id: str = Field(min_length=1, max_length=64)
-    evidence: EvidenceType
+    license_id: LicenseId
     language: KnowledgeLanguage
     version: int = Field(default=1, ge=1)
     content_hash: str | None = Field(default=None, pattern=r"^sha256:[0-9a-f]{16,64}$")
-    source_updated_at: str | None = None
-    additional_sources: list[AdditionalSource] = Field(default_factory=list)
 
     @field_validator("retrieved_at", "source_updated_at")
     @classmethod
     def _check_iso_date(cls, v: str | None) -> str | None:
         if v is None:
             return None
-        cleaned = v.strip()
-        if not _ISO_DATE_RE.match(cleaned):
-            raise ValueError(f"日期欄位必須為 ISO-8601 格式，收到：{v!r}")
-        return cleaned
+        return validate_iso8601_date_or_utc(v)
 
     @field_validator("license_id")
     @classmethod
     def _check_license_id(cls, v: str) -> str:
-        norm = v.strip().lower()
-        if any(tok in norm for tok in _FORBIDDEN_LICENSE_TOKENS):
-            raise ValueError(f"拒絕未確認或無效授權 licenseId：{v!r}")
-        if norm not in ALLOWED_LICENSE_IDS:
-            raise ValueError(f"未在允許清單內的 licenseId：{v!r}")
-        return norm
+        if v == "unverified" or v not in ALLOWED_LICENSE_IDS:
+            raise ValueError(f"拒絕未確認或不在允許白名單內的 licenseId：{v!r}")
+        return v
 
     @field_validator("license")
     @classmethod
