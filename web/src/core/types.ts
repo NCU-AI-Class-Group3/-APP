@@ -86,10 +86,14 @@ export interface CelestialBody {
   readonly axialTiltDeg?: number;
   /** 恆星軌道週期（日），供軌道線取樣；太陽為未定義。 */
   readonly orbitalPeriodDays?: number;
-  /** 渲染預設顏色（僅視覺用途）。 */
+  /** 渲染預設顏色（僅視覺用途，由前端展示設定提供）。 */
   readonly color: string;
   readonly sources?: readonly DataSource[];
   readonly provenance?: DataProvenance;
+  /** 天體層級為 catalog 時，另外標示哪些欄位屬推導值（例：massKg、orbitalPeriodDays）。 */
+  readonly derivedFields?: readonly string[];
+  /** 必要時的欄位層級來源覆寫。 */
+  readonly fieldProvenance?: Readonly<Record<string, DataProvenance>>;
 }
 
 /**

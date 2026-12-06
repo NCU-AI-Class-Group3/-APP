@@ -1,12 +1,12 @@
 # INTERFACES — 共用介面規格
 
-本文件是模組之間的**契約**。介面的擁有者是 A；B／C／D 只能使用，需要變更請依 [CONTRIBUTING.md](../CONTRIBUTING.md) §5 開 Issue。程式碼為最終依據，本文件與程式不一致時以程式為準並回報 A 修正文件。
+本文件是模組之間的**契約**。介面的擁有者是 **D**；C 只能使用，需要變更請依 [CONTRIBUTING.md](../CONTRIBUTING.md) §5 開 Issue。程式碼為最終依據，本文件與程式不一致時以程式為準並回報 D 修正文件。
 
 | 層 | 前端檔案 | 後端檔案 |
 | --- | --- | --- |
 | 基本型別 | `web/src/core/types.ts`、`vector.ts`、`frames.ts` | `server/app/schemas.py` |
 | 跨模組介面 | `web/src/contracts/*.ts`（統一由 `contracts/index.ts` 匯出） | `server/app/schemas.py`、`astro/provider.py`、`rag/knowledge.py` |
-| 測試資料 | `shared/fixtures/*.json`（前後端共用） | 同左 |
+| 共用目錄／評估／測試資料 | `shared/catalog/bodyCatalog.json`、`shared/eval/qa.jsonl`、`shared/fixtures/*.json` | 同左 |
 
 > **版本：Phase 0 定稿（v1，2026-12-01）**。Issue #8（C）、#11（D）與 B 的審查意見（`web/src/render/docs/INTERFACE_PROPOSALS.md` §6）的決議見 §10。所有新欄位皆為選填，向後相容。
 
@@ -40,9 +40,11 @@ interface CelestialBody {
   northPoleIcrf?: { raDeg: number; decDeg: number };  // IAU WGCCRE 自轉軸北極（ICRF, J2000）
   axialTiltDeg?: number;            // 相對軌道面
   orbitalPeriodDays?: number;       // 恆星軌道週期，供軌道線取樣
-  color: string;                    // 渲染預設色（非科學資料）
+  color: string;                    // 渲染預設色（純展示屬性，由前端提供；後端／shared/catalog 可省略）
   sources?: DataSource[];
   provenance?: DataProvenance;
+  derivedFields?: string[];         // 天體為 catalog 時，標示哪些欄位為推導值
+  fieldProvenance?: Record<string, DataProvenance>;  // 必要時的欄位層級來源覆寫
 }
 
 interface StateVector {
@@ -185,20 +187,24 @@ type CreateSceneController = (options: { provider: EphemerisProvider }) => Scene
 
 | 方法 | 路徑 | 請求 | 回應 | 實作 | 狀態 |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/health` | — | `{status:'ok', service, version, timeUtc}` | A | ✅ |
-| GET | `/api/bodies` | — | `{bodies: CelestialBody[], source}` | C | Mock |
+| GET | `/api/health` | — | `{status:'ok', service, version, timeUtc}` | C | ✅ |
+| GET | `/api/bodies` | — | `{bodies: CelestialBody[], source}` | C | Mock（2A 改讀 `shared/catalog/bodyCatalog.json`） |
 | GET | `/api/ephemeris` | `?body=earth&jdTdb=2451545` | `StateVector & {source}`；未知天體 404 | C | Mock（靜態 J2000） |
-| GET | `/api/knowledge/search` | `?q=火星&k=3`（k ≤ 10） | `{query, passages: KnowledgePassage[], source}` | C | Mock（關鍵字） |
-| POST | `/api/ai/chat` | `{message (1–2000 字), context?: {focusId?, jdTdb?}}` | `{reply, kind, commands, suggestedCommands, sources, engine}`（§6.1） | A | Mock（規則式） |
+| GET | `/api/knowledge/search` | `?q=火星&k=3`（k ≤ 10） | `{query, passages: KnowledgePassage[], source}`（`source` 格式 `"{id}@{version}"`） | C | Mock（關鍵字） |
+| GET | `/api/ai/status` | — | `AiStatusResponse`（§12.4；2A 由 C 實作端點） | C | 2A 契約已定 |
+| POST | `/api/ai/chat` | `ChatRequest`（含選填 `allowCloud`） | `ChatResponse`（§6.1、§12） | C | Mock（規則式） |
 
 ```ts
 interface KnowledgePassage {
   id: string; bodyId: BodyId | null; title: string; text: string;
   sourceTitle: string; sourceUrl: string; score: number;
+  category?: KnowledgeCategory; evidence?: EvidenceType;
+  retrievedAt?: string; license?: string; language?: 'zh-TW' | 'en';
+  version?: number; retriever?: string;
 }
 ```
 
-- 前端客戶端：`web/src/services/api.ts`（失敗回傳 `null`，呼叫端要能降級）。`postChat` 會用 `parseCommand` 過濾不合法指令。
+- 前端客戶端：`web/src/services/api.ts`（既有函式失敗回傳 `null`，呼叫端要能降級；AI 對話提供 `postChatResult` 回傳具型別 `ChatResult` 並區分 `aborted`/`timeout`/`offline`/`http`/`backend`，預設逾時 `CHAT_DEFAULT_TIMEOUT_MS` = 25 s，另提供 `fetchAiStatus`）。`postChat`／`postChatResult` 會以 `parseCommand` 過濾不合法指令。
 - 錯誤：驗證失敗 422（FastAPI 預設格式）、找不到資源 404。
 
 ### 6.1 AI 回覆（`ChatResponse`）
@@ -219,18 +225,16 @@ interface KnowledgePassage {
 | Protocol | 檔案 | 方法 | 實作 | 接點 |
 | --- | --- | --- | --- | --- |
 | `EphemerisProvider` | `astro/provider.py` | `list_bodies()`、`get_state()` | C | `get_provider()` |
-| `KnowledgeBase` | `rag/knowledge.py` | `search(query, k) -> list[KnowledgePassage]` | C | `get_knowledge_base()` |
-| `LlmClient` | `ai/llm.py` | `complete(system, messages) -> str` | A | `get_llm_client()`（目前 `None`＝只用規則式） |
+| `KnowledgeBase` | `rag/knowledge.py` | `search(query, k, *, body_ids=None, languages=None, categories=None)`、`version: str`（2A 由 C 實作；不需同步 TS） | C | `get_knowledge_base()` |
+| `LlmClient` | `ai/llm.py` | `generate(request: LlmRequest) -> LlmResult` | C | `get_llm_client()`（目前 `[]`＝只用規則式） |
 
-## 8. 共用測試資料（`shared/fixtures/`）
+## 8. 共用目錄、評估與測試資料（`shared/`）
 
-| 檔案 | 結構 | 內容負責 |
+| 檔案 | 結構負責 | 資料內容負責 |
 | --- | --- | --- |
-| `bodies.json` | `{_meta, bodies: CelestialBody & {mockOrbitalPeriodDays}[], statesJ2000: {bodyId, positionKm}[]}` | C（格式 A） |
-| `knowledge.json` | `{_meta, passages: Omit<KnowledgePassage,'score'>[]}` | C |
-| `agent_cases.json` | `{_meta, cases: {input, expected: Command[] \| null}[]}` | A |
-
-修改欄位結構需經 A；新增資料列可直接在自己的 PR 中提交。
+| `shared/catalog/bodyCatalog.json` | D | C（唯一正式天體目錄，前端 `web/src/data/bodyCatalog.ts` 直接讀取；`color` 為前端展示屬性） |
+| `shared/eval/qa.jsonl` | D | C（`EvalQuestion` 格式：含 `split: 'dev' \| 'test'` 與鎖定雜湊） |
+| `shared/fixtures/bodies.json`、`knowledge.json`、`agent_cases.json` | D | C（測試用 fixture；`bodies.json` 僅供 Mock／回歸測試，不再作為 `/api/bodies` 正式目錄來源） |
 
 ## 9. 版本與相容性
 
@@ -314,10 +318,10 @@ type FlyResult = { status: 'arrived' | 'cancelled' | 'failed' | 'unverified'; re
 | 限制 | `CHAT_LIMITS`：訊息 2000 字、10 輪、8000 字、64 個天體 id、請求 32 KiB（以實際讀入的本體位元組計，含 chunked／無 Content-Length，超過 413；其他超限 422）。**字數＝Unicode code point**（見 §12.1） |
 | `ChatContext` | `selectedId`、`scaleMode`、`validRangeJdTdb`、`bodyIds`、`capabilities`；前端用 `buildChatContext(state, provider)` 建立 |
 | `ChatResponse` | `answerStatus`（answered／insufficient-evidence／out-of-scope／refused／error）、`model: ModelInfo`（provider gemini／ollama／rules、model、fallback、`fallbackReason: FallbackReason`）、`requestId`（原樣回傳）、`error: ChatError`（code、message、retryable）。`engine` 字串保留。非正常回答不帶指令（§12.3） |
-| `SourceRef` | `id`（知識庫文件 id 或官方 API 名稱）、`kind`、`retrievedAt`、`license`。**引用的每個 id 必須來自本次實際檢索結果** |
-| `KnowledgeRecord`（新） | 靜態知識庫一筆文件：`id, bodyId|null, title, text, category, sourceTitle, sourceUrl(http/https), retrievedAt, license, language(zh-TW/en), version`，全部必填 |
-| `KnowledgePassage` | 加選填 `category, retrievedAt, license, language, retriever` |
-| `KnowledgeBase` | Protocol 不變：`search(query, k)`；C 的新實作回傳 v2 欄位 |
+| `SourceRef` | `id`（知識庫文件 id 或官方 API 名稱）、`kind`（含 `computation`）、`evidence`、`retrievedAt`（ISO-8601 日期或 UTC 時間）、`license`、`version`；`url` 無公開網址時可為空字串（UI 不渲染連結）。**引用的每個 id 必須來自本次實際檢索結果** |
+| `KnowledgeRecord`（新） | 靜態知識庫一筆文件：`id, bodyId|null, title, text, category`（含 `moons-rings`）, `evidence`（`measured`／`catalog`／`derived`／`definition`／`explanation`）, `sourceTitle, sourceUrl(http/https), additionalSources[], retrievedAt`（ISO-8601 日期或 UTC）, `sourceUpdatedAt?, license, licenseId`（受控詞彙，遇 `unverified` 載入拒收）, `language(zh-TW/en), version, contentHash?` |
+| `KnowledgePassage` | 加選填 `category, evidence, retrievedAt, license, language, version, retriever` |
+| `KnowledgeBase` | `search(query, k)`（C 可於後端新增 keyword-only 篩選 `body_ids`、`languages`、`categories`，不需同步 TS）；`KnowledgeSearchResponse.source` 格式 `"{id}@{version}"` |
 | `LlmClient`（`ai/llm.py`） | `generate(LlmRequest) -> LlmResult`；`LlmRequest`：system、messages、responseSchema、tools、maxOutputTokens、timeoutS；失敗擲 `LlmError(code, retryable)`；`plan_providers(settings)` 依設定排序與停用原因 |
 | `ToolCall`（預留 2B） | `name ∈ {getBodyInfo, getDistance, compareBodies, getSceneContext}`（唯讀）；場景操作只能經既有 `Command`。M0 不實作 |
 
@@ -356,4 +360,13 @@ type FlyResult = { status: 'arrived' | 'cancelled' | 'failed' | 'unverified'; re
 2. `commands` 只允許 `kind: 'action'`（使用者明確要求的操作，Phase 1 規則式）。科學問答等其他 kind 一律清空 → 2A 的 LLM 科學回答不能自行操作場景；建議按鈕仍需使用者點擊。
 3. `insufficient-evidence` → `sources = []`。
 
-前端 `postChat` 再防禦一次（非正常回答或帶 `error` 時丟棄全部指令）；D 的 UI 另行防禦。飛行完成仍只依 `SceneEvent.flight` 的 `arrived`。
+前端 `postChat`／`postChatResult` 再防禦一次（非正常回答或帶 `error` 時丟棄全部指令）；D 的 UI 另行防禦。飛行完成仍只依 `SceneEvent.flight` 的 `arrived`。
+
+### 12.4 Phase 2A 契約補充：AI Status、`allowCloud`、`postChatResult`（Issue #19 / §9 R4–R7）
+
+| 項目 | 契約定義 |
+| --- | --- |
+| `GET /api/ai/status` | 回應 `AiStatusResponse { cloudEnabled, providers: AiProviderStatus[], knowledgeBase: "{id}@{version}", retriever }`；`providers` 依嘗試順序且最後一筆必為 `rules`；`health: 'unknown' \| 'ok' \| 'down'` 只反映既有結果，不主動探測雲端，絕不回傳金鑰 |
+| `ChatRequest.allowCloud` | 選填布林值，**只能縮減雲端使用**（`false` 時本次不使用雲端；後端雲端關閉時 `true` 不會開啟雲端） |
+| `postChatResult(req, opts?)` | `web/src/services/api.ts` 具型別 client；預設逾時 `CHAT_DEFAULT_TIMEOUT_MS = 25_000` ms；回傳 `{ ok: true, data }` 或 `{ ok: false, kind: 'aborted' \| 'timeout' \| 'offline' \| 'http' \| 'backend', status?, code?, retryable, error?, data? }` |
+| 前端中止與後端行為 | 前端 `AbortController.abort()` 立即停止等待並回報 `aborted`；後端同步端點仍會跑完當前模型呼叫（受 `ASTRO_LLM_TIMEOUT_S` 限制），UI 文案只能標示「已停止等待」 |

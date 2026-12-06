@@ -1,13 +1,11 @@
-import catalog from './bodyCatalog.json';
-import type { BodyId, BodyKind, CelestialBody } from '../core/types';
+import catalog from '../../../shared/catalog/bodyCatalog.json';
+import type { BodyId, BodyKind, CelestialBody, DataProvenance } from '../core/types';
 
 /**
- * 正式天體目錄（負責人：C）。數值由 `server/scripts/build_body_catalog.py` 從 NAIF／JPL 官方檔案產生，
+ * 正式天體目錄（資料內容由 C 維護於 `shared/catalog/bodyCatalog.json`）。
+ * 數值由 `server/scripts/build_body_catalog.py` 從 NAIF／JPL 官方檔案產生，
  * 不手抄、不憑記憶填寫；方法與來源見 bodyCatalog.json 的 `_meta` 與每筆 `sources`。
- *
- * `CelestialBody`（A 的共用型別）只含 id／name／kind／parentId／naifId／meanRadiusKm／gmKm3S2／color。
- * 其餘欄位（質量、三軸半徑、自轉、公轉、來源）放在本模組的延伸型別，**不修改共用 Contracts**；
- * 待 Issue #8 定案後再由 A 決定是否提升為共用欄位。
+ * `color` 為純展示屬性，由前端 `DISPLAY_COLORS` 提供，不寫入科學目錄。
  */
 
 export interface DataSourceRef {
@@ -51,20 +49,54 @@ const DISPLAY_COLORS: Readonly<Record<BodyId, string>> = {
 };
 
 const KINDS: readonly BodyKind[] = ['star', 'planet', 'dwarf-planet', 'moon', 'asteroid', 'comet', 'spacecraft'];
+const PROVENANCES: readonly DataProvenance[] = [
+  'measured',
+  'catalog',
+  'derived',
+  'ephemeris-high',
+  'ephemeris-approx',
+  'illustrative',
+  'mock',
+];
+
+function isDataProvenance(value: unknown): value is DataProvenance {
+  return typeof value === 'string' && (PROVENANCES as readonly string[]).includes(value);
+}
 
 function toEntry(raw: (typeof catalog.bodies)[number]): BodyCatalogEntry {
   if (!KINDS.includes(raw.kind as BodyKind)) throw new Error(`Invalid kind for ${raw.id}: ${raw.kind}`);
-  const color = DISPLAY_COLORS[raw.id];
+  const extra = raw as Record<string, unknown>;
+  const color = typeof extra['color'] === 'string' && extra['color'] !== '' ? extra['color'] : DISPLAY_COLORS[raw.id];
   if (!color) throw new Error(`No display color for ${raw.id}`);
+  const aliases = Array.isArray(extra['aliases'])
+    ? extra['aliases'].filter((item): item is string => typeof item === 'string' && item !== '')
+    : undefined;
+  const provenance = isDataProvenance(extra['provenance']) ? extra['provenance'] : undefined;
+  const derivedFields = Array.isArray(extra['derivedFields'])
+    ? extra['derivedFields'].filter((item): item is string => typeof item === 'string' && item !== '')
+    : undefined;
+  const rawFieldProv = extra['fieldProvenance'];
+  let fieldProvenance: Readonly<Record<string, DataProvenance>> | undefined;
+  if (rawFieldProv && typeof rawFieldProv === 'object' && !Array.isArray(rawFieldProv)) {
+    const entries = Object.entries(rawFieldProv as Record<string, unknown>).filter(([, v]) => isDataProvenance(v)) as [
+      string,
+      DataProvenance,
+    ][];
+    if (entries.length > 0) fieldProvenance = Object.fromEntries(entries);
+  }
   return {
     id: raw.id,
     name: raw.name,
+    ...(aliases && aliases.length > 0 ? { aliases } : {}),
     kind: raw.kind as BodyKind,
     parentId: raw.parentId,
     naifId: raw.naifId,
     meanRadiusKm: raw.meanRadiusKm,
     gmKm3S2: raw.gmKm3S2,
     color,
+    ...(provenance ? { provenance } : {}),
+    ...(derivedFields && derivedFields.length > 0 ? { derivedFields } : {}),
+    ...(fieldProvenance ? { fieldProvenance } : {}),
     equatorialRadiusKm: raw.equatorialRadiusKm,
     polarRadiusKm: raw.polarRadiusKm,
     massKg: raw.massKg,

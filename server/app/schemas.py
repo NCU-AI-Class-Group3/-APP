@@ -1,12 +1,14 @@
-"""跨模組共用的 API 資料格式（負責人：A）。
+"""跨模組共用的 API 資料格式（負責人：D）。
 
 JSON 一律 camelCase，與前端 web/src/contracts/*.ts 一一對應；任一邊修改都必須同步另一邊。
-B／C／D 需要變更時請開 GitHub Issue（interface-change），不要直接修改本檔。
+C 需要變更時請開 GitHub Issue（interface-change），不要直接修改本檔。
 """
 
+from datetime import date, datetime
+import re
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
 
@@ -75,9 +77,14 @@ class CelestialBody(ApiModel):
     north_pole_icrf: NorthPole | None = Field(**_omit_none())
     axial_tilt_deg: float | None = Field(**_omit_none())
     orbital_period_days: float | None = Field(**_omit_none())
-    color: str
+    #: 渲染預設色（純前端展示屬性；shared/catalog/bodyCatalog.json 可省略，由前端提供）
+    color: str | None = Field(**_omit_none())
     sources: list[DataSource] | None = Field(**_omit_none())
     provenance: DataProvenance | None = Field(**_omit_none())
+    #: 天體層級為 catalog 時，標示哪些欄位為推導值（例：massKg、orbitalPeriodDays）
+    derived_fields: list[str] | None = Field(**_omit_none())
+    #: 必要時的欄位層級來源覆寫
+    field_provenance: dict[str, DataProvenance] | None = Field(**_omit_none())
 
 
 class StateVector(ApiModel):
@@ -153,26 +160,53 @@ class EphemerisResponse(StateVector):
     source: str
 
 
-# ---- 知識庫（Phase 2 M0：契約 v2，向後相容）-------------------------------------
+# ---- 知識庫（Phase 2A 契約：M0 v2 + Issue #19 補充，向後相容）--------------------
 
 KnowledgeCategory = Literal[
     "physical",      # 物理參數（半徑、質量、自轉）
     "orbit",         # 軌道與運動
     "surface",       # 地表與地質
     "atmosphere",    # 大氣
+    "moons-rings",   # 行星環與衛星（PR #18 C9）
     "exploration",   # 探測任務史
     "concept",       # 天文概念、定義
     "phenomenon",    # 天象（日食、衝等）
     "other",
 ]
 
-SourceKind = Literal["knowledge-base", "official-api", "catalog"]
+SourceKind = Literal["knowledge-base", "official-api", "catalog", "computation"]
+
+#: 知識證據類型（Issue #19 C1）
+EvidenceType = Literal["measured", "catalog", "derived", "definition", "explanation"]
+
+#: 受控授權代碼（Issue #19 C2）；載入知識庫時遇到 unverified 應拒絕收錄
+LicenseId = Literal[
+    "us-gov-public-domain",
+    "jpl-ssd-citation",
+    "naif-free-use",
+    "cc-by-4.0",
+    "own-wording",
+    "unverified",
+]
+
+_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _validate_iso8601_date_or_utc(value: str) -> str:
+    """驗證為 ISO-8601 日期（YYYY-MM-DD）或含時區資訊之日期時間（UTC／offset）。"""
+    if _ISO_DATE_RE.match(value):
+        date.fromisoformat(value)
+        return value
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        raise ValueError("timestamp must include timezone (e.g. Z or +00:00) or be YYYY-MM-DD")
+    return value
 
 
 class KnowledgeRecord(ApiModel):
-    """靜態知識庫的一筆經審核文件（JSONL 一行一筆；負責人：C 內容、A 格式）。
+    """靜態知識庫的一筆經審核文件（JSONL 一行一筆；負責人：C 內容、D 格式）。
 
-    全部欄位必填（body_id 可為 null）；缺來源、授權或取得日期的資料不得進入知識庫。
+    缺來源、授權或取得日期的資料不得進入知識庫；license_id='unverified' 載入時應拒絕收錄。
     """
 
     id: str = Field(min_length=1, max_length=128, pattern=r"^[a-z0-9][a-z0-9._-]*$")
@@ -180,16 +214,28 @@ class KnowledgeRecord(ApiModel):
     title: str = Field(min_length=1, max_length=200)
     text: str = Field(min_length=1, max_length=4000)
     category: KnowledgeCategory
+    evidence: EvidenceType
     source_title: str = Field(min_length=1)
     source_url: str = Field(pattern=r"^https?://")
-    retrieved_at: str = Field(description="ISO-8601 UTC 取得日期")
+    additional_sources: list[DataSource] = Field(default_factory=list)
+    retrieved_at: str = Field(description="ISO-8601 日期或 UTC 取得時間")
+    source_updated_at: str | None = Field(default=None, exclude_if=lambda v: v is None)
     license: str = Field(min_length=1)
+    license_id: LicenseId
     language: Literal["zh-TW", "en"]
     version: int = Field(default=1, ge=1, description="文件修訂版本；內容變更時 +1")
+    content_hash: str | None = Field(default=None, exclude_if=lambda v: v is None)
+
+    @field_validator("retrieved_at", "source_updated_at")
+    @classmethod
+    def _check_iso_dates(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return _validate_iso8601_date_or_utc(value)
 
 
 class KnowledgePassage(ApiModel):
-    """檢索結果（KnowledgeRecord＋分數）。v2 新欄位皆選填，Phase 0 的 Mock 知識庫仍相容。"""
+    """檢索結果（KnowledgeRecord＋分數）。v2／2A 新欄位皆選填，Phase 0 的 Mock 知識庫仍相容。"""
 
     id: str
     body_id: str | None
@@ -199,9 +245,11 @@ class KnowledgePassage(ApiModel):
     source_url: str
     score: float
     category: KnowledgeCategory | None = Field(default=None, exclude_if=lambda v: v is None)
+    evidence: EvidenceType | None = Field(default=None, exclude_if=lambda v: v is None)
     retrieved_at: str | None = Field(default=None, exclude_if=lambda v: v is None)
     license: str | None = Field(default=None, exclude_if=lambda v: v is None)
     language: Literal["zh-TW", "en"] | None = Field(default=None, exclude_if=lambda v: v is None)
+    version: int | None = Field(default=None, ge=1, exclude_if=lambda v: v is None)
     #: 檢索方法，供評估比較（例：'bm25'、'dense-e5-small'、'hybrid-rrf'、'mock-keyword'）
     retriever: str | None = Field(default=None, exclude_if=lambda v: v is None)
 
@@ -209,6 +257,7 @@ class KnowledgePassage(ApiModel):
 class KnowledgeSearchResponse(ApiModel):
     query: str
     passages: list[KnowledgePassage]
+    #: 格式為 "{id}@{version}"（Phase 2A C4）或舊版 id
     source: str
 
 
@@ -257,6 +306,8 @@ class ChatRequest(ApiModel):
     history: list[ChatTurn] = Field(default_factory=list, max_length=CHAT_MAX_HISTORY_TURNS)
     #: 前端產生的請求編號（1–64 字元），原樣回傳，用於取消與追蹤
     request_id: str | None = Field(default=None, min_length=1, max_length=64)
+    #: 只能縮減雲端使用：false 時本次不使用雲端；後端雲端關閉時 true 不會開啟雲端
+    allow_cloud: bool | None = Field(**_omit_none())
 
     @model_validator(mode="after")
     def _history_budget(self) -> "ChatRequest":
@@ -285,12 +336,15 @@ def _is_well_formed(value: object) -> bool:
 
 class SourceRef(ApiModel):
     title: str
+    #: 公開網址（僅 http(s) 會於前端渲染為連結；官方 API／目錄無網址時可為空字串）
     url: str
     #: v2：對應的知識庫文件 id 或官方 API 名稱；回答引用的每個來源都必須能追溯到實際檢索結果
     id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     kind: SourceKind | None = Field(default=None, exclude_if=lambda v: v is None)
+    evidence: EvidenceType | None = Field(default=None, exclude_if=lambda v: v is None)
     retrieved_at: str | None = Field(default=None, exclude_if=lambda v: v is None)
     license: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    version: int | None = Field(default=None, ge=1, exclude_if=lambda v: v is None)
 
 
 ChatKind = Literal["chat", "science", "action", "error"]
@@ -395,3 +449,50 @@ class ToolCall(ApiModel):
 
     name: ScienceToolName
     arguments: dict[str, str | float | int | bool | None] = Field(default_factory=dict)
+
+
+# ---- AI 狀態與評估集契約（Issue #19 / PHASE2_PLAN §9 R5）--------------------------
+
+AiProviderHealth = Literal["unknown", "ok", "down"]
+
+
+class AiProviderStatus(ApiModel):
+    """單一 AI provider 狀態；只反映設定與最近一次呼叫結果，不主動探測雲端、絕不回傳金鑰。"""
+
+    provider: LlmProvider
+    model: str
+    configured: bool
+    enabled: bool
+    reason: ProviderDisabledReason | None = Field(**_omit_none())
+    health: AiProviderHealth = "unknown"
+    last_error: LlmErrorCode | None = Field(**_omit_none())
+
+
+class AiStatusResponse(ApiModel):
+    """GET /api/ai/status 回應格式。providers 依嘗試順序排列，最後一筆永遠是 rules。"""
+
+    cloud_enabled: bool
+    providers: list[AiProviderStatus]
+    knowledge_base: str
+    retriever: str
+
+    @model_validator(mode="after")
+    def _ensure_rules_fallback_last(self) -> "AiStatusResponse":
+        if not self.providers or self.providers[-1].provider != "rules":
+            raise ValueError("providers must end with rules fallback")
+        return self
+
+
+class EvalQuestion(ApiModel):
+    """shared/eval/qa.jsonl 單筆評估題目格式（D 管理結構，C 維護資料內容與 dev/test 切分）。"""
+
+    id: str = Field(min_length=1, max_length=64, pattern=r"^[a-z0-9][a-z0-9._-]*$")
+    question: str = Field(min_length=1)
+    language: Literal["zh-TW", "en"]
+    split: Literal["dev", "test"]
+    body_id: str | None
+    expected_facts: list[str]
+    acceptable_source_ids: list[str]
+    answerable: bool
+    history: list[ChatTurn] = Field(default_factory=list)
+    trap: str | None = Field(**_omit_none())
