@@ -109,3 +109,58 @@ def test_a5_valid_boundary_settings_are_accepted() -> None:
     assert settings.ollama_base_url == "http://127.0.0.1:11434"
     plans = plan_providers(settings)
     assert [(p.provider, p.enabled) for p in plans] == [("ollama", True), ("gemini", False)]
+
+
+# ---- A1：中文意圖辨識與否定句／疑問句防誤判 ------------------------------------
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "火星過去有水嗎？",
+        "火星過去有水嗎",
+        "地球過去的氣候如何？",
+        "月球去年有什麼發現？",
+        "人類去過月球嗎？",
+        "飛到火星要多久？",
+        "去火星需要幾天？",
+        "不要去火星",
+        "別帶我去火星",
+        "先不要飛到月球",
+        "不要暫停",
+        "別切到真實尺度",
+        "don't go to mars",
+        "do not pause",
+    ],
+)
+def test_a1_science_questions_and_negations_do_not_trigger_commands(message: str) -> None:
+    from app.ai.router import get_agent
+    from app.schemas import ChatRequest
+
+    res = get_agent().chat(ChatRequest(message=message))
+    assert res.commands == []
+    assert res.kind != "action"
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("帶我去火星", [{"type": "focus", "bodyId": "mars"}]),
+        ("去火星", [{"type": "focus", "bodyId": "mars"}]),
+        ("請前往月球", [{"type": "focus", "bodyId": "moon"}]),
+        ("飛到地球", [{"type": "focus", "bodyId": "earth"}]),
+        ("go to mars", [{"type": "focus", "bodyId": "mars"}]),
+        ("切換成真實尺度", [{"type": "setScale", "mode": "real"}]),
+        ("用展示尺度", [{"type": "setScale", "mode": "display"}]),
+        ("暫停", [{"type": "setPaused", "paused": True}]),
+        ("繼續播放", [{"type": "setPaused", "paused": False}]),
+        ("不要去火星，先暫停", [{"type": "setPaused", "paused": True}]),
+    ],
+)
+def test_a1_valid_rule_based_commands_remain_working(message: str, expected: list[dict]) -> None:
+    from app.ai.router import get_agent
+    from app.schemas import ChatRequest
+
+    res = get_agent().chat(ChatRequest(message=message))
+    assert res.kind == "action"
+    assert [c.model_dump(by_alias=True) for c in res.commands] == expected
