@@ -1,7 +1,10 @@
 from functools import lru_cache
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+#: 允許的 LLM provider 名稱（對應 app/ai/llm.py 的 LlmProviderName）
+ALLOWED_LLM_PROVIDERS: frozenset[str] = frozenset({"gemini", "ollama"})
 
 
 class Settings(BaseSettings):
@@ -21,8 +24,56 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.1-flash-lite"
     ollama_base_url: str | None = None
     ollama_model: str = "qwen3:4b"
-    llm_timeout_s: float = 15.0
-    llm_max_output_tokens: int = 512
+    llm_timeout_s: float = Field(default=15.0, gt=0.0, le=300.0, allow_inf_nan=False)
+    llm_max_output_tokens: int = Field(default=512, ge=1, le=65536)
+
+    @field_validator("gemini_api_key", mode="after")
+    @classmethod
+    def _reject_blank_api_key(cls, value: SecretStr | None) -> SecretStr | None:
+        """只有空白字元的 API Key 視為未設定，不得當作有效金鑰。"""
+        if value is None:
+            return None
+        if not value.get_secret_value().strip():
+            return None
+        return value
+
+    @field_validator("ollama_base_url", mode="after")
+    @classmethod
+    def _validate_ollama_base_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        if not (cleaned.startswith("http://") or cleaned.startswith("https://")):
+            raise ValueError("ASTRO_OLLAMA_BASE_URL must start with http:// or https://")
+        return cleaned
+
+    @field_validator("gemini_model", "ollama_model", mode="after")
+    @classmethod
+    def _validate_model_name(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("LLM model name must not be blank")
+        return cleaned
+
+    @field_validator("llm_providers", mode="after")
+    @classmethod
+    def _validate_llm_providers(cls, value: str) -> str:
+        raw_parts = value.split(",")
+        providers: list[str] = []
+        seen: set[str] = set()
+        for part in raw_parts:
+            name = part.strip()
+            if not name:
+                raise ValueError("ASTRO_LLM_PROVIDERS must not be empty or contain blank entries")
+            if name not in ALLOWED_LLM_PROVIDERS:
+                raise ValueError(f"unknown LLM provider in ASTRO_LLM_PROVIDERS: {name!r}")
+            if name in seen:
+                raise ValueError(f"duplicate LLM provider in ASTRO_LLM_PROVIDERS: {name!r}")
+            seen.add(name)
+            providers.append(name)
+        return ",".join(providers)
 
     @property
     def cors_origin_list(self) -> list[str]:
