@@ -1,6 +1,6 @@
 """RAG 知識庫模組（負責人：C）：知識庫驗證、BM25、ONNX Embedding、RRF、向量快取與配接器。"""
 
-from app.rag.adapter import RagKnowledgeBase, to_knowledge_passage
+from app.rag.adapter import RagKnowledgeBase, RagMode, to_knowledge_passage
 from app.rag.bm25 import BM25Retriever, ExpandedBM25Retriever, tokenize
 from app.rag.cache import (
     CachedEmbeddings,
@@ -64,6 +64,7 @@ __all__ = [
     "RagConfig",
     "RagHit",
     "RagKnowledgeBase",
+    "RagMode",
     "RagRecord",
     "Retriever",
     "compute_file_sha256",

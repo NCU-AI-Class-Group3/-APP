@@ -8,15 +8,19 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Literal
 
 from app.rag.bm25 import ExpandedBM25Retriever
 from app.rag.cache import CachedEmbeddings, EmbeddingCache
 from app.rag.dense import DenseRetriever, LangBalancedDenseRetriever
-from app.rag.embedder import Embedder, OnnxE5Embedder
+from app.rag.embedder import Embedder, MockEmbedder, OnnxE5Embedder
 from app.rag.loader import LoadedKnowledgeBase, load_knowledge_jsonl
 from app.rag.models import RagConfig, RagHit, RagRecord
 from app.rag.rrf import HybridRRFRetriever, Retriever
 from app.schemas import KnowledgePassage
+
+#: RAG 運作模式：明確區分正式 ONNX 混合、BM25 降級與 Mock 測試模式
+RagMode = Literal["hybrid-onnx", "bm25-degraded", "hybrid-mock"]
 
 
 def to_knowledge_passage(hit: RagHit, record: RagRecord) -> KnowledgePassage:
@@ -50,12 +54,16 @@ class RagKnowledgeBase:
         retriever: Retriever,
         *,
         kb_id: str | None = None,
+        mode: RagMode = "bm25-degraded",
+        degraded_reason: str | None = None,
         cache_info: CachedEmbeddings | None = None,
     ) -> None:
         self._records = tuple(records)
         self._by_id = {r.id: r for r in self._records}
         self._retriever = retriever
         self.id = kb_id or retriever.name
+        self.mode: RagMode = mode
+        self.degraded_reason = degraded_reason
         self.cache_info = cache_info
 
     @property
@@ -69,8 +77,9 @@ class RagKnowledgeBase:
         *,
         loaded_kb: LoadedKnowledgeBase | None = None,
         body_names: dict[str, str] | None = None,
+        degraded_reason: str | None = None,
     ) -> RagKnowledgeBase:
-        """建立不依賴 ONNX 模型的純 BM25＋術語表知識庫配接器。"""
+        """建立不依賴 ONNX 模型的純 BM25＋術語表降級知識庫配接器。"""
         cfg = config or RagConfig()
         kb = loaded_kb or load_knowledge_jsonl(cfg.kb_path)
         bm25 = ExpandedBM25Retriever(
@@ -80,7 +89,13 @@ class RagKnowledgeBase:
             b=cfg.bm25_b,
             bigram_only=cfg.bm25_bigram_only,
         )
-        return cls(kb.records, bm25, kb_id=f"rag-{bm25.name}")
+        return cls(
+            kb.records,
+            bm25,
+            kb_id=f"rag-{bm25.name}",
+            mode="bm25-degraded",
+            degraded_reason=degraded_reason,
+        )
 
     @classmethod
     def from_hybrid(
@@ -96,6 +111,7 @@ class RagKnowledgeBase:
         """建立完整最佳化混合 RRF（BM25＋術語表 ＋ e5-small 語言平衡）配接器。
 
         文件向量預設優先由本機 EmbeddingCache 載入，僅於缺檔或指紋失效時才重新計算。
+        若傳入 MockEmbedder，會明確標記為 hybrid-mock 測試模式，不與正式 ONNX 混淆。
         """
         cfg = config or RagConfig()
         kb = loaded_kb or load_knowledge_jsonl(cfg.kb_path)
@@ -105,6 +121,13 @@ class RagKnowledgeBase:
             models_lock_path=cfg.models_lock_path,
             threads=cfg.intra_op_num_threads,
             preprocess=cfg.preprocess,
+        )
+        is_mock = isinstance(active_embedder, MockEmbedder)
+        mode: RagMode = "hybrid-mock" if is_mock else "hybrid-onnx"
+        hybrid_name = (
+            f"hybrid-rrf-mock({active_embedder.quantization})"
+            if is_mock
+            else f"hybrid-rrf({active_embedder.quantization})"
         )
         active_cache = cache or EmbeddingCache(cfg.index_cache_dir)
 
@@ -134,9 +157,9 @@ class RagKnowledgeBase:
             [bm25, lang_balanced],
             c=cfg.rrf_c,
             depth=cfg.rrf_depth,
-            name=f"hybrid-rrf({active_embedder.quantization})",
+            name=hybrid_name,
         )
-        return cls(kb.records, hybrid, kb_id=hybrid.name, cache_info=cache_info)
+        return cls(kb.records, hybrid, kb_id=hybrid.name, mode=mode, cache_info=cache_info)
 
     def search_hits(self, query: str, k: int = 3) -> list[RagHit]:
         """回傳包含完整內部 RagRecord 的檢索結果（供評估與未來新契約使用）。"""
