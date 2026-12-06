@@ -13,7 +13,7 @@
 | 0 專案初始化與系統架構 | 🟡 CONDITIONAL PASS：四分支試整合與全部測試通過；待管理員核准合併 PR #3、#7、#9、#10 |
 | 1 太陽系核心探索 | ✅ 整合完成；驗收通過（最終修復 PR 待管理員核准合併後，`development/all` CI 為最終依據） |
 | 2A 共同基準 | ✅ PR #24 已合併至 `development/all` |
-| 2A AI 前端 | 🟡 D 正在 `feature/ui-p2a` 實作；Mock E2E 已完成 |
+| 2A AI 前端 | 🟡 D Draft PR #26 開啟；等待審查 |
 | C 後端 AI／RAG | ⏸ 待 C 開工 |
 | 2B–6 | ⏸ 未開始 |
 
@@ -28,6 +28,7 @@
 
 - 新增 AI 狀態與雲端使用限制、多輪對話、載入／停止等待、錯誤與降級提示、資料不足警示，以及引用的證據類型、版本、擷取日期與授權資訊；保留既有場景指令與 `arrived` 抵達判定。
 - 僅以 Mock API 驗證 AI 前端，並明確標示 Mock／規則式結果不是 LLM。真實後端尚未提供 `/api/ai/status` 時，狀態顯示未取得、雲端保持停用，不宣稱 AI 能力可用。
+- Draft PR [#26](https://github.com/NCU-AI-Class-Group6/-APP/pull/26)；checkpoint commit：`927ade4`。
 - **實測**：`npm run typecheck` 通過；Vitest 28 檔／325 項通過；`npm run build` 通過；Chromium E2E 64／64；真實後端 Smoke 9／9。
 - **待辦／限制**：Firefox／Edge E2E 未執行；真實 LLM／RAG 能力與後端 AI Status 仍待 C 提供。
 
