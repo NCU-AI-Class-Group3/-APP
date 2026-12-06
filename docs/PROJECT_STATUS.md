@@ -12,7 +12,15 @@
 | --- | --- |
 | 0 專案初始化與系統架構 | 🟡 CONDITIONAL PASS：四分支試整合與全部測試通過；待管理員核准合併 PR #3、#7、#9、#10 |
 | 1 太陽系核心探索 | ✅ 整合完成；驗收通過（最終修復 PR 待管理員核准合併後，`development/all` CI 為最終依據） |
-| 2–6 | ⏸ 未開始 |
+| 2A 共同基準 | 🟡 D 已建立 PR #24，待 C 審查；C 的後端實作尚未開始 |
+| 2A 實作、2B–6 | ⏸ 未開始 |
+
+### Phase 2A 共同基準（D，`feature/core-p2a-baseline`）
+
+- 完成 A／B 成果交接、C／D 雙人分工文件；新增 AI Status、`allowCloud`、知識庫授權／證據／版本欄位、評估集 DTO、具型別 `postChatResult`／`fetchAiStatus`，前端改讀 `shared/catalog/bodyCatalog.json`。
+- PR [#24](https://github.com/NCU-AI-Class-Group6/-APP/pull/24) 目標 `development/all`，已請 C 審查。checkpoint：`4647caf`；文件一致性修正：`2b2da82`。
+- **實測**：`npm run typecheck` 通過；Vitest 28 檔／322 項通過；`npm run build` 通過；`pytest -q` 81 passed、1 xfailed（預期保留）、1 個 Starlette/httpx 棄用警告；Chromium E2E 62／62；真實後端 Smoke 9／9。
+- **待辦／限制**：`/api/bodies` 契約測試保留 strict xfail，待 C 接線後移除；目前 shared catalog 原樣複製既有資料，尚未帶 `derivedFields`／`fieldProvenance`，C 的目錄產生器須輸出；Firefox／Edge E2E 未重新驗證。未實作 LLM、RAG 或 Phase 1.1 軌道修復。
 
 ### Phase 1 結案（A，2026-12-02）
 
