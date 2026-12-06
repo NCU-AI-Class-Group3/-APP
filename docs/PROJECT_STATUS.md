@@ -195,3 +195,12 @@
 - **資料**：位置、半徑由 Provider；自轉／公轉週期優先讀 C 的目錄欄位（`rotationPeriodHours`、`rotationRetrograde`、`orbitalPeriodDays`，以結構型別讀取），讀不到才退回 B 的暫代值並標示來源。
 - **整合結果**（暫時 worktree 合併 `development/ui`＋C 的 `feature/data-p1-ephemeris`＋本分支，未提交到共用分支）：無衝突；10 個天體（太陽、八大行星、月球）與 8 條軌道線渲染；D 的「飛往選取天體」→ `focus` → 場景 flyTo；尺度、時間倍率、搜尋可用。相機模式／飛行速度／重設在正式 App 內無入口（`App.tsx` 未傳延伸 props），待 A 接線。
 - **本機測試（非 CI）**：typecheck 0 錯誤；`npm test` 15 檔 160 項；`npm run build` 成功（JS 805.8 KB；不再引用 R3F／drei）。
+
+### 8.2 B Phase 1.1：軌道線接縫修正（`feature/3d-p1.1-fixes`）
+
+- **缺陷（已重現）**：`sampleOrbitKm` 以目錄的**平均**週期取樣含端點的 `[jd−P/2, jd+P/2]`，端點因「平均週期 ≠ 瞬時週期」而不重合，折線仍保持開放。接縫的實體距離隨行星放大：火星約 8.9×10⁴ km、木星約 2.9×10⁶ km、海王星約 1.7×10⁷ km；在接縫附近放大即為可見斷裂。
+- **修正（`web/src/render/sceneModel.ts`，唯一檔案）**：改取樣半開區間 `[start, start+span)` 的 192 個**真實星曆點**，再以第一個點補成閉合點（共 193 點，`ORBIT_POINTS` 不變）。閉合段與其他取樣段等長（實測 0.88–1.26 倍），不是跨越缺口的長弦，也沒有捏造位置；`OrbitSampleCache` 重算後同樣閉合。若 coverage 短於一個完整週期（只取到一段弧），維持開放、**不強制連線**。
+- **回歸測試（`web/src/render/orbitContinuity.test.ts`）**：八大行星 × 4 個 epoch（J2000、2026、coverage 兩端）首尾距離 = 0；閉合段落在一般段量級內；每個頂點與 `provider.getState` 零誤差（只有閉合點重複第 0 點）；coverage 不足時不得閉合；時間前進超過 P/20 使快取重算後仍閉合。
+- **瀏覽器實測（Playwright／Chromium，真實 Astronomy Engine）**：八條線皆 193 點、接縫 0 px；閉合段／中位段 0.85–1.26；行星球心到自己軌道線的距離 < 2 場景單位；環繞旋轉、滾輪縮放、自由飛行、八顆行星逐一切換（`focusId === selectedId`）、切換真實尺度、時間跳到 2040 後皆正常；console error 0。截圖：[p1.1-orbit-closed.png](../web/src/render/docs/screenshots/p1.1-orbit-closed.png)。
+- **未變更**：共用契約、天體目錄、provider、Scene Context、後端、CI、他人目錄皆未修改。
+- **本機測試**：typecheck 0 錯誤；`npm test` 29 檔 316 項全數通過；`npm run build` 成功。

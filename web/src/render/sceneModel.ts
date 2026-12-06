@@ -53,7 +53,20 @@ export function orbitPeriodDays(body: CelestialBody): number | null {
   return isPlanetKey(body.id) ? planetPeriodDays(body.id) : null;
 }
 
-/** 以 provider 取樣一整個公轉週期（以 jdTdb 為中心）的日心 ICRF 位置（km）；count+1 點、首尾近似閉合。 */
+/**
+ * 以 provider 取樣一整個公轉週期（以 jdTdb 為中心）的日心 ICRF 位置（km）。
+ *
+ * 軌道是週期性閉曲線，因此取樣 count 個點覆蓋**半開**區間 `[start, start+span)`，
+ * 再以第一個點補成閉合點：最後一段的相位跨距與其他段相同（→ 等長），
+ * 不是跨越缺口的長弦；count+1 點折線的首尾完全重合，接縫不會留下可見缺口。
+ *
+ * 註：舊版取樣 `[start, start+span]`（含端點）後直接畫成開放折線，端點因
+ * 「平均週期 ≠ 瞬時週期」而有殘差（火星約 9×10⁴ km、海王星約 1.7×10⁷ km），
+ * 放大後就是接縫缺口。閉合點只是重複第一個**真實星曆取樣點**，沒有捏造位置。
+ *
+ * 若取樣窗受星曆 coverage（INTERFACES §4）限制而短於一個完整週期，樣本只描述
+ * 一段弧，此時**不閉合**（回傳 count 點），避免把不存在於軌道上的弦畫出來。
+ */
 export function sampleOrbitKm(provider: EphemerisProvider, id: BodyId, jdTdb: number, periodDays: number, count: number): Vec3[] {
   // 取樣窗預設為 jdTdb ± 半週期；若超出星曆 coverage（INTERFACES §4），把窗平移到範圍內，
   // 週期比 coverage 還長時只取樣整個 coverage——不得以超出範圍的時間呼叫 getState（A，Phase 1 整合）。
@@ -64,10 +77,13 @@ export function sampleOrbitKm(provider: EphemerisProvider, id: BodyId, jdTdb: nu
     span = Math.min(periodDays, cov.toJdTdb - cov.fromJdTdb);
     start = Math.min(Math.max(start, cov.fromJdTdb), cov.toJdTdb - span);
   }
+  const steps = Math.max(1, count);
   const out: Vec3[] = [];
-  for (let i = 0; i <= count; i++) {
-    out.push(provider.getState(id, start + (span * i) / count).positionKm);
+  for (let i = 0; i < steps; i++) {
+    out.push(provider.getState(id, start + (span * i) / steps).positionKm);
   }
+  const first = out[0];
+  if (first && span >= periodDays * (1 - 1e-9)) out.push(vec3(first.x, first.y, first.z));
   return out;
 }
 
