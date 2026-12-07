@@ -213,7 +213,7 @@
   1. 只有取樣窗真的覆蓋完整名義週期（`span ≈ P`）才考慮閉合。
   2. 名義週期後的殘差 `|state(start+span) − state(start)|` 必須 ≤ 取樣段長度中位數的 1.5 倍（`ORBIT_CLOSURE_MAX_RESIDUAL_STEPS`）；殘差過大時**保留開放軌跡**，不強制閉合。
   3. coverage 短於一個週期時保留開放弧線，且最後一點就是 coverage 有效區間的最後端點（含端點、不越界取樣）。
-- **回歸測試（`web/src/render/orbitContinuity.test.ts`）**：八大行星 × 4 個 epoch（J2000、2026、coverage 兩端）首尾重合、閉合段落在一般段量級、每個頂點與 `provider.getState` 零誤差；另加非週期軌跡不得閉合、coverage 端點必須包含、殘差護欄兩側（略長於名義週期→閉合、明顯不同→開放）三類回歸測試；時間前進超過 P/20 使快取重算後仍閉合。
+- **回歸測試（`web/src/render/orbitContinuity.test.ts`）**：週期一律走正式 SceneLogic 相同的 `orbitPeriodFor()` 路徑（Provider 的 `orbitalPeriodDays` 優先、JPL Table 1 fallback 其次），並驗證兩條來源與 fallback 端到端閉合；八大行星 × 4 個 epoch（J2000、2026、coverage 兩端）首尾重合、閉合段落在一般段量級、每個頂點與 `provider.getState` 零誤差；另加非週期軌跡不得閉合、coverage 端點必須包含、殘差護欄兩側（略長於名義週期→閉合、明顯不同→開放）三類回歸測試；時間前進超過 P/20 使快取重算後仍閉合。
 - **瀏覽器實測（Playwright／Chromium＋SwiftShader，真實 Astronomy Engine，2026-12-06 展示尺度）**：直接讀取渲染中的 8 條軌道線幾何—皆 193 點、首尾距離 0 場景單位；閉合段／中位段 0.879–1.077；console error 0。截圖（前次 Closed 驗證，幾何未變）：[p1.1-orbit-closed.png](../web/src/render/docs/screenshots/p1.1-orbit-closed.png)。
-- **未變更**：行星座標、星曆精度、渲染架構、共用契約、天體目錄、provider、Scene Context、後端、CI、他人目錄。
-- **本機測試（2026-12-07，已合併 `origin/development/all` @ d3ec9c9）**：`npm run typecheck` 0 錯誤；`npm test` 29 檔 329 項全數通過；`npm run build` 成功（JS 897.82 kB／gzip 251.47 kB）；`web/e2e` Playwright chromium 62 項全數通過（含 Phase 1 整合與 axe）。
+- **未變更**：正式渲染演算法（本輪只調整測試的週期選擇路徑）、行星座標、星曆精度、渲染架構、共用契約、天體目錄、provider、Scene Context、後端、CI、他人目錄。
+- **本機測試（2026-12-07，已合併 `origin/development/all` @ d3ec9c9）**：`npm run typecheck` 0 錯誤；`npm test` 29 檔 330 項全數通過；`npm run build` 成功（JS 897.82 kB／gzip 251.47 kB，輸出與前一版相同）；`web/e2e` Playwright chromium 62 項全數通過（含 Phase 1 整合與 axe）。

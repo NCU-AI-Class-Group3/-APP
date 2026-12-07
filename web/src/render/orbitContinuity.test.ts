@@ -4,7 +4,10 @@ import type { Vec3 } from '../core/vector';
 import { J2000_JD } from '../core/time';
 import type { EphemerisProvider } from '../contracts/ephemeris';
 import { createEphemerisProvider } from '../ephemeris';
-import { orbitPeriodDays, OrbitSampleCache, ORBIT_CLOSURE_MAX_RESIDUAL_STEPS, sampleOrbitKm } from './sceneModel';
+import { orbitPeriodFor } from './bodyExtras';
+import { KeplerReferenceProvider } from './ephemerisReference/keplerProvider';
+import { planetPeriodDays } from './ephemerisReference/kepler';
+import { OrbitSampleCache, ORBIT_CLOSURE_MAX_RESIDUAL_STEPS, sampleOrbitKm } from './sceneModel';
 
 /**
  * 軌道線連續性與護欄回歸測試（Phase 1.1）。
@@ -25,6 +28,13 @@ import { orbitPeriodDays, OrbitSampleCache, ORBIT_CLOSURE_MAX_RESIDUAL_STEPS, sa
 const PLANETS = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] as const;
 const COUNT = 192;
 const distance = (a: Vec3, b: Vec3): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+/** 正式 SceneLogic 的週期選擇路徑：Provider 的 `orbitalPeriodDays` 優先，其次 JPL Table 1 fallback。 */
+function scenePeriodDays(provider: EphemerisProvider, id: BodyId): number {
+  const period = orbitPeriodFor(provider.getBody(id));
+  if (!period) throw new Error(`missing period for ${id}`);
+  return period.days;
+}
 
 /** 與 `sampleOrbitKm` 相同的取樣窗規則（測試用來還原每個頂點的取樣時刻）。 */
 function sampleWindow(provider: EphemerisProvider, id: BodyId, jdTdb: number, periodDays: number): { readonly start: number; readonly span: number } {
@@ -87,8 +97,7 @@ describe('orbit continuity (Phase 1.1)', () => {
 
   it('closes the approximate guide exactly for all eight planets at multiple epochs', () => {
     for (const id of PLANETS) {
-      const period = orbitPeriodDays(provider.getBody(id));
-      if (period === null) throw new Error(`missing period for ${id}`);
+      const period = scenePeriodDays(provider, id);
       for (const jdTdb of epochs) {
         const pts = sampleOrbitKm(provider, id, jdTdb, period, COUNT);
         expect(pts).toHaveLength(COUNT + 1);
@@ -100,10 +109,40 @@ describe('orbit continuity (Phase 1.1)', () => {
     }
   });
 
+  it('uses the production period-selection path: provider metadata first, JPL Table 1 fallback second', () => {
+    // 正式 Astronomy Engine provider 的天體目錄提供 orbitalPeriodDays → 走 provider，而不是 fallback。
+    for (const id of PLANETS) {
+      const body = provider.getBody(id);
+      const chosen = orbitPeriodFor(body);
+      expect(chosen?.source).toBe('provider');
+      expect(chosen?.days).toBe(body.orbitalPeriodDays);
+      // 與 JPL Table 1 fallback 值確實不同，證明正式路徑不是走 fallback。
+      expect(chosen?.days).not.toBe(planetPeriodDays(id));
+    }
+
+    // 明確提供 orbitalPeriodDays 時，provider 值優先於 fallback。
+    expect(orbitPeriodFor({ ...provider.getBody('earth'), orbitalPeriodDays: 100 })).toEqual({ days: 100, source: 'provider' });
+
+    // 沒有 orbitalPeriodDays 的 provider（Kepler 參考實作）→ fallback，且仍是 JPL Table 1 週期。
+    const fallbackProvider = new KeplerReferenceProvider();
+    for (const id of PLANETS) {
+      expect(orbitPeriodFor(fallbackProvider.getBody(id))).toEqual({ days: planetPeriodDays(id), source: 'fallback' });
+    }
+    expect(orbitPeriodFor(fallbackProvider.getBody('sun'))).toBeNull();
+
+    // fallback 週期也走同一條取樣／閉合路徑；參考實作在一個名義週期後仍可收尾。
+    const jdTdb = J2000_JD + 3000;
+    for (const id of PLANETS) {
+      const period = scenePeriodDays(fallbackProvider, id);
+      const pts = sampleOrbitKm(fallbackProvider, id, jdTdb, period, COUNT);
+      expect(pts).toHaveLength(COUNT + 1);
+      expect(distance(pts[0] as Vec3, pts[COUNT] as Vec3)).toBe(0);
+    }
+  });
+
   it('closing segment spans about one sampling step, not a long chord across the orbit', () => {
     for (const id of PLANETS) {
-      const period = orbitPeriodDays(provider.getBody(id));
-      if (period === null) throw new Error(`missing period for ${id}`);
+      const period = scenePeriodDays(provider, id);
       for (const jdTdb of epochs) {
         const pts = sampleOrbitKm(provider, id, jdTdb, period, COUNT);
         const segments = Array.from({ length: COUNT }, (_, i) => distance(pts[i] as Vec3, pts[i + 1] as Vec3));
@@ -122,8 +161,7 @@ describe('orbit continuity (Phase 1.1)', () => {
 
   it('keeps every sampled vertex on a real ephemeris state (only the closing vertex duplicates vertex 0)', () => {
     for (const id of PLANETS) {
-      const period = orbitPeriodDays(provider.getBody(id));
-      if (period === null) throw new Error(`missing period for ${id}`);
+      const period = scenePeriodDays(provider, id);
       const jdTdb = J2000_JD + 9850;
       const { start, span } = sampleWindow(provider, id, jdTdb, period);
       const pts = sampleOrbitKm(provider, id, jdTdb, period, COUNT);
@@ -187,8 +225,7 @@ describe('orbit continuity (Phase 1.1)', () => {
     const cache = new OrbitSampleCache(provider);
     const t0 = J2000_JD + 9850;
     for (const id of PLANETS) {
-      const period = orbitPeriodDays(provider.getBody(id));
-      if (period === null) throw new Error(`missing period for ${id}`);
+      const period = scenePeriodDays(provider, id);
       const first = cache.get(id, t0, period);
       expect(distance(first[0] as Vec3, first[first.length - 1] as Vec3)).toBe(0);
       // 仍在 P/20 的重算門檻內：回傳同一份已收尾樣本。
