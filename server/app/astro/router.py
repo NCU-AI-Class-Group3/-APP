@@ -12,7 +12,8 @@ Provider = Annotated[EphemerisProvider, Depends(get_provider)]
 
 @router.get("/bodies", response_model=BodiesResponse, response_model_by_alias=True)
 def list_bodies(provider: Provider) -> BodiesResponse:
-    return BodiesResponse(bodies=provider.list_bodies(), source=provider.id)
+    source = getattr(provider, "catalog_source", provider.id)
+    return BodiesResponse(bodies=provider.list_bodies(), source=source)
 
 
 @router.get("/ephemeris", response_model=EphemerisResponse, response_model_by_alias=True)
@@ -25,4 +26,5 @@ def ephemeris(
         state = provider.get_state(body, jd_tdb)
     except UnknownBodyError as exc:
         raise HTTPException(status_code=404, detail=f"Unknown body: {body}") from exc
-    return EphemerisResponse(**state.model_dump(), source=provider.id)
+    source = getattr(provider, "ephemeris_source", provider.id)
+    return EphemerisResponse(**state.model_dump(), source=source)

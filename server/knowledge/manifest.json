@@ -1,0 +1,30 @@
+{
+ "id": "astro-kb",
+ "version": "0.1.0-prep",
+ "builtAt": "2026-12-06",
+ "records": 85,
+ "sha256": "0a90476e50891ecbd392f7c5345171f5b4688a79a2c23e0a3cb8019591525904",
+ "byLanguage": {
+  "en": 55,
+  "zh-TW": 30
+ },
+ "byEvidence": {
+  "catalog": 35,
+  "definition": 5,
+  "derived": 40,
+  "explanation": 5
+ },
+ "byLicenseId": {
+  "naif-free-use": 40,
+  "own-wording": 10,
+  "us-gov-public-domain": 35
+ },
+ "byCategory": {
+  "atmosphere": 9,
+  "concept": 10,
+  "orbit": 29,
+  "other": 8,
+  "physical": 29
+ },
+ "_proposed": "evidence, licenseId, additionalSources, contentHash 為 Issue #19 提案欄位，待 D 定案"
+}

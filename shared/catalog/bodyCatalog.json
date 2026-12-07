@@ -9,23 +9,47 @@
    "rotationPeriodHours": "360° / |W1| from IAU prime-meridian rate (sidereal)",
    "orbitalPeriodDays": "two-body Kepler 3rd law from JPL Table 1 a (J2000) and DE440 GM_sun; planet mass neglected"
   },
-  "gmSunKm3S2": 132712440041.27942
+  "gmSunKm3S2": 132712440041.27942,
+  "canonicalPath": "shared/catalog/bodyCatalog.json",
+  "contentHash": "sha256:df57aba7a052c6dab02a261482827ffbf27bff59a2255bac72d8703da608eb17",
+  "count": 10
  },
  "bodies": [
   {
+   "aliases": [
+    "sun"
+   ],
+   "derivedFields": [
+    "massKg",
+    "meanRadiusKm",
+    "rotationPeriodHours"
+   ],
+   "equatorialRadiusKm": 695700.0,
+   "fieldProvenance": {
+    "equatorialRadiusKm": "catalog",
+    "gmKm3S2": "catalog",
+    "massKg": "derived",
+    "meanRadiusKm": "derived",
+    "polarRadiusKm": "catalog",
+    "rotationPeriodHours": "derived",
+    "rotationRetrograde": "catalog"
+   },
+   "gmKm3S2": 132712440041.27942,
    "id": "sun",
+   "kind": "star",
+   "massKg": 1.98841e+30,
+   "meanRadiusKm": 695700.0,
+   "naifId": 10,
    "name": {
     "en": "Sun",
     "zhTW": "太陽"
    },
-   "kind": "star",
+   "notes": [
+    "自轉週期為 IAU 模型的單一速率；實際太陽自轉隨緯度不同。"
+   ],
    "parentId": null,
-   "naifId": 10,
-   "meanRadiusKm": 695700.0,
-   "equatorialRadiusKm": 695700.0,
    "polarRadiusKm": 695700.0,
-   "gmKm3S2": 132712440041.27942,
-   "massKg": 1.98841e+30,
+   "provenance": "catalog",
    "rotationPeriodHours": 609.119878,
    "rotationRetrograde": false,
    "sources": [
@@ -41,25 +65,44 @@
      "retrievedAt": "2026-12-01T14:14:21+00:00",
      "license": "NAIF generic kernel, publicly available; acknowledgement encouraged"
     }
-   ],
-   "notes": [
-    "自轉週期為 IAU 模型的單一速率；實際太陽自轉隨緯度不同。"
    ]
   },
   {
+   "aliases": [
+    "mercury"
+   ],
+   "derivedFields": [
+    "massKg",
+    "meanRadiusKm",
+    "rotationPeriodHours",
+    "orbitalPeriodDays"
+   ],
+   "equatorialRadiusKm": 2440.53,
+   "fieldProvenance": {
+    "equatorialRadiusKm": "catalog",
+    "gmKm3S2": "catalog",
+    "massKg": "derived",
+    "meanRadiusKm": "derived",
+    "orbitalPeriodDays": "derived",
+    "polarRadiusKm": "catalog",
+    "rotationPeriodHours": "derived",
+    "rotationRetrograde": "catalog"
+   },
+   "gmKm3S2": 22031.868551400003,
    "id": "mercury",
+   "kind": "planet",
+   "massKg": 3.301001e+23,
+   "meanRadiusKm": 2439.7731,
+   "naifId": 199,
    "name": {
     "en": "Mercury",
     "zhTW": "水星"
    },
-   "kind": "planet",
+   "notes": [],
+   "orbitalPeriodDays": 87.9695,
    "parentId": "sun",
-   "naifId": 199,
-   "meanRadiusKm": 2439.7731,
-   "equatorialRadiusKm": 2440.53,
    "polarRadiusKm": 2438.26,
-   "gmKm3S2": 22031.868551400003,
-   "massKg": 3.301001e+23,
+   "provenance": "catalog",
    "rotationPeriodHours": 1407.507502,
    "rotationRetrograde": false,
    "sources": [
@@ -81,24 +124,44 @@
      "retrievedAt": "2026-12-01T14:14:21+00:00",
      "license": "No explicit license; SSD requests citation (NASA/JPL Solar System Dynamics)"
     }
-   ],
-   "notes": [],
-   "orbitalPeriodDays": 87.9695
+   ]
   },
   {
+   "aliases": [
+    "venus"
+   ],
+   "derivedFields": [
+    "massKg",
+    "meanRadiusKm",
+    "rotationPeriodHours",
+    "orbitalPeriodDays"
+   ],
+   "equatorialRadiusKm": 6051.8,
+   "fieldProvenance": {
+    "equatorialRadiusKm": "catalog",
+    "gmKm3S2": "catalog",
+    "massKg": "derived",
+    "meanRadiusKm": "derived",
+    "orbitalPeriodDays": "derived",
+    "polarRadiusKm": "catalog",
+    "rotationPeriodHours": "derived",
+    "rotationRetrograde": "catalog"
+   },
+   "gmKm3S2": 324858.592,
    "id": "venus",
+   "kind": "planet",
+   "massKg": 4.867306e+24,
+   "meanRadiusKm": 6051.8,
+   "naifId": 299,
    "name": {
     "en": "Venus",
     "zhTW": "金星"
    },
-   "kind": "planet",
+   "notes": [],
+   "orbitalPeriodDays": 224.7027,
    "parentId": "sun",
-   "naifId": 299,
-   "meanRadiusKm": 6051.8,
-   "equatorialRadiusKm": 6051.8,
    "polarRadiusKm": 6051.8,
-   "gmKm3S2": 324858.592,
-   "massKg": 4.867306e+24,
+   "provenance": "catalog",
    "rotationPeriodHours": 5832.443616,
    "rotationRetrograde": true,
    "sources": [
@@ -120,24 +183,46 @@
      "retrievedAt": "2026-12-01T14:14:21+00:00",
      "license": "No explicit license; SSD requests citation (NASA/JPL Solar System Dynamics)"
     }
-   ],
-   "notes": [],
-   "orbitalPeriodDays": 224.7027
+   ]
   },
   {
+   "aliases": [
+    "earth"
+   ],
+   "derivedFields": [
+    "massKg",
+    "meanRadiusKm",
+    "rotationPeriodHours",
+    "orbitalPeriodDays"
+   ],
+   "equatorialRadiusKm": 6378.1366,
+   "fieldProvenance": {
+    "equatorialRadiusKm": "catalog",
+    "gmKm3S2": "catalog",
+    "massKg": "derived",
+    "meanRadiusKm": "derived",
+    "orbitalPeriodDays": "derived",
+    "polarRadiusKm": "catalog",
+    "rotationPeriodHours": "derived",
+    "rotationRetrograde": "catalog"
+   },
+   "gmKm3S2": 398600.43550702266,
    "id": "earth",
+   "kind": "planet",
+   "massKg": 5.972168e+24,
+   "meanRadiusKm": 6371.0004,
+   "naifId": 399,
    "name": {
     "en": "Earth",
     "zhTW": "地球"
    },
-   "kind": "planet",
+   "notes": [
+    "orbitalPeriodDays 以地月質心的 Table 1 半長軸推算；位置則為地球本體中心。"
+   ],
+   "orbitalPeriodDays": 365.2583,
    "parentId": "sun",
-   "naifId": 399,
-   "meanRadiusKm": 6371.0004,
-   "equatorialRadiusKm": 6378.1366,
    "polarRadiusKm": 6356.7519,
-   "gmKm3S2": 398600.43550702266,
-   "massKg": 5.972168e+24,
+   "provenance": "catalog",
    "rotationPeriodHours": 23.934471,
    "rotationRetrograde": false,
    "sources": [
@@ -159,26 +244,44 @@
      "retrievedAt": "2026-12-01T14:14:21+00:00",
      "license": "No explicit license; SSD requests citation (NASA/JPL Solar System Dynamics)"
     }
-   ],
-   "notes": [
-    "orbitalPeriodDays 以地月質心的 Table 1 半長軸推算；位置則為地球本體中心。"
-   ],
-   "orbitalPeriodDays": 365.2583
+   ]
   },
   {
+   "aliases": [
+    "mars"
+   ],
+   "derivedFields": [
+    "massKg",
+    "meanRadiusKm",
+    "rotationPeriodHours",
+    "orbitalPeriodDays"
+   ],
+   "equatorialRadiusKm": 3396.19,
+   "fieldProvenance": {
+    "equatorialRadiusKm": "catalog",
+    "gmKm3S2": "catalog",
+    "massKg": "derived",
+    "meanRadiusKm": "derived",
+    "orbitalPeriodDays": "derived",
+    "polarRadiusKm": "catalog",
+    "rotationPeriodHours": "derived",
+    "rotationRetrograde": "catalog"
+   },
+   "gmKm3S2": 42828.37362069909,
    "id": "mars",
+   "kind": "planet",
+   "massKg": 6.416909e+23,
+   "meanRadiusKm": 3389.5136,
+   "naifId": 499,
    "name": {
     "en": "Mars",
     "zhTW": "火星"
    },
-   "kind": "planet",
+   "notes": [],
+   "orbitalPeriodDays": 686.9926,
    "parentId": "sun",
-   "naifId": 499,
-   "meanRadiusKm": 3389.5136,
-   "equatorialRadiusKm": 3396.19,
    "polarRadiusKm": 3376.2,
-   "gmKm3S2": 42828.37362069909,
-   "massKg": 6.416909e+23,
+   "provenance": "catalog",
    "rotationPeriodHours": 24.622962,
    "rotationRetrograde": false,
    "sources": [
@@ -200,24 +303,46 @@
      "retrievedAt": "2026-12-01T14:14:21+00:00",
      "license": "No explicit license; SSD requests citation (NASA/JPL Solar System Dynamics)"
     }
-   ],
-   "notes": [],
-   "orbitalPeriodDays": 686.9926
+   ]
   },
   {
+   "aliases": [
+    "jupiter"
+   ],
+   "derivedFields": [
+    "massKg",
+    "meanRadiusKm",
+    "rotationPeriodHours",
+    "orbitalPeriodDays"
+   ],
+   "equatorialRadiusKm": 71492.0,
+   "fieldProvenance": {
+    "equatorialRadiusKm": "catalog",
+    "gmKm3S2": "catalog",
+    "massKg": "derived",
+    "meanRadiusKm": "derived",
+    "orbitalPeriodDays": "derived",
+    "polarRadiusKm": "catalog",
+    "rotationPeriodHours": "derived",
+    "rotationRetrograde": "catalog"
+   },
+   "gmKm3S2": 126686531.9003704,
    "id": "jupiter",
+   "kind": "planet",
+   "massKg": 1.898125e+27,
+   "meanRadiusKm": 69911.3084,
+   "naifId": 599,
    "name": {
     "en": "Jupiter",
     "zhTW": "木星"
    },
-   "kind": "planet",
+   "notes": [
+    "自轉週期為 IAU System III（磁場）速率。"
+   ],
+   "orbitalPeriodDays": 4334.7596,
    "parentId": "sun",
-   "naifId": 599,
-   "meanRadiusKm": 69911.3084,
-   "equatorialRadiusKm": 71492.0,
    "polarRadiusKm": 66854.0,
-   "gmKm3S2": 126686531.9003704,
-   "massKg": 1.898125e+27,
+   "provenance": "catalog",
    "rotationPeriodHours": 9.92492,
    "rotationRetrograde": false,
    "sources": [
@@ -239,26 +364,44 @@
      "retrievedAt": "2026-12-01T14:14:21+00:00",
      "license": "No explicit license; SSD requests citation (NASA/JPL Solar System Dynamics)"
     }
-   ],
-   "notes": [
-    "自轉週期為 IAU System III（磁場）速率。"
-   ],
-   "orbitalPeriodDays": 4334.7596
+   ]
   },
   {
+   "aliases": [
+    "saturn"
+   ],
+   "derivedFields": [
+    "massKg",
+    "meanRadiusKm",
+    "rotationPeriodHours",
+    "orbitalPeriodDays"
+   ],
+   "equatorialRadiusKm": 60268.0,
+   "fieldProvenance": {
+    "equatorialRadiusKm": "catalog",
+    "gmKm3S2": "catalog",
+    "massKg": "derived",
+    "meanRadiusKm": "derived",
+    "orbitalPeriodDays": "derived",
+    "polarRadiusKm": "catalog",
+    "rotationPeriodHours": "derived",
+    "rotationRetrograde": "catalog"
+   },
+   "gmKm3S2": 37931206.23436167,
    "id": "saturn",
+   "kind": "planet",
+   "massKg": 5.683174e+26,
+   "meanRadiusKm": 58231.993,
+   "naifId": 699,
    "name": {
     "en": "Saturn",
     "zhTW": "土星"
    },
-   "kind": "planet",
+   "notes": [],
+   "orbitalPeriodDays": 10757.0693,
    "parentId": "sun",
-   "naifId": 699,
-   "meanRadiusKm": 58231.993,
-   "equatorialRadiusKm": 60268.0,
    "polarRadiusKm": 54364.0,
-   "gmKm3S2": 37931206.23436167,
-   "massKg": 5.683174e+26,
+   "provenance": "catalog",
    "rotationPeriodHours": 10.656222,
    "rotationRetrograde": false,
    "sources": [
@@ -280,24 +423,44 @@
      "retrievedAt": "2026-12-01T14:14:21+00:00",
      "license": "No explicit license; SSD requests citation (NASA/JPL Solar System Dynamics)"
     }
-   ],
-   "notes": [],
-   "orbitalPeriodDays": 10757.0693
+   ]
   },
   {
+   "aliases": [
+    "uranus"
+   ],
+   "derivedFields": [
+    "massKg",
+    "meanRadiusKm",
+    "rotationPeriodHours",
+    "orbitalPeriodDays"
+   ],
+   "equatorialRadiusKm": 25559.0,
+   "fieldProvenance": {
+    "equatorialRadiusKm": "catalog",
+    "gmKm3S2": "catalog",
+    "massKg": "derived",
+    "meanRadiusKm": "derived",
+    "orbitalPeriodDays": "derived",
+    "polarRadiusKm": "catalog",
+    "rotationPeriodHours": "derived",
+    "rotationRetrograde": "catalog"
+   },
+   "gmKm3S2": 5793951.256527211,
    "id": "uranus",
+   "kind": "planet",
+   "massKg": 8.680987e+25,
+   "meanRadiusKm": 25362.1545,
+   "naifId": 799,
    "name": {
     "en": "Uranus",
     "zhTW": "天王星"
    },
-   "kind": "planet",
+   "notes": [],
+   "orbitalPeriodDays": 30703.1214,
    "parentId": "sun",
-   "naifId": 799,
-   "meanRadiusKm": 25362.1545,
-   "equatorialRadiusKm": 25559.0,
    "polarRadiusKm": 24973.0,
-   "gmKm3S2": 5793951.256527211,
-   "massKg": 8.680987e+25,
+   "provenance": "catalog",
    "rotationPeriodHours": 17.24,
    "rotationRetrograde": true,
    "sources": [
@@ -319,24 +482,44 @@
      "retrievedAt": "2026-12-01T14:14:21+00:00",
      "license": "No explicit license; SSD requests citation (NASA/JPL Solar System Dynamics)"
     }
-   ],
-   "notes": [],
-   "orbitalPeriodDays": 30703.1214
+   ]
   },
   {
+   "aliases": [
+    "neptune"
+   ],
+   "derivedFields": [
+    "massKg",
+    "meanRadiusKm",
+    "rotationPeriodHours",
+    "orbitalPeriodDays"
+   ],
+   "equatorialRadiusKm": 24764.0,
+   "fieldProvenance": {
+    "equatorialRadiusKm": "catalog",
+    "gmKm3S2": "catalog",
+    "massKg": "derived",
+    "meanRadiusKm": "derived",
+    "orbitalPeriodDays": "derived",
+    "polarRadiusKm": "catalog",
+    "rotationPeriodHours": "derived",
+    "rotationRetrograde": "catalog"
+   },
+   "gmKm3S2": 6835103.145462294,
    "id": "neptune",
+   "kind": "planet",
+   "massKg": 1.024093e+26,
+   "meanRadiusKm": 24622.1895,
+   "naifId": 899,
    "name": {
     "en": "Neptune",
     "zhTW": "海王星"
    },
-   "kind": "planet",
+   "notes": [],
+   "orbitalPeriodDays": 60227.7856,
    "parentId": "sun",
-   "naifId": 899,
-   "meanRadiusKm": 24622.1895,
-   "equatorialRadiusKm": 24764.0,
    "polarRadiusKm": 24341.0,
-   "gmKm3S2": 6835103.145462294,
-   "massKg": 1.024093e+26,
+   "provenance": "catalog",
    "rotationPeriodHours": 15.9663,
    "rotationRetrograde": false,
    "sources": [
@@ -358,24 +541,43 @@
      "retrievedAt": "2026-12-01T14:14:21+00:00",
      "license": "No explicit license; SSD requests citation (NASA/JPL Solar System Dynamics)"
     }
-   ],
-   "notes": [],
-   "orbitalPeriodDays": 60227.7856
+   ]
   },
   {
+   "aliases": [
+    "moon"
+   ],
+   "derivedFields": [
+    "massKg",
+    "meanRadiusKm",
+    "rotationPeriodHours"
+   ],
+   "equatorialRadiusKm": 1737.4,
+   "fieldProvenance": {
+    "equatorialRadiusKm": "catalog",
+    "gmKm3S2": "catalog",
+    "massKg": "derived",
+    "meanRadiusKm": "derived",
+    "polarRadiusKm": "catalog",
+    "rotationPeriodHours": "derived",
+    "rotationRetrograde": "catalog"
+   },
+   "gmKm3S2": 4902.80011845755,
    "id": "moon",
+   "kind": "moon",
+   "massKg": 7.345789e+22,
+   "meanRadiusKm": 1737.4,
+   "naifId": 301,
    "name": {
     "en": "Moon",
     "zhTW": "月球"
    },
-   "kind": "moon",
+   "notes": [
+    "orbitalPeriodDays 未提供（Table 1 不含月球）。"
+   ],
    "parentId": "earth",
-   "naifId": 301,
-   "meanRadiusKm": 1737.4,
-   "equatorialRadiusKm": 1737.4,
    "polarRadiusKm": 1737.4,
-   "gmKm3S2": 4902.80011845755,
-   "massKg": 7.345789e+22,
+   "provenance": "catalog",
    "rotationPeriodHours": 655.719881,
    "rotationRetrograde": false,
    "sources": [
@@ -391,9 +593,6 @@
      "retrievedAt": "2026-12-01T14:14:21+00:00",
      "license": "NAIF generic kernel, publicly available; acknowledgement encouraged"
     }
-   ],
-   "notes": [
-    "orbitalPeriodDays 未提供（Table 1 不含月球）。"
    ]
   }
  ]

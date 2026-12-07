@@ -1,0 +1,7 @@
+# 選用：ONNX 混合檢索（未安裝時自動使用 BM25）。基本 CI 不安裝本檔。
+# 版本為前置研究在 Python 3.13 驗證過的組合；numpy 2.5 需要 Python >= 3.12。
+# 安裝後執行：python scripts/fetch_rag_model.py && python scripts/build_rag_index.py
+-r requirements.txt
+numpy==2.5.5
+onnxruntime==1.32.0
+tokenizers==0.23.3

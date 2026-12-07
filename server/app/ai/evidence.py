@@ -1,0 +1,130 @@
+"""資料不足判定（C）。分數門檻無法區分可答與無答案題（前置研究 §4），因此用詞彙覆蓋規則。
+
+一個段落能支持問題，需同時符合：
+1. 主題可辨識：問題提到目錄中的天體時段落屬於該天體；沒有天體時，主題詞必須出現在段落標題。
+2. 屬性詞出現在段落中。
+3. 問題中其餘的實質詞彙（扣除天體名、屬性詞、問句虛詞）都出現在段落中——
+   「大紅斑」「冥王星」「XYZQ」這類知識庫沒有的詞因此會拒答。
+規則刻意偏向拒答（換句話說的問法可能被拒）。規則式與 LLM 路徑共用。封存 test 集未使用。
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Sequence
+
+from app.rag.glossary import GLOSSARY_ZH_EN, load_body_names_from_catalog
+from app.rag.models import REPO_ROOT
+from app.schemas import KnowledgePassage
+
+CATALOG_PATH = REPO_ROOT / "shared" / "catalog" / "bodyCatalog.json"
+TOP_N = 3
+
+#: 術語表沒有的口語問法
+_COLLOQUIAL: dict[str, str] = {
+    "多大": "半徑 直徑 radius diameter",
+    "大小": "半徑 直徑 radius diameter",
+    "how big": "半徑 直徑 radius diameter",
+    "多重": "質量 mass",
+    "多遠": "距離 distance",
+    "how far": "距離 distance",
+    "多熱": "溫度 temperature",
+    "多冷": "溫度 temperature",
+    "週期": "週期 period",
+}
+_EN_ATTR = {w for v in GLOSSARY_ZH_EN.values() for w in v.split()} | {
+    "radius", "mass", "moons", "temperature", "pressure", "magnetic", "ring", "rings", "tilt", "density",
+    "gravity", "escape", "eccentricity", "orbit", "period", "rotation", "day", "distance", "speed",
+    "definition", "defined", "law", "barycenter", "obliquity", "planet", "unit", "parsec",
+}
+#: 本身就是主題（不只是屬性）的詞
+_CONCEPT_SUBJECTS = ("天文單位", "秒差距", "矮行星", "行星", "astronomical", "parsec", "planet")
+
+_FILLER_ZH = (
+    "請問", "請", "告訴我", "想知道", "我想", "詢問", "介紹", "一下", "什麼是", "是什麼", "什麼", "多少",
+    "幾顆", "幾個", "幾天", "幾小時", "多久", "多長", "有沒有", "是不是", "是否", "嗎", "呢", "啊", "的",
+    "是", "有", "和", "與", "到", "從", "離", "在", "上", "約", "大約", "平均", "表面", "它", "這顆",
+    "那顆", "這個", "星球", "個", "顆", "公里", "公斤", "天", "小時", "度", "定義", "一圈", "要",
+)
+_FILLER_EN = frozenset(
+    "a an the what is are was were of on in to from how many much does do did it its s please tell me about "
+    "and or between mean average long take takes approximately surface km kg degrees has have big far".split()
+)
+
+
+def body_aliases() -> dict[str, str]:
+    """名稱（中、英小寫）→ bodyId。"""
+    names = load_body_names_from_catalog(CATALOG_PATH)
+    out: dict[str, str] = {}
+    for zh, en in names.items():
+        out[zh] = out[en.lower()] = en.lower()
+    return out
+
+
+def _contains(text: str, word: str) -> bool:
+    if word.isascii():
+        return re.search(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])", text) is not None
+    return word in text
+
+
+def mentioned_bodies(question: str, aliases: dict[str, str]) -> set[str]:
+    lowered = question.lower()
+    return {body for name, body in aliases.items() if _contains(lowered, name)}
+
+
+def attribute_terms(question: str) -> set[str]:
+    lowered = question.lower()
+    terms: set[str] = set()
+    for zh, en in GLOSSARY_ZH_EN.items():
+        if zh in question:
+            terms.add(zh)
+            terms.update(en.split())
+    for phrase, expansion in _COLLOQUIAL.items():
+        if phrase in lowered:
+            terms.update(expansion.split())
+    terms.update(w for w in re.findall(r"[a-z]+", lowered) if w in _EN_ATTR)
+    return terms
+
+
+def residual_terms(question: str, aliases: dict[str, str]) -> list[str]:
+    """扣掉天體名、屬性詞與問句虛詞後剩下的實質詞彙。"""
+    text = question.lower()
+    known_zh = {*GLOSSARY_ZH_EN, *_COLLOQUIAL, *_FILLER_ZH, *aliases}
+    for word in sorted((w for w in known_zh if not w.isascii()), key=len, reverse=True):
+        text = text.replace(word, " ")
+    skip = _FILLER_EN | _EN_ATTR | {a for a in aliases if a.isascii()}
+    return [t for t in re.findall(r"[a-z0-9]+|[一-鿿]+", text) if t not in skip]
+
+
+def supporting_passages(
+    question: str, passages: Sequence[KnowledgePassage], aliases: dict[str, str]
+) -> list[KnowledgePassage]:
+    """回傳能支持問題的段落（保持檢索順序）；空清單 = 證據不足。"""
+    terms = attribute_terms(question)
+    if not terms:
+        return []
+    bodies = mentioned_bodies(question, aliases)
+    residue = residual_terms(question, aliases)
+    subjects = [s for s in _CONCEPT_SUBJECTS if _contains(question.lower(), s)] + residue
+    supported: list[KnowledgePassage] = []
+    for p in passages[:TOP_N]:
+        title = p.title.lower()
+        full = f"{title} {p.text.lower()}"
+        if bodies:
+            if p.body_id not in bodies:
+                continue
+        elif not any(_contains(title, s) for s in subjects):
+            continue
+        if any(t in full for t in terms) and all(_contains(full, r) for r in residue):
+            supported.append(p)
+    # 提到多個天體時，支持段落合起來必須涵蓋每一個
+    names = {b: [n for n, i in aliases.items() if i == b] for b in bodies}
+    for body in bodies:
+        if not any(p.body_id == body or any(_contains(f"{p.title} {p.text}".lower(), n) for n in names[body]) for p in supported):
+            return []
+    return supported
+
+
+def covers_mentioned_bodies(question: str, passages: Sequence[KnowledgePassage], aliases: dict[str, str]) -> bool:
+    bodies = mentioned_bodies(question, aliases)
+    return not bodies or any(p.body_id in bodies for p in passages)
