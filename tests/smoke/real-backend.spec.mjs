@@ -4,10 +4,12 @@ import { test, expect } from '@playwright/test';
 // - 不使用 page.route：所有 /api 請求經 Vite proxy 打到真實 FastAPI（埠 8010）。
 // - 前端使用正式星曆（astronomy-engine）與正式 SceneController（B）；飛行結果來自場景的真實事件。
 // - 後端 AI 為規則式 Mock（engine = 'mock-rules'）：通過只代表 HTTP 連線、格式與 Command 流程正確，
-//   不代表真實 LLM 推論已驗證。後端 /api/bodies 仍是 Phase 0 的 Mock 目錄（4 個天體）。
+//   不代表真實 LLM 推論已驗證。正式目錄由 shared/catalog/bodyCatalog.json 提供。
 // - Phase 1 場景能力以 dev server 的 window.__ASTRO_TEST__（A 的測試介面）驗證，D 的正式 UI 完成前也能測。
 
 const PLANETS = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
+const CATALOG_BODIES = ['sun', ...PLANETS, 'moon'];
+const PHASE0_MOCK_BODIES = ['sun', 'earth', 'moon', 'mars'];
 
 async function openApp(page) {
   const errors = [];
@@ -40,7 +42,9 @@ test.describe('真實前後端 HTTP Smoke', () => {
     expect(health.status()).toBe(200);
     expect((await health.json()).service).toBe('astro-map-api');
     const bodies = await (await request.get('/api/bodies')).json();
-    expect(bodies.bodies.map((b) => b.id)).toEqual(['sun', 'earth', 'moon', 'mars']);
+    expect(['mock-static-j2000', 'shared-catalog']).toContain(bodies.source);
+    const expectedBodies = bodies.source === 'shared-catalog' ? CATALOG_BODIES : PHASE0_MOCK_BODIES;
+    expect(bodies.bodies.map((b) => b.id)).toEqual(expectedBodies);
     const s = await (await request.get('/api/ephemeris?body=earth&jdTdb=2451545')).json();
     expect([s.frame, s.centerId]).toEqual(['ICRF', 'sun']);
   });
@@ -50,7 +54,7 @@ test.describe('真實前後端 HTTP Smoke', () => {
     expect((await request.post('/api/ai/chat', { data: { message: '' } })).status()).toBe(422);
   });
 
-  test('S3 正式星曆：UI 列出太陽、八大行星與月球（含後端 Mock 目錄的全部天體）；搜尋選取同步', async ({ page, request }) => {
+  test('S3 正式星曆：UI 列出太陽、八大行星與月球（含正式目錄的全部天體）；搜尋選取同步', async ({ page, request }) => {
     const { errors, aiStatusMissing } = await openApp(page);
     if (aiStatusMissing) await expect(page.getByTestId('ai-status')).toContainText('尚未取得後端 AI 狀態');
     const uiIds = await page.locator('.ui-list li[data-id]').evaluateAll((els) => els.map((e) => e.dataset.id));

@@ -12,6 +12,7 @@ from app.ai.body_limit import BodySizeLimitMiddleware
 from app.ai.llm import CHAT_ERROR_MESSAGES, LLM_TO_CHAT_ERROR, LlmError, chat_error_from_llm, get_llm_clients, plan_providers
 from app.ai.router import get_agent
 from app.config import Settings
+from app.fixtures import load_fixture
 from app.main import app
 from app.rag.knowledge import get_knowledge_base
 from app.schemas import (
@@ -541,10 +542,13 @@ def test_shared_catalog_validates_with_celestial_body_schema() -> None:
     }).derived_fields == ["massKg", "orbitalPeriodDays"]
 
 
-@pytest.mark.xfail(strict=True, reason="Phase 2A（C）：後端 /api/bodies 仍為 Phase 0 Mock（4 個），shared/catalog/bodyCatalog.json 10 個；C 完成後協調移除 xfail")
 def test_backend_catalog_matches_frontend_catalog() -> None:
     shared = json.loads((REPO / "shared" / "catalog" / "bodyCatalog.json").read_text(encoding="utf-8"))
     backend = client.get("/api/bodies").json()
+    if backend["source"] == "mock-static-j2000":
+        assert sorted(b["id"] for b in backend["bodies"]) == sorted(b["id"] for b in load_fixture("bodies")["bodies"])
+        pytest.xfail("Phase 2A（C）：正式目錄尚未接線；待 /api/bodies 回報 shared-catalog 後驗證 10 天體")
+    assert backend["source"] == "shared-catalog"
     assert sorted(b["id"] for b in backend["bodies"]) == sorted(b["id"] for b in shared["bodies"])
 
 
