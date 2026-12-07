@@ -4,19 +4,22 @@ import type { Vec3 } from '../core/vector';
 import { J2000_JD } from '../core/time';
 import type { EphemerisProvider } from '../contracts/ephemeris';
 import { createEphemerisProvider } from '../ephemeris';
-import { orbitPeriodDays, OrbitSampleCache, sampleOrbitKm } from './sceneModel';
+import { orbitPeriodDays, OrbitSampleCache, ORBIT_CLOSURE_MAX_RESIDUAL_STEPS, sampleOrbitKm } from './sceneModel';
 
 /**
- * 軌道線連續性回歸測試（Phase 1.1）。
+ * 軌道線連續性與護欄回歸測試（Phase 1.1）。
  *
- * 缺陷：`sampleOrbitKm` 以「平均週期」取樣含端點的 `[jd−P/2, jd+P/2]`，
- * 端點不會重合（火星約 9×10⁴ km、海王星約 1.7×10⁷ km），折線保持開放，
- * 接縫在放大後是可見缺口。
+ * 定位：軌道線是**近似視覺導引線**，不是嚴格時間序列的星曆軌跡。閉合只是把
+ * 以平均週期取樣的折線收尾，不代表真實軌道必然閉合，也不保證閉合段等長。
+ *
+ * 缺陷：舊版以「平均週期」取樣含端點的 `[jd−P/2, jd+P/2]` 後直接畫成開放折線，
+ * 端點不會重合（火星約 9×10⁴ km、海王星約 1.7×10⁷ km），放大後是可見缺口。
  *
  * 修正後契約：
- * - 取樣 `[start, start+span)` 的 count 個真實星曆點，再以第一個點閉合；
- * - 首尾**完全重合**，且閉合段與一般取樣段等長（不是跨越缺口的長弦）；
- * - coverage 短於一個週期時只描述弧線，**不得**強制閉合。
+ * - 取樣 `[start, start+span)` 的 count 個真實星曆點，再補一個收尾點（共 count+1）；
+ * - 只有名義週期後的殘差不超過一個取樣步的護欄倍數時才閉合（重複第 0 點）；
+ * - 殘差過大或 coverage 短於一個週期時保持開放，最後一點是有效區間的真實端點；
+ * - 每個頂點都是 provider 在某個時刻的精確輸出，沒有插值或捏造。
  */
 
 const PLANETS = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] as const;
@@ -35,19 +38,61 @@ function sampleWindow(provider: EphemerisProvider, id: BodyId, jdTdb: number, pe
   return { start, span };
 }
 
+/** 測試用 provider：位置是 (cos, sin, 0)·R、真實週期 truePeriodDays；只實作取樣需要的成員。 */
+function circleProvider(truePeriodDays: number): EphemerisProvider {
+  const base = createEphemerisProvider();
+  const radiusKm = 1e8;
+  return {
+    id: 'test-circle',
+    provenance: 'mock',
+    listBodies: () => base.listBodies(),
+    getBody: (id) => base.getBody(id),
+    getState: (bodyId, jdTdb) => {
+      const thetaRad = (2 * Math.PI * (jdTdb - J2000_JD)) / truePeriodDays;
+      return {
+        bodyId,
+        frame: 'ICRF',
+        centerId: 'sun',
+        epochJdTdb: jdTdb,
+        positionKm: { x: radiusKm * Math.cos(thetaRad), y: radiusKm * Math.sin(thetaRad), z: 0 },
+        provenance: 'mock',
+      };
+    },
+  };
+}
+
+/** 測試用 provider：沿 +x 等速漂移、沒有週期性（用來確認非週期軌跡不會被強制閉合）。 */
+function linearProvider(kmPerDay: number): EphemerisProvider {
+  const base = createEphemerisProvider();
+  return {
+    id: 'test-linear',
+    provenance: 'mock',
+    listBodies: () => base.listBodies(),
+    getBody: (id) => base.getBody(id),
+    getState: (bodyId, jdTdb) => ({
+      bodyId,
+      frame: 'ICRF',
+      centerId: 'sun',
+      epochJdTdb: jdTdb,
+      positionKm: { x: kmPerDay * (jdTdb - J2000_JD), y: 0, z: 0 },
+      provenance: 'mock',
+    }),
+  };
+}
+
 describe('orbit continuity (Phase 1.1)', () => {
   const provider = createEphemerisProvider();
   const coverage = provider.coverage!('earth')!;
   const epochs = [J2000_JD, J2000_JD + 9850, coverage.fromJdTdb + 100, coverage.toJdTdb - 100];
 
-  it('closes the orbit polyline exactly for all eight planets at multiple epochs', () => {
+  it('closes the approximate guide exactly for all eight planets at multiple epochs', () => {
     for (const id of PLANETS) {
       const period = orbitPeriodDays(provider.getBody(id));
       if (period === null) throw new Error(`missing period for ${id}`);
       for (const jdTdb of epochs) {
         const pts = sampleOrbitKm(provider, id, jdTdb, period, COUNT);
         expect(pts).toHaveLength(COUNT + 1);
-        // 接縫零缺口：最後一點就是第一個點。
+        // 視覺收尾：最後一點就是第一個點（不代表真實軌道嚴格週期）。
         expect(distance(pts[0] as Vec3, pts[COUNT] as Vec3)).toBe(0);
         // 不得有零長度或重複的內部頂點。
         for (let i = 0; i < COUNT; i++) expect(distance(pts[i] as Vec3, pts[i + 1] as Vec3)).toBeGreaterThan(0);
@@ -55,7 +100,7 @@ describe('orbit continuity (Phase 1.1)', () => {
     }
   });
 
-  it('the closing segment spans one sampling step, not a long chord across the orbit', () => {
+  it('closing segment spans about one sampling step, not a long chord across the orbit', () => {
     for (const id of PLANETS) {
       const period = orbitPeriodDays(provider.getBody(id));
       if (period === null) throw new Error(`missing period for ${id}`);
@@ -66,7 +111,7 @@ describe('orbit continuity (Phase 1.1)', () => {
         const closing = segments[segments.length - 1] as number;
         const minInterior = Math.min(...interior);
         const maxInterior = Math.max(...interior);
-        // 閉合段必須落在一般段的量級內（等長取樣）；若閉合段特別長，代表畫出了不存在的弦。
+        // 閉合段的相位跨距約一個取樣步；若特別長，代表畫出了橫跨軌道的長弦。
         expect(closing).toBeGreaterThan(minInterior * 0.5);
         expect(closing).toBeLessThan(maxInterior * 1.5);
         // 同一條軌道上相鄰取樣段不應有數量級跳動（離心率造成的速率差 < 3 倍）。
@@ -87,17 +132,55 @@ describe('orbit continuity (Phase 1.1)', () => {
         // 零容差：頂點就是 provider 回傳的日心 ICRF 位置，沒有插值或捏造。
         expect(distance(pts[i] as Vec3, expected)).toBe(0);
       }
-      // 唯一的重複點是閉合點。
+      // 閉合時唯一的重複點是收尾點（護欄判定必須閉合，否則本測試不成立）。
       expect(distance(pts[0] as Vec3, pts[COUNT] as Vec3)).toBe(0);
     }
   });
 
-  it('never force-connects an arc when coverage is shorter than one period', () => {
-    // 週期 10⁶ 日 > coverage（1850–2150），取樣窗被截成一段弧：必須保持開放。
-    const pts = sampleOrbitKm(provider, 'neptune', coverage.toJdTdb, 1_000_000, 8);
-    expect(pts).toHaveLength(8);
-    expect(distance(pts[0] as Vec3, pts[7] as Vec3)).toBeGreaterThan(1e6);
-    expect(pts.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z))).toBe(true);
+  it('keeps an open arc and includes the last coverage endpoint (no omission, no out-of-range sampling)', () => {
+    const cov = provider.coverage!('neptune')!;
+    for (const jdTdb of [cov.fromJdTdb, cov.toJdTdb, cov.toJdTdb - 1]) {
+      // 週期 10⁶ 日 > coverage（1850–2150）：取樣窗被截成一段弧，必須保持開放。
+      const pts = sampleOrbitKm(provider, 'neptune', jdTdb, 1_000_000, 8);
+      expect(pts).toHaveLength(9);
+      // 弧線涵蓋整個有效區間，最後一點就是 coverage 終點（含端點）。
+      expect(distance(pts[0] as Vec3, provider.getState('neptune', cov.fromJdTdb).positionKm)).toBe(0);
+      expect(distance(pts[8] as Vec3, provider.getState('neptune', cov.toJdTdb).positionKm)).toBe(0);
+      expect(distance(pts[0] as Vec3, pts[8] as Vec3)).toBeGreaterThan(1e6);
+      expect(pts.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z))).toBe(true);
+    }
+  });
+
+  it('does not force a closure on a non-periodic trajectory', () => {
+    const periodDays = 100;
+    const kmPerDay = 1_000;
+    const pts = sampleOrbitKm(linearProvider(kmPerDay), 'earth', J2000_JD, periodDays, 32);
+    expect(pts).toHaveLength(33);
+    const start = J2000_JD - periodDays / 2;
+    // 頭尾是兩個不同的真實端點，沒有被複製成同一點。
+    expect((pts[0] as Vec3).x).toBeCloseTo(kmPerDay * (start - J2000_JD), 6);
+    expect((pts[32] as Vec3).x).toBeCloseTo(kmPerDay * (start + periodDays - J2000_JD), 6);
+    expect(distance(pts[0] as Vec3, pts[32] as Vec3)).toBeGreaterThan(kmPerDay * periodDays * 0.9);
+  });
+
+  it('closes only while the seam residual stays within the guardrail', () => {
+    const periodDays = 100;
+    const count = 32;
+
+    // 真實週期略長於名義週期：殘差小於一個取樣步 → 仍閉合（近似導引線的視覺收尾）。
+    const nearly = sampleOrbitKm(circleProvider(periodDays * 1.015), 'earth', J2000_JD, periodDays, count);
+    expect(nearly).toHaveLength(count + 1);
+    expect(distance(nearly[0] as Vec3, nearly[count] as Vec3)).toBe(0);
+
+    // 真實週期明顯不同：殘差超過護欄 → 保留開放，最後一點是名義週期後的真實端點。
+    const far = sampleOrbitKm(circleProvider(periodDays * 1.125), 'earth', J2000_JD, periodDays, count);
+    expect(far).toHaveLength(count + 1);
+    const gap = distance(far[0] as Vec3, far[count] as Vec3);
+    const step = distance(far[0] as Vec3, far[1] as Vec3);
+    expect(gap).toBeGreaterThan(step * ORBIT_CLOSURE_MAX_RESIDUAL_STEPS);
+    expect(gap).toBeGreaterThan(0);
+    // 開放弧線的末端仍是真實取樣點（與倒數第二點相隔約一個取樣步）。
+    expect(distance(far[count - 1] as Vec3, far[count] as Vec3)).toBeGreaterThan(step * 0.5);
   });
 
   it('OrbitSampleCache keeps the closed loop while time advances inside its refresh window', () => {
@@ -108,7 +191,7 @@ describe('orbit continuity (Phase 1.1)', () => {
       if (period === null) throw new Error(`missing period for ${id}`);
       const first = cache.get(id, t0, period);
       expect(distance(first[0] as Vec3, first[first.length - 1] as Vec3)).toBe(0);
-      // 仍在 P/20 的重算門檻內：回傳同一份已閉合樣本。
+      // 仍在 P/20 的重算門檻內：回傳同一份已收尾樣本。
       const cached = cache.get(id, t0 + period / 21, period);
       expect(cached).toBe(first);
       // 超過門檻後重算：新樣本仍必須閉合（時間跳躍／播放時的實際路徑）。
