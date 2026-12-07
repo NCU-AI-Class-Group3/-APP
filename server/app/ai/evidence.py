@@ -89,6 +89,24 @@ def mentioned_bodies(question: str, aliases: dict[str, str]) -> set[str]:
     return {body for name, body in aliases.items() if _contains(lowered, name)}
 
 
+def passages_for_mentioned_bodies(
+    question: str, passages: Sequence[KnowledgePassage], aliases: dict[str, str]
+) -> list[KnowledgePassage]:
+    bodies = mentioned_bodies(question, aliases)
+    if not bodies:
+        return list(passages)
+    relevant = []
+    for passage in passages:
+        if passage.body_id in bodies:
+            relevant.append(passage)
+        elif (
+            (passage.body_id is None or passage.id.startswith("concept-"))
+            and bodies.intersection(mentioned_bodies(f"{passage.title} {passage.text}", aliases))
+        ):
+            relevant.append(passage)
+    return relevant
+
+
 def attribute_terms(question: str) -> set[str]:
     lowered = question.lower()
     terms: set[str] = set()
@@ -152,4 +170,18 @@ def supporting_passages(
 
 def covers_mentioned_bodies(question: str, passages: Sequence[KnowledgePassage], aliases: dict[str, str]) -> bool:
     bodies = mentioned_bodies(question, aliases)
-    return not bodies or any(p.body_id in bodies for p in passages)
+    if not bodies:
+        return True
+    relevant = passages_for_mentioned_bodies(question, passages, aliases)
+    for body in bodies:
+        names = [name for name, body_id in aliases.items() if body_id == body]
+        if not any(
+            p.body_id == body
+            or (
+                (p.body_id is None or p.id.startswith("concept-"))
+                and any(_contains(f"{p.title} {p.text}".lower(), name) for name in names)
+            )
+            for p in relevant
+        ):
+            return False
+    return True

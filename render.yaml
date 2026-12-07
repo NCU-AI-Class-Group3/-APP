@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: astro-map-v0-2-beta
+    runtime: docker
+    plan: free
+    branch: release/v0.2.0-beta
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASTRO_RAG_MODE
+        value: bm25
+      - key: ASTRO_AI_CLOUD_ENABLED
+        value: "false"
+      - key: ASTRO_LLM_PROVIDERS
+        value: gemini
+      - key: ASTRO_LLM_TIMEOUT_S
+        value: "15"
+      - key: ASTRO_LLM_TOTAL_BUDGET_S
+        value: "20"
+      - key: ASTRO_LLM_MAX_OUTPUT_TOKENS
+        value: "512"

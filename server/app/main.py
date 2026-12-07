@@ -9,6 +9,7 @@
 """
 
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, FastAPI, Request
@@ -16,6 +17,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app import __version__
 from app.ai.body_limit import BodySizeLimitMiddleware
@@ -27,6 +29,7 @@ from app.rag.router import router as rag_router
 from app.schemas import CHAT_MAX_REQUEST_BYTES, HealthResponse
 
 core_router = APIRouter(tags=["core"])
+WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
 
 
 @core_router.get("/health", response_model=HealthResponse, response_model_by_alias=True)
@@ -71,6 +74,8 @@ def create_app() -> FastAPI:
     )
     for router in (core_router, ai_router, astro_router, rag_router):
         app.include_router(router, prefix="/api")
+    if (WEB_DIST / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="frontend")
     return app
 
 

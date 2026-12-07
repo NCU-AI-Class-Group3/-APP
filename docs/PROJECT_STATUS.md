@@ -1,6 +1,6 @@
 # 專案狀態與 AI 交接
 
-最後更新：2026-12-07（**Phase 1 太陽系核心探索：整合完成並驗收**，見下方「Phase 1 結案」；Phase 2A 共同基準已合併，AI 前端進行中。）
+最後更新：2026-12-07（**v0.2.0-beta 發布候選**：Phase 1、Phase 1.1 軌道線修復與 Phase 2A 前後端已在 `release/v0.2.0-beta` 整合；本機驗證完成，待 PR 審查及管理員部署。）
 
 正式 Repository：<https://github.com/NCU-AI-Class-Group6/-APP>
 
@@ -13,24 +13,33 @@
 | 0 專案初始化與系統架構 | 🟡 CONDITIONAL PASS：四分支試整合與全部測試通過；待管理員核准合併 PR #3、#7、#9、#10 |
 | 1 太陽系核心探索 | ✅ 整合完成；驗收通過（最終修復 PR 待管理員核准合併後，`development/all` CI 為最終依據） |
 | 2A 共同基準 | ✅ PR #24 已合併至 `development/all` |
-| 2A AI 前端 | 🟡 D Draft PR #26 開啟；等待審查 |
-| C 後端 AI／RAG | ⏸ 待 C 開工 |
+| 1.1 軌道線接縫修復 | 🟡 PR #27 已納入發布候選；尚未合併至 `development/all` |
+| 2A AI 前後端／證據判定 | 🟡 PR #26、#28、#29 已納入發布候選；尚未合併至 `development/all` |
+| v0.2.0-beta 部署 | 🟡 Render／Cloudflare 設定已準備；待管理員建立服務並驗證公開網址 |
 | 2B–6 | ⏸ 未開始 |
+
+### v0.2.0-beta 發布候選（D，`release/v0.2.0-beta`）
+
+- 從 `origin/development/all` `d3ec9c918bf057a6e9709a26d1bce011855c9f3c` 建立；整合 #27 軌道閉合護欄、#28 Phase 2A 後端／正式知識庫、#26 AI 前端，並以 `cherry-pick -x` 接入 #29 的單一 evidence-tuning commit。未合併或修改其他工作樹；#27–#29、#26 遠端 PR 仍保持開啟。
+- 解決 #26／#28 唯一衝突時保留正式 `shared/catalog/bodyCatalog.json` 的 10 天體、順序、來源與推導欄位嚴格驗證；移除舊前端目錄副本依賴。
+- 部署：根目錄 `Dockerfile` 多階段建置前端並由 FastAPI 提供靜態頁及 `/api`；Render 免費 Web Service 固定 BM25、雲端 AI 關閉、只列 Gemini Provider（不設定 Gemini 金鑰）、停用 Ollama、單 worker／32 併發、聊天請求 32 KiB 上限。Production source map 已停用；Cloudflare Pages 靜態備援見 [DEPLOYMENT.md](DEPLOYMENT.md)。不依賴 ONNX、Neon 或模型權重。
+- **實測**：`npm run typecheck` 通過；Vitest 29 檔／334 項通過；production build 通過且 `dist` 無 `.map`／`sourceMappingURL`；pytest 366 passed；Chromium E2E 66 passed；正式目錄 `--check` 通過；本機 production-mode HTTP smoke 10 項檢查通過（首頁／JS、map URL 404、health、10 天體 shared catalog、雲端停用且無 Ollama、引用回答、資料不足拒答、混合請求、多天體完整回答或明確拒答）。
+- **未驗證／限制**：此環境沒有 Docker CLI，未能建置或執行容器；Render 尚未建立服務，故沒有公開 URL 或實際 Production 部署測試。Render Blueprint 停用自動部署，須由管理員手動建立與部署。沒有呼叫外部 LLM 或付費 API。
 
 ### Phase 2A 共同基準（D，`feature/core-p2a-baseline`，已合併）
 
 - 完成 A／B 成果交接、C／D 雙人分工文件；新增 AI Status、`allowCloud`、知識庫授權／證據／版本欄位、評估集 DTO、具型別 `postChatResult`／`fetchAiStatus`，前端改讀 `shared/catalog/bodyCatalog.json`。
 - PR [#24](https://github.com/NCU-AI-Class-Group6/-APP/pull/24) 已以 merge commit 合併至 `development/all`；正式共同基準：`d3ec9c918bf057a6e9709a26d1bce011855c9f3c`。原分支保留。
 - **實測**：`npm run typecheck` 通過；Vitest 28 檔／322 項通過；`npm run build` 通過；`pytest -q` 81 passed、1 xfailed（預期保留）、1 個 Starlette/httpx 棄用警告；Chromium E2E 62／62；真實後端 Smoke 9／9。
-- **待辦／限制**：`/api/bodies` 契約測試保留 strict xfail，待 C 接線後移除；目前 shared catalog 原樣複製既有資料，尚未帶 `derivedFields`／`fieldProvenance`，C 的目錄產生器須輸出；Firefox／Edge E2E 未重新驗證。未實作 LLM、RAG 或 Phase 1.1 軌道修復。
+- **後續整合結果**：以上為 #24 當時的狀態快照。#28 已接上正式 shared catalog 與後端 AI／RAG，移除相關 strict xfail；發布候選保留 10 天體與推導欄位的嚴格檢查。此次跨模組驗收以 Chromium 為準，未執行 Firefox／Edge。
 
-### Phase 2A AI 前端（D，`feature/ui-p2a`）
+### Phase 2A AI 前端（D，`feature/ui-p2a`，整合前紀錄）
 
 - 新增 AI 狀態與雲端使用限制、多輪對話、載入／停止等待、錯誤與降級提示、資料不足警示，以及引用的證據類型、版本、擷取日期與授權資訊；保留既有場景指令與 `arrived` 抵達判定。
-- 僅以 Mock API 驗證 AI 前端，並明確標示 Mock／規則式結果不是 LLM。真實後端尚未提供 `/api/ai/status` 時，狀態顯示未取得、雲端保持停用，不宣稱 AI 能力可用。
+- 初始 PR #26 以 Mock API 驗證介面，並明確標示 Mock／規則式結果不是 LLM。最新發布候選已與 #28 後端整合，狀態來自真實 `/api/ai/status`；雲端仍預設關閉，Provider 顯示實際回覆來源。
 - Draft PR [#26](https://github.com/NCU-AI-Class-Group6/-APP/pull/26)；checkpoint commit：`927ade4`。
 - **實測**：`npm run typecheck` 通過；Vitest 28 檔／325 項通過；`npm run build` 通過；Chromium E2E 64／64；真實後端 Smoke 9／9。
-- **待辦／限制**：Firefox／Edge E2E 未執行；真實 LLM／RAG 能力與後端 AI Status 仍待 C 提供。
+- **後續整合結果**：#28／#29 提供真實 BM25 檢索、引用與證據不足判定；沒有雲端金鑰或 Ollama 時由規則式回答。未使用外部模型的測試不能視為真實 LLM 品質驗證。
 
 ### Phase 1 結案（A，2026-12-02）
 

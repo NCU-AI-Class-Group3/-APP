@@ -1,0 +1,17 @@
+.git
+.github
+**/.venv
+**/node_modules
+**/dist
+**/.cache
+**/data
+**/playwright-report
+**/test-results
+**/.env
+**/.env.*
+**/*.bsp
+**/*.onnx
+**/*.safetensors
+**/*.bin
+**/*.pt
+**/*.pth

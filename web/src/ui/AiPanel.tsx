@@ -405,7 +405,7 @@ export function AiPanel({ provider, chat, executor }: Props) {
                   <span className="ui-kind" data-testid="ai-kind">
                     {KIND_LABEL[item.chatKind]}
                   </span>
-                  {item.answerStatus && (
+                  {item.answerStatus && !(item.chatKind === 'action' && item.answerStatus === 'answered') && (
                     <span className={`ui-answer-status${item.answerStatus === 'insufficient-evidence' ? ' is-warning' : ''}`} data-answer-status={item.answerStatus}>
                       {ANSWER_STATUS_LABEL[item.answerStatus]}
                     </span>

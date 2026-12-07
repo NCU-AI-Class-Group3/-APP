@@ -22,6 +22,24 @@ test.describe('Phase 2A AI 對話（Mock API）', () => {
     expect(requestBody.allowCloud).toBe(false);
   });
 
+  test('混合操作回覆不會標示「有資料支持」', async ({ page }) => {
+    await open(page, {
+      chat: () => ({
+        reply: '操作：將暫停時間。\n科學問題（未回答）：目前知識庫沒有足夠資料回答。',
+        kind: 'action',
+        answerStatus: 'answered',
+        commands: [{ type: 'setPaused', paused: true }],
+        sources: [],
+        engine: 'mock-e2e',
+      }),
+    });
+    await ask(page, '暫停，木星大紅斑多大？');
+    const message = page.locator('.ui-msg[data-chat-kind="action"]').last();
+    await expect(message.getByTestId('ai-kind')).toHaveText('場景操作');
+    await expect(message).toContainText('科學問題（未回答）');
+    await expect(message.locator('[data-answer-status]')).toHaveCount(0);
+  });
+
   test('顯示服務狀態、雲端限制、引用中繼資料、多輪歷史、降級與資料不足', async ({ page }) => {
     const requests = [];
     await open(page, {

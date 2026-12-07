@@ -2,7 +2,7 @@
 
 國立中央大學「AI 人工智慧導論」第六組專題（Repository：[`NCU-AI-Class-Group6/-APP`](https://github.com/NCU-AI-Class-Group6/-APP)，私人）。結合 3D 太陽系模擬、真實 NASA／JPL／ESA 天文資料與 AI 導覽的網頁天文教育平台。需求來源為小組期中提案，見 [docs/PRD.md](docs/PRD.md)。
 
-> **目前進度：Phase 0（專案初始化與平行開發基準）。** 目前只有最小 3D 測試場景、共用介面與 Mock 資料／API，尚無完整太陽系、真實 AI 或地形。詳見 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)。
+> **目前進度：v0.2.0-beta 發布候選。** 保留 Phase 1 太陽系探索功能，並整合 Phase 2A AI 問答、引用與資料不足拒答。雲端 AI 預設關閉；無可用模型時使用規則式回答。發佈與功能限制見 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) 及 [部署指南](docs/DEPLOYMENT.md)。
 
 ## 技術組合
 
@@ -11,7 +11,7 @@
 | 前端 | Vite + React 19 + TypeScript + React Three Fiber（Three.js） |
 | 天文計算（前端） | 自有 `core/` 模組 + [astronomy-engine](https://github.com/cosinekitty/astronomy)（MIT） |
 | 狀態管理 | Zustand（所有變更經 Command） |
-| 後端（選用） | Python FastAPI（Phase 2 起 Skyfield、JPL Horizons 快取；Phase 3 起 RAG、Gemini／Ollama） |
+| 後端 | Python FastAPI（BM25 知識檢索、Gemini／Ollama 選用；預設雲端關閉並支援規則式降級） |
 | 測試／CI | Vitest、pytest、GitHub Actions |
 
 ## 文件

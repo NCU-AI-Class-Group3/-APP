@@ -19,12 +19,13 @@ from collections.abc import Sequence
 
 from app.ai.agent import (
     ENGINE_ID,
+    INCOMPLETE_BODIES_REPLY,
     INSUFFICIENT_REPLY,
     RULES_MODEL,
     RuleBasedAgent,
     sources_from_passages,
 )
-from app.ai.evidence import covers_mentioned_bodies, mentioned_bodies
+from app.ai.evidence import covers_mentioned_bodies, mentioned_bodies, passages_for_mentioned_bodies
 from app.ai.fallback import FallbackChain, FallbackOutcome
 from app.ai.llm import LlmError, LlmRequest, LlmResult, ProviderPlan, chat_error_from_llm
 from app.config import Settings
@@ -99,6 +100,11 @@ class ChatService:
             passages = []
         common = {"engine": ENGINE_ID, "model": RULES_MODEL, "request_id": req.request_id}
         if not passages:
+            if len(mentioned_bodies(query, self._aliases)) > 1:
+                return ChatResponse(
+                    reply=INCOMPLETE_BODIES_REPLY, kind="chat", commands=[], sources=[],
+                    answer_status="insufficient-evidence", **common,
+                )
             return self._rules.science_response([], common)
 
         by_id = {p.id: p for p in passages}
@@ -106,12 +112,29 @@ class ChatService:
             self._llm_request(req, passages),
             # 檢索主題取自歷史時，送出的段落會透露歷史內容 → 本次不用雲端
             allow_cloud=False if used_history else req.allow_cloud,
-            validate=lambda result: _parse_answer(result, by_id, req.message),
+            validate=lambda result: self._validate_answer(result, by_id, req.message),
         )
         self._record(outcome)
         if outcome.result is None:
-            return self._rules_fallback(req, outcome, passages[:1] if gate is not None else passages[:2])
+            if len(mentioned_bodies(req.message, self._aliases)) > 1:
+                fallback_passages = passages
+            else:
+                fallback_passages = passages[:1] if gate is not None else passages[:2]
+            return self._rules_fallback(req, outcome, fallback_passages)
         return self._llm_response(req, outcome, by_id)
+
+    def _validate_answer(
+        self, result: LlmResult, passages: dict[str, KnowledgePassage], question: str
+    ) -> tuple[bool, str, list[str]]:
+        sufficient, answer, citations = _parse_answer(result, passages, question)
+        bodies = mentioned_bodies(question, self._aliases)
+        if sufficient and len(bodies) > 1:
+            cited_passages = [passages[citation] for citation in citations]
+            if not covers_mentioned_bodies(question, cited_passages, self._aliases):
+                raise LlmError("invalid-response", f"{result.provider} omitted evidence for a requested body", retryable=True)
+            if not bodies.issubset(mentioned_bodies(answer, self._aliases)):
+                raise LlmError("invalid-response", f"{result.provider} omitted a requested body", retryable=True)
+        return sufficient, answer, citations
 
     def _retrieval_query(self, req: ChatRequest) -> tuple[str, bool]:
         """多輪追問：本句沒提到天體時只補上天體「名稱」。回傳 (檢索字串, 是否取自歷史)。
@@ -185,6 +208,19 @@ class ChatService:
             fallback=outcome.fallback, fallback_reason=outcome.fallback_reason,
         )
         try:
+            if len(mentioned_bodies(req.message, self._aliases)) > 1:
+                relevant_passages = passages_for_mentioned_bodies(req.message, passages, self._aliases)
+                if not covers_mentioned_bodies(req.message, relevant_passages, self._aliases):
+                    return ChatResponse(
+                        reply=INCOMPLETE_BODIES_REPLY, kind="chat", commands=[], sources=[],
+                        answer_status="insufficient-evidence", engine=ENGINE_ID, model=model,
+                        request_id=req.request_id,
+                    )
+                return ChatResponse(
+                    reply="\n".join(p.text for p in relevant_passages), kind="science", commands=[],
+                    sources=sources_from_passages(relevant_passages), answer_status="answered",
+                    engine=ENGINE_ID, model=model, request_id=req.request_id,
+                )
             return self._rules.science_response(
                 passages, {"engine": ENGINE_ID, "model": model, "request_id": req.request_id}
             )

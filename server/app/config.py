@@ -33,7 +33,7 @@ class Settings(BaseSettings):
 
     # ---- RAG ----
     #: auto＝ONNX 混合、不可用時 BM25；bm25；fixture 僅供測試
-    rag_mode: Literal["auto", "bm25", "fixture"] = "auto"
+    rag_mode: Literal["auto", "bm25", "fixture"] = "bm25"
     rag_quantization: Literal["fp32", "qint8"] = "fp32"
     #: 未設定時使用 app/rag/models.py 的預設快取位置
     rag_model_cache_dir: Path | None = None

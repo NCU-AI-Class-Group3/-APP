@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import httpx
 import pytest
 
+from app.ai.llm import LlmError, LlmResult
 from app.ai.service import numbers_are_grounded
 from app.schemas import ChatRequest
 from tests.test_ai_service import CLOUD, Models, ask, good, service
@@ -58,6 +59,33 @@ def test_only_supporting_passages_reach_the_model():
     assert seen[0] and all(i.startswith("cat-mars") for i in seen[0])
 
 
+def test_multi_body_rules_answer_all_requested_bodies_or_mark_incomplete():
+    res = ask(service(), "火星和月球的半徑是多少？")
+    if res.answer_status == "answered":
+        assert "火星" in res.reply and "月球" in res.reply
+        assert res.sources
+    else:
+        assert res.answer_status == "insufficient-evidence"
+        assert "分開詢問" in res.reply
+        assert res.sources == []
+
+
+def test_multi_body_llm_answer_must_name_every_requested_body():
+    svc = service()
+    passage = next(p for p in svc._kb.search("火星半徑", k=5) if p.body_id == "mars")
+    result = LlmResult(
+        text=json.dumps({
+            "sufficient": True,
+            "answer": "火星的半徑資料可查。",
+            "citations": [passage.id],
+        }, ensure_ascii=False),
+        provider="gemini",
+        model="gemini-test",
+    )
+    with pytest.raises(LlmError, match="requested body"):
+        svc._validate_answer(result, {passage.id: passage}, "火星和月球的半徑是多少？")
+
+
 @pytest.mark.parametrize("answer", ["火星平均半徑約 6,000 公里。", "火星有 7 顆衛星。"])
 def test_valid_citation_with_unsupported_numbers_is_rejected(answer):
     bad = lambda ids: {"sufficient": True, "answer": answer, "citations": ids[:1]}  # noqa: E731
@@ -105,6 +133,17 @@ def test_mixed_request_answers_with_same_sentence_pronoun():
     res = ask(service(), "帶我去火星，它有多大？")
     assert [c.type for c in res.commands] == ["focus"]
     assert res.sources[0].id.startswith("cat-mars")
+
+
+def test_mixed_multi_body_question_is_complete_or_explicitly_incomplete():
+    res = ask(service(), "暫停，火星和月球的半徑是多少？")
+    assert res.kind == "action"
+    assert [c.type for c in res.commands] == ["setPaused"]
+    if "未完整回答" in res.reply:
+        assert "分開詢問" in res.reply
+        assert res.sources == []
+    else:
+        assert "火星" in res.reply and "月球" in res.reply
 
 
 @pytest.mark.parametrize("previous", ["帶我去火星", "暫停。火星有多大？", "帶我去火星，切換 real scale"])

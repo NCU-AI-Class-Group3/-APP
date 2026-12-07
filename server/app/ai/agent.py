@@ -7,6 +7,7 @@ Phase 2A 起由 LLM（Gemini／Ollama）回答科學問題、Phase 2B 起以 Too
 import re
 from collections.abc import Callable
 
+from app.ai.evidence import covers_mentioned_bodies, mentioned_bodies, passages_for_mentioned_bodies
 from app.astro.provider import EphemerisProvider
 from app.rag.knowledge import KnowledgeBase
 from app.schemas import (
@@ -51,6 +52,7 @@ _RESUME = re.compile(r"繼續|播放|(?<![a-z])(?:resume|play)(?![a-z])", re.IGN
 
 
 INSUFFICIENT_REPLY = "目前的知識庫沒有足夠資料回答這個問題，我不確定答案。"
+INCOMPLETE_BODIES_REPLY = "目前資料無法完整支持所有提及天體的回答，請分開詢問。"
 
 
 def filter_sources_by_retrieved(
@@ -111,12 +113,15 @@ class RuleBasedAgent:
             for alias in (b.name.zh_tw, b.name.en.lower(), b.id):
                 self._names.append((alias, b.id, b.name.zh_tw))
         self._names.sort(key=lambda n: len(n[0]), reverse=True)
+        self._aliases = {alias.lower(): body_id for alias, body_id, _ in self._names}
 
-    def _retrieve(self, question: str) -> list[KnowledgePassage]:
+    def _retrieve(self, question: str, *, limit: int | None = 1) -> list[KnowledgePassage]:
         """單次檢索；有證據規則時只保留能支持答案的段落（空清單 = 資料不足）。"""
         if self.evidence_gate is None:
-            return self._kb.search(question, k=2)
-        return self.evidence_gate(question, self._kb.search(question, k=3))[:1]
+            passages = self._kb.search(question, k=2)
+        else:
+            passages = self.evidence_gate(question, self._kb.search(question, k=3))
+        return passages if limit is None else passages[:limit]
 
     @staticmethod
     def science_response(passages: list[KnowledgePassage], common: dict) -> ChatResponse:
@@ -207,12 +212,22 @@ class RuleBasedAgent:
             if target and not self._find_body(question):
                 name = next((zh for _, body_id, zh in self._names if body_id == target), "")
                 question = f"{name} {question}"
-            passages = self._retrieve(question)
+            body_ids = mentioned_bodies(question, self._aliases)
+            passages = self._retrieve(question, limit=None if len(body_ids) > 1 else 1)
+            if len(body_ids) > 1:
+                passages = passages_for_mentioned_bodies(question, passages, self._aliases)
             if passages:
-                action_reply = f"操作：{action_reply}\n科學問題：{passages[0].text}"
-                sources = sources_from_passages(passages)
+                if len(body_ids) > 1 and not covers_mentioned_bodies(question, passages, self._aliases):
+                    action_reply = f"操作：{action_reply}\n科學問題（未完整回答）：{INCOMPLETE_BODIES_REPLY}"
+                else:
+                    answer = "\n".join(p.text for p in passages) if len(body_ids) > 1 else passages[0].text
+                    action_reply = f"操作：{action_reply}\n科學問題：{answer}"
+                    sources = sources_from_passages(passages)
             elif _QUESTION.search(question):
-                action_reply = f"操作：{action_reply}\n科學問題（未回答）：{INSUFFICIENT_REPLY}"
+                if len(body_ids) > 1:
+                    action_reply = f"操作：{action_reply}\n科學問題（未完整回答）：{INCOMPLETE_BODIES_REPLY}"
+                else:
+                    action_reply = f"操作：{action_reply}\n科學問題（未回答）：{INSUFFICIENT_REPLY}"
         return ChatResponse(
             reply=action_reply, kind="action", commands=commands, sources=sources,
             answer_status="answered", **common,
