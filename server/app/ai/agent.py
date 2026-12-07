@@ -39,14 +39,15 @@ _NEGATION = re.compile(
 _QUESTION = re.compile(
     r"[？?]\s*$|嗎[？?。！!]?\s*$|呢[？?。！!]?\s*$|"
     r"多久|多少|幾天|幾年|多遠|多大|多高|多重|多快|為什麼|為何|怎麼|如何|"
-    r"有沒有|是不是|是否|能不能|可不可以|幾顆|幾個|"
+    r"有沒有|是不是|是否|能不能|可不可以|幾顆|幾個|詢問|告訴我|想知道|介紹|"
     r"\b(?:what|how|why|when|where|which|who|does|did|is|are|was|were)\b",
     re.IGNORECASE,
 )
 _REAL = re.compile(r"真實尺度|real scale", re.IGNORECASE)
 _DISPLAY = re.compile(r"展示尺度|display scale", re.IGNORECASE)
-_PAUSE = re.compile(r"暫停|pause", re.IGNORECASE)
-_RESUME = re.compile(r"繼續|播放|resume|play", re.IGNORECASE)
+# 英文指令詞需完整單字，避免 "display" 命中 "play"（中文緊鄰英文時仍可命中）
+_PAUSE = re.compile(r"暫停|(?<![a-z])pause(?![a-z])", re.IGNORECASE)
+_RESUME = re.compile(r"繼續|播放|(?<![a-z])(?:resume|play)(?![a-z])", re.IGNORECASE)
 
 
 INSUFFICIENT_REPLY = "目前的知識庫沒有足夠資料回答這個問題，我不確定答案。"
@@ -104,7 +105,7 @@ class RuleBasedAgent:
         evidence_gate: Callable[[str, list[KnowledgePassage]], list[KnowledgePassage]] | None = None,
     ) -> None:
         self._kb = kb
-        self._gate = evidence_gate
+        self.evidence_gate = evidence_gate
         self._names: list[tuple[str, str, str]] = []  # (關鍵字, body id, 中文名)
         for b in provider.list_bodies():
             for alias in (b.name.zh_tw, b.name.en.lower(), b.id):
@@ -113,10 +114,22 @@ class RuleBasedAgent:
 
     def _retrieve(self, question: str) -> list[KnowledgePassage]:
         """單次檢索；有證據規則時只保留能支持答案的段落（空清單 = 資料不足）。"""
-        if self._gate is None:
+        if self.evidence_gate is None:
             return self._kb.search(question, k=2)
-        supported = self._gate(question, self._kb.search(question, k=3))
-        return supported[:1]
+        return self.evidence_gate(question, self._kb.search(question, k=3))[:1]
+
+    @staticmethod
+    def science_response(passages: list[KnowledgePassage], common: dict) -> ChatResponse:
+        """以已檢索的段落回答科學問題；不解析任何指令。"""
+        if not passages:
+            return ChatResponse(
+                reply=INSUFFICIENT_REPLY, kind="chat", commands=[], sources=[],
+                answer_status="insufficient-evidence", **common,
+            )
+        return ChatResponse(
+            reply=passages[0].text, kind="science", commands=[],
+            sources=sources_from_passages(passages), answer_status="answered", **common,
+        )
 
     def _find_body(self, text: str) -> tuple[str, str, str] | None:
         lower = text.lower()
@@ -180,46 +193,27 @@ class RuleBasedAgent:
         檢索不到時明確回報 insufficient-evidence 且不附任何來源。"""
         common = {"engine": ENGINE_ID, "model": RULES_MODEL, "request_id": req.request_id}
         commands, replies, remaining = self._parse_clauses(req.message)
-        if commands:
-            action_reply = "".join(replies)
-            question_text = "".join(remaining).strip()
-            if question_text:
-                passages = self._retrieve(question_text)
-                if passages:
-                    return ChatResponse(
-                        reply=f"{action_reply}\n{passages[0].text}",
-                        kind="action",
-                        commands=commands,
-                        sources=sources_from_passages(passages),
-                        answer_status="answered",
-                        **common,
-                    )
-                if _QUESTION.search(question_text):
-                    return ChatResponse(
-                        reply=f"{action_reply}\n{INSUFFICIENT_REPLY}",
-                        kind="action",
-                        commands=commands,
-                        sources=[],
-                        answer_status="answered",
-                        **common,
-                    )
-            return ChatResponse(reply=action_reply, kind="action", commands=commands, sources=[], answer_status="answered", **common)
+        if not commands:
+            return self.science_response(self._retrieve(req.message), common)
 
-        passages = self._retrieve(req.message)
-        if not passages:
-            return ChatResponse(
-                reply=INSUFFICIENT_REPLY,
-                kind="chat",
-                commands=[],
-                sources=[],
-                answer_status="insufficient-evidence",
-                **common,
-            )
+        # 混合請求：契約規定 insufficient-evidence 會清除指令，因此操作成立時維持 kind=action／answered，
+        # 並在回覆中分開標示「操作」與「科學問題」的結果。
+        action_reply = "".join(replies)
+        question = "".join(remaining).strip()
+        sources: list[SourceRef] = []
+        if question:
+            # 同句指代（「帶我去火星，它有多大」）以本次的飛行目標補上天體名稱
+            target = next((c.body_id for c in commands if isinstance(c, FocusCommand)), None)
+            if target and not self._find_body(question):
+                name = next((zh for _, body_id, zh in self._names if body_id == target), "")
+                question = f"{name} {question}"
+            passages = self._retrieve(question)
+            if passages:
+                action_reply = f"操作：{action_reply}\n科學問題：{passages[0].text}"
+                sources = sources_from_passages(passages)
+            elif _QUESTION.search(question):
+                action_reply = f"操作：{action_reply}\n科學問題（未回答）：{INSUFFICIENT_REPLY}"
         return ChatResponse(
-            reply=passages[0].text,
-            kind="science",
-            commands=[],
-            sources=sources_from_passages(passages),
-            answer_status="answered",
-            **common,
+            reply=action_reply, kind="action", commands=commands, sources=sources,
+            answer_status="answered", **common,
         )

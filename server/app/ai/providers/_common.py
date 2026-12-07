@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 import re
+import threading
+import time
 from collections.abc import Callable
 from typing import Any, NoReturn
 
@@ -47,17 +49,53 @@ def map_transport_error(exc: Exception, provider: str) -> NoReturn:
     fail("unavailable", provider, retryable=True)
 
 
-def check_body_size(response: httpx.Response, provider: str) -> bytes:
-    body = response.content
-    if len(body) > MAX_RESPONSE_BYTES:
+def post_bounded(
+    client: httpx.Client, url: str, provider: str, *, timeout_s: float, **kwargs: Any
+) -> tuple[int, bytes]:
+    """POST 並限制「總」時間與回應大小，兩者都在接收過程中生效。
+
+    httpx 的逾時是分段計時（慢速滴流可無限延長），因此在背景執行緒串流接收、呼叫端最多等 timeout_s；
+    超時後背景執行緒在下一個區塊（或分段逾時）時自行結束。非 2xx 的本體同樣受大小限制。
+    """
+    outcome: dict[str, Any] = {}
+    cancelled = threading.Event()
+    deadline = time.monotonic() + timeout_s
+
+    def run() -> None:
+        try:
+            with client.stream("POST", url, timeout=httpx.Timeout(timeout_s), **kwargs) as response:
+                received = bytearray()
+                for chunk in response.iter_bytes():
+                    if cancelled.is_set() or time.monotonic() > deadline:
+                        outcome["error"] = "timeout"
+                        return
+                    received += chunk
+                    if len(received) > MAX_RESPONSE_BYTES:
+                        outcome["error"] = "oversize"
+                        return
+                outcome["result"] = (response.status_code, bytes(received))
+        except Exception as exc:  # noqa: BLE001 - 交給呼叫端映射為固定訊息
+            outcome["exception"] = exc
+
+    worker = threading.Thread(target=run, name=f"llm-{provider}", daemon=True)
+    worker.start()
+    worker.join(timeout_s)
+    if worker.is_alive() or outcome.get("error") == "timeout" or time.monotonic() > deadline:
+        cancelled.set()
+        fail("timeout", provider, retryable=True)
+    if outcome.get("error") == "oversize":
         fail("invalid-response", provider, retryable=True)
-    return body
+    if "exception" in outcome:
+        map_transport_error(outcome["exception"], provider)
+    if "result" not in outcome:
+        fail("unavailable", provider, retryable=True)
+    return outcome["result"]
 
 
 def parse_json_body(body: bytes, provider: str) -> dict[str, Any]:
     try:
         data = json.loads(body)
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         fail("invalid-response", provider, retryable=True)
     if not isinstance(data, dict):
         fail("invalid-response", provider, retryable=True)
@@ -77,7 +115,7 @@ def validate_structured(text: str, request: LlmRequest, provider: str) -> str:
         stripped = m.group(1).strip()
     try:
         value = json.loads(stripped)
-    except ValueError:
+    except (ValueError, RecursionError):
         fail("invalid-response", provider, retryable=True)
     if not _matches(value, request.response_schema):
         fail("invalid-response", provider, retryable=True)

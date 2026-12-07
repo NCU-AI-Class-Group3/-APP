@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import time
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -53,18 +52,15 @@ class OllamaClient:
 
     def generate(self, request: LlmRequest) -> LlmResult:
         timeout_s = c.clamp_timeout(request.timeout_s)
-        started = time.monotonic()
-        try:
-            response = self._http.post(
-                f"{self._base_url}/api/chat", json=self._body(request), timeout=httpx.Timeout(timeout_s)
-            )
-        except Exception as exc:  # noqa: BLE001
-            c.map_transport_error(exc, _PROVIDER)
-        if time.monotonic() - started > timeout_s:
-            c.fail("timeout", _PROVIDER, retryable=True)
-        body = c.check_body_size(response, _PROVIDER)
-        if response.status_code != 200:
-            c.classify_http_error(response.status_code, _PROVIDER)  # 404＝模型未安裝 → unavailable
+        status, body = c.post_bounded(
+            self._http,
+            f"{self._base_url}/api/chat",
+            _PROVIDER,
+            timeout_s=timeout_s,
+            json=self._body(request),
+        )
+        if status != 200:
+            c.classify_http_error(status, _PROVIDER)  # 404＝模型未安裝 → unavailable
         data = c.parse_json_body(body, _PROVIDER)
         message = data.get("message")
         content = message.get("content") if isinstance(message, dict) else None

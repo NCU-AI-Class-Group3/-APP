@@ -2,7 +2,8 @@
 
 安全規則：
 - LLM 不能產生場景指令（2A）；回應的 commands 一律為空。
-- 引用只能來自本次實際送給模型的檢索結果；任一 id 不在其中、或宣稱可回答卻沒有引用 → invalid-response（降級）。
+- 只有通過證據規則（app/ai/evidence.py）的段落會送給模型；引用只能來自這些段落，
+  任一 id 不在其中、沒有引用、或回答含引用段落沒有的數字 → invalid-response（降級）。
 - 模型判定資料不足 → insufficient-evidence，回覆固定文字，不採用模型自由文字。
 - allowCloud=false 時本次不呼叫雲端；true 不會開啟已關閉的雲端。
 """
@@ -13,6 +14,7 @@ import json
 import logging
 import re
 import threading
+import unicodedata
 from collections.abc import Sequence
 
 from app.ai.agent import (
@@ -90,39 +92,47 @@ class ChatService:
 
         query = self._retrieval_query(req)
         passages = self._kb.search(query, k=RETRIEVAL_K)
-        if not passages or not covers_mentioned_bodies(query, passages, self._aliases):
-            return ChatResponse(
-                reply=INSUFFICIENT_REPLY, kind="chat", commands=[], sources=[],
-                answer_status="insufficient-evidence", engine=ENGINE_ID,
-                model=RULES_MODEL, request_id=req.request_id,
-            )
+        gate = self._rules.evidence_gate
+        if gate is not None:
+            passages = gate(query, passages)  # 只把能支持問題的段落交給模型或規則式
+        elif not covers_mentioned_bodies(query, passages, self._aliases):
+            passages = []
+        common = {"engine": ENGINE_ID, "model": RULES_MODEL, "request_id": req.request_id}
+        if not passages:
+            return self._rules.science_response([], common)
 
-        allowed = {p.id for p in passages}
+        by_id = {p.id: p for p in passages}
         outcome = self._chain.generate(
             self._llm_request(req, passages),
             allow_cloud=req.allow_cloud,
-            validate=lambda result: _parse_answer(result, allowed),
+            validate=lambda result: _parse_answer(result, by_id, req.message),
         )
         self._record(outcome)
         if outcome.result is None:
-            return self._rules_fallback(req, outcome)
-        return self._llm_response(req, outcome, passages)
+            return self._rules_fallback(req, outcome, passages[:1] if gate is not None else passages[:2])
+        return self._llm_response(req, outcome, by_id)
 
     def _retrieval_query(self, req: ChatRequest) -> str:
-        """多輪追問：本句沒提到天體時，指代詞接上選取天體；否則接上前一個使用者問題。"""
+        """多輪追問：本句沒提到天體時只補上天體「名稱」。
+
+        絕不串接歷史訊息原文，避免舊指令或舊問題混入本次處理。
+        """
         message = req.message
         if mentioned_bodies(message, self._aliases):
             return message
+        is_pronoun = bool(_PRONOUN.search(message))
         previous = next((t.content for t in reversed(req.history) if t.role == "user"), None)
-        if _PRONOUN.search(message) or (previous and len(message) <= 20):
-            if previous and mentioned_bodies(previous, self._aliases):
-                return f"{previous} {message}"
-            ctx = req.context
-            selected = (ctx.selected_id or ctx.focus_id) if ctx else None
-            if selected and _PRONOUN.search(message):
-                name = next((n for n, i in self._aliases.items() if i == selected and not n.isascii()), selected)
-                return f"{name} {message}"
-        return message
+        bodies: set[str] = set()
+        if previous and (is_pronoun or len(message) <= 20):
+            bodies = mentioned_bodies(previous, self._aliases)
+        if not bodies and is_pronoun and req.context:
+            selected = req.context.selected_id or req.context.focus_id
+            bodies = {selected} & set(self._aliases.values()) if selected else set()
+        if len(bodies) != 1:
+            return message
+        body = next(iter(bodies))
+        name = next((n for n, i in self._aliases.items() if i == body and not n.isascii()), body)
+        return f"{name} {message}"
 
     def _llm_request(self, req: ChatRequest, passages: Sequence[KnowledgePassage]) -> LlmRequest:
         context = json.dumps(
@@ -140,12 +150,11 @@ class ChatService:
         )
 
     def _llm_response(
-        self, req: ChatRequest, outcome: FallbackOutcome, passages: Sequence[KnowledgePassage]
+        self, req: ChatRequest, outcome: FallbackOutcome, by_id: dict[str, KnowledgePassage]
     ) -> ChatResponse:
         result = outcome.result
         assert result is not None
-        sufficient, answer, citations = _parse_answer(result, {p.id for p in passages})
-        by_id = {p.id: p for p in passages}
+        sufficient, answer, citations = _parse_answer(result, by_id, req.message)
         common = {
             "commands": [],
             "engine": f"{result.provider}:{result.model}",
@@ -166,9 +175,17 @@ class ChatService:
             answer_status="answered", **common,
         )
 
-    def _rules_fallback(self, req: ChatRequest, outcome: FallbackOutcome) -> ChatResponse:
+    def _rules_fallback(
+        self, req: ChatRequest, outcome: FallbackOutcome, passages: list[KnowledgePassage]
+    ) -> ChatResponse:
+        model = ModelInfo(
+            provider="rules", model=RULES_MODEL.model,
+            fallback=outcome.fallback, fallback_reason=outcome.fallback_reason,
+        )
         try:
-            response = self._rules.chat(req.model_copy(update={"message": self._retrieval_query(req)}))
+            return self._rules.science_response(
+                passages, {"engine": ENGINE_ID, "model": model, "request_id": req.request_id}
+            )
         except Exception as exc:  # noqa: BLE001 - 連規則式都失敗才回 error
             logger.error("rule-based fallback failed (%s)", type(exc).__name__)
             code = next((a.reason for a in reversed(outcome.attempts) if not a.skipped and a.reason), "unavailable")
@@ -177,11 +194,6 @@ class ChatService:
                 reply=error.message, kind="error", commands=[], sources=[], answer_status="error",
                 error=error, engine=ENGINE_ID, model=RULES_MODEL, request_id=req.request_id,
             )
-        model = ModelInfo(
-            provider="rules", model=RULES_MODEL.model,
-            fallback=outcome.fallback, fallback_reason=outcome.fallback_reason,
-        )
-        return response.model_copy(update={"model": model})
 
     # ---- 狀態 ----------------------------------------------------------------
 
@@ -219,19 +231,39 @@ class ChatService:
         )
 
 
-def _parse_answer(result: LlmResult, allowed: set[str]) -> tuple[bool, str, list[str]]:
+_SUPERSCRIPT = re.compile(r"[⁰¹²³⁴⁵⁶⁷⁸⁹]+")
+_NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
+
+
+def _numbers(text: str) -> list[float]:
+    text = _SUPERSCRIPT.sub(lambda m: " " + unicodedata.normalize("NFKC", m.group()), text)
+    return [float(n.replace(",", "")) for n in _NUMBER.findall(unicodedata.normalize("NFKC", text))]
+
+
+def numbers_are_grounded(answer: str, evidence: str) -> bool:
+    """回答中的每個阿拉伯數字都要能在引用段落（或問題）中找到；容許 0.5% 的四捨五入。"""
+    known = _numbers(evidence)
+    return all(any(abs(n - k) <= 0.005 * abs(k) for k in known) for n in _numbers(answer))
+
+
+def _parse_answer(
+    result: LlmResult, passages: dict[str, KnowledgePassage], question: str
+) -> tuple[bool, str, list[str]]:
     """解析並驗證模型輸出；不合法擲 LlmError('invalid-response')，由降級鏈改用下一個 provider。"""
     invalid = LlmError("invalid-response", f"{result.provider} invalid answer", retryable=True)
     try:
         data = json.loads(result.text)
         sufficient, answer, citations = data["sufficient"], data["answer"], data["citations"]
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, RecursionError):
         raise invalid from None
     if not isinstance(sufficient, bool) or not isinstance(answer, str) or not isinstance(citations, list):
         raise invalid
     if not sufficient:
         return False, "", []
     ids = list(dict.fromkeys(citations)) if all(isinstance(c, str) for c in citations) else []
-    if not answer.strip() or not ids or any(c not in allowed for c in ids):
+    if not answer.strip() or not ids or any(c not in passages for c in ids):
+        raise invalid
+    evidence = " ".join(f"{passages[i].title} {passages[i].text}" for i in ids)
+    if not numbers_are_grounded(answer, f"{evidence} {question}"):
         raise invalid
     return True, answer.strip()[:MAX_REPLY_CHARS], ids

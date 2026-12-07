@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import time
 from typing import Any
 
 import httpx
@@ -12,8 +11,11 @@ from app.ai.providers import _common as c
 
 DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com"
 _PROVIDER = "gemini"
-#: 429 內文含這些字樣視為「每日／免費額度用盡」，否則視為短期速率限制（可稍後重試）
-_QUOTA_MARKERS = ("perday", "per day", "free_tier", "free tier", "billing", "daily")
+#: 429 內文含這些字樣視為「每日額度用盡」，否則視為短期速率限制。
+#: Gemini 的每分鐘限制訊息也會提到 quota／billing／free_tier，因此不能用那些字樣判斷。
+_QUOTA_MARKERS = ("perday", "per day", "daily")
+#: 400 但原因是金鑰或帳號（不是請求內容）
+_ACCOUNT_MARKERS = ("api_key_invalid", "api key not valid", "failed_precondition")
 
 
 class GeminiClient:
@@ -63,23 +65,18 @@ class GeminiClient:
     def generate(self, request: LlmRequest) -> LlmResult:
         timeout_s = c.clamp_timeout(request.timeout_s)
         url = f"{self._base_url}/v1beta/models/{self.model}:generateContent"
-        started = time.monotonic()
-        try:
-            response = self._http.post(
-                url,
-                json=self._body(request),
-                headers={"x-goog-api-key": self._api_key},
-                timeout=httpx.Timeout(timeout_s),
-            )
-        except Exception as exc:  # noqa: BLE001 - 一律映射為固定訊息的 LlmError
-            c.map_transport_error(exc, _PROVIDER)
-        if time.monotonic() - started > timeout_s:  # httpx 逾時為分段計時，補總時限檢查
-            c.fail("timeout", _PROVIDER, retryable=True)
-        body = c.check_body_size(response, _PROVIDER)
-        if response.status_code != 200:
-            c.classify_http_error(
-                response.status_code, _PROVIDER, quota_hint=lambda: _is_quota(body)
-            )
+        status, body = c.post_bounded(
+            self._http,
+            url,
+            _PROVIDER,
+            timeout_s=timeout_s,
+            json=self._body(request),
+            headers={"x-goog-api-key": self._api_key},
+        )
+        if status != 200:
+            if status == 400 and _is_account_problem(body):
+                c.fail("unavailable", _PROVIDER, retryable=False)
+            c.classify_http_error(status, _PROVIDER, quota_hint=lambda: _is_quota(body))
         return self._parse(c.parse_json_body(body, _PROVIDER), request)
 
     def _parse(self, data: dict[str, Any], request: LlmRequest) -> LlmResult:
@@ -90,10 +87,11 @@ class GeminiClient:
         finish = cand.get("finishReason")
         if finish not in (None, "STOP"):  # MAX_TOKENS 會截斷 JSON；SAFETY／RECITATION 等無可用內容
             c.fail("invalid-response", _PROVIDER, retryable=True)
-        parts = (cand.get("content") or {}).get("parts")
+        content = cand.get("content")
+        parts = content.get("parts") if isinstance(content, dict) else None
         if not isinstance(parts, list):
             c.fail("invalid-response", _PROVIDER, retryable=True)
-        text = "".join(p["text"] for p in parts if isinstance(p, dict) and isinstance(p.get("text"), str))
+        text = "".join(p["text"] for p in parts if isinstance(p, dict) and not p.get("thought") and isinstance(p.get("text"), str))
         text = c.validate_structured(text, request, _PROVIDER)
         usage = None
         meta = data.get("usageMetadata")
@@ -104,6 +102,11 @@ class GeminiClient:
 
 def _int(value: Any) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
+
+
+def _is_account_problem(body: bytes) -> bool:
+    lowered = body.decode("utf-8", errors="ignore").lower()
+    return any(marker in lowered for marker in _ACCOUNT_MARKERS)
 
 
 def _is_quota(body: bytes) -> bool:

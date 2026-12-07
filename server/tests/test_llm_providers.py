@@ -1,6 +1,8 @@
 """Gemini／Ollama 客戶端單元測試：全部使用 httpx.MockTransport，不連網、不需 API Key。"""
 
 import json
+import time
+from dataclasses import replace
 
 import httpx
 import pytest
@@ -192,14 +194,77 @@ def test_ollama_malformed_payloads(payload):
     assert ei.value.code == "invalid-response"
 
 
-def test_total_timeout_enforced_when_server_is_slow(monkeypatch):
-    import app.ai.providers.gemini as g
+@pytest.mark.parametrize("make", [gemini, ollama])
+def test_total_timeout_applies_while_body_is_dripping(make):
+    def drip():
+        for _ in range(100):
+            time.sleep(0.05)
+            yield b" "
 
-    ticks = iter([0.0, 99.0])
-    monkeypatch.setattr(g.time, "monotonic", lambda: next(ticks))
+    started = time.monotonic()
     with pytest.raises(LlmError) as ei:
-        gemini(lambda req: httpx.Response(200, json=gem_ok("late"))).generate(REQ)
-    assert ei.value.code == "timeout"
+        make(lambda req: httpx.Response(200, content=drip())).generate(replace(REQ, timeout_s=0.3))
+    assert ei.value.code == "timeout" and time.monotonic() - started < 1.0
+
+
+def test_total_timeout_applies_before_headers_arrive():
+    def slow(req: httpx.Request) -> httpx.Response:
+        time.sleep(1.0)
+        return httpx.Response(200, json=gem_ok("late"))
+
+    started = time.monotonic()
+    with pytest.raises(LlmError) as ei:
+        gemini(slow).generate(replace(REQ, timeout_s=0.2))
+    assert ei.value.code == "timeout" and time.monotonic() - started < 0.8
+
+
+@pytest.mark.parametrize("status", [200, 500])
+def test_size_limit_stops_reading_an_endless_body(status):
+    sent = []
+
+    def endless():
+        while True:
+            sent.append(1)
+            yield b"x" * 65536
+
+    with pytest.raises(LlmError) as ei:
+        gemini(lambda req: httpx.Response(status, content=endless())).generate(REQ)
+    assert ei.value.code == "invalid-response" and len(sent) <= 6
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [{"candidates": ["x"]}, {"candidates": [{"content": "text"}]}, {"candidates": [{"content": [1]}]},
+     {"candidates": [{"content": {"parts": "x"}}]}, {"candidates": {"a": 1}},
+     {"candidates": [{"content": {"parts": [{"text": "只有思考", "thought": True}]}}]},
+     {"candidates": [{"content": {"parts": [{"text": "x"}]}, "finishReason": {"odd": 1}}]}],
+)
+def test_gemini_wrong_types_are_invalid_response(payload):
+    with pytest.raises(LlmError) as ei:
+        gemini(lambda req: httpx.Response(200, json=payload)).generate(REQ)
+    assert ei.value.code == "invalid-response"
+
+
+def test_gemini_deeply_nested_json_is_invalid_response():
+    with pytest.raises(LlmError) as ei:
+        gemini(lambda req: httpx.Response(200, content=b"[" * 100_000)).generate(REQ)
+    assert ei.value.code == "invalid-response"
+
+
+def test_gemini_per_minute_limit_mentioning_billing_is_rate_limited():
+    body = {"error": {"status": "RESOURCE_EXHAUSTED",
+                      "message": "You exceeded your current quota, please check your plan and billing details.",
+                      "details": [{"violations": [{"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]}}
+    with pytest.raises(LlmError) as ei:
+        gemini(lambda req: httpx.Response(429, json=body)).generate(REQ)
+    assert ei.value.code == "rate-limited"
+
+
+@pytest.mark.parametrize("marker", ["API_KEY_INVALID", "FAILED_PRECONDITION"])
+def test_gemini_400_account_problem_is_unavailable(marker):
+    with pytest.raises(LlmError) as ei:
+        gemini(lambda req: httpx.Response(400, json={"error": {"status": marker}})).generate(REQ)
+    assert (ei.value.code, ei.value.retryable) == ("unavailable", False)
 
 
 def test_timeout_passed_to_httpx():
