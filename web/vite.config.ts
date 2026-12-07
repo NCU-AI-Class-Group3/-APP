@@ -67,7 +67,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       target: 'es2022',
-      sourcemap: true,
+      sourcemap: false,
       chunkSizeWarningLimit: 1500,
       // 輸出 dist/.vite/license.md（所有打包套件）；astronomy-engine 全文另見 THIRD_PARTY_NOTICES.txt
       license: true,

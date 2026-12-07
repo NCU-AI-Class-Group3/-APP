@@ -4,6 +4,244 @@ import { body, open, selectedId, lastTool, toolCount, ask, openDrawer, isLive, f
 
 const focusMars = () => ({ reply: '正在前往火星。', commands: [{ type: 'focus', bodyId: 'mars' }], sources: [], engine: 'mock-e2e' });
 
+test.describe('Phase 2A AI 對話（Mock API）', () => {
+  test('後端停用雲端時，前端不能允許或啟用雲端服務', async ({ page }) => {
+    let requestBody;
+    await open(page, {
+      chat: (_message, request) => {
+        requestBody = request;
+        return { reply: 'Mock 規則式回覆', commands: [], sources: [], engine: 'mock-e2e' };
+      },
+    });
+    await expect(page.getByTestId('ai-status')).toContainText('雲端 AI 由後端關閉');
+    await page.getByRole('button', { name: '參考資料來源', exact: true }).click();
+    const cloud = page.getByTestId('ai-allow-cloud');
+    await expect(cloud).toBeDisabled();
+    await expect(cloud).not.toBeChecked();
+    await expect(page.getByTestId('reference-ai-unavailable')).toHaveCount(0);
+    await page.getByRole('button', { name: '關閉參考資料來源' }).click();
+    await ask(page, '火星有多大？');
+    await expect(page.getByTestId('ai-engine')).toContainText('Mock／規則式，非 LLM');
+    expect(requestBody.allowCloud).toBe(false);
+  });
+
+  test('混合操作回覆不會標示「有資料支持」', async ({ page }) => {
+    await open(page, {
+      chat: () => ({
+        reply: '操作：將暫停時間。\n科學問題（未回答）：目前知識庫沒有足夠資料回答。',
+        kind: 'action',
+        answerStatus: 'answered',
+        commands: [{ type: 'setPaused', paused: true }],
+        sources: [],
+        engine: 'mock-e2e',
+      }),
+    });
+    await ask(page, '暫停，木星大紅斑多大？');
+    const message = page.locator('.ui-msg[data-chat-kind="action"]').last();
+    await expect(message.getByTestId('ai-kind')).toHaveText('場景操作');
+    await expect(message).toContainText('科學問題（未回答）');
+    await expect(message.locator('[data-answer-status]')).toHaveCount(0);
+  });
+
+  test('顯示服務狀態、雲端限制、引用中繼資料、多輪歷史、降級與資料不足', async ({ page }) => {
+    const requests = [];
+    await open(page, {
+      aiStatus: {
+        cloudEnabled: true,
+        providers: [
+          { provider: 'gemini', model: 'gemini-test', configured: true, enabled: true, health: 'unknown' },
+          { provider: 'ollama', model: 'qwen3:4b', configured: true, enabled: true, health: 'unknown' },
+          { provider: 'rules', model: 'mock-e2e', configured: true, enabled: true, health: 'unknown' },
+        ],
+        knowledgeBase: 'mock-knowledge@2',
+        retriever: 'mock-hybrid-rrf',
+      },
+      chat: (message, request) => {
+        requests.push(request);
+        if (requests.length === 1) {
+          return {
+            reply: `Mock 回答：${message}`,
+            kind: 'science',
+            answerStatus: 'answered',
+            commands: [],
+            sources: [{
+              title: '測試來源',
+              url: '',
+              id: 'test-source',
+              kind: 'knowledge-base',
+              evidence: 'derived',
+              retrievedAt: '2026-12-06',
+              license: 'own-wording',
+              version: 3,
+            }],
+            engine: 'mock-e2e',
+            model: { provider: 'ollama', model: 'qwen3:4b', fallback: true, fallbackReason: 'quota-exceeded' },
+          };
+        }
+        return {
+          reply: '目前知識庫沒有足夠資料回答。',
+          kind: 'science',
+          answerStatus: 'insufficient-evidence',
+          commands: [{ type: 'focus', bodyId: 'mars' }],
+          sources: [],
+          engine: 'mock-e2e',
+        };
+      },
+    });
+
+    const status = page.getByTestId('ai-status');
+    await expect(status).toContainText('服務狀態已取得');
+    await page.getByRole('button', { name: '參考資料來源', exact: true }).click();
+    await expect(page.getByTestId('reference-dialog')).toContainText('Gemini · gemini-test');
+    await expect(page.getByTestId('reference-kb')).toHaveText('mock-knowledge@2');
+    await expect(page.getByTestId('reference-retriever')).toHaveText('mock-hybrid-rrf');
+    const cloud = page.getByTestId('ai-allow-cloud');
+    await expect(cloud).not.toBeChecked();
+    await cloud.check();
+    await page.getByRole('button', { name: '關閉參考資料來源' }).click();
+
+    await ask(page, '火星半徑是多少？');
+    const source = page.getByTestId('ai-source');
+    await expect(source.getByRole('button', { name: '查看來源 1：測試來源' })).toHaveText('[1]');
+    await source.getByRole('button', { name: '查看來源 1：測試來源' }).click();
+    const citation = page.getByTestId('reference-focused-source');
+    await expect(citation).toContainText('測試來源');
+    await expect(citation).toContainText('證據類型');
+    await expect(citation).toContainText('推導');
+    await expect(citation).toContainText('資料版本');
+    await expect(citation).toContainText('3');
+    await expect(citation).toContainText('own-wording');
+    await expect(citation.locator('a')).toHaveCount(0);
+    await page.getByRole('button', { name: '關閉參考資料來源' }).click();
+    await expect(page.getByTestId('ai-fallback')).toContainText('額度用盡');
+
+    await ask(page, '它的來源版本呢？');
+    await expect(page.locator('[data-answer-status="insufficient-evidence"]')).toContainText('資料不足');
+    await expect(page.locator('.ui-evidence-warning')).toContainText('目前資料不足以支持明確回答');
+    await expect(page.locator('.ui-tool')).toHaveCount(0);
+    expect(requests).toHaveLength(2);
+    expect(requests[0].allowCloud).toBe(true);
+    expect(requests[1].allowCloud).toBe(false);
+    expect(requests[1].history).toEqual([
+      { role: 'user', content: '火星半徑是多少？' },
+      { role: 'assistant', content: 'Mock 回答：火星半徑是多少？' },
+    ]);
+  });
+
+  test('雲端授權僅用於下一次請求，並在回覆後刷新狀態；狀態失敗時安全停用', async ({ page }) => {
+    const requests = [];
+    const externalRequests = [];
+    let chatCount = 0;
+    page.on('request', (request) => {
+      if (!['127.0.0.1', 'localhost'].includes(new URL(request.url()).hostname)) externalRequests.push(request.url());
+    });
+    await open(page, {
+      aiStatus: () => {
+        if (chatCount === 0) {
+          return {
+            cloudEnabled: true,
+            providers: [{ provider: 'gemini', model: 'gemini-before', configured: true, enabled: true, health: 'unknown' }],
+            knowledgeBase: 'knowledge-before@1',
+            retriever: 'keyword-before',
+          };
+        }
+        if (chatCount === 1) {
+          return {
+            cloudEnabled: true,
+            providers: [{ provider: 'ollama', model: 'ollama-after', configured: true, enabled: true, health: 'ok' }],
+            knowledgeBase: 'knowledge-after@2',
+            retriever: 'hybrid-after',
+          };
+        }
+        return null;
+      },
+      chat: (_message, request) => {
+        requests.push(request);
+        chatCount = requests.length;
+        return { reply: 'Mock 規則式回覆', commands: [], sources: [], engine: 'mock-e2e' };
+      },
+    });
+
+    const status = page.getByTestId('ai-status');
+    await page.getByRole('button', { name: '參考資料來源', exact: true }).click();
+    const cloud = page.getByTestId('ai-allow-cloud');
+    await expect(page.getByTestId('reference-dialog')).toContainText('Gemini · gemini-before');
+    await cloud.check();
+    await page.getByRole('button', { name: '關閉參考資料來源' }).click();
+    await ask(page, '第一次請求');
+    await expect(status).toContainText('服務狀態已取得');
+    await page.getByRole('button', { name: '參考資料來源', exact: true }).click();
+    await expect(page.getByTestId('reference-dialog')).toContainText('Ollama · ollama-after');
+    await expect(page.getByTestId('reference-kb')).toHaveText('knowledge-after@2');
+    await expect(page.getByTestId('reference-retriever')).toHaveText('hybrid-after');
+    await expect(cloud).not.toBeChecked();
+    await page.getByRole('button', { name: '關閉參考資料來源' }).click();
+
+    await ask(page, '第二次請求');
+    await expect(status).toContainText('已安全停用');
+    await page.getByRole('button', { name: '參考資料來源', exact: true }).click();
+    await expect(page.getByTestId('reference-ai-unavailable')).toBeVisible();
+    await expect(cloud).toBeDisabled();
+    await expect(cloud).not.toBeChecked();
+    expect(requests.map((request) => request.allowCloud)).toEqual([true, false]);
+    expect(externalRequests).toEqual([]);
+  });
+
+  test('引用來源詳情關閉後保留選取天體、模擬時間與 AI 對話', async ({ page }) => {
+    await open(page, {
+      chat: () => ({
+        reply: '火星半徑約 3,389.5 km。',
+        kind: 'science',
+        answerStatus: 'answered',
+        commands: [],
+        sources: [{ title: 'NASA Mars Fact Sheet', url: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html', id: 'mars-facts', kind: 'knowledge-base', evidence: 'catalog', retrievedAt: '2026-12-06', license: 'us-gov-public-domain', version: 1 }],
+        engine: 'mock-e2e',
+      }),
+    });
+    await body(page, 'mars').click();
+    await page.getByTestId('pause-button').click();
+    await ask(page, '火星半徑是多少？');
+    const before = await page.evaluate(() => {
+      const state = window.__ASTRO_TEST__.state();
+      return { selectedId: state.selectedId, simTimeJdTdb: state.simTimeJdTdb, focusId: state.focusId, camera: document.querySelector('.ui-camera').textContent.trim() };
+    });
+    await page.getByRole('button', { name: '查看來源 1：NASA Mars Fact Sheet' }).click();
+    await expect(page.getByTestId('reference-focused-source')).toContainText('us-gov-public-domain');
+    const during = await page.evaluate(() => {
+      const state = window.__ASTRO_TEST__.state();
+      return { selectedId: state.selectedId, simTimeJdTdb: state.simTimeJdTdb, focusId: state.focusId, camera: document.querySelector('.ui-camera').textContent.trim() };
+    });
+    expect(during).toEqual(before);
+    await page.getByRole('button', { name: '關閉參考資料來源' }).click();
+    const after = await page.evaluate(() => {
+      const state = window.__ASTRO_TEST__.state();
+      return { selectedId: state.selectedId, simTimeJdTdb: state.simTimeJdTdb, focusId: state.focusId, camera: document.querySelector('.ui-camera').textContent.trim() };
+    });
+    expect(after).toEqual(before);
+    await expect(page.locator('.ui-chat')).toContainText('火星半徑約 3,389.5 km。');
+  });
+
+  test('iPad 橫向尺寸下 AI 輸入可直接操作，詳細來源可在獨立頁捲動', async ({ page }) => {
+    await page.setViewportSize({ width: 1194, height: 834 });
+    await open(page, {
+      chat: () => ({ reply: '火星平均半徑約 3,389.5 km。', kind: 'science', answerStatus: 'answered', commands: [], sources: [{ title: 'NASA Mars Fact Sheet', url: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html', id: 'mars-facts', kind: 'knowledge-base', evidence: 'catalog', version: 1 }], engine: 'mock-e2e' }),
+    });
+    await body(page, 'mars').click();
+    await ask(page, '火星半徑是多少？');
+    await expect(page.locator('#ui-chat-in')).toBeVisible();
+    const panel = await page.locator('.ui-right').evaluate((element) => ({ scrollHeight: element.scrollHeight, clientHeight: element.clientHeight }));
+    expect(panel.scrollHeight - panel.clientHeight).toBeLessThan(20);
+    const composer = await page.locator('.ui-chat-form').boundingBox();
+    const panelBox = await page.locator('.ui-right').boundingBox();
+    expect(composer.y + composer.height).toBeLessThanOrEqual(panelBox.y + panelBox.height);
+    await page.getByRole('button', { name: '參考資料來源', exact: true }).click();
+    await expect(page.getByTestId('reference-dialog')).toBeVisible();
+    const dialog = await page.getByTestId('reference-dialog').evaluate((element) => ({ scrollHeight: element.scrollHeight, clientHeight: element.clientHeight }));
+    expect(dialog.scrollHeight).toBeGreaterThan(dialog.clientHeight);
+    await expect(page.getByTestId('reference-kb')).toBeVisible();
+  });
+});
+
 test.describe('基本流程（原 E01–E13）', () => {
   test('E01 載入完成、3D 場景繪製、無 console error', async ({ page }) => {
     const errors = await open(page);
@@ -24,7 +262,7 @@ test.describe('基本流程（原 E01–E13）', () => {
     await body(page, 'mars').click();
     await expect(body(page, 'mars')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('[data-testid=info-body] h3')).toContainText('火星');
-    await expect(page.locator('[data-testid=info-body]')).toContainText('星曆來源');
+    await expect(page.locator('[data-testid=info-body]')).toContainText('平均半徑');
   });
   test('E04 未選取空狀態與飛往停用', async ({ page }) => {
     await open(page);
@@ -153,9 +391,9 @@ test.describe('基本流程（原 E01–E13）', () => {
       await page.keyboard.press('Tab');
       expect(await page.evaluate(() => { const a = document.activeElement; return !!a.closest('dialog') || a === document.body; })).toBe(true);
     }
-    await page.check('dialog input[type=checkbox]');
+    await page.check('.ui-dialog input[type=checkbox]');
     await expect(page.locator('html')).toHaveAttribute('data-reduce-motion', '');
-    await page.uncheck('dialog input[type=checkbox]');
+    await page.uncheck('.ui-dialog input[type=checkbox]');
     await expect(page.locator('html')).not.toHaveAttribute('data-reduce-motion', '');
     await page.keyboard.press('Escape');
     await expect(page.locator('dialog[open]')).toHaveCount(0);
@@ -163,7 +401,7 @@ test.describe('基本流程（原 E01–E13）', () => {
   });
   test('E11b 設定對話框顯示後端與星曆狀態', async ({ page }) => {
     await open(page);
-    await page.click('#ui-settings-btn');
+    await page.click('#ui-reference-btn');
     await expect(page.getByTestId('backend-status')).toContainText('連線');
     await expect(page.getByTestId('provider-id')).not.toBeEmpty();
     await expect(page.getByTestId('scene-wired')).toBeVisible();
@@ -185,13 +423,14 @@ test.describe('基本流程（原 E01–E13）', () => {
       seen.add(info.id);
       if (!info.ring) noRing.push(info.id);
     }
-    for (const id of ['ui-q', 'ui-settings-btn', 'mars', '減速', '暫停', '加速', '切換尺度模式', '飛往選取天體', 'ui-chat-in']) expect(seen, id).toContain(id);
+    for (const id of ['ui-q', 'ui-reference-btn', 'ui-settings-btn', 'mars', '減速', '暫停', '加速', '切換尺度模式', '飛往選取天體', 'ui-chat-in']) expect(seen, id).toContain(id);
     expect(noRing).toEqual([]);
   });
   test('E13 星曆來源標示存在且由 provider 決定（非寫死）', async ({ page }) => {
     await open(page);
     await expect(page.getByTestId('provider-badge')).not.toBeEmpty();
-    await expect(page.getByTestId('info-provenance-badge')).toHaveText(await page.getByTestId('provider-badge').innerText());
+    await page.click('#ui-reference-btn');
+    await expect(page.locator('.ui-reference-lead')).toContainText(await page.getByTestId('provider-badge').innerText());
   });
 });
 
@@ -222,7 +461,8 @@ test.describe('安全性回歸：DOM XSS（React）', () => {
   test('http(s) 來源允許為連結並加 noopener', async ({ page }) => {
     await open(page, { chat: () => ({ reply: 'ok', commands: [], sources: [{ title: 'NASA', url: 'https://science.nasa.gov/' }], engine: 'mock-e2e' }) });
     await ask(page, '火星');
-    const a = page.locator('.ui-chat a');
+    await page.getByRole('button', { name: '查看來源 1：NASA' }).click();
+    const a = page.getByTestId('reference-focused-source').locator('a');
     await expect(a).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(a).toHaveAttribute('href', 'https://science.nasa.gov/');
   });
@@ -286,7 +526,7 @@ test.describe('場景互動（B 擁有場景；此處僅驗證 UI 不遮蔽場�
     await open(page);
     await expect(page.locator('html')).toHaveAttribute('data-reduce-motion', '');
     await page.click('#ui-settings-btn');
-    await expect(page.locator('dialog input[type=checkbox]')).toBeChecked();
+    await expect(page.locator('.ui-dialog input[type=checkbox]')).toBeChecked();
   });
 });
 
@@ -361,4 +601,12 @@ test.describe('無障礙掃描（axe-core）', () => {
       });
     }
   }
+  test('參考資料來源 @iPad 橫向', async ({ page }) => {
+    await page.setViewportSize({ width: 1194, height: 834 });
+    await open(page);
+    await page.getByRole('button', { name: '參考資料來源', exact: true }).click();
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    const bad = r.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
+    expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+  });
 });

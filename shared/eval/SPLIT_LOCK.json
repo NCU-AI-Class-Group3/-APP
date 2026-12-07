@@ -1,0 +1,24 @@
+{
+ "file": "eval/qa.jsonl",
+ "sha256": "62b791b7f1859171093671e153f8a11247f6b9a65509f7c65fd1bd45c21c72de",
+ "lockedAt": "2026-12-06",
+ "total": 72,
+ "dev": 36,
+ "test": 36,
+ "devByType": {
+  "en": 7,
+  "unans": 8,
+  "xl-en2zh": 4,
+  "xl-zh2en": 8,
+  "zh": 9
+ },
+ "testByType": {
+  "en": 7,
+  "unans": 8,
+  "xl-en2zh": 4,
+  "xl-zh2en": 8,
+  "zh": 9
+ },
+ "kbSha256": "0a90476e50891ecbd392f7c5345171f5b4688a79a2c23e0a3cb8019591525904",
+ "rule": "test split is evaluated once, after the retrieval and abstention design is frozen on dev; it is never used for tuning"
+}

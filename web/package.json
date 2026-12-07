@@ -1,7 +1,7 @@
 {
   "name": "astro-map-web",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.2.0-beta",
   "type": "module",
   "description": "天文地圖 APP 前端（Vite + React + TypeScript + React Three Fiber）",
   "scripts": {

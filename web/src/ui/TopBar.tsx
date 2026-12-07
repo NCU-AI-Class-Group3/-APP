@@ -11,11 +11,13 @@ interface Props {
   provider: EphemerisProvider;
   bodies: readonly CelestialBody[];
   onOpenSettings: () => void;
+  onOpenReferences: () => void;
   settingsButtonRef: React.RefObject<HTMLButtonElement | null>;
+  referencesButtonRef: React.RefObject<HTMLButtonElement | null>;
 }
 
 /** 上方列：品牌、搜尋（combobox）、模擬日期、設定。 */
-export function TopBar({ provider, bodies, onOpenSettings, settingsButtonRef }: Props) {
+export function TopBar({ provider, bodies, onOpenSettings, onOpenReferences, settingsButtonRef, referencesButtonRef }: Props) {
   const dispatch = useAppStore((s) => s.dispatch);
   // 以「模擬小時」為單位訂閱以限制重繪頻率；顯示的日期則以當下精確的 UTC 時間換算（TDB→UTC 有約 69 秒差，不可先取整再換算）。
   useAppStore((s) => Math.floor(s.simTimeJdTdb * 24));
@@ -116,6 +118,9 @@ export function TopBar({ provider, bodies, onOpenSettings, settingsButtonRef }: 
         模擬日期（UTC）
         <input type="date" value={dateValue} onChange={(e) => onDate(e.target.value)} onKeyDown={stopSceneKeys} />
       </label>
+      <button type="button" ref={referencesButtonRef} onClick={onOpenReferences} aria-haspopup="dialog" id="ui-reference-btn">
+        參考資料來源
+      </button>
       <button type="button" ref={settingsButtonRef} onClick={onOpenSettings} aria-haspopup="dialog" id="ui-settings-btn">
         設定
       </button>

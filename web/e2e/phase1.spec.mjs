@@ -42,19 +42,23 @@ test.describe('正式星曆資料', () => {
     }
   });
 
-  test('資訊面板：半徑、質量（推導）、自轉、公轉、即時距離、來源、精度；缺值顯示暫無資料', async ({ page }) => {
+  test('資訊面板保留核心物理資訊；參考資料頁提供來源與精度', async ({ page }) => {
     await open(page);
     await needReal(page);
     await body(page, 'earth').click();
     const info = page.getByTestId('info-body');
-    for (const f of ['kind', 'parent', 'radius', 'mass', 'rotation', 'orbit', 'dist-sun', 'time', 'ephemeris', 'provenance', 'precision']) {
+    for (const f of ['kind', 'parent', 'radius', 'mass', 'rotation', 'orbit', 'dist-sun']) {
       await expect(info.locator(`[data-field=${f}]`), f).toBeVisible();
     }
     await expect(info.locator('[data-field=mass]')).toContainText('kg');
     await expect(info.locator('[data-field=dist-sun]')).toContainText('AU');
-    await expect(info.locator('[data-field=ephemeris]')).toContainText('Astronomy Engine');
-    await expect(page.getByTestId('info-sources')).toBeVisible();
-    await expect(page.getByTestId('info-sources')).toContainText(/https?:|暫無資料|NAIF|JPL|IAU/i);
+    await expect(info.locator('[data-field=precision]')).toHaveCount(0);
+    await page.click('#ui-reference-btn');
+    const details = page.locator('.ui-reference-body[data-selected=true]');
+    await expect(details).toContainText('vs JPL Horizons');
+    await expect(page.locator('.ui-reference-lead')).toContainText('Astronomy Engine');
+    await expect(details).toContainText(/https?:|暫無資料|NAIF|JPL|IAU/i);
+    await page.getByRole('button', { name: '關閉參考資料來源' }).click();
     // 月球：同時顯示母天體距離
     await body(page, 'moon').click();
     await expect(page.locator('[data-field=dist-parent]')).toContainText('km');

@@ -22,9 +22,12 @@ export interface HealthResponse {
 }
 
 export interface BodiesResponse {
-  bodies: CelestialBody[];
+  bodies: ApiCelestialBody[];
   source: string;
 }
+
+/** GET /api/bodies DTO: server catalog data may omit the frontend-only display color. */
+export type ApiCelestialBody = Omit<CelestialBody, 'color'> & { color?: string };
 
 export type EphemerisResponse = StateVector & { source: string };
 

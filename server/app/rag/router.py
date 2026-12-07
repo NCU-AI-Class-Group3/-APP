@@ -14,4 +14,4 @@ def search(
     q: Annotated[str, Query(min_length=1, max_length=500)],
     k: Annotated[int, Query(ge=1, le=10)] = 3,
 ) -> KnowledgeSearchResponse:
-    return KnowledgeSearchResponse(query=q, passages=kb.search(q, k), source=kb.id)
+    return KnowledgeSearchResponse(query=q, passages=kb.search(q, k), source=f"{kb.id}@{kb.version}")

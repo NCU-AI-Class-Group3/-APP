@@ -1,4 +1,7 @@
-"""API 契約測試：確保 Mock 端點的格式與 web/src/contracts 一致（camelCase、必要欄位）。"""
+"""API 契約測試：確保端點格式與 web/src/contracts 一致（camelCase、必要欄位）。"""
+
+import json
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,16 +12,22 @@ from app.main import app
 from app.schemas import ChatRequest
 
 client = TestClient(app)
+REPO = Path(__file__).resolve().parents[2]
 
 
-def test_bodies_endpoint_returns_fixture_in_camel_case() -> None:
+def test_bodies_endpoint_returns_catalog_in_camel_case() -> None:
     res = client.get("/api/bodies")
     assert res.status_code == 200
     data = res.json()
-    ids = [b["id"] for b in data["bodies"]]
-    assert ids == [b["id"] for b in load_fixture("bodies")["bodies"]]
-    earth = data["bodies"][1]
-    assert {"parentId", "meanRadiusKm", "gmKm3S2", "naifId"} <= earth.keys()
+    assert data["source"] == "shared-catalog"
+    shared = json.loads((REPO / "shared" / "catalog" / "bodyCatalog.json").read_text(encoding="utf-8"))
+    expected_ids = [b["id"] for b in shared["bodies"]]
+    got_ids = [b["id"] for b in data["bodies"]]
+    assert len(data["bodies"]) == 10
+    assert got_ids == expected_ids
+    by_id = {b["id"]: b for b in data["bodies"]}
+    earth = by_id["earth"]
+    assert {"parentId", "meanRadiusKm", "gmKm3S2", "naifId", "derivedFields", "fieldProvenance"} <= earth.keys()
     assert earth["name"] == {"en": "Earth", "zhTW": "地球"}
 
 

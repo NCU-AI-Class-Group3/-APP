@@ -3,9 +3,14 @@ from functools import cache
 from fastapi import APIRouter
 
 from app.ai.agent import RuleBasedAgent
+from app.ai.evidence import body_aliases, supporting_passages
+from app.ai.fallback import build_fallback_chain
+from app.ai.llm import plan_providers
+from app.ai.service import ChatService
 from app.astro.provider import get_provider
+from app.config import get_settings
 from app.rag.knowledge import get_knowledge_base
-from app.schemas import ChatRequest, ChatResponse
+from app.schemas import AiStatusResponse, ChatRequest, ChatResponse
 
 router = APIRouter(tags=["ai"])
 
@@ -14,15 +19,29 @@ CHAT_PATH = "/api/ai/chat"
 
 
 @cache
-def get_agent() -> RuleBasedAgent:
-    return RuleBasedAgent(get_provider(), get_knowledge_base())
+def get_agent() -> ChatService:
+    settings = get_settings()
+    kb = get_knowledge_base()
+    aliases = body_aliases()
+    # 測試用 fixture 知識庫沿用 Phase 0 行為；正式知識庫的規則式回答必須通過證據規則。
+    gate = None if settings.rag_mode == "fixture" else (
+        lambda question, passages: supporting_passages(question, passages, aliases)
+    )
+    return ChatService(
+        RuleBasedAgent(get_provider(), kb, evidence_gate=gate),
+        kb,
+        build_fallback_chain(settings),
+        plan_providers(settings),
+        settings,
+        aliases,
+    )
 
 
-@router.post(
-    "/ai/chat",
-    response_model=ChatResponse,
-    response_model_by_alias=True,
-)
+@router.post("/ai/chat", response_model=ChatResponse, response_model_by_alias=True)
 def chat(req: ChatRequest) -> ChatResponse:
-    # Phase 2A 起依 llm.plan_providers 選擇 Gemini／Ollama，失敗時降級到規則式並標示 model.fallback。
     return get_agent().chat(req)
+
+
+@router.get("/ai/status", response_model=AiStatusResponse, response_model_by_alias=True)
+def status() -> AiStatusResponse:
+    return get_agent().status()
