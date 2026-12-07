@@ -62,7 +62,7 @@
 
 | ID | 項目 | 影響範圍 | 優先 | 負責 | Phase | 驗收條件 |
 | --- | --- | --- | --- | --- | --- | --- |
-| TD-P2-1 | `POST /api/ai/chat` 為同步端點：前端 abort 後後端仍跑完目前的模型呼叫（最多 `ASTRO_LLM_TIMEOUT_S`） | 雲端用量、資源 | P2 | A | 2A | 評估非同步端點＋斷線偵測；UI 文案只寫「已停止等待」 |
+| TD-P2-1 | `POST /api/ai/chat` 為同步端點：前端 abort 後後端仍跑完目前的模型呼叫（最多 `ASTRO_LLM_TIMEOUT_S`） | 雲端用量、資源 | P2 | C（後端）、D（前端） | 2A | 評估非同步端點＋斷線偵測；UI 文案只寫「已停止等待」 |
 | TD-P2-2 🟡（2A baseline 已補齊 `postChatResult`、AI Status DTO、`allowCloud` 與契約測試；C 實作 `/api/ai/status` 後端端點後結案） | 尚無具型別的 API 結果（`postChat` 失敗一律 `null`）與 `GET /api/ai/status` | D 的錯誤／雲端狀態顯示 | P1 | D（契約／client）、C（後端端點） | 2A | 依 PHASE2_PLAN §9 R4、R5 實作並有測試 |
 | TD-P2-3 | HTTP 413／422 本體為 FastAPI `{"detail"}` 格式，不是 `ChatError` | 前端錯誤對照 | P3 | D | 2A | 前端依狀態碼對照（R4）；如需統一格式另議 |
 | TD-P2-4 ✅（PR #18 已由 C、D Approve 並合併；交接見 `HANDOVER_AB.md`） | B、C 尚未審查 M0 契約 | 契約完整性 | P1 | B、C | M0 | C、D 在 PR #18 留下審查意見，阻擋事項處理完畢 |
