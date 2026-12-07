@@ -129,8 +129,9 @@ describe('AiPanel security & states', () => {
     expect(log.querySelectorAll('img, script, svg, [onerror], [onload]').length).toBe(0);
     expect(log.textContent).toContain('<img src=x');
     const links = [...log.querySelectorAll('a')];
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://science.nasa.gov/']);
-    expect(links[0]?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(links).toHaveLength(0);
+    expect(log.querySelectorAll('.ui-citation')).toHaveLength(2);
+    expect(log.querySelector('.ui-citation')?.getAttribute('aria-label')).toContain(evil);
     expect((window as { __xss?: number }).__xss).toBeUndefined();
     expect(q('.ui-tool')?.getAttribute('data-status')).toBe('failed');
   });

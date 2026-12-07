@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { buildChatContext, newChatRequestId, prepareChatRequest, trimHistory } from '../app/sceneContext';
 import { useAppStore } from '../app/store';
 import type {
-  AiProviderStatus,
   AiStatusResponse,
   AnswerStatus,
   ChatKind,
@@ -10,9 +9,7 @@ import type {
   ChatResponse,
   ChatResult,
   ChatTurn,
-  EvidenceType,
   LlmProvider,
-  SourceKind,
   SourceRef,
 } from '../contracts/api';
 import { parseCommand, type Command } from '../contracts/commands';
@@ -20,7 +17,6 @@ import type { EphemerisProvider } from '../contracts/ephemeris';
 import { fetchAiStatus } from '../services/api';
 import { describeCommand, type CommandExecutor, type ToolStatus } from './flightAdapter';
 import { stopSceneKeys } from './keys';
-import { safeHttpUrl } from './search';
 
 export type ChatFn = (req: ChatRequest, signal?: AbortSignal) => Promise<ChatResponse | ChatResult | null>;
 
@@ -45,6 +41,11 @@ interface Props {
   provider: EphemerisProvider;
   chat: ChatFn;
   executor: CommandExecutor;
+  allowCloud?: boolean;
+  onAllowCloudChange?: (allow: boolean) => void;
+  onAiStatusChange?: (status: AiStatusResponse | null) => void;
+  onBusyChange?: (busy: boolean) => void;
+  onOpenReferences?: (source?: SourceRef) => void;
 }
 
 const SUGGESTIONS = ['火星有多大？', '帶我去火星', '切換為真實尺度'];
@@ -58,19 +59,6 @@ const ANSWER_STATUS_LABEL: Record<AnswerStatus, string> = {
   refused: '無法回答',
   error: '服務錯誤',
 };
-const EVIDENCE_LABEL: Record<EvidenceType, string> = {
-  measured: '實測',
-  catalog: '目錄資料',
-  derived: '推導',
-  definition: '定義',
-  explanation: '科普說明',
-};
-const SOURCE_KIND_LABEL: Record<SourceKind, string> = {
-  'knowledge-base': '知識庫',
-  'official-api': '官方 API',
-  catalog: '目錄',
-  computation: '計算',
-};
 const PROVIDER_LABEL = { gemini: 'Gemini', ollama: 'Ollama', rules: '規則式' } as const;
 const ERROR_TEXT: Readonly<Record<string, string>> = {
   timeout: 'AI 回應逾時，請稍後重試。',
@@ -81,11 +69,6 @@ const ERROR_TEXT: Readonly<Record<string, string>> = {
   'payload-too-large': '對話內容超過服務可接受的大小。',
   internal: 'AI 服務發生錯誤，請稍後重試。',
   'invalid-response': '模型回應格式錯誤。',
-};
-const DISABLED_REASON: Record<NonNullable<AiProviderStatus['reason']>, string> = {
-  'cloud-disabled': '後端未啟用雲端',
-  'missing-api-key': '未設定金鑰',
-  'no-base-url': '未設定服務網址',
 };
 const FALLBACK_REASON: Record<string, string> = {
   'cloud-disabled': '雲端 AI 未啟用',
@@ -155,14 +138,6 @@ function asResult(output: ChatResponse | ChatResult | null): ChatResult {
   return { ok: true, data };
 }
 
-function statusLabel(status: AiProviderStatus): string {
-  if (!status.configured) return status.reason ? DISABLED_REASON[status.reason] : '設定不完整';
-  if (!status.enabled) return status.reason ? DISABLED_REASON[status.reason] : '未啟用';
-  if (status.health === 'down') return status.lastError ? ERROR_TEXT[status.lastError] ?? '最近呼叫失敗' : '最近呼叫失敗';
-  if (status.health === 'ok') return '最近呼叫成功';
-  return '已設定；尚未確認連線';
-}
-
 function responseEngine(response: ChatResponse): string {
   return response.model ? `${PROVIDER_LABEL[response.model.provider]} · ${response.model.model}` : response.engine;
 }
@@ -171,14 +146,25 @@ function responseEngine(response: ChatResponse): string {
  * AI 助手 UI。服務狀態僅呈現後端回報；資料不足與降級狀態明確標示。
  * 指令沿用既有 executor，飛行完成仍只由場景的 arrived 事件判定。
  */
-export function AiPanel({ provider, chat, executor }: Props) {
+export function AiPanel({
+  provider,
+  chat,
+  executor,
+  allowCloud: controlledAllowCloud,
+  onAllowCloudChange,
+  onAiStatusChange,
+  onBusyChange,
+  onOpenReferences,
+}: Props) {
   const [items, setItems] = useState<Item[]>([]);
   const [busy, setBusy] = useState(false);
   const [requestPending, setRequestPending] = useState(false);
   const [input, setInput] = useState('');
   const [status, setStatus] = useState<AiStatusResponse | null>(null);
   const [statusLoading, setStatusLoading] = useState(true);
-  const [allowCloud, setAllowCloud] = useState(false);
+  const [localAllowCloud, setLocalAllowCloud] = useState(false);
+  const allowCloud = controlledAllowCloud ?? localAllowCloud;
+  const setAllowCloud = onAllowCloudChange ?? setLocalAllowCloud;
   const idRef = useRef(0);
   const logRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -197,6 +183,7 @@ export function AiPanel({ provider, chat, executor }: Props) {
       const value = await fetchAiStatus(ctrl.signal);
       if (mounted.current && !ctrl.signal.aborted && statusAbortRef.current === ctrl) {
         setStatus(value);
+        onAiStatusChange?.(value);
         if (!value?.cloudEnabled) setAllowCloud(false);
       }
     } finally {
@@ -205,7 +192,7 @@ export function AiPanel({ provider, chat, executor }: Props) {
         if (mounted.current) setStatusLoading(false);
       }
     }
-  }, []);
+  }, [onAiStatusChange, setAllowCloud]);
 
   useEffect(() => {
     mounted.current = true;
@@ -245,6 +232,7 @@ export function AiPanel({ provider, chat, executor }: Props) {
     setAllowCloud(false);
     busyRef.current = true;
     setBusy(true);
+    onBusyChange?.(true);
     push({ kind: 'user', id: nextId(), text: message });
 
     const ctrl = new AbortController();
@@ -344,6 +332,7 @@ export function AiPanel({ provider, chat, executor }: Props) {
         if (!statusRefreshStarted) void refreshAiStatus();
         setRequestPending(false);
         setBusy(false);
+        onBusyChange?.(false);
       }
       busyRef.current = false;
     }
@@ -364,30 +353,13 @@ export function AiPanel({ provider, chat, executor }: Props) {
         {statusLoading ? (
           <p role="status">正在讀取後端回報…</p>
         ) : status ? (
-          <>
-            <ul>
-              {status.providers.map((item, index) => (
-                <li key={`${item.provider}-${item.model}-${index}`} data-provider={item.provider}>
-                  {PROVIDER_LABEL[item.provider]}（{item.model}）：{statusLabel(item)}
-                </li>
-              ))}
-            </ul>
-            <p>知識庫：{status.knowledgeBase}；檢索：{status.retriever}</p>
-            <p>{status.cloudEnabled ? '後端已允許雲端服務；每次請求仍由下方選項限制。' : '雲端 AI 由後端關閉，前端無法將它開啟。'}</p>
-          </>
+          <p role="status">{status.cloudEnabled ? '服務狀態已取得；雲端功能受逐次授權控制。' : '服務狀態已取得；雲端 AI 由後端關閉。'}</p>
         ) : (
-          <p role="status">尚未取得後端 AI 狀態；目前無法確認模型、知識庫或檢索服務是否可用。</p>
+          <p role="status">尚未取得 AI 狀態，雲端功能已安全停用。</p>
         )}
-        <label className="ui-cloud-choice">
-          <input
-            type="checkbox"
-            checked={allowCloud}
-            disabled={!status?.cloudEnabled || statusLoading || busy}
-            onChange={(event) => setAllowCloud(event.currentTarget.checked)}
-            data-testid="ai-allow-cloud"
-          />
-          本次允許使用雲端（僅在後端已啟用時有效；預設不允許）
-        </label>
+        <button type="button" className="ui-reference-shortcut" onClick={() => onOpenReferences?.()}>
+          詳細服務、來源與授權
+        </button>
       </section>
       <div ref={logRef} className="ui-chat" role="log" aria-live="polite" aria-label="AI 對話" aria-busy={busy}>
         {items.length === 0 && <p className="ui-state">試試下方的建議問題，或輸入「帶我去火星」。</p>}
@@ -415,16 +387,16 @@ export function AiPanel({ provider, chat, executor }: Props) {
                   )}
                   {item.text}
                   {item.sources.map((source, index) => {
-                    const href = safeHttpUrl(source.url);
                     return (
                       <span key={`${source.id ?? source.title}-${index}`} className="ui-src" data-testid="ai-source">
-                        📎 {href ? <a href={href} target="_blank" rel="noopener noreferrer">{source.title}</a> : source.title}
-                        {source.id ? <span> · ID {source.id}</span> : null}
-                        {source.kind ? <span> · {SOURCE_KIND_LABEL[source.kind]}</span> : null}
-                        {source.evidence ? <span> · 證據：{EVIDENCE_LABEL[source.evidence]}</span> : null}
-                        {source.version !== undefined ? <span> · 版本 {source.version}</span> : null}
-                        {source.retrievedAt ? <span> · 擷取 {source.retrievedAt}</span> : null}
-                        {source.license ? <span> · 授權：{source.license}</span> : null}
+                        <button
+                          type="button"
+                          className="ui-citation"
+                          aria-label={`查看來源 ${index + 1}：${source.title}`}
+                          onClick={() => onOpenReferences?.(source)}
+                        >
+                          [{index + 1}]
+                        </button>
                       </span>
                     );
                   })}
