@@ -249,7 +249,7 @@ export function ReferencePanel({
             <li><a href="/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener noreferrer">第三方程式庫授權聲明（MIT 等）</a></li>
             <li><a href="/.vite/license.md" target="_blank" rel="noopener noreferrer">建置中所有打包套件的授權清單</a></li>
             <li>
-              <a href="https://github.com/NCU-AI-Class-Group6/-APP/blob/release/v0.2.0-beta/docs/DATA_SOURCES.md" target="_blank" rel="noopener noreferrer">
+              <a href="/DATA_SOURCES.md" target="_blank" rel="noopener noreferrer">
                 專案資料來源、驗證與授權確認紀錄
               </a>
             </li>
