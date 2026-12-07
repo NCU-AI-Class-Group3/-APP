@@ -129,17 +129,28 @@ class ProviderPlan:
 
 def plan_providers(settings: Settings) -> list[ProviderPlan]:
     """依設定列出 provider 順序與是否可用。M0 只做設定解析，不連線。"""
+    raw_parts = settings.llm_providers.split(",")
+    names = [p.strip() for p in raw_parts]
+    if not names or any(not name for name in names):
+        raise ValueError("ASTRO_LLM_PROVIDERS must not be empty or contain blank entries")
+
     plans: list[ProviderPlan] = []
-    for name in [p.strip() for p in settings.llm_providers.split(",") if p.strip()]:
+    seen: set[str] = set()
+    for name in names:
+        if name in seen:
+            raise ValueError(f"duplicate LLM provider in ASTRO_LLM_PROVIDERS: {name!r}")
+        seen.add(name)
         if name == "gemini":
+            api_key = settings.gemini_api_key.get_secret_value().strip() if settings.gemini_api_key is not None else ""
             if not settings.ai_cloud_enabled:
                 plans.append(ProviderPlan("gemini", settings.gemini_model, False, "cloud-disabled"))
-            elif not settings.gemini_api_key:
+            elif not api_key:
                 plans.append(ProviderPlan("gemini", settings.gemini_model, False, "missing-api-key"))
             else:
                 plans.append(ProviderPlan("gemini", settings.gemini_model, True))
         elif name == "ollama":
-            plans.append(ProviderPlan("ollama", settings.ollama_model, bool(settings.ollama_base_url), None if settings.ollama_base_url else "no-base-url"))
+            base_url = (settings.ollama_base_url or "").strip()
+            plans.append(ProviderPlan("ollama", settings.ollama_model, bool(base_url), None if base_url else "no-base-url"))
         else:
             raise ValueError(f"unknown LLM provider in ASTRO_LLM_PROVIDERS: {name!r}")
     return plans
