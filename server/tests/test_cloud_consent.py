@@ -40,7 +40,7 @@ def test_cloud_never_receives_history(flag):
 
 def test_turn_denied_earlier_is_not_sent_when_cloud_is_allowed_later():
     recorder, svc = setup()
-    first = ask(svc, "太陽的半徑", allowCloud=False)
+    first = ask(svc, "火星有多大？", allowCloud=False)
     assert first.model.provider == "ollama" and recorder.bodies["gemini"] == []
     history = [{"role": "user", "content": "DENIED-TURN 太陽的半徑"}, {"role": "assistant", "content": "DENIED-REPLY"}]
     ask(svc, "火星有多大？", history=history, allowCloud=True)
