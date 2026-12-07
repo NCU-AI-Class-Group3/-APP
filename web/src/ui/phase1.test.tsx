@@ -54,6 +54,10 @@ const mock = new MockEphemerisProvider();
 let host: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
+  if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
+    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value() { this.setAttribute('open', ''); } });
+    Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value() { this.removeAttribute('open'); this.dispatchEvent(new Event('close')); } });
+  }
   useAppStore.setState(initialAppState(new Date('2026-12-01T00:00:00Z')));
   useUiStore.setState({ showOrbits: true, showLabels: true, flySpeedScale: 1 });
   host = document.createElement('div');
@@ -92,7 +96,7 @@ describe('data & provenance (no hard-coded "Mock")', () => {
     expect(q('[data-testid=provider-badge]')?.textContent).toBe('Mock 測試資料');
     expect(profileOf({ id: 'x', listBodies: () => [], getBody: formal.getBody, getState: formal.getState } as EphemerisProvider).tone).toBe('unknown');
   });
-  it('info panel shows fields, "暫無資料" for gaps, sources (http(s) only), precision', () => {
+  it('info panel keeps core fields while the reference page exposes sources and precision', () => {
     render(panel(formal));
     click(q('.ui-list li[data-id=mars]'));
     const t = q('[data-testid=info-body]')!.textContent!;
@@ -101,11 +105,14 @@ describe('data & provenance (no hard-coded "Mock")', () => {
     expect(t).toContain('由 GM／G 推導');
     expect(q('[data-field=rotation] dd')?.textContent).toBe(NO_DATA); // mars 無自轉資料 → 不填假值
     expect(q('[data-field=orbit] dd')?.textContent).toContain('400');
-    expect(q('[data-field=precision] dd')?.textContent).toContain('36');
-    expect(q('[data-field=precision] dd')?.textContent).toContain('vs JPL Horizons');
-    const links = [...q('[data-testid=info-sources]')!.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(q('[data-field=precision]')).toBeNull();
+    click(q('#ui-reference-btn'));
+    const body = q('.ui-reference-body[data-selected=true]')!;
+    expect(body.textContent).toContain('36');
+    expect(body.textContent).toContain('vs JPL Horizons');
+    const links = [...body.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(links).toEqual(['https://naif.jpl.nasa.gov/']); // javascript: 不成為連結
-    expect(q('[data-testid=info-sources]')?.textContent).toContain('bad');
+    expect(body.textContent).toContain('bad');
   });
   it('retrograde rotation (Venus) is labelled; Moon shows distance to parent', () => {
     render(panel(formal));
@@ -378,9 +385,13 @@ describe('AI panel: kinds, tool states, suggested actions', () => {
     }));
     await ask('今天火星多大？');
     expect(q('[data-answer-status=insufficient-evidence]')?.textContent).toContain('資料不足');
-    expect(q('[data-testid=ai-source] a')).toBeNull();
-    expect(q('[data-testid=ai-source]')?.textContent).toContain('版本 2');
-    expect(q('[data-testid=ai-source]')?.textContent).toContain('授權：own-wording');
+    expect(q('[data-testid=ai-source] .ui-citation')?.textContent).toBe('[1]');
+    click(q('[data-testid=ai-source] .ui-citation'));
+    const source = q('[data-testid=reference-focused-source]')!;
+    expect(source.querySelector('a')).toBeNull();
+    expect(source.textContent).toContain('計算紀錄');
+    expect(source.textContent).toContain('資料版本2');
+    expect(source.textContent).toContain('own-wording');
     expect(q('.ui-tool')).toBeNull();
   });
 

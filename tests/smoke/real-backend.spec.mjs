@@ -56,16 +56,30 @@ test.describe('真實前後端 HTTP Smoke', () => {
 
   test('S3 正式星曆：UI 列出太陽、八大行星與月球（含正式目錄的全部天體）；搜尋選取同步', async ({ page, request }) => {
     const { errors, aiStatusMissing } = await openApp(page);
-    if (aiStatusMissing) await expect(page.getByTestId('ai-status')).toContainText('尚未取得後端 AI 狀態');
+    await page.getByRole('button', { name: '參考資料來源', exact: true }).click();
+    const reference = page.getByTestId('reference-dialog');
+    await expect(reference).toBeVisible();
+    if (aiStatusMissing) await expect(page.getByTestId('reference-ai-unavailable')).toBeVisible();
+    await expect(reference).toContainText('Astronomy Engine 星曆');
+    await expect(page.getByTestId('provider-id')).toHaveText('astronomy-engine');
+    await expect(page.getByTestId('validated-range')).not.toBeEmpty();
+    const sourceDoc = await request.get('/DATA_SOURCES.md');
+    expect(sourceDoc.status()).toBe(200);
+    const sourceDocText = await sourceDoc.text();
+    expect(sourceDocText).toContain('資料來源');
+    expect(sourceDocText).toContain('並非 NASA 即時觀測資料');
+    await expect(reference.getByRole('link', { name: '專案資料來源、驗證與授權確認紀錄' })).toHaveAttribute('href', '/DATA_SOURCES.md');
+    await page.getByRole('button', { name: '關閉參考資料來源' }).click();
     const uiIds = await page.locator('.ui-list li[data-id]').evaluateAll((els) => els.map((e) => e.dataset.id));
     expect(uiIds.sort()).toEqual(['sun', ...PLANETS, 'moon'].sort());
-    const apiIds = (await (await request.get('/api/bodies')).json()).bodies.map((b) => b.id);
+    const apiBodies = (await (await request.get('/api/bodies')).json()).bodies;
+    const apiIds = apiBodies.map((b) => b.id);
     for (const id of apiIds) expect(uiIds).toContain(id);
-    await expect(page.getByTestId('provider-id')).toHaveCount(0); // 設定對話框未開啟
     await page.fill('#ui-q', '土星');
     await page.press('#ui-q', 'Enter');
     await expect(page.locator('.ui-list li[data-id=saturn]')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('[data-testid=info-body]')).toContainText('astronomy-engine');
+    await expect(page.locator('[data-testid=info-body]')).toContainText('土星');
+    await expect(page.locator('[data-field=radius]')).toContainText('58,232 km');
     expect(errors).toEqual([]);
   });
 
@@ -116,7 +130,19 @@ test.describe('真實前後端 HTTP Smoke', () => {
     await page.press('#ui-chat-in', 'Enter');
     const body = await (await reply).json();
     expect([body.kind, body.commands]).toEqual(['science', []]);
-    await expect(page.locator('.ui-chat [data-testid=ai-source] a').first()).toHaveAttribute('href', /^https:\/\//);
+    expect(body.sources.length).toBeGreaterThan(0);
+    const sourceIndex = body.sources.findIndex((item) => /^https:\/\//.test(item.url));
+    expect(sourceIndex).toBeGreaterThanOrEqual(0);
+    const source = body.sources[sourceIndex];
+    await page.getByRole('button', { name: `查看來源 ${sourceIndex + 1}：${source.title}`, exact: true }).click();
+    const detail = page.getByTestId('reference-focused-source');
+    await expect(detail).toContainText(source.title);
+    await expect(detail.getByRole('link', { name: source.url })).toHaveAttribute('href', source.url);
+    if (source.id) await expect(detail).toContainText(source.id);
+    if (source.evidence) {
+      const evidenceLabels = { measured: '實測', catalog: '目錄資料', derived: '推導', definition: '定義', explanation: '科普說明' };
+      await expect(detail).toContainText(evidenceLabels[source.evidence]);
+    }
     await expect(page.locator('.ui-chat .ui-tool')).toHaveCount(0);
   });
 });

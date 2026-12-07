@@ -1,13 +1,13 @@
 name: CI
 
-# 觸發：main 與所有 development/** 分支的 push、以 main／development/** 為目標的 PR，
+# 觸發：main 與所有 development/** 分支的 push、以 main／development/**／release/** 為目標的 PR，
 # 以及在 Actions 頁面手動執行（workflow_dispatch，需 ci.yml 已在預設分支 main 上）。
 # 注意：一次 push 超過 3 個分支時 GitHub 不會產生 push 事件。
 on:
   push:
     branches: [main, 'development/**']
   pull_request:
-    branches: [main, 'development/**']
+    branches: [main, 'development/**', 'release/**']
   workflow_dispatch:
 
 permissions:
@@ -38,6 +38,10 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npx vite build
+      - name: Public data-source guide is included in the release build
+        run: |
+          test -s dist/DATA_SOURCES.md
+          grep -q '並非 NASA 即時觀測資料' dist/DATA_SOURCES.md
       - name: Release artifact contains third-party license notices
         run: |
           grep -q "Copyright (c) 2019-2023 Don Cross" dist/THIRD_PARTY_NOTICES.txt
