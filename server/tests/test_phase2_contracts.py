@@ -541,7 +541,6 @@ def test_shared_catalog_validates_with_celestial_body_schema() -> None:
     }).derived_fields == ["massKg", "orbitalPeriodDays"]
 
 
-@pytest.mark.xfail(strict=True, reason="Phase 2A（C）：後端 /api/bodies 仍為 Phase 0 Mock（4 個），shared/catalog/bodyCatalog.json 10 個；C 完成後協調移除 xfail")
 def test_backend_catalog_matches_frontend_catalog() -> None:
     shared = json.loads((REPO / "shared" / "catalog" / "bodyCatalog.json").read_text(encoding="utf-8"))
     backend = client.get("/api/bodies").json()
