@@ -19,10 +19,16 @@ from app.schemas import (
     CHAT_MAX_HISTORY_TURNS,
     CHAT_MAX_MESSAGE_CHARS,
     CHAT_MAX_REQUEST_BYTES,
+    AiProviderStatus,
+    AiStatusResponse,
+    CelestialBody,
     ChatRequest,
     ChatResponse,
+    EvalQuestion,
+    KnowledgePassage,
     KnowledgeRecord,
     ModelInfo,
+    SourceRef,
     ToolCall,
 )
 
@@ -387,21 +393,111 @@ def test_tool_calls_are_limited_to_read_only_science_tools() -> None:
 
 GOOD_RECORD = {
     "id": "mars.radius.nasa-factsheet", "bodyId": "mars", "title": "火星半徑", "text": "火星平均半徑約 3389.5 公里。",
-    "category": "physical", "sourceTitle": "NASA Mars Fact Sheet",
+    "category": "physical", "evidence": "catalog",
+    "sourceTitle": "NASA Mars Fact Sheet",
     "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
-    "retrievedAt": "2026-12-03T00:00:00Z", "license": "Public domain (NASA)", "language": "zh-TW",
+    "retrievedAt": "2026-12-03T00:00:00Z",
+    "license": "Public domain (NASA)", "licenseId": "us-gov-public-domain",
+    "language": "zh-TW",
 }
 
 
 def test_knowledge_record_requires_provenance() -> None:
-    assert KnowledgeRecord.model_validate(GOOD_RECORD).version == 1
+    rec = KnowledgeRecord.model_validate(GOOD_RECORD)
+    assert rec.version == 1
+    assert rec.evidence == "catalog"
+    assert rec.license_id == "us-gov-public-domain"
+    assert rec.additional_sources == []
     assert KnowledgeRecord.model_validate({**GOOD_RECORD, "bodyId": None}).body_id is None
-    for missing in ["sourceUrl", "license", "retrievedAt", "language", "category"]:
+    assert KnowledgeRecord.model_validate({**GOOD_RECORD, "retrievedAt": "2026-12-03", "sourceUpdatedAt": "2026-11-13", "contentHash": "sha256:abc"}).source_updated_at == "2026-11-13"
+    full = KnowledgeRecord.model_validate({
+        **GOOD_RECORD,
+        "category": "moons-rings",
+        "evidence": "derived",
+        "additionalSources": [{"title": "CODATA 2018", "url": "https://physics.nist.gov/", "retrievedAt": "2026-12-03"}],
+    })
+    assert len(full.additional_sources) == 1
+    for missing in ["sourceUrl", "license", "licenseId", "evidence", "retrievedAt", "language", "category"]:
         with pytest.raises(ValidationError):
             KnowledgeRecord.model_validate({k: v for k, v in GOOD_RECORD.items() if k != missing})
-    for field, bad in [("sourceUrl", "javascript:alert(1)"), ("language", "fr"), ("id", "Has Spaces"), ("category", "gossip")]:
+    for field, bad in [
+        ("sourceUrl", "javascript:alert(1)"),
+        ("language", "fr"),
+        ("id", "Has Spaces"),
+        ("category", "gossip"),
+        ("evidence", "rumor"),
+        ("licenseId", "proprietary"),
+        ("retrievedAt", "last-tuesday"),
+        ("retrievedAt", "2026-12-03T00:00:00"),
+        ("sourceUpdatedAt", "2026/12/03"),
+    ]:
         with pytest.raises(ValidationError):
             KnowledgeRecord.model_validate({**GOOD_RECORD, field: bad})
+
+
+def test_passage_and_source_ref_support_evidence_version_and_computation() -> None:
+    p = KnowledgePassage.model_validate({
+        "id": "mars.mass", "bodyId": "mars", "title": "火星質量", "text": "由 GM/G 推導",
+        "sourceTitle": "NAIF", "sourceUrl": "https://naif.jpl.nasa.gov/", "score": 0.9,
+        "evidence": "derived", "version": 2,
+    })
+    assert p.model_dump(by_alias=True)["version"] == 2
+    s = SourceRef.model_validate({
+        "title": "天文計算", "url": "", "id": "calc-1", "kind": "computation",
+        "evidence": "derived", "retrievedAt": "2026-12-06T00:00:00Z", "version": 1,
+    })
+    assert s.kind == "computation" and s.url == ""
+
+
+# ---- AI Status API、allowCloud 與評估集契約（Issue #19 / R5）----------------------
+
+
+def test_ai_status_response_contract() -> None:
+    status = AiStatusResponse.model_validate({
+        "cloudEnabled": False,
+        "providers": [
+            {"provider": "gemini", "model": "gemini-3.1-flash-lite", "configured": False, "enabled": False, "reason": "cloud-disabled", "health": "unknown"},
+            {"provider": "ollama", "model": "qwen3:4b", "configured": False, "enabled": False, "reason": "no-base-url", "health": "down", "lastError": "unavailable"},
+            {"provider": "rules", "model": "rule-based-v1", "configured": True, "enabled": True, "health": "ok"},
+        ],
+        "knowledgeBase": "hybrid-rrf@1.0.0",
+        "retriever": "hybrid-rrf",
+    })
+    dumped = status.model_dump(by_alias=True)
+    assert dumped["cloudEnabled"] is False
+    assert "reason" not in dumped["providers"][2]
+    assert "lastError" not in dumped["providers"][2]
+    with pytest.raises(ValidationError):
+        AiStatusResponse.model_validate({
+            "cloudEnabled": False,
+            "providers": [AiProviderStatus(provider="gemini", model="m", configured=False, enabled=False)],
+            "knowledgeBase": "kb@1",
+            "retriever": "bm25",
+        })
+
+
+def test_chat_request_accepts_allow_cloud_flag() -> None:
+    req = ChatRequest.model_validate({"message": "火星多大？", "allowCloud": False})
+    assert req.allow_cloud is False
+    assert ChatRequest.model_validate({"message": "hi"}).model_dump(by_alias=True).get("allowCloud") is None
+
+
+def test_eval_question_contract_and_optional_file() -> None:
+    q1 = EvalQuestion.model_validate({
+        "id": "qa-001", "question": "火星平均半徑？", "language": "zh-TW", "split": "dev",
+        "bodyId": "mars", "expectedFacts": ["3389.5 km"], "acceptableSourceIds": ["mars.radius"], "answerable": True,
+    })
+    q2 = EvalQuestion.model_validate({
+        "id": "qa-002", "question": "今天木星大紅斑幾公里？", "language": "zh-TW", "split": "test",
+        "bodyId": "jupiter", "expectedFacts": ["資料不足"], "acceptableSourceIds": [], "answerable": False,
+        "history": [{"role": "user", "content": "hi"}], "trap": "unanswerable",
+    })
+    assert q1.split == "dev" and q2.answerable is False
+    qa_file = REPO / "shared" / "eval" / "qa.jsonl"
+    if qa_file.exists():
+        for line in qa_file.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                EvalQuestion.model_validate(json.loads(line))
 
 
 # ---- LLM 設定與金鑰 --------------------------------------------------------------
@@ -433,11 +529,23 @@ def test_env_example_has_no_secret_values() -> None:
 # ---- 前後端天體目錄一致性（Phase 2A，C 實作後應通過）------------------------------
 
 
-@pytest.mark.xfail(strict=True, reason="Phase 2A（C）：後端 /api/bodies 仍為 Phase 0 Mock（4 個），前端正式目錄 10 個；修正後移除 xfail")
+def test_shared_catalog_validates_with_celestial_body_schema() -> None:
+    """shared/catalog/bodyCatalog.json 為唯一正式天體目錄；color 為前端展示屬性，後端可省略。"""
+    shared = json.loads((REPO / "shared" / "catalog" / "bodyCatalog.json").read_text(encoding="utf-8"))
+    bodies = [CelestialBody.model_validate(b) for b in shared["bodies"]]
+    assert len(bodies) == 10
+    assert CelestialBody.model_validate({
+        "id": "mars", "name": {"en": "Mars", "zhTW": "火星"}, "kind": "planet", "parentId": "sun",
+        "meanRadiusKm": 3389.5, "provenance": "catalog", "derivedFields": ["massKg", "orbitalPeriodDays"],
+        "fieldProvenance": {"massKg": "derived"},
+    }).derived_fields == ["massKg", "orbitalPeriodDays"]
+
+
+@pytest.mark.xfail(strict=True, reason="Phase 2A（C）：後端 /api/bodies 仍為 Phase 0 Mock（4 個），shared/catalog/bodyCatalog.json 10 個；C 完成後協調移除 xfail")
 def test_backend_catalog_matches_frontend_catalog() -> None:
-    frontend = json.loads((REPO / "web" / "src" / "data" / "bodyCatalog.json").read_text(encoding="utf-8"))
+    shared = json.loads((REPO / "shared" / "catalog" / "bodyCatalog.json").read_text(encoding="utf-8"))
     backend = client.get("/api/bodies").json()
-    assert sorted(b["id"] for b in backend["bodies"]) == sorted(b["id"] for b in frontend["bodies"])
+    assert sorted(b["id"] for b in backend["bodies"]) == sorted(b["id"] for b in shared["bodies"])
 
 
 # ---- Python ↔ TypeScript 契約一致性 ---------------------------------------------
@@ -469,11 +577,16 @@ def test_typescript_contract_matches_python() -> None:
     for ts_name, py_type in [
         ("AnswerStatus", s.AnswerStatus),
         ("LlmProvider", s.LlmProvider),
+        ("ProviderDisabledReason", s.ProviderDisabledReason),
+        ("LlmErrorCode", s.LlmErrorCode),
         ("ChatErrorCode", s.ChatErrorCode),
         ("FallbackReason", s.FallbackReason),
         ("KnowledgeCategory", s.KnowledgeCategory),
         ("SourceKind", s.SourceKind),
+        ("EvidenceType", s.EvidenceType),
+        ("LicenseId", s.LicenseId),
         ("ChatKind", s.ChatKind),
+        ("AiProviderHealth", s.AiProviderHealth),
     ]:
         assert _ts_union(src, ts_name) == set(get_args(py_type)), ts_name
     tools = re.search(r"SCIENCE_TOOL_NAMES = \[([^\]]+)\]", src)

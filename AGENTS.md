@@ -3,16 +3,16 @@
 本文件適用於所有參與本專案的 AI Agent（Claude Code、Codex、Cursor 等）與人類開發者。
 
 **正式 Repository**：<https://github.com/NCU-AI-Class-Group6/-APP>。所有程式碼只提交到這裡；`Midterm-Thematic-Proposal` 不放程式碼。
-本專案由四人（A/B/C/D）平行開發，分工與目錄權限見 [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)，介面見 [docs/INTERFACES.md](docs/INTERFACES.md)，分支與 PR 流程見 [CONTRIBUTING.md](CONTRIBUTING.md)。
+本專案原由四人（A/B/C/D）平行開發，現由 **C／D 雙人**接手推進（A/B 既有成果與 Git 歷史完整保留，交接見 [docs/HANDOVER_AB.md](docs/HANDOVER_AB.md)）。分工與目錄權限見 [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md)，介面見 [docs/INTERFACES.md](docs/INTERFACES.md)，分支與 PR 流程見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 1. 接手流程
 
-1. 確認你代表哪位成員（A/B/C/D）、目前 Phase、分支名稱；不清楚就先問使用者。
-2. 依序閱讀：本文件 → `docs/TEAM_WORKFLOW.md` → `CONTRIBUTING.md` → `docs/INTERFACES.md` → `docs/PROJECT_STATUS.md`；座標／單位相關必讀 `docs/ARCHITECTURE.md` 第 3 節；需求見 `docs/PRD.md`、`docs/GDD.md`。
-3. 切換到自己的 `development/<模組>` 分支並合併最新的 `origin/development/all`（見 CONTRIBUTING §3）。
-4. **只修改自己擁有的目錄**；需要改共用型別、依賴套件、核心架構或他人程式碼時，寫 GitHub Issue 草稿給 A，不要自行修改。
+1. 確認你代表哪位成員（**C** 或 **D**）、目前 Phase、分支名稱；不清楚就先問使用者。
+2. 依序閱讀：本文件 → `docs/TEAM_WORKFLOW.md` → `CONTRIBUTING.md` → `docs/INTERFACES.md` → `docs/HANDOVER_AB.md` → `docs/PROJECT_STATUS.md`；座標／單位相關必讀 `docs/ARCHITECTURE.md` 第 3 節；需求見 `docs/PRD.md`、`docs/GDD.md`。
+3. 切換到自己的工作分支（`development/data`、`feature/backend-*`、`feature/data-*` 或 `development/ui`、`development/core`、`feature/core-*`、`feature/ui-*`）並合併最新的 `origin/development/all`（見 CONTRIBUTING §3）。
+4. **只修改自己擁有的目錄**；需要改共用契約（`schemas.py`、`web/src/contracts/`）、前端依賴或 `shared/` 結構時，寫 GitHub Issue 給 **D**；新增後端依賴（`server/requirements*.txt`）由 **C** 維護並須經 **D** 審查。
 5. 只執行目前指定的 Phase。
-6. 完成後：實際執行測試 → commit → push 自己的 `development/<模組>` → 建立目標為 `development/all` 的 PR → 更新 `docs/PROJECT_STATUS.md` 中自己的段落。
+6. 完成後：實際執行測試 → commit → push 自己的分支 → 建立目標為 `development/all` 的 PR → 更新 `docs/PROJECT_STATUS.md` 中自己的段落。
 
 ## 2. 指令
 
@@ -37,8 +37,8 @@ PR 前必須通過：`typecheck`、`npm test`、`npm run build`、`pytest`。
 6. **座標系**：科學層狀態向量標準為日心 ICRF（km）。其他座標系必須在 `StateVector.frame` / `centerId` 明確標示。
 7. **模組只透過 `web/src/contracts/` 與 `server/app/schemas.py` 溝通**；狀態變更只能 `dispatch(Command)`。
 8. **後端為選用**：前端核心功能不得依賴後端；後端掛掉時要能降級運作。
-9. **不依賴付費服務**：AI 功能在沒有付費額度時仍須可用（Gemini 免費額度 → 本機 Ollama → 規則式 fallback）；雲端 LLM 金鑰只能放後端環境變數。
-10. **不提交秘密**：只提交 `.env.example`，不提交 `.env`、`.env.local`、金鑰、憑證、大型星曆檔（`*.bsp`）。
+9. **不依賴付費服務與外部金鑰**：雲端 AI 預設關閉（`ASTRO_AI_CLOUD_ENABLED=false`），Neon 維持選用；AI 功能在沒有付費額度時仍須可用（Gemini 免費額度 → 本機 Ollama → 規則式 fallback）；雲端 LLM 金鑰只能放後端環境變數；CI 不依賴任何 API Key、外部模型或 Neon（模型檔不進 Git）。
+10. **不提交秘密**：只提交 `.env.example`，不提交 `.env`、`.env.local`、金鑰、憑證、模型權重或大型星曆檔（`*.bsp`）。
 
 ## 4. 程式風格
 
@@ -51,8 +51,8 @@ PR 前必須通過：`typecheck`、`npm test`、`npm run build`、`pytest`。
 
 ## 5. Git
 
-- 分支：`main`（穩定）← `development/all`（整合）← `development/{core,3d,data,ui}`（A/B/C/D）；短期分支 `feature/<模組>-pN-<主題>` 選用。
-- **不得**直接修改或 push `main`、`development/all`；不得自行合併 PR（需管理員核准，使用 merge commit）；不得 force push；不得刪除歷史分支。
+- 分支：`main`（穩定）← `development/all`（整合）← `development/{data,ui,core}`（C：`development/data`／`feature/{data,backend}-*`；D：`development/ui`／`development/core`／`feature/{ui,core}-*`）；`development/3d` 為歷史保留分支。
+- **不得**直接修改或 push `main`、`development/all`；不得自行合併 PR（需另一位成員審查並經管理員核准，使用 merge commit）；不得 force push；不得刪除歷史分支。
 - 模組分支的 PR 目標一律 `development/all`；只有 `development/all` 可以開 PR 到 `main`。
 - Commit 訊息：`<type>(<scope>): <摘要>`，詳見 CONTRIBUTING §6。
 

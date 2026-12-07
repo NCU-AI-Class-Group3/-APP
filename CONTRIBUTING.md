@@ -7,24 +7,24 @@
 ```
 main ............................ 穩定版本（每個 Phase 驗收後由 development/all 合併）
 └─ development/all .............. 共同整合分支
-   ├─ development/core .......... A：架構、後端、AI、共用介面
-   ├─ development/3d ............ B：3D 渲染、太陽系、飛行、地形
-   ├─ development/data .......... C：NASA/JPL 資料、天文運算、RAG 知識庫
-   └─ development/ui ............ D：UI/UX、操作介面、品質測試
-      └─ feature/<模組>-pN-<主題>  （選用）短期分支，從自己的 development/<模組> 分出
+   ├─ development/data .......... C：後端、LLM、AI Agent、RAG、天文資料、星曆、Neon 評估
+   ├─ development/ui ............ D：前端 UI、3D、共用契約、架構、CI/CD、QA、系統整合
+   ├─ development/core .......... D（歷史承接原 A 架構／契約分支，保留歷史）
+   ├─ development/3d ............ D（歷史保留原 B 3D 分支，不刪除）
+   └─ feature/<模組>-pN-<主題> ... 短期功能分支（從最新 development/all 或自己分支分出）
 ```
 
-所有分支都從同一個基準 commit 建立（見 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) §3）。
+所有分支都從共同基準 commit 建立（見 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) §3）。
 
 | 分支 | 誰可以推送 | 如何合併進來 |
 | --- | --- | --- |
-| `main` | 無人直接推送 | **只接受** `development/all` → `main` 的 PR（每個 Phase 驗收時由 A 建立） |
-| `development/all` | 無人直接推送 | PR：`development/<模組>` → `development/all` |
-| `development/<模組>` | 該模組負責人 | 直接推送，或從 `feature/<模組>-pN-*` 合併 |
+| `main` | 無人直接推送 | **只接受** `development/all` → `main` 的 PR（每個 Phase 驗收時由 D／管理員建立） |
+| `development/all` | 無人直接推送 | PR：`development/*` 或 `feature/*` → `development/all` |
+| `development/<模組>` | 該模組負責人（C／D） | 直接推送，或從 `feature/<模組>-*` 合併 |
 
 PR 合併規則：
 
-- CI 綠燈 + 至少 1 位其他成員 review + **管理員（LYQjimmy）核准**後才合併；成員與其 AI Agent 不得自行合併。
+- CI 綠燈 + 另一位成員 review + **管理員（LYQjimmy）核准**後才合併；任何 AI Agent 未經明確授權不得自行合併。
 - 一律使用 **Create a merge commit**，不要 Squash 或 Rebase（保留共同基準與作者歷史）。
 - **有依賴關係的 PR 依序合併**：被依賴的 PR（例如契約或接線）先合併；後合併的 PR 須先更新到最新目標分支並等 CI 綠燈再合併（Phase 1 曾因 #14 先於 #15 合併而使 `development/all` 建置失敗）。
 - 模組分支不得直接開 PR 到 `main`；誤開的 PR 請關閉後改開到 `development/all`。
@@ -82,11 +82,13 @@ CI（`.github/workflows/ci.yml`）注意事項：
 
 ## 5. 跨模組變更
 
-1. 在 GitHub 開 Issue → 範本「介面／跨模組變更申請」→ 指派 A。
+1. 在 GitHub 開 Issue → 範本「介面／跨模組變更申請」→ 指派 **D**（共用契約、架構、前端）或 **C**（後端實作、資料／星曆）。
 2. 等待期間在自己的模組內用 adapter 或 Mock 繼續開發，PR 中註明 `Refs #<issue>`。
-3. A 在 `development/core` 修改並合併進 `development/all` 後，各成員 `git merge origin/development/all` 取得更新。
+3. 修改合併進 `development/all` 後，雙方 `git merge origin/development/all` 取得更新。
 
-需要經 A 的變更：`web/src/{core,contracts,app,services,mocks}/`、`App.tsx`、`server/app/{main,config,schemas,fixtures}.py`、`server/app/ai/`、依賴套件（`package.json`、`requirements*.txt`）、建置與 CI 設定、`shared/fixtures/` 的欄位結構。
+- 需要經 **D** 的變更：`server/app/schemas.py`、`web/src/contracts/`、`web/src/{core,app,services,mocks,render,ui}/`、`App.tsx`、契約測試、`web/package.json`、`CI` 設定、`shared/{catalog,eval,fixtures}/` 結構。
+- 需要經 **D** 審查（由 **C** 維護）：`server/requirements*.txt` 新增依賴。
+- 需要經 **C** 的變更：`server/app/{main,config,fixtures}.py`、`server/.env.example`、`server/app/{ai,astro,rag}/`、`web/src/{ephemeris,data}/`、`shared/{catalog,eval,fixtures}/` 資料內容。
 
 ## 6. Commit 與 PR 格式
 
@@ -97,9 +99,9 @@ CI（`.github/workflows/ci.yml`）注意事項：
 
 ## 7. 禁止事項
 
-- 直接推送 `main`、`development/all`；`git push --force`；自行合併到 `development/all` 或 `main`（A 除外，且需 review 與 CI 通過）。
+- 直接推送 `main`、`development/all`；`git push --force`；未經管理員明確核准自行合併到 `development/all` 或 `main`。
 - 修改不屬於自己的目錄；修改他人程式碼。
-- 提交 `.env`、API Key、憑證、`node_modules/`、`.venv/`、`dist/`、`*.bsp` 或其他大型資料。
+- 提交 `.env`、API Key、憑證、`node_modules/`、`.venv/`、`dist/`、模型權重、`*.bsp` 或其他大型資料。
 - 重新初始化專案、擅自進入下一個 Phase、虛構測試結果。
 
 ## 8. 使用 AI Agent（Claude、Codex 等）開發
