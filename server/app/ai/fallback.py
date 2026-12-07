@@ -1,6 +1,6 @@
 """Gemini → Ollama → RuleBasedAgent 降級流程（Phase 2A，負責人：C）。
 
-本模組只負責「依序嘗試 LLM provider」；最後一層 RuleBasedAgent 由呼叫端（agent.py，整合時接線）處理：
+本模組只負責「依序嘗試 LLM provider」；最後一層 RuleBasedAgent 由呼叫端（app/ai/service.py）處理：
 `FallbackOutcome.result is None` 表示所有 LLM provider 都不可用／失敗，呼叫端應改用規則式 fallback，
 並以 `outcome.fallback_reason` 填 `ModelInfo.fallback_reason`。
 
@@ -16,15 +16,14 @@ from dataclasses import dataclass, field, replace
 
 import httpx
 
-from app.ai.llm import LlmClient, LlmError, LlmRequest, LlmResult, ProviderPlan, plan_providers
-from app.ai.providers.gemini import GeminiClient
-from app.ai.providers.ollama import OllamaClient
+from app.ai.llm import LlmClient, LlmError, LlmRequest, LlmResult, ProviderPlan, get_llm_clients, plan_providers
 from app.config import Settings
 from app.schemas import FallbackReason
 
 PROVIDER_TIMEOUT_S = 15.0
 TOTAL_BUDGET_S = 20.0
 MIN_ATTEMPT_S = 1.0
+CLOUD_PROVIDERS: frozenset[str] = frozenset({"gemini"})
 
 
 @dataclass(frozen=True)
@@ -81,11 +80,24 @@ class FallbackChain:
         self._min_attempt_s = min_attempt_s
         self._clock = clock
 
-    def generate(self, request: LlmRequest) -> FallbackOutcome:
-        """依序嘗試；永不擲例外。"""
+    def generate(
+        self,
+        request: LlmRequest,
+        *,
+        allow_cloud: bool | None = None,
+        validate: Callable[[LlmResult], object] | None = None,
+    ) -> FallbackOutcome:
+        """依序嘗試；永不擲例外。
+
+        allow_cloud=False：本次略過雲端 provider（只能縮減；True 不會開啟停用的 provider）。
+        validate：檢查回答內容；擲出例外即視為該 provider 失敗，改試下一個。
+        """
         start = self._clock()
         attempts: list[ProviderAttempt] = []
         for plan in self._plans:
+            if allow_cloud is False and plan.provider in CLOUD_PROVIDERS:
+                attempts.append(ProviderAttempt(plan.provider, plan.model, plan.reason or "cloud-disabled", skipped=True))
+                continue
             client = self._clients.get(plan.provider) if plan.enabled else None
             if client is None:
                 reason: FallbackReason = plan.reason or "unavailable"
@@ -99,6 +111,8 @@ class FallbackChain:
             t0 = self._clock()
             try:
                 result = client.generate(replace(request, timeout_s=timeout_s))
+                if validate is not None:
+                    validate(result)
             except LlmError as err:
                 attempts.append(ProviderAttempt(plan.provider, plan.model, err.code, elapsed_s=self._clock() - t0))
             except Exception:  # noqa: BLE001 - 客戶端實作缺陷也不得外洩或中斷降級
@@ -114,26 +128,17 @@ def build_fallback_chain(
     *,
     http_client: httpx.Client | None = None,
     provider_timeout_s: float | None = None,
-    total_budget_s: float = TOTAL_BUDGET_S,
+    total_budget_s: float | None = None,
     clock: Callable[[], float] = time.monotonic,
 ) -> FallbackChain:
     """依設定建立降級鏈。雲端未啟用或缺金鑰時 Gemini 不會被建立（不會有任何雲端呼叫）。
-    取代 llm.get_llm_clients 的 M0 空實作；整合時由 agent.py 呼叫。"""
+    客戶端由 llm.get_llm_clients 建立。"""
     plans = plan_providers(settings)
-    clients: dict[str, LlmClient] = {}
-    for plan in plans:
-        if not plan.enabled:
-            continue
-        if plan.provider == "gemini" and settings.gemini_api_key is not None:
-            clients["gemini"] = GeminiClient(
-                settings.gemini_api_key.get_secret_value(), plan.model, http_client=http_client
-            )
-        elif plan.provider == "ollama" and settings.ollama_base_url:
-            clients["ollama"] = OllamaClient(settings.ollama_base_url, plan.model, http_client=http_client)
+    clients = {c.provider: c for c in get_llm_clients(settings, http_client=http_client)}
     return FallbackChain(
         plans,
         clients,
         provider_timeout_s=provider_timeout_s if provider_timeout_s is not None else settings.llm_timeout_s,
-        total_budget_s=total_budget_s,
+        total_budget_s=total_budget_s if total_budget_s is not None else settings.llm_total_budget_s,
         clock=clock,
     )

@@ -218,10 +218,6 @@ def test_a2_unrelated_body_question_never_triggers_commands() -> None:
     assert res.kind != "action"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="A2 待整合：目前仍使用 MockKnowledgeBase 單字重疊計分，需等 C2 正式 RAG 與證據不足判定接線後移除 xfail 驗收",
-)
 def test_a2_unrelated_body_question_should_be_insufficient_evidence() -> None:
     from app.ai.router import get_agent
     from app.schemas import ChatRequest

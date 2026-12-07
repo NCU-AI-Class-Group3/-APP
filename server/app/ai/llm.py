@@ -9,7 +9,7 @@
 - 模型名稱一律來自設定（config.Settings），核心程式不寫死。
 - API 金鑰只存在後端環境變數；不得寫入程式、日誌、回應或前端。
 - 每次呼叫必須有逾時與輸出 token 上限；失敗以 LlmError 回報，由呼叫端決定降級，不得無限重試。
-- M0 不實作任何真實客戶端：get_llm_clients() 回傳空清單，AI 一律使用規則式 fallback。
+- 預設設定（雲端關閉、無 Ollama URL）下 get_llm_clients() 為空，AI 一律使用規則式 fallback。
 """
 
 from dataclasses import dataclass, field
@@ -156,7 +156,19 @@ def plan_providers(settings: Settings) -> list[ProviderPlan]:
     return plans
 
 
-def get_llm_clients(settings: Settings) -> list[LlmClient]:
-    """Phase 2A 實作：依 plan_providers 建立客戶端。M0：尚未實作任何客戶端。"""
-    plan_providers(settings)  # 先驗證設定格式
-    return []
+def get_llm_clients(settings: Settings, *, http_client: Any = None) -> list[LlmClient]:
+    """依 plan_providers 建立啟用中的客戶端（依嘗試順序）。停用的 provider 不建立、不連線。"""
+    # 延遲匯入：providers 依賴本模組的契約型別
+    from app.ai.providers.gemini import GeminiClient
+    from app.ai.providers.ollama import OllamaClient
+
+    clients: list[LlmClient] = []
+    for plan in plan_providers(settings):
+        if not plan.enabled:
+            continue
+        if plan.provider == "gemini" and settings.gemini_api_key is not None:
+            key = settings.gemini_api_key.get_secret_value().strip()
+            clients.append(GeminiClient(key, plan.model, http_client=http_client))
+        elif plan.provider == "ollama" and settings.ollama_base_url:
+            clients.append(OllamaClient(settings.ollama_base_url.strip(), plan.model, http_client=http_client))
+    return clients

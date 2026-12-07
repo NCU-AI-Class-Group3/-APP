@@ -5,6 +5,7 @@ Phase 2A 起由 LLM（Gemini／Ollama）回答科學問題、Phase 2B 起以 Too
 """
 
 import re
+from collections.abc import Callable
 
 from app.astro.provider import EphemerisProvider
 from app.rag.knowledge import KnowledgeBase
@@ -48,9 +49,7 @@ _PAUSE = re.compile(r"暫停|pause", re.IGNORECASE)
 _RESUME = re.compile(r"繼續|播放|resume|play", re.IGNORECASE)
 
 
-_INSUFFICIENT_REPLY = (
-    "目前的知識庫沒有足夠資料回答這個問題，我不確定答案。（規則式模式：知識庫僅含少量示範段落）"
-)
+INSUFFICIENT_REPLY = "目前的知識庫沒有足夠資料回答這個問題，我不確定答案。"
 
 
 def filter_sources_by_retrieved(
@@ -74,12 +73,14 @@ def filter_sources_by_retrieved(
                 kind="knowledge-base",
                 retrieved_at=passage.retrieved_at,
                 license=passage.license,
+                evidence=passage.evidence,
+                version=passage.version,
             )
         )
     return filtered
 
 
-def _sources_from_passages(passages: list[KnowledgePassage]) -> list[SourceRef]:
+def sources_from_passages(passages: list[KnowledgePassage]) -> list[SourceRef]:
     raw = [
         SourceRef(
             title=p.source_title,
@@ -95,13 +96,27 @@ def _sources_from_passages(passages: list[KnowledgePassage]) -> list[SourceRef]:
 
 
 class RuleBasedAgent:
-    def __init__(self, provider: EphemerisProvider, kb: KnowledgeBase) -> None:
+    def __init__(
+        self,
+        provider: EphemerisProvider,
+        kb: KnowledgeBase,
+        *,
+        evidence_gate: Callable[[str, list[KnowledgePassage]], list[KnowledgePassage]] | None = None,
+    ) -> None:
         self._kb = kb
+        self._gate = evidence_gate
         self._names: list[tuple[str, str, str]] = []  # (關鍵字, body id, 中文名)
         for b in provider.list_bodies():
             for alias in (b.name.zh_tw, b.name.en.lower(), b.id):
                 self._names.append((alias, b.id, b.name.zh_tw))
         self._names.sort(key=lambda n: len(n[0]), reverse=True)
+
+    def _retrieve(self, question: str) -> list[KnowledgePassage]:
+        """單次檢索；有證據規則時只保留能支持答案的段落（空清單 = 資料不足）。"""
+        if self._gate is None:
+            return self._kb.search(question, k=2)
+        supported = self._gate(question, self._kb.search(question, k=3))
+        return supported[:1]
 
     def _find_body(self, text: str) -> tuple[str, str, str] | None:
         lower = text.lower()
@@ -169,19 +184,19 @@ class RuleBasedAgent:
             action_reply = "".join(replies)
             question_text = "".join(remaining).strip()
             if question_text:
-                passages = self._kb.search(question_text, k=2)
+                passages = self._retrieve(question_text)
                 if passages:
                     return ChatResponse(
                         reply=f"{action_reply}\n{passages[0].text}",
                         kind="action",
                         commands=commands,
-                        sources=_sources_from_passages(passages),
+                        sources=sources_from_passages(passages),
                         answer_status="answered",
                         **common,
                     )
                 if _QUESTION.search(question_text):
                     return ChatResponse(
-                        reply=f"{action_reply}\n{_INSUFFICIENT_REPLY}",
+                        reply=f"{action_reply}\n{INSUFFICIENT_REPLY}",
                         kind="action",
                         commands=commands,
                         sources=[],
@@ -190,10 +205,10 @@ class RuleBasedAgent:
                     )
             return ChatResponse(reply=action_reply, kind="action", commands=commands, sources=[], answer_status="answered", **common)
 
-        passages = self._kb.search(req.message, k=2)
+        passages = self._retrieve(req.message)
         if not passages:
             return ChatResponse(
-                reply=_INSUFFICIENT_REPLY,
+                reply=INSUFFICIENT_REPLY,
                 kind="chat",
                 commands=[],
                 sources=[],
@@ -204,7 +219,7 @@ class RuleBasedAgent:
             reply=passages[0].text,
             kind="science",
             commands=[],
-            sources=_sources_from_passages(passages),
+            sources=sources_from_passages(passages),
             answer_status="answered",
             **common,
         )
