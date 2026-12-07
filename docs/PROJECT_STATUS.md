@@ -203,3 +203,17 @@
 - **資料**：位置、半徑由 Provider；自轉／公轉週期優先讀 C 的目錄欄位（`rotationPeriodHours`、`rotationRetrograde`、`orbitalPeriodDays`，以結構型別讀取），讀不到才退回 B 的暫代值並標示來源。
 - **整合結果**（暫時 worktree 合併 `development/ui`＋C 的 `feature/data-p1-ephemeris`＋本分支，未提交到共用分支）：無衝突；10 個天體（太陽、八大行星、月球）與 8 條軌道線渲染；D 的「飛往選取天體」→ `focus` → 場景 flyTo；尺度、時間倍率、搜尋可用。相機模式／飛行速度／重設在正式 App 內無入口（`App.tsx` 未傳延伸 props），待 A 接線。
 - **本機測試（非 CI）**：typecheck 0 錯誤；`npm test` 15 檔 160 項；`npm run build` 成功（JS 805.8 KB；不再引用 R3F／drei）。
+
+### 8.2 B Phase 1.1：軌道線接縫修正（`feature/3d-p1.1-fixes`）
+
+- **缺陷（已重現、已量測）**：`sampleOrbitKm` 以目錄的**平均**週期取樣含端點的 `[jd−P/2, jd+P/2]`，端點因「平均週期 ≠ 瞬時週期」而不重合，折線仍保持開放。接縫的實體距離隨行星放大：火星約 8.9×10⁴ km、木星約 2.9×10⁶ km、海王星約 1.7×10⁷ km；在接縫附近放大即為可見的**幾何接縫**。
+- **已證實 vs 未重現**：本項只證實「同一條取樣折線首尾不重合」這個接縫。使用者原始畫面中若還有其他位置的視覺斷點，**尚未重現**，不在本項宣稱已修正的範圍。
+- **定位（避免過度宣稱）**：軌道線是**近似視覺導引線**，不是嚴格時間序列的星曆軌跡。取樣窗以平均兩體週期為長度；真實狀態在一個平均週期後不會精確回到原點（平均週期 ≠ 實際週期、軌道受攝動），因此首尾重合只是視覺收尾，**不是**「真實軌道必然閉合」的證據，閉合段也**不保證**與一般段等長（實測約 0.85–1.26 倍中位段）。
+- **修正（`web/src/render/sceneModel.ts`）**：取樣半開區間 `[start, start+span)` 的 192 個**真實星曆點**，再補一個收尾點（共 193 點，`ORBIT_POINTS` 不變；閉合＝重複第 0 點）。護欄：
+  1. 只有取樣窗真的覆蓋完整名義週期（`span ≈ P`）才考慮閉合。
+  2. 名義週期後的殘差 `|state(start+span) − state(start)|` 必須 ≤ 取樣段長度中位數的 1.5 倍（`ORBIT_CLOSURE_MAX_RESIDUAL_STEPS`）；殘差過大時**保留開放軌跡**，不強制閉合。
+  3. coverage 短於一個週期時保留開放弧線，且最後一點就是 coverage 有效區間的最後端點（含端點、不越界取樣）。
+- **回歸測試（`web/src/render/orbitContinuity.test.ts`）**：週期一律走正式 SceneLogic 相同的 `orbitPeriodFor()` 路徑（Provider 的 `orbitalPeriodDays` 優先、JPL Table 1 fallback 其次），並驗證兩條來源與 fallback 端到端閉合；八大行星 × 4 個 epoch（J2000、2026、coverage 兩端）首尾重合、閉合段落在一般段量級、每個頂點與 `provider.getState` 零誤差；另加非週期軌跡不得閉合、coverage 端點必須包含、殘差護欄兩側（略長於名義週期→閉合、明顯不同→開放）三類回歸測試；時間前進超過 P/20 使快取重算後仍閉合。
+- **瀏覽器實測（Playwright／Chromium＋SwiftShader，真實 Astronomy Engine，2026-12-06 展示尺度）**：直接讀取渲染中的 8 條軌道線幾何—皆 193 點、首尾距離 0 場景單位；閉合段／中位段 0.879–1.077；console error 0。截圖（前次 Closed 驗證，幾何未變）：[p1.1-orbit-closed.png](../web/src/render/docs/screenshots/p1.1-orbit-closed.png)。
+- **未變更**：正式渲染演算法（本輪只調整測試的週期選擇路徑）、行星座標、星曆精度、渲染架構、共用契約、天體目錄、provider、Scene Context、後端、CI、他人目錄。
+- **本機測試（2026-12-07，已合併 `origin/development/all` @ d3ec9c9）**：`npm run typecheck` 0 錯誤；`npm test` 29 檔 330 項全數通過；`npm run build` 成功（JS 897.82 kB／gzip 251.47 kB，輸出與前一版相同）；`web/e2e` Playwright chromium 62 項全數通過（含 Phase 1 整合與 axe）。
