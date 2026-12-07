@@ -1,31 +1,23 @@
 # Astro Map RAG 知識庫與研究保全資產
 
-本目錄保存 Phase 2A 前置研究（`C-phase2a-prep` @ `584ff06`）已定案的靜態知識庫、模型鎖定檔與封存評估集。
+本目錄保存 Phase 2A 前置研究（`C-phase2a-prep` @ `584ff06`）已定案的靜態知識庫與模型鎖定檔；評估集已移至專案共用目錄 `shared/eval/` 作為單一正式來源（不留複本）。
 
 ## 檔案清單
 
 | 檔案 | 說明 | 鎖定 SHA-256（前 8 碼） |
 | --- | --- | --- |
-| `knowledge.jsonl` | 85 筆具來源與授權的天文知識紀錄（zh-TW 30、en 55） | `0a90476e` |
-| `manifest.json` | 知識庫摘要與分類統計 | — |
-| `models.lock.json` | `intfloat/multilingual-e5-small` ONNX 版本鎖定（revision `614241f`） | — |
-| `eval/qa.jsonl` | 72 題評估集（dev 36／test 36） | `62b791b7` |
-| `eval/SPLIT_LOCK.json` | 評估集切分與雜湊鎖定檔 | — |
+| `server/knowledge/knowledge.jsonl` | 85 筆具來源與授權的天文知識紀錄（zh-TW 30、en 55） | `0a90476e` |
+| `server/knowledge/manifest.json` | 知識庫摘要與分類統計 | — |
+| `server/knowledge/models.lock.json` | `intfloat/multilingual-e5-small` ONNX 版本鎖定（revision `614241f`） | — |
+| `shared/eval/qa.jsonl` | 72 題評估集單一正式來源（dev 36／test 36） | `62b791b7` |
+| `shared/eval/SPLIT_LOCK.json` | 評估集切分與雜湊鎖定檔 | — |
 
 ## 授權與資料準則
 
 - 每筆知識紀錄皆須對齊 `app.schemas.KnowledgeRecord`（PR #24 / Issue #19），具備 `sourceTitle`、`sourceUrl`、`retrievedAt`（合法 `YYYY-MM-DD` 或含時區 ISO-8601 時間戳）、`license`、`licenseId`、`evidence`、`version`。
 - 載入器（`app.rag.loader`）嚴格採用受控授權白名單（`us-gov-public-domain`、`jpl-ssd-citation`、`naif-free-use`、`cc-by-4.0`、`own-wording`），拒絕任何 `unverified`、未核准授權或缺少來源欄位的紀錄。
-- `eval/qa.jsonl` 的 `test` 切分已封存，正式檢索與拒答設計完全鎖定前**不得**用於調參或提前評估。
-
-## 評估集單一正式來源遷移規劃（`shared/eval/`）
-
-目前本分支嚴守 RAG 模組修改邊界，暫保留 `server/knowledge/eval/qa.jsonl`（SHA-256 `62b791b7…`）與 `SPLIT_LOCK.json` 原樣不動，且已通過 `app.schemas.EvalQuestion` 逐筆格式驗證（72 題全數相容）。
-
-後續與 D 協作整合時之單一來源遷移步驟：
-1. 以 `git mv` 將 `server/knowledge/eval/qa.jsonl` 與 `server/knowledge/eval/SPLIT_LOCK.json` 移至 `shared/eval/`（與 `shared/eval/README.md` 並列），**不留第二份複本**。
-2. 更新 `SPLIT_LOCK.json` 的 `"file"` 欄位（或於評估腳本指定路徑），確認 `qa.jsonl` 的檔案 SHA-256 維持 `62b791b7f1859171093671e153f8a11247f6b9a65509f7c65fd1bd45c21c72de` 逐位元不變、`dev`/`test` 36/36 切分不變。
-3. 更新 `server/tests/test_rag_loader.py` 的評估集鎖定路徑指向 `shared/eval/qa.jsonl` 與 `shared/eval/SPLIT_LOCK.json`。
+- `shared/eval/qa.jsonl` 的 `test` 切分已封存，正式檢索與拒答設計完全鎖定前**不得**用於調參或提前評估。
+- 術語表天體中英對照預設由 `app.rag.glossary.resolve_body_names()` 讀取 `shared/catalog/bodyCatalog.json`，並保留初始化時以 `body_names` 參數注入的介面（供 C1 接線使用）。
 
 ## 模型與本機快取（不進 Git）
 

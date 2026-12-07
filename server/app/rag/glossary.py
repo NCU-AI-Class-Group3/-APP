@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from app.rag.models import DEFAULT_BODY_CATALOG_PATH
+
 #: NSSDC Planetary Fact Sheet 欄位與常見中文說法（含概念卡主題詞）
 GLOSSARY_ZH_EN: dict[str, str] = {
     "質量": "mass",
@@ -61,7 +63,7 @@ DEFAULT_BODY_NAMES_ZH_EN: dict[str, str] = {
 }
 
 
-def load_body_names_from_catalog(catalog_path: Path) -> dict[str, str]:
+def load_body_names_from_catalog(catalog_path: Path = DEFAULT_BODY_CATALOG_PATH) -> dict[str, str]:
     """從天體目錄 JSON（含 bodies[].name.zhTW / en）讀取中英對照表。"""
     payload = json.loads(Path(catalog_path).read_text(encoding="utf-8"))
     return {
@@ -69,3 +71,24 @@ def load_body_names_from_catalog(catalog_path: Path) -> dict[str, str]:
         for b in payload.get("bodies", [])
         if isinstance(b.get("name"), dict) and "zhTW" in b["name"] and "en" in b["name"]
     }
+
+
+def resolve_body_names(
+    *,
+    body_names: dict[str, str] | None = None,
+    catalog_path: Path | None = DEFAULT_BODY_CATALOG_PATH,
+) -> dict[str, str]:
+    """解析術語表用天體中英對照表。
+
+    優先順序：
+    1. 呼叫端（如 C1 初始化知識庫時）明確注入的 body_names。
+    2. catalog_path（預設為 shared/catalog/bodyCatalog.json），若檔案存在則讀取。
+    3. 內建預設 10 天體對照表 DEFAULT_BODY_NAMES_ZH_EN（目錄不存在時之安全退回）。
+    """
+    if body_names is not None:
+        return dict(body_names)
+    if catalog_path is not None and Path(catalog_path).is_file():
+        loaded = load_body_names_from_catalog(catalog_path)
+        if loaded:
+            return loaded
+    return dict(DEFAULT_BODY_NAMES_ZH_EN)

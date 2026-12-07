@@ -14,6 +14,7 @@ from app.rag.bm25 import ExpandedBM25Retriever
 from app.rag.cache import CachedEmbeddings, EmbeddingCache
 from app.rag.dense import DenseRetriever, LangBalancedDenseRetriever
 from app.rag.embedder import Embedder, MockEmbedder, OnnxE5Embedder
+from app.rag.glossary import resolve_body_names
 from app.rag.loader import LoadedKnowledgeBase, load_knowledge_jsonl
 from app.rag.models import KnowledgeCategory, KnowledgeLanguage, RagConfig, RagHit, RagRecord
 from app.rag.rrf import HybridRRFRetriever, Retriever
@@ -91,9 +92,10 @@ class RagKnowledgeBase:
         """建立不依賴 ONNX 模型的純 BM25＋術語表降級知識庫配接器。"""
         cfg = config or RagConfig()
         kb = loaded_kb or load_knowledge_jsonl(cfg.kb_path)
+        resolved_names = resolve_body_names(body_names=body_names, catalog_path=cfg.body_catalog_path)
         bm25 = ExpandedBM25Retriever(
             kb.records,
-            body_names=body_names,
+            body_names=resolved_names,
             k1=cfg.bm25_k1,
             b=cfg.bm25_b,
             bigram_only=cfg.bm25_bigram_only,
@@ -140,10 +142,11 @@ class RagKnowledgeBase:
             else f"hybrid-rrf({active_embedder.quantization})"
         )
         active_cache = cache or EmbeddingCache(cfg.index_cache_dir)
+        resolved_names = resolve_body_names(body_names=body_names, catalog_path=cfg.body_catalog_path)
 
         bm25 = ExpandedBM25Retriever(
             kb.records,
-            body_names=body_names,
+            body_names=resolved_names,
             k1=cfg.bm25_k1,
             b=cfg.bm25_b,
             bigram_only=cfg.bm25_bigram_only,
