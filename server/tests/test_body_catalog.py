@@ -3,7 +3,7 @@
 驗證項目：
 - 資料一致性：10 個天體、id／naifId／parentId 唯一與參照、CelestialBody schema、derivedFields 與 fieldProvenance。
 - 來源追溯：每筆天體皆具 https:// URL、有效 ISO-8601 retrievedAt 與授權聲明。
-- 可重現性：contentHash SHA-256 吻合、build_body_catalog.py --check 通過且重複輸出逐位元相同。
+- 正規化一致性：contentHash SHA-256 吻合、build_body_catalog.py --check（離線驗證既有 JSON，不從 NAIF/JPL 原始檔獨立重建）通過且重複正規化輸出逐位元相同。
 - 後端 API：/api/bodies 回傳正式 10 天體；/api/ephemeris 明確標示 Mock 來源並對不支援天體回傳 404。
 """
 

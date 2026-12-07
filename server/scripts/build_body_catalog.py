@@ -14,9 +14,10 @@
 MD5 驗證（pck00011、gm_de440 的 NAIF 目錄沒有官方 checksum，見 prototypes/data-p0/data/kernels.manifest.json）。
 
 用法（於 repo 根目錄）：
-- 從官方來源重新產生：python server/scripts/build_body_catalog.py
+- 從官方來源重新產生（需網路／本地 NAIF 快取）：python server/scripts/build_body_catalog.py
 - 離線正規化既有目錄：python server/scripts/build_body_catalog.py --normalize
-- 離線檢查一致性與可重現性：python server/scripts/build_body_catalog.py --check
+- 離線驗證既有 JSON（結構、來源、物理自洽性、contentHash 與正規化格式一致性；不重新讀取 NAIF／JPL 原始資料獨立重建）：
+  python server/scripts/build_body_catalog.py --check
 """
 from __future__ import annotations
 
@@ -339,7 +340,11 @@ def build_from_official_sources() -> dict[str, Any]:
 
 
 def check_catalog(path: Path = OUT) -> dict[str, Any]:
-    """離線驗證現有正式天體目錄：schema、來源、數值自洽性、contentHash 與逐位元可重現性。"""
+    """離線驗證既有正式天體目錄 JSON（不重新從 NAIF／JPL 原始資料獨立重建）。
+
+    驗證範圍：schema 欄位、來源欄位、物理自洽性、contentHash 與既有 JSON 經正規化後的逐位元格式一致性。
+    待驗證事項：從原始 NAIF PCK／GM 核心與 JPL Table 1 獨立重建並比對數值需於有原始來源／網路時另行執行。
+    """
     if not path.exists():
         raise SystemExit(f"catalog file not found: {path}")
     current_text = path.read_text(encoding="utf-8")
@@ -350,7 +355,7 @@ def check_catalog(path: Path = OUT) -> dict[str, Any]:
     rebuilt_text = format_catalog_json(rebuilt_doc)
     if current_text != rebuilt_text:
         raise SystemExit(
-            f"{path} is not in canonical reproducible form; run `python server/scripts/build_body_catalog.py --normalize`"
+            f"{path} is not in canonical normalized form; run `python server/scripts/build_body_catalog.py --normalize`"
         )
     return current_doc
 
@@ -361,7 +366,7 @@ def main(argv: list[str] | None = None) -> None:
     mode.add_argument(
         "--check",
         action="store_true",
-        help="離線驗證 shared/catalog/bodyCatalog.json 的結構、來源、數值、contentHash 與逐位元可重現性",
+        help="離線驗證既有 shared/catalog/bodyCatalog.json 的結構、來源、物理自洽性、contentHash 與正規化格式一致性（不從 NAIF/JPL 原始檔重建）",
     )
     mode.add_argument(
         "--normalize",
