@@ -91,6 +91,8 @@ class FallbackChain:
 
         allow_cloud=False：本次略過雲端 provider（只能縮減；True 不會開啟停用的 provider）。
         validate：檢查回答內容；擲出例外即視為該 provider 失敗，改試下一個。
+        雲端授權不追溯：雲端 provider 只收到本次訊息（messages 最後一則），不含任何歷史——
+        契約的 ChatTurn 沒有授權標記，無法判斷歷史是否曾獲准送往雲端。本機 provider 收到完整歷史。
         """
         start = self._clock()
         attempts: list[ProviderAttempt] = []
@@ -110,7 +112,8 @@ class FallbackChain:
             timeout_s = min(request.timeout_s, self._provider_timeout_s, remaining)
             t0 = self._clock()
             try:
-                result = client.generate(replace(request, timeout_s=timeout_s))
+                messages = request.messages[-1:] if plan.provider in CLOUD_PROVIDERS else request.messages
+                result = client.generate(replace(request, messages=messages, timeout_s=timeout_s))
                 if validate is not None:
                     validate(result)
             except LlmError as err:

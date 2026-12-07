@@ -90,7 +90,7 @@ class ChatService:
         if commands:  # 使用者明確要求的操作：規則式處理（含同句問題）
             return self._rules.chat(req)
 
-        query = self._retrieval_query(req)
+        query, used_history = self._retrieval_query(req)
         passages = self._kb.search(query, k=RETRIEVAL_K)
         gate = self._rules.evidence_gate
         if gate is not None:
@@ -104,7 +104,8 @@ class ChatService:
         by_id = {p.id: p for p in passages}
         outcome = self._chain.generate(
             self._llm_request(req, passages),
-            allow_cloud=req.allow_cloud,
+            # 檢索主題取自歷史時，送出的段落會透露歷史內容 → 本次不用雲端
+            allow_cloud=False if used_history else req.allow_cloud,
             validate=lambda result: _parse_answer(result, by_id, req.message),
         )
         self._record(outcome)
@@ -112,27 +113,28 @@ class ChatService:
             return self._rules_fallback(req, outcome, passages[:1] if gate is not None else passages[:2])
         return self._llm_response(req, outcome, by_id)
 
-    def _retrieval_query(self, req: ChatRequest) -> str:
-        """多輪追問：本句沒提到天體時只補上天體「名稱」。
+    def _retrieval_query(self, req: ChatRequest) -> tuple[str, bool]:
+        """多輪追問：本句沒提到天體時只補上天體「名稱」。回傳 (檢索字串, 是否取自歷史)。
 
         絕不串接歷史訊息原文，避免舊指令或舊問題混入本次處理。
         """
         message = req.message
         if mentioned_bodies(message, self._aliases):
-            return message
+            return message, False
         is_pronoun = bool(_PRONOUN.search(message))
         previous = next((t.content for t in reversed(req.history) if t.role == "user"), None)
         bodies: set[str] = set()
         if previous and (is_pronoun or len(message) <= 20):
             bodies = mentioned_bodies(previous, self._aliases)
+        from_history = bool(bodies)
         if not bodies and is_pronoun and req.context:
             selected = req.context.selected_id or req.context.focus_id
             bodies = {selected} & set(self._aliases.values()) if selected else set()
         if len(bodies) != 1:
-            return message
+            return message, False
         body = next(iter(bodies))
         name = next((n for n, i in self._aliases.items() if i == body and not n.isascii()), body)
-        return f"{name} {message}"
+        return f"{name} {message}", from_history
 
     def _llm_request(self, req: ChatRequest, passages: Sequence[KnowledgePassage]) -> LlmRequest:
         context = json.dumps(

@@ -11,6 +11,7 @@
 - 多輪追問只從歷史取天體名稱，不串接原文。
 - provider 呼叫以背景執行緒串流接收，總逾時與 256 KiB 上限在接收中生效。
 - `allowCloud=false` 略過 Gemini；`true` 不會開啟停用的雲端。
+- 雲端授權不追溯：Gemini 只收到本次訊息與知識庫段落，永不收到 `history`；需靠歷史判斷主題的追問不使用雲端（`fallbackReason=cloud-disabled`）。Ollama 仍收到完整歷史。
 - 證據規則（`app/ai/evidence.py`，規則式與 LLM 共用）：主題一致＋屬性詞＋問題其餘實質詞彙都出現在段落。
 - `GET /api/ai/status`：設定＋最近一次實際呼叫結果，不主動探測。
 
@@ -23,7 +24,7 @@
 - 詞彙覆蓋規則偏嚴：換句話說的問法（含跨語言主題詞）可能被拒答，連 LLM 路徑也是；放寬需以 dev 集量測。
 - 數字檢查不涵蓋中文數字與非數值敘述，引用相關不等於每句話都被支持。
 - 逾時後背景連線在下一個區塊或分段逾時才結束。
-- 先前以 `allowCloud=false` 進行的對話，若之後允許雲端，歷史仍會隨請求送出（由前端決定送哪些歷史）。
+- 因此雲端回答沒有多輪脈絡。「本機」以 provider 名稱判定：若 `ASTRO_OLLAMA_BASE_URL` 指向遠端主機或使用 Ollama 雲端模型，歷史仍會離開本機，部署時不得如此設定。
 - 證據規則與口語詞未以評估集量測；回歸題為自訂，封存 test 集未使用。
 - `tests/conftest.py` 讓既有測試使用 `rag_mode=fixture`（示範知識庫），因 `test_contracts.py` 斷言該 fixture 的數值；正式知識庫行為由 `test_ai_service.py` 驗證。
 - 真實 Gemini、Ollama、ONNX 路徑未在本分支執行過；Playwright E2E 未在本機執行。
@@ -33,3 +34,8 @@
 - #26 與本分支在 `server/tests/test_contracts.py` 衝突：解衝突時保留 #25 的正式十天體嚴格驗證（不接受 Mock 四天體分支）。試合併依此解法 pytest 336 passed。
 - D：`web/e2e` 逾時顯示、`allowCloud` UI、`/api/ai/status` 顯示。
 - 設定與評估鎖定後，才對封存 test 集評估一次。
+
+## 提案（待 D 定案，未實作）：讓雲端取得「已授權」的歷史
+- A（建議）：`ChatTurn` 加選填 `cloudAllowed?: boolean`，缺省視為 false；前端在送出當下依該次勾選標記 user 與 assistant 兩則，後端只把標記為 true 的歷史送雲端。無狀態、向後相容。限制：後端信任前端標記。
+- B：維持現狀（雲端永不收歷史），不改契約。
+- 不建議以單一請求層旗標授權整段歷史：違反不追溯原則。
