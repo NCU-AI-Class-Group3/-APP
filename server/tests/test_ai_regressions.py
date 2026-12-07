@@ -96,6 +96,11 @@ def test_mixed_request_keeps_action_and_reports_unanswered_question(message):
     assert "操作：" in res.reply and "科學問題（未回答）" in res.reply
 
 
+def test_rules_know_all_catalog_bodies():
+    res = ask(service(), "帶我去木星")
+    assert [c.model_dump(by_alias=True)["bodyId"] for c in res.commands] == ["jupiter"]
+
+
 def test_mixed_request_answers_with_same_sentence_pronoun():
     res = ask(service(), "帶我去火星，它有多大？")
     assert [c.type for c in res.commands] == ["focus"]
