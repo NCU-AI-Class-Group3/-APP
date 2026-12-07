@@ -1,4 +1,6 @@
 from functools import lru_cache
+from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -26,6 +28,21 @@ class Settings(BaseSettings):
     ollama_model: str = "qwen3:4b"
     llm_timeout_s: float = Field(default=15.0, gt=0.0, le=300.0, allow_inf_nan=False)
     llm_max_output_tokens: int = Field(default=512, ge=1, le=65536)
+    #: 整體降級時間預算（秒）；必須小於前端逾時 25 s（PHASE2_PLAN §9 R7）
+    llm_total_budget_s: float = Field(default=20.0, gt=0.0, le=24.0, allow_inf_nan=False)
+
+    # ---- RAG ----
+    #: auto＝ONNX 混合、不可用時 BM25；bm25；fixture 僅供測試
+    rag_mode: Literal["auto", "bm25", "fixture"] = "auto"
+    rag_quantization: Literal["fp32", "qint8"] = "fp32"
+    #: 未設定時使用 app/rag/models.py 的預設快取位置
+    rag_model_cache_dir: Path | None = None
+    rag_index_cache_dir: Path | None = None
+
+    @field_validator("rag_model_cache_dir", "rag_index_cache_dir", mode="before")
+    @classmethod
+    def _blank_path_is_unset(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
 
     @field_validator("gemini_api_key", mode="after")
     @classmethod

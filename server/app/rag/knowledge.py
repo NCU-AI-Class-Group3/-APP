@@ -2,7 +2,7 @@
 
 `KnowledgeBase` 為介面（Phase 2A 對齊 Issue #19：含 version 與 body_ids／languages／categories 篩選參數）；
 `MockKnowledgeBase` 以關鍵字重疊計分，資料來自 shared/fixtures/knowledge.json。
-後續整合時由 get_knowledge_base() 改回傳 RagKnowledgeBase。
+get_knowledge_base() 依設定建立（app/rag/factory.py）；MockKnowledgeBase 僅供測試。
 """
 
 from collections.abc import Sequence
@@ -82,4 +82,7 @@ class MockKnowledgeBase:
 
 @cache
 def get_knowledge_base() -> KnowledgeBase:
-    return MockKnowledgeBase()
+    from app.config import get_settings
+    from app.rag.factory import build_knowledge_base
+
+    return build_knowledge_base(get_settings())
