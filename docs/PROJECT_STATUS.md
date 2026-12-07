@@ -24,7 +24,7 @@
 - 解決 #26／#28 唯一衝突時保留正式 `shared/catalog/bodyCatalog.json` 的 10 天體、順序、來源與推導欄位嚴格驗證；移除舊前端目錄副本依賴。
 - 部署：根目錄 `Dockerfile` 多階段建置前端並由 FastAPI 提供靜態頁及 `/api`；Render 免費 Web Service 固定 BM25、雲端 AI 關閉、只列 Gemini Provider（不設定 Gemini 金鑰）、停用 Ollama、單 worker／32 併發、聊天請求 32 KiB 上限。Production source map 已停用；Cloudflare Pages 靜態備援見 [DEPLOYMENT.md](DEPLOYMENT.md)。不依賴 ONNX、Neon 或模型權重。
 - **實測**：`npm run typecheck` 通過；Vitest 29 檔／334 項通過；production build 通過且 `dist` 無 `.map`／`sourceMappingURL`；pytest 366 passed；Chromium E2E 66 passed；正式目錄 `--check` 通過；本機 production-mode HTTP smoke 10 項檢查通過（首頁／JS、map URL 404、health、10 天體 shared catalog、雲端停用且無 Ollama、引用回答、資料不足拒答、混合請求、多天體完整回答或明確拒答）。
-- **未驗證／限制**：此環境沒有 Docker CLI，未能建置或執行容器；Render 尚未建立服務，故沒有公開 URL 或實際 Production 部署測試。Render Blueprint 停用自動部署，須由管理員手動建立與部署。沒有呼叫外部 LLM 或付費 API。
+- **未驗證／限制**：此環境沒有 Docker CLI；已新增 GitHub Actions Linux runner 的 Docker image build 與容器 HTTP smoke job。Render 尚未建立服務，故沒有公開 URL 或實際 Production 部署測試。Render Blueprint 停用自動部署，須由管理員手動建立與部署。沒有呼叫外部 LLM 或付費 API。
 
 ### Phase 2A 共同基準（D，`feature/core-p2a-baseline`，已合併）
 

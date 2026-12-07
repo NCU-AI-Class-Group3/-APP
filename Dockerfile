@@ -3,6 +3,8 @@ FROM node:24-slim AS web-build
 WORKDIR /workspace/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
+COPY shared/catalog/ /workspace/shared/catalog/
+COPY shared/fixtures/ /workspace/shared/fixtures/
 COPY web/ ./
 ARG VITE_API_BASE=/api
 ENV VITE_API_BASE=${VITE_API_BASE}

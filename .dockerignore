@@ -5,6 +5,10 @@
 **/dist
 **/.cache
 **/data
+!web/src/data/
+!web/src/data/**
+!web/src/render/ephemerisReference/data/
+!web/src/render/ephemerisReference/data/**
 **/playwright-report
 **/test-results
 **/.env

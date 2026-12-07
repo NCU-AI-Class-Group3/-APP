@@ -63,6 +63,39 @@ jobs:
       - run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
       - run: python -m pytest -q
 
+  docker:
+    name: docker build + HTTP smoke
+    needs: [web, server]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build production image
+        run: docker build --tag astro-map-release-smoke .
+      - name: Run container smoke
+        shell: bash
+        run: |
+          name="astro-map-smoke-${GITHUB_RUN_ID}"
+          docker run --detach --name "$name" --publish 127.0.0.1:18080:10000 astro-map-release-smoke
+          cleanup() {
+            docker logs "$name" || true
+            docker stop "$name" >/dev/null 2>&1 || true
+            docker rm "$name" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:18080/api/health >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" -eq 1
+          python3 tests/docker_smoke.py http://127.0.0.1:18080
+
   # L4 Mock E2E（D 的 web/e2e，後端以 page.route 模擬）＋ L5 真實前後端 Smoke（A 的 tests/smoke）。
   # 只跑 Chromium；Edge 不在 Linux runner 上，由成員在 Windows 本機執行（見 docs/TEST_PLAN.md）。
   # 兩者都依賴 D 的 UI（web/e2e、web/src/ui）；在尚未包含 D 成果的分支（例如單獨的 development/core）
