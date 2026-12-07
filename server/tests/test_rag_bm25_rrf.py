@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from app.rag.bm25 import BM25Retriever, ExpandedBM25Retriever, tokenize
+from app.rag.glossary import DEFAULT_BODY_NAMES_ZH_EN, load_body_names_from_catalog, resolve_body_names
 from app.rag.loader import load_knowledge_jsonl
-from app.rag.models import RagHit
+from app.rag.models import DEFAULT_BODY_CATALOG_PATH, RagHit
 from app.rag.rrf import HybridRRFRetriever, reciprocal_rank_fusion
 
 
@@ -82,3 +85,24 @@ def test_hybrid_rrf_retriever_combines_multiple_retrievers() -> None:
     assert hits[0].id == "d2"
     assert hits[0].retriever == "hybrid-rrf(a+b)"
     assert {h.id for h in hits} == {"d1", "d2", "d3"}
+
+
+def test_glossary_reads_shared_body_catalog_and_respects_injection(tmp_path: Path) -> None:
+    loaded = load_body_names_from_catalog(DEFAULT_BODY_CATALOG_PATH)
+    assert len(loaded) == 10
+    assert loaded["火星"] == "Mars"
+    assert loaded["土星"] == "Saturn"
+    assert loaded["月球"] == "Moon"
+
+    # 預設從 shared/catalog/bodyCatalog.json 讀取
+    resolved_default = resolve_body_names()
+    assert resolved_default == loaded
+
+    # 呼叫端明確注入 body_names 時，應優先覆蓋目錄來源
+    injected = {"冥王星": "Pluto"}
+    assert resolve_body_names(body_names=injected) == injected
+    assert resolve_body_names(body_names={}) == {}
+
+    # 目錄檔不存在時安全退回內建 DEFAULT_BODY_NAMES_ZH_EN
+    missing = tmp_path / "nonexistent_catalog.json"
+    assert resolve_body_names(catalog_path=missing) == DEFAULT_BODY_NAMES_ZH_EN

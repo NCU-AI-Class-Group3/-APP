@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from app.rag.loader import KnowledgeValidationError, compute_file_sha256, load_knowledge_jsonl
-from app.rag.models import ALLOWED_LICENSE_IDS, DEFAULT_KB_PATH, SERVER_ROOT
+from app.rag.models import ALLOWED_LICENSE_IDS, DEFAULT_KB_PATH, REPO_ROOT, SERVER_ROOT
 from app.schemas import EvalQuestion, KnowledgeRecord
 
 
@@ -116,7 +116,10 @@ def test_loader_rejects_hash_mismatch(tmp_path: Path) -> None:
 
 
 def test_eval_dataset_and_split_lock_preserved_and_matches_schema() -> None:
-    eval_dir = SERVER_ROOT / "knowledge" / "eval"
+    # 單一正式來源位於 shared/eval/，舊路徑 server/knowledge/eval/ 不得保留複本
+    assert not (SERVER_ROOT / "knowledge" / "eval").exists()
+
+    eval_dir = REPO_ROOT / "shared" / "eval"
     qa_path = eval_dir / "qa.jsonl"
     lock = json.loads((eval_dir / "SPLIT_LOCK.json").read_text(encoding="utf-8"))
 
@@ -127,6 +130,6 @@ def test_eval_dataset_and_split_lock_preserved_and_matches_schema() -> None:
     assert sum(1 for row in lines if row["split"] == "dev") == lock["dev"] == 36
     assert sum(1 for row in lines if row["split"] == "test") == lock["test"] == 36
 
-    # 僅做結構驗證（不執行封存 test 集檢索評估），確認可直接遷移至 shared/eval/qa.jsonl
+    # 僅做結構驗證（不執行封存 test 集檢索評估）
     for row in lines:
         EvalQuestion.model_validate(row)

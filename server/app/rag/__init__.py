@@ -11,7 +11,12 @@ from app.rag.cache import (
 )
 from app.rag.dense import DenseRetriever, LangBalancedDenseRetriever
 from app.rag.embedder import Embedder, MockEmbedder, ModelSpec, OnnxE5Embedder, load_model_spec
-from app.rag.glossary import DEFAULT_BODY_NAMES_ZH_EN, GLOSSARY_ZH_EN, load_body_names_from_catalog
+from app.rag.glossary import (
+    DEFAULT_BODY_NAMES_ZH_EN,
+    GLOSSARY_ZH_EN,
+    load_body_names_from_catalog,
+    resolve_body_names,
+)
 from app.rag.loader import (
     KnowledgeValidationError,
     LoadedKnowledgeBase,
@@ -20,6 +25,7 @@ from app.rag.loader import (
 )
 from app.rag.models import (
     ALLOWED_LICENSE_IDS,
+    DEFAULT_BODY_CATALOG_PATH,
     DEFAULT_INDEX_CACHE_DIR,
     DEFAULT_KB_PATH,
     DEFAULT_MODEL_CACHE_DIR,
@@ -45,6 +51,7 @@ __all__ = [
     "CacheFingerprint",
     "CacheInspection",
     "CachedEmbeddings",
+    "DEFAULT_BODY_CATALOG_PATH",
     "DEFAULT_BODY_NAMES_ZH_EN",
     "DEFAULT_INDEX_CACHE_DIR",
     "DEFAULT_KB_PATH",
@@ -80,6 +87,7 @@ __all__ = [
     "load_knowledge_jsonl",
     "load_model_spec",
     "reciprocal_rank_fusion",
+    "resolve_body_names",
     "to_knowledge_passage",
     "tokenize",
     "validate_iso8601_date_or_utc",

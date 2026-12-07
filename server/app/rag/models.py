@@ -174,6 +174,7 @@ SERVER_ROOT = Path(__file__).resolve().parents[2]
 REPO_ROOT = SERVER_ROOT.parent
 DEFAULT_KB_PATH = SERVER_ROOT / "knowledge" / "knowledge.jsonl"
 DEFAULT_MODELS_LOCK_PATH = SERVER_ROOT / "knowledge" / "models.lock.json"
+DEFAULT_BODY_CATALOG_PATH = REPO_ROOT / "shared" / "catalog" / "bodyCatalog.json"
 DEFAULT_MODEL_CACHE_DIR = REPO_ROOT / ".cache" / "models" / "e5-small-614241f"
 DEFAULT_INDEX_CACHE_DIR = SERVER_ROOT / "data" / "cache" / "rag"
 
@@ -186,6 +187,7 @@ class RagConfig:
 
     kb_path: Path = DEFAULT_KB_PATH
     models_lock_path: Path = DEFAULT_MODELS_LOCK_PATH
+    body_catalog_path: Path | None = DEFAULT_BODY_CATALOG_PATH
     model_cache_dir: Path = DEFAULT_MODEL_CACHE_DIR
     index_cache_dir: Path = DEFAULT_INDEX_CACHE_DIR
     quantization: QuantizationMode = "fp32"

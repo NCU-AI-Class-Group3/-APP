@@ -98,3 +98,53 @@ def test_rag_kb_hybrid_uses_precomputed_cache_and_distinguishes_modes(tmp_path: 
     assert all(h.record is not None and h.record.body_id == "mars" for h in hits)
     assert hits[0].record.license_id in {"naif-free-use", "us-gov-public-domain", "own-wording"}
     assert hits[0].record.evidence in {"measured", "catalog", "derived", "definition", "explanation"}
+
+
+def test_rag_kb_accepts_injected_body_names_and_defaults_to_shared_catalog() -> None:
+    kb_injected = RagKnowledgeBase.from_bm25_only(body_names={"紅行星": "Mars"})
+    hits = kb_injected.search("紅行星 mass", k=3, body_ids=["mars"])
+    assert hits and all(p.body_id == "mars" for p in hits)
+
+    kb_default = RagKnowledgeBase.from_bm25_only()
+    saturn_en = kb_default.search("土星磁場與光環", k=3, body_ids=["saturn"], languages=["en"])
+    assert saturn_en and all(p.body_id == "saturn" and p.language == "en" for p in saturn_en)
+
+
+def test_rag_kb_filter_edge_cases_count_and_ordering(tmp_path: Path) -> None:
+    bm25_kb = RagKnowledgeBase.from_bm25_only()
+
+    # k <= 0 與空白查詢一律回傳空清單
+    assert bm25_kb.search("火星", k=0) == []
+    assert bm25_kb.search("火星", k=-3) == []
+    assert bm25_kb.search("   ", k=3) == []
+
+    # k 大於符合條件文件數時，回傳筆數不超過實際符合總數，且分數非遞增、無重複 ID
+    mars_zh_total = sum(1 for r in bm25_kb.records if r.body_id == "mars" and r.language == "zh-TW")
+    res_over_k = bm25_kb.search("火星半徑質量軌道", k=50, body_ids=["mars"], languages=["zh-TW"])
+    assert 0 < len(res_over_k) <= mars_zh_total
+    assert len({p.id for p in res_over_k}) == len(res_over_k)
+    assert [p.score for p in res_over_k] == sorted((p.score for p in res_over_k), reverse=True)
+
+    # 篩選命中原本位於未篩選 top-k 之後的文件（不應因先截斷再過濾而漏掉）
+    unfiltered_top2 = bm25_kb.search("火星有多大", k=2)
+    assert all(p.language == "zh-TW" for p in unfiltered_top2)
+    filtered_en = bm25_kb.search("火星有多大", k=2, body_ids=["mars"], languages=["en"])
+    assert len(filtered_en) > 0
+    assert all(p.body_id == "mars" and p.language == "en" for p in filtered_en)
+    assert [p.score for p in filtered_en] == sorted((p.score for p in filtered_en), reverse=True)
+
+    # 多值 body_ids 篩選與不存在的天體 ID
+    multi_body = bm25_kb.search("mass radius", k=6, body_ids=["mars", "jupiter"])
+    assert 0 < len(multi_body) <= 6
+    assert {p.body_id for p in multi_body} <= {"mars", "jupiter"}
+    assert [p.score for p in multi_body] == sorted((p.score for p in multi_body), reverse=True)
+    assert bm25_kb.search("火星", k=3, body_ids=["pluto"]) == []
+
+    # Hybrid 模式（MockEmbedder）篩選後結果數量、唯一性與分數排序一致
+    cfg = RagConfig(index_cache_dir=tmp_path, quantization="fp32")
+    hybrid_kb = RagKnowledgeBase.from_hybrid(cfg, embedder=MockEmbedder(dim=32))
+    hybrid_filtered = hybrid_kb.search("火星溫度氣壓", k=4, body_ids=["mars"], languages=["en"])
+    assert 0 < len(hybrid_filtered) <= 4
+    assert all(p.body_id == "mars" and p.language == "en" for p in hybrid_filtered)
+    assert len({p.id for p in hybrid_filtered}) == len(hybrid_filtered)
+    assert [p.score for p in hybrid_filtered] == sorted((p.score for p in hybrid_filtered), reverse=True)
