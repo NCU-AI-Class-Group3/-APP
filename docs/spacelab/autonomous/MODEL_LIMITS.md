@@ -31,6 +31,7 @@
 | 檔案 | 內容 | 層級 | 限制 |
 |---|---|---|---|
 | `earthField.ts` | 偶極磁力線（L = 2–10）裁切於 Shue 磁層頂；磁層頂與弓形震波線框 | concept | 未壓縮偶極、無磁尾、無磁軸與自轉軸傾角；軸對稱；尾向到 40 R_E |
+| `earth/dipole.ts`（`imageDipoleFieldT`、`traceCompressedLine`） | Chapman–Ferraro 平面鏡像偶極：日側磁力線壓縮（3D 磁層圖層的選項） | concept | 磁層頂當成垂直日地連線的無限大導體平面，與所畫的 Shue 曲面不自洽；無磁尾電流、無傾角；只在平面內側有意義；來源 secondary（書目經 Crossref 核對，未讀原文） |
 | `earthField.ts`（`buildTrappedParticle`） | 相對論 Boris 積分的單粒子軌跡（約一圈經向漂移），畫入 3D 磁層圖層 | simulated | 靜態純偶極、無電場、無碰撞、無波粒交互作用；每迴旋 20 步；上限 20 萬步（走不完一圈時標示）；100 km 高度視為沉降；「漂移週期」讀數為解析近似，與積分結果可差數個百分點 |
 | `heliosphereField.ts` | 黃道面 Parker 螺旋，12 條，其一通過地球 | approx | 以黃道面代替太陽赤道面；無扇形結構與電流片起伏 |
 | `cmeField.ts` | DBM 前緣距離的固定半角圓錐 | approx | 剛性圓錐、方向限於黃道面；不推定磁暴等級 |

@@ -75,6 +75,12 @@ test.describe('SpaceLab 實驗', () => {
     await page.getByTestId('mag3d-speed').focus();
     for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowRight');
     expect(await r0()).toBeLessThan(before);
+    // 日側壓縮（鏡像偶極概念）：磁力線改為數值追蹤，線段數改變；關閉後回復
+    const plain = Number(await drawn.innerText());
+    await page.getByTestId('mag3d-compressed').check();
+    await expect.poll(async () => Number(await drawn.innerText())).not.toBe(plain);
+    await page.getByTestId('mag3d-compressed').uncheck();
+    await expect.poll(async () => Number(await drawn.innerText())).toBe(plain);
     // 捕獲粒子軌跡：積分後線段數增加並顯示漂移方向；清除後回復
     const n0 = Number(await drawn.innerText());
     await page.getByTestId('mag3d-p-launch').click();
