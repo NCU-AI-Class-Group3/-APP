@@ -1,4 +1,4 @@
-import { Component, useEffect, useRef, type ReactNode } from 'react';
+import { Component, useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { useAppStore } from '../app/store';
 import { PAGES, type PageId } from './education/registry';
 import { useRouteStore } from './routeStore';
@@ -57,6 +57,12 @@ function ExplorePanel() {
   );
 }
 
+/** Esc 關閉 SpaceLab；對話框與下拉選單內的 Esc 留給元件本身。 */
+function isCloseKey(e: KeyboardEvent): boolean {
+  if (e.key !== 'Escape' || e.defaultPrevented) return false;
+  return !(e.target instanceof Element && e.target.closest('dialog[open], select'));
+}
+
 export default function SpaceLabShell({ scene }: { scene: LabScene }) {
   const page = useRouteStore((s) => s.page);
   const open = useRouteStore((s) => s.open);
@@ -73,10 +79,9 @@ export default function SpaceLabShell({ scene }: { scene: LabScene }) {
 
   useEffect(() => {
     if (!page) return undefined;
+    // 焦點在殼層外（例如 3D 畫布）時的 Esc；殼層內的按鍵不會冒泡到 window，由下方 onShellKeyDown 處理
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
-      if (e.target instanceof Element && e.target.closest('dialog[open], select')) return;
-      close();
+      if (isCloseKey(e)) close();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -93,9 +98,13 @@ export default function SpaceLabShell({ scene }: { scene: LabScene }) {
   const groups = [...new Set(PAGES.map((p) => p.group))];
   // 場景鍵盤操作（WASD 等）不應在面板內觸發
   const stop = (e: { stopPropagation: () => void }): void => e.stopPropagation();
+  const onShellKeyDown = (e: ReactKeyboardEvent): void => {
+    e.stopPropagation();
+    if (isCloseKey(e.nativeEvent)) close();
+  };
 
   return (
-    <div className={`sl-shell ${docked ? 'sl-docked' : 'sl-full'}`} data-testid="spacelab-shell" data-page={page} onKeyDown={stop} onKeyUp={stop} onWheel={stop} onPointerDown={stop}>
+    <div className={`sl-shell ${docked ? 'sl-docked' : 'sl-full'}`} data-testid="spacelab-shell" data-page={page} onKeyDown={onShellKeyDown} onKeyUp={stop} onWheel={stop} onPointerDown={stop}>
       <header className="sl-top">
         <strong className="sl-brand">SpaceLab</strong>
         <label className="sl-pagepick">

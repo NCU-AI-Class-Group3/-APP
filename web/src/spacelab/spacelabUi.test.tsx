@@ -173,6 +173,13 @@ describe('殼層與各頁（jsdom 煙霧測試；無 3D 控制器）', () => {
     expect(document.documentElement.getAttribute('data-spacelab')).toBe('docked');
     act(() => void window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
     expect(useRouteStore.getState().page).toBeNull();
+    // 回歸：焦點在殼層內時（殼層會擋下按鍵冒泡），Esc 仍須關閉；下拉選單內的 Esc 不關閉
+    act(() => useRouteStore.getState().open('home'));
+    render(<SpaceLabShell scene={{ controller: null }} />);
+    act(() => void host.querySelector('[data-testid=sl-page-select]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(useRouteStore.getState().page).toBe('home');
+    act(() => void host.querySelector('.sl-main')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(useRouteStore.getState().page).toBeNull();
     expect(host.querySelector('[data-testid=spacelab-shell]')).toBeNull();
     expect(document.documentElement.hasAttribute('data-spacelab')).toBe(false);
   });
