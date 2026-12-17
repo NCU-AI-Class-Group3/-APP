@@ -4,10 +4,10 @@ import type { SunwardOverlay } from '../../render/visuals/sunwardOverlay';
 import type { BodyId } from '../../core/types';
 import { dbm } from '../../science';
 import { buildCmeScene, earthInsideCone } from '../cmeField';
-import { buildMagnetosphereScene } from '../earthField';
+import { buildMagnetosphereScene, buildTrappedParticle, mergeSegments, type TrappedParticleData } from '../earthField';
 import { buildParkerScene } from '../heliosphereField';
 import type { LabScene } from '../scene';
-import { Card, ModelCard, Notice, Readout, Readouts, Slider, Toggle } from '../ui';
+import { Card, ModelCard, Notice, Readout, Readouts, Segmented, Slider, Toggle } from '../ui';
 
 const BODIES: [string, string][] = [['sun', '太陽'], ['mercury', '水星'], ['venus', '金星'], ['earth', '地球'], ['moon', '月球'], ['mars', '火星'], ['jupiter', '木星'], ['saturn', '土星'], ['uranus', '天王星'], ['neptune', '海王星']];
 
@@ -119,7 +119,14 @@ function MagnetosphereLayer({ scene }: { scene: LabScene }) {
   const c = scene.controller;
   const data = useMemo(() => buildMagnetosphereScene({ densityCm3: density, speedKmS: speed, bzNt: bz, mach: 8 }), [density, speed, bz]);
 
-  const { segments, failed } = useOverlay(c, on, 'earth', 'sun', 'earth-magnetosphere', data);
+  const [species, setSpecies] = useState<'proton' | 'electron'>('proton');
+  const [energyMev, setEnergyMev] = useState(10);
+  const [shell, setShell] = useState(3);
+  const [pitch, setPitch] = useState(60);
+  const [particle, setParticle] = useState<TrappedParticleData | null>(null);
+  const merged = useMemo(() => (particle ? mergeSegments(data, particle) : data), [data, particle]);
+
+  const { segments, failed } = useOverlay(c, on, 'earth', 'sun', 'earth-magnetosphere', merged);
 
   const s = data.stats;
   return (
@@ -146,6 +153,29 @@ function MagnetosphereLayer({ scene }: { scene: LabScene }) {
           <span className="sl-legend"><i style={{ background: '#ffb703' }} />磁層頂（Shue 1998）</span>
           <span className="sl-legend"><i style={{ background: '#bf4d4d' }} />弓形震波（概念）</span>
         </p>
+        <h4>捕獲粒子軌跡（Boris 數值積分）</h4>
+        <Segmented label="粒子" value={species} options={[{ id: 'proton', label: '質子' }, { id: 'electron', label: '電子' }]} onChange={setSpecies} />
+        <Slider label="動能" unit="MeV" value={energyMev} min={1} max={100} step={1} onChange={setEnergyMev} testId="mag3d-p-energy" />
+        <Slider label="L 殼層" unit="R_E" value={shell} min={2} max={6} step={0.5} onChange={setShell} testId="mag3d-p-l" />
+        <Slider label="赤道投擲角" unit="°" value={pitch} min={2} max={90} step={1} onChange={setPitch} testId="mag3d-p-pitch" />
+        <div className="sl-btnrow">
+          <button type="button" data-testid="mag3d-p-launch" onClick={() => setParticle(buildTrappedParticle({ species, energyEv: energyMev * 1e6, l: shell, pitchDeg: pitch }))}>積分並顯示軌跡</button>
+          <button type="button" data-testid="mag3d-p-clear" disabled={!particle} onClick={() => setParticle(null)}>清除軌跡</button>
+        </div>
+        {particle && (
+          <Readouts>
+            <Readout label="結果" value={particle.stats.end === 'stopped' ? '沉降：抵達 100 km 高度' : particle.stats.truncated ? '捕獲（未積分滿一圈）' : '捕獲：繞行約一圈'} />
+            <Readout label="掃過經度" value={Math.abs(particle.stats.driftDeg).toFixed(1)} unit="°" note={particle.stats.driftDeg < 0 ? '向西' : '向東'} />
+            <Readout label="積分的物理時間" value={particle.stats.simulatedS.toPrecision(3)} unit="s" />
+            <Readout label="漂移週期（解析近似）" value={particle.stats.driftPeriodApproxS.toPrecision(3)} unit="s" />
+            <Readout label="積分步數" value={String(particle.stats.steps)} note={particle.stats.truncated ? '已達步數上限' : undefined} />
+            <Readout label="速率相對誤差上限" value={particle.stats.maxSpeedDrift.toExponential(1)} />
+          </Readouts>
+        )}
+        <p className="sl-legendrow" aria-label="粒子圖例">
+          <span className="sl-legend"><i style={{ background: '#4ade80' }} />粒子軌跡（由暗到亮＝時間先後）</span>
+        </p>
+        <Notice kind="info">軌跡是逐步積分勞侖茲力得到的（迴旋＋南北彈跳＋經向漂移），不是裝飾動畫；場為靜態純偶極、無電場。電子迴旋太快，常在步數上限內走不完一圈，會如實標示。</Notice>
         <Notice kind="warn">請用<strong>真實尺度</strong>觀看：展示尺度會放大地球，磁層也會跟著被放大而不成比例。聚焦地球後把鏡頭拉遠到約 30–60 個地球半徑。</Notice>
         <ModelCard level="concept" title="磁層 3D 概念圖層" sourceIds={['shue1998', 'farrisRussell1994']} limits={['磁力線是未受太陽風壓縮的純偶極場，只是把超出磁層頂的部分裁掉；真實磁層日側被壓縮、夜側拉成磁尾，這裡沒有計算。', '偶極軸取黃道北：未含地球自轉軸傾角（23.4°）與磁軸偏角（約 11°），因此沒有季節與日變化。', '磁層頂與弓形震波為繞日地連線的軸對稱經驗／概念曲面；尾向只畫到 40 R_E。', '太陽風參數是你設定的假設值，不是即時觀測。']} />
       </div>

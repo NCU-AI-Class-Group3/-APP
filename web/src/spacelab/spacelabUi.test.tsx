@@ -211,6 +211,12 @@ describe('殼層與各頁（jsdom 煙霧測試；無 3D 控制器）', () => {
     act(() => (host.querySelector('[data-testid=mag3d-visible]') as HTMLInputElement).click());
     expect(host.querySelector('[data-testid=sl-page-error]')).toBeNull();
     expect([...card.querySelectorAll('.sl-readout')].some((e) => /磁層頂日下點10\.9/.test(e.textContent ?? ''))).toBe(true);
+    // 捕獲粒子：積分後顯示結果與漂移方向；清除後讀數消失
+    act(() => (host.querySelector('[data-testid=mag3d-p-launch]') as HTMLButtonElement).click());
+    expect(card.textContent).toMatch(/捕獲：繞行約一圈/);
+    expect([...card.querySelectorAll('.sl-readout')].some((e) => /掃過經度.*向西/.test(e.textContent ?? ''))).toBe(true);
+    act(() => (host.querySelector('[data-testid=mag3d-p-clear]') as HTMLButtonElement).click());
+    expect(card.textContent).not.toMatch(/捕獲：繞行約一圈/);
     // Parker 3D 圖層：無控制器時不拋錯、讀數顯示「—」而不是假數值
     const parkerCard = host.querySelector('#exp-parker-3d')!;
     act(() => (host.querySelector('[data-testid=parker3d-visible]') as HTMLInputElement).click());

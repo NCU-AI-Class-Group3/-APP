@@ -1,4 +1,4 @@
-import { earthDipole, magnetopause, parker } from '../science';
+import { boris, earthDipole, magnetopause, mirror, parker, physics } from '../science';
 
 /**
  * 地球磁層 3D 概念圖層的資料（純函式，不依賴 three）：偶極磁力線、Shue 1998 磁層頂與概念弓形震波的線框。
@@ -104,4 +104,111 @@ export function buildMagnetosphereScene(p: MagnetosphereSceneParams): Magnetosph
     colors: new Float32Array(col),
     stats: { dynamicPressureNPa: pdyn, standoffRe: mp.standoffRe, alpha: mp.alpha, bowShockRe: bow, fieldLines: lines, clippedLines: clipped, segments: pos.length / 6 },
   };
+}
+
+// ── 捕獲粒子軌跡（3D）────────────────────────────────────────────────
+
+export interface TrappedParticleParams {
+  readonly species: 'proton' | 'electron';
+  readonly energyEv: number;
+  readonly l: number;
+  readonly pitchDeg: number;
+}
+
+export interface TrappedParticleData {
+  readonly positions: Float32Array;
+  readonly colors: Float32Array;
+  readonly stats: {
+    readonly steps: number;
+    readonly end: boris.TrajectoryEnd;
+    /** 軌跡掃過的經度（度；正＝向東）。 */
+    readonly driftDeg: number;
+    readonly simulatedS: number;
+    readonly driftPeriodApproxS: number;
+    /** 因步數上限而沒有積分滿一圈漂移。 */
+    readonly truncated: boolean;
+    readonly maxSpeedDrift: number;
+    readonly segments: number;
+  };
+}
+
+export const PARTICLE_MAX_STEPS = 200_000;
+const C_PARTICLE: readonly [number, number, number] = [0.29, 0.87, 0.5];
+
+/**
+ * 以相對論 Boris 積分偶極場中的帶電粒子約一圈經向漂移，輸出線段（與磁層圖層同一座標：+Z 為偶極軸、單位 R_E）。
+ * 這是逐步數值積分的真實軌跡（`simulated`），不是裝飾粒子；但場是靜態純偶極、無電場、無碰撞。
+ * 抵達 100 km 高度即停止（沉降）。
+ */
+export function buildTrappedParticle(p: TrappedParticleParams): TrappedParticleData {
+  const species = p.species === 'proton' ? boris.PROTON : boris.ELECTRON;
+  physics.requireFinite(p.pitchDeg, 'pitchDeg', 1, 90);
+  const alpha = (p.pitchDeg * Math.PI) / 180;
+  const { speedMS, gamma } = boris.speedFromKineticEnergy(p.energyEv, species);
+  const gyroT = (2 * Math.PI) / boris.gyroFrequencyRadS(species, mirror.equatorialFieldT(p.l), gamma);
+  const dt = gyroT / 20;
+  const driftT = mirror.driftPeriodApproxS(p.l, speedMS, gamma, alpha, species);
+  const wanted = Math.ceil((1.02 * driftT) / dt);
+  const maxSteps = Math.min(PARTICLE_MAX_STEPS, Math.max(400, wanted));
+  const re = physics.PHYSICS.rEarthM;
+  const atmosphere = re + 100e3;
+  const sampleEvery = Math.max(1, Math.ceil(maxSteps / 24_000));
+  const traj = boris.integrateTrajectory(mirror.equatorialLaunchState(p.l, p.energyEv, alpha, species), species, mirror.earthDipoleFieldSI(), {
+    dtS: dt,
+    maxSteps,
+    sampleEvery,
+    stopWhen: (s) => Math.hypot(s.positionM.x, s.positionM.y, s.positionM.z) <= atmosphere,
+  });
+  const n = traj.sampleCount;
+  const segs = Math.max(0, n - 1);
+  const positions = new Float32Array(segs * 6);
+  const colors = new Float32Array(segs * 6);
+  let drift = 0;
+  let prevPhi = 0;
+  for (let i = 0; i < n; i += 1) {
+    const x = traj.positionsM[i * 3]! / re;
+    const y = traj.positionsM[i * 3 + 1]! / re;
+    const z = traj.positionsM[i * 3 + 2]! / re;
+    const phi = Math.atan2(y, x);
+    if (i > 0) {
+      let d = phi - prevPhi;
+      if (d > Math.PI) d -= 2 * Math.PI;
+      if (d < -Math.PI) d += 2 * Math.PI;
+      drift += d;
+      const w = (i - 1) * 6;
+      positions[w + 3] = x;
+      positions[w + 4] = y;
+      positions[w + 5] = z;
+      // 由暗到亮表示時間先後
+      const k = 0.45 + (0.55 * i) / n;
+      for (let c = 0; c < 6; c += 1) colors[w + c] = C_PARTICLE[c % 3]! * k;
+    }
+    if (i < n - 1) {
+      const w = i * 6;
+      positions[w] = x;
+      positions[w + 1] = y;
+      positions[w + 2] = z;
+    }
+    prevPhi = phi;
+  }
+  return {
+    positions,
+    colors,
+    stats: { steps: traj.steps, end: traj.end, driftDeg: (drift * 180) / Math.PI, simulatedS: traj.steps * dt, driftPeriodApproxS: driftT, truncated: traj.end === 'maxSteps' && wanted > maxSteps, maxSpeedDrift: traj.maxSpeedDrift, segments: segs },
+  };
+}
+
+/** 合併多組線段（同一圖層一次送入）。 */
+export function mergeSegments(...parts: readonly ({ positions: Float32Array; colors: Float32Array } | null)[]): { positions: Float32Array; colors: Float32Array } {
+  const ok = parts.filter((x): x is { positions: Float32Array; colors: Float32Array } => x !== null);
+  const total = ok.reduce((s, x) => s + x.positions.length, 0);
+  const positions = new Float32Array(total);
+  const colors = new Float32Array(total);
+  let o = 0;
+  for (const x of ok) {
+    positions.set(x.positions, o);
+    colors.set(x.colors, o);
+    o += x.positions.length;
+  }
+  return { positions, colors };
 }

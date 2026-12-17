@@ -54,3 +54,46 @@ describe('地球磁層 3D 圖層資料', () => {
     expect(() => buildMagnetosphereScene({ ...quiet, mach: 0.5 })).toThrow(RangeError);
   });
 });
+
+import { buildTrappedParticle, mergeSegments, PARTICLE_MAX_STEPS } from './earthField';
+
+describe('捕獲粒子 3D 軌跡（Boris 積分）', () => {
+  it('10 MeV 質子 L=3、60°：留在殼層附近、向西漂移約一圈、|u| 守恆', () => {
+    const d = buildTrappedParticle({ species: 'proton', energyEv: 1e7, l: 3, pitchDeg: 60 });
+    expect(d.stats.end).toBe('maxSteps');
+    expect(d.stats.truncated).toBe(false);
+    expect(d.positions.every(Number.isFinite)).toBe(true);
+    expect(d.positions.length).toBe(d.stats.segments * 6);
+    for (let i = 0; i < d.positions.length; i += 3) {
+      const r = Math.hypot(d.positions[i]!, d.positions[i + 1]!, d.positions[i + 2]!);
+      expect(r).toBeGreaterThan(1.5);
+      expect(r).toBeLessThan(3.4);
+    }
+    expect(d.stats.driftDeg).toBeLessThan(-300); // 質子向西
+    expect(d.stats.driftDeg).toBeGreaterThan(-420);
+    expect(d.stats.maxSpeedDrift).toBeLessThan(1e-9);
+  });
+  it('電子向東漂移', () => {
+    const d = buildTrappedParticle({ species: 'electron', energyEv: 3e6, l: 4, pitchDeg: 70 });
+    expect(d.stats.driftDeg).toBeGreaterThan(0);
+  });
+  it('損失錐內的粒子沉降：在 100 km 高度停止', () => {
+    const d = buildTrappedParticle({ species: 'proton', energyEv: 1e7, l: 3, pitchDeg: 3 });
+    expect(d.stats.end).toBe('stopped');
+    const n = d.positions.length;
+    expect(Math.hypot(d.positions[n - 3]!, d.positions[n - 2]!, d.positions[n - 1]!)).toBeLessThan(1.05);
+  });
+  it('步數上限：積分不滿一圈時如實標示 truncated', () => {
+    const d = buildTrappedParticle({ species: 'proton', energyEv: 1e6, l: 2, pitchDeg: 60 });
+    expect(d.stats.steps).toBe(PARTICLE_MAX_STEPS);
+    expect(d.stats.truncated).toBe(true);
+    expect(Math.abs(d.stats.driftDeg)).toBeLessThan(300);
+  });
+  it('mergeSegments：串接並略過 null', () => {
+    const a = { positions: new Float32Array([1, 2, 3, 4, 5, 6]), colors: new Float32Array(6).fill(0.5) };
+    const m = mergeSegments(a, null, a);
+    expect(m.positions.length).toBe(12);
+    expect(m.colors.length).toBe(12);
+    expect(m.positions[6]).toBe(1);
+  });
+});
