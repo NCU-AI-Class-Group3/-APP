@@ -72,3 +72,4 @@ export * as mirror from './particles/mirror';
 export * as swScales from './spaceweather/scales';
 export * as dbm from './spaceweather/dbm';
 export * as swEvents from './spaceweather/events';
+export * as radiation from './sun/radiation';

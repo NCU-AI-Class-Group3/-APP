@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAppStore } from '../../app/store';
-import { SDO_CHANNELS, cycleState, leadingPolarity, shearLagDeg, siderealPeriodDays, siderealRateDegPerDay, sporerMeanLatitudeDeg } from '../../science';
+import { SDO_CHANNELS, cycleState, leadingPolarity, physics, radiation, shearLagDeg, siderealPeriodDays, siderealRateDegPerDay, sporerMeanLatitudeDeg } from '../../science';
 import type { LabScene } from '../scene';
-import { Card, Formula, LineChart, ModelCard, Notice, Readout, Readouts, Slider, StatusBadge, Toggle, range } from '../ui';
+import { Card, Formula, LineChart, ModelCard, Notice, Readout, Readouts, Slider, StatusBadge, Toggle, fmt, range } from '../ui';
 
 const RATES = [
   { label: '即時', d: 1 / 86400 },
@@ -116,6 +116,8 @@ export function SolarLabPage({ scene }: { scene: LabScene }) {
         </div>
       </Card>
 
+      <RadiationCard />
+
       <Card title="觀測波段（SDO）">
         <div id="exp-bands">
           <table className="sl-table">
@@ -139,5 +141,37 @@ export function SolarLabPage({ scene }: { scene: LabScene }) {
         <p className="sl-dim">等級換算、CME 傳播（Drag-Based Model）與歷史事件摘要在「太空天氣」頁。3D 場景沒有閃焰／CME 動畫（未實作）。</p>
       </Card>
     </div>
+  );
+}
+
+const T_SUN = radiation.SOLAR_EFFECTIVE_TEMPERATURE_K.value;
+
+const spectrum = (t: number) => range(146, (i) => [100 + i * 20, radiation.planckSpectralRadiance((100 + i * 20) * 1e-9, t) * 1e-13] as const);
+
+/** 光球輻射：黑體譜、Wien、Stefan–Boltzmann 與灰大氣臨邊昏暗（approx）。 */
+function RadiationCard() {
+  const [temp, setTemp] = useState(T_SUN);
+  const sunCurve = useMemo(() => spectrum(T_SUN), []);
+  const curve = useMemo(() => spectrum(temp), [temp]);
+  const limb = useMemo(() => range(101, (i) => [i / 100, radiation.eddingtonLimbDarkening(radiation.muFromDiskRadius(i / 100))] as const), []);
+  const peakNm = radiation.wienPeakWavelengthM(temp) * 1e9;
+  const lum = radiation.blackbodyLuminosityW(physics.PHYSICS.rSunM, temp);
+  const band = peakNm < 380 ? '紫外' : peakNm > 750 ? '紅外' : '可見光';
+  return (
+    <Card title="光球輻射與臨邊昏暗">
+      <div id="exp-radiation">
+        <Slider label="有效溫度" unit="K" value={temp} min={3000} max={10000} step={1} onChange={setTemp} testId="rad-temp" />
+        <Readouts>
+          <Readout label="峰值波長（Wien）" value={peakNm.toFixed(0)} unit="nm" note={band} />
+          <Readout label="表面出射度 σT⁴" value={fmt(radiation.radiantExitanceWPerM2(temp), 4)} unit="W/m²" />
+          <Readout label="半徑 1 R☉ 的光度" value={fmt(lum / radiation.SOLAR_LUMINOSITY_W.value, 4)} unit="L☉" note={`${fmt(lum, 4)} W`} />
+          <Readout label="1 AU 輻照度" value={radiation.irradianceWPerM2(lum, physics.PHYSICS.auM).toFixed(0)} unit="W/m²" note="太陽標稱值約 1361" />
+        </Readouts>
+        <LineChart title="黑體光譜輻射率 B_λ" xLabel="波長（nm）" yLabel="B_λ（10¹³ W m⁻² sr⁻¹ m⁻¹）" series={[{ label: `太陽 ${T_SUN} K`, color: '#ffb703', points: sunCurve }, { label: `${temp} K`, color: '#4cc9f0', points: curve }]} markers={[{ x: peakNm, y: radiation.planckSpectralRadiance(peakNm * 1e-9, temp) * 1e-13, label: '峰值' }]} height={220} />
+        <LineChart title="臨邊昏暗（灰大氣）" xLabel="日面投影半徑 r/R" yLabel="I / I(中心)" series={[{ label: 'I(μ)/I(1) = (2+3μ)/5', color: '#ff7a45', points: limb }]} yDomain={[0, 1.05]} height={180} />
+        <Formula caption="μ = cos θ = √(1 − (r/R)²)；看向日面邊緣時視線斜穿大氣，只看到較高、較冷的層">B_λ = 2hc²/λ⁵ · 1/(e^(hc/λk_BT) − 1)　　λ_max T = b　　L = 4πR²σT⁴</Formula>
+        <ModelCard level="approx" title="等效黑體與 Eddington 灰大氣" sourceIds={['codata2018']} limits={['太陽光譜不是嚴格黑體：有夫朗和斐吸收線，不透明度隨波長變化；此處只是等效溫度黑體。', '臨邊昏暗採灰大氣線性律（邊緣 0.4）；實際係數隨波長變化，藍光較明顯、紅外較平。', '只適用光球連續譜；色球、過渡區與日冕以譜線發射為主，不是黑體，溫度不能用 Wien 定律由顏色推得。', '3D 場景的日面明暗為美術渲染，未套用此模型。']} />
+      </div>
+    </Card>
   );
 }

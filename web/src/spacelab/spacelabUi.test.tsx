@@ -147,9 +147,12 @@ describe('殼層與各頁（jsdom 煙霧測試；無 3D 控制器）', () => {
     for (const id of PAGE_IDS) {
       act(() => useRouteStore.getState().open(id));
       render(<SpaceLabShell scene={{ controller: null }} />);
-      await act(async () => {
-        await new Promise((r) => setTimeout(r, 0));
-      });
+      // 教材 JSON 為動態載入：等到內容出現（最多 3 秒），而不是只等一個 tick
+      for (let i = 0; i < 150 && (host.querySelector('.sl-main')?.textContent?.length ?? 0) <= 50; i += 1) {
+        await act(async () => {
+          await new Promise((r) => setTimeout(r, 20));
+        });
+      }
       expect(host.querySelector('[data-testid=sl-page-error]'), id).toBeNull();
       expect(host.querySelector('[data-testid=spacelab-shell]')?.getAttribute('data-page')).toBe(id);
       expect(host.querySelector('.sl-main')!.textContent!.length, id).toBeGreaterThan(50);
