@@ -270,3 +270,15 @@ describe('原型隔離（不得匯入 React 16／原型 vendor／mock provider�
     expect(bindingFor('EXP-M4-parker')?.status).toBe('available');
   });
 });
+
+describe('入口元件不隨父層每幀重繪', () => {
+  it('SpaceLabHost 是 memo 元件，且 App 傳入的 scene 為 useMemo 的穩定參考', async () => {
+    const { SpaceLabHost } = await import('./SpaceLabHost');
+    expect((SpaceLabHost as unknown as { $$typeof: symbol }).$$typeof).toBe(Symbol.for('react.memo'));
+    // App 訂閱模擬時間、每幀重繪：若直接寫 scene={{ controller }} 會讓開啟中的頁面每幀重新渲染
+    const app = readFileSync(resolve(__dirname, '..', 'App.tsx'), 'utf8');
+    expect(app).toMatch(/const labScene = useMemo\(\(\) => \(\{ controller \}\), \[controller\]\)/);
+    expect(app).toMatch(/<SpaceLabHost scene=\{labScene\} \/>/);
+    expect(app).not.toMatch(/scene=\{\{/);
+  });
+});

@@ -44,6 +44,8 @@ export function App() {
   const [backend, setBackend] = useState<BackendStatus>({ state: 'checking' });
   // SpaceLab 的場景圖層（磁力線等）直接使用同一個正式控制器；不建立第二套
   const [controller, setController] = useState<RenderSceneController | null>(null);
+  // App 每幀都會重繪（訂閱模擬時間）：scene 物件必須是穩定參考，否則開啟中的 SpaceLab 頁面會每幀重新渲染
+  const labScene = useMemo(() => ({ controller }), [controller]);
   const jdTdb = useAppStore((s) => s.simTimeJdTdb);
   const focusId = useAppStore((s) => s.focusId);
   const focusRequestId = useAppStore((s) => s.focusRequestId);
@@ -97,7 +99,7 @@ export function App() {
         }}
       />
       <ControlPanel provider={provider} webgl={webgl} backend={backend} scene={hub} />
-      <SpaceLabHost scene={{ controller }} />
+      <SpaceLabHost scene={labScene} />
     </div>
   );
 }

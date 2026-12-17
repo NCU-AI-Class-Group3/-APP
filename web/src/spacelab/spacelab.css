@@ -138,3 +138,6 @@
   .sl-page { padding: 12px 10px 40px; }
 }
 html[data-reduce-motion] .sl-shell * { transition: none !important; animation: none !important; }
+
+.sl-details { margin: 6px 0 10px; border: 1px solid var(--sl-line, #24324a); border-radius: 8px; padding: 6px 10px; }
+.sl-details > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }

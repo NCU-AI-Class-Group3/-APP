@@ -74,3 +74,4 @@ export * as dbm from './spaceweather/dbm';
 export * as swEvents from './spaceweather/events';
 export * as radiation from './sun/radiation';
 export * as dst from './spaceweather/dst';
+export * as plasma from './plasma';

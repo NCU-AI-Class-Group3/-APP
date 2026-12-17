@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, memo, useEffect } from 'react';
 import { useRouteStore } from './routeStore';
 import type { LabScene } from './scene';
 
@@ -8,7 +8,8 @@ import type { LabScene } from './scene';
  */
 const Shell = lazy(() => import('./SpaceLabShell'));
 
-export function SpaceLabHost({ scene }: { scene: LabScene }) {
+/** 以 memo 包住：父層（App）每幀重繪，這裡只在路由或控制器改變時才重繪。 */
+export const SpaceLabHost = memo(function SpaceLabHost({ scene }: { scene: LabScene }) {
   const page = useRouteStore((s) => s.page);
   const open = useRouteStore((s) => s.open);
   const sync = useRouteStore((s) => s.syncFromHash);
@@ -33,4 +34,4 @@ export function SpaceLabHost({ scene }: { scene: LabScene }) {
       )}
     </>
   );
-}
+});

@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react';
-import { boris, earthDipole, magnetopause, mirror, parker, physics } from '../../science';
+import { boris, earthDipole, magnetopause, mirror, parker, physics, plasma } from '../../science';
 import { Card, Formula, LineChart, ModelCard, Notice, Readout, Readouts, Segmented, Slider, Toggle, fmt } from '../ui';
 import { useRouteStore } from '../routeStore';
 
@@ -29,12 +29,15 @@ function BoundaryLab() {
   const [v, setV] = useState(400);
   const [bz, setBz] = useState(0);
   const [mach, setMach] = useState(8);
+  const [bMag, setBMag] = useState(5);
+  const [t5, setT5] = useState(1);
   const [tilt, setTilt] = useState(0);
   const [belts, setBelts] = useState(true);
   const pd = Math.min(200, Math.max(0.01, parker.dynamicPressureNPa(n, v)));
   const mp = magnetopause.shue1998(bz, pd);
   const bs = magnetopause.bowShockStandoffRe(mp.standoffRe, mach);
   const pb = magnetopause.pressureBalanceStandoffRe(pd);
+  const sw = plasma.solarWindMach(n, v, Math.max(bMag, Math.abs(bz)), t5 * 1e5);
   // 視窗：X ∈ [−40, 22] R_E（向日朝左），Z ∈ [−24, 24]
   const W = 620;
   const H = 480;
@@ -94,7 +97,21 @@ function BoundaryLab() {
           <Slider label="太陽風數密度 n" unit="cm⁻³" value={n} min={1} max={60} step={0.5} onChange={setN} testId="mag-density" />
           <Slider label="太陽風速度 v" unit="km/s" value={v} min={250} max={1200} step={10} onChange={setV} testId="mag-speed" />
           <Slider label="IMF Bz" unit="nT" value={bz} min={-20} max={20} step={0.5} onChange={setBz} testId="mag-bz" />
-          <Slider label="上游磁聲馬赫數" value={mach} min={2} max={15} step={0.5} onChange={setMach} />
+          <Slider label="上游磁聲馬赫數" value={mach} min={2} max={15} step={0.5} onChange={setMach} testId="mag-mach" />
+          <details className="sl-details">
+            <summary>由太陽風參數估算馬赫數</summary>
+            <Slider label="IMF 強度 |B|" unit="nT" value={bMag} min={1} max={40} step={0.5} onChange={setBMag} testId="mag-bmag" />
+            <Slider label="質子與電子溫度" unit="×10⁵ K" value={t5} min={0.2} max={10} step={0.1} onChange={setT5} format={(x) => x.toFixed(1)} />
+            <Readouts>
+              <Readout label="Alfvén 速度 v_A" value={sw.alfvenSpeedKmS.toFixed(1)} unit="km/s" />
+              <Readout label="聲速 c_s" value={sw.soundSpeedKmS.toFixed(1)} unit="km/s" />
+              <Readout label="Alfvén 馬赫數" value={sw.alfvenMach.toFixed(1)} />
+              <Readout label="快磁聲馬赫數" value={sw.fastMach.toFixed(1)} note="v / √(v_A² + c_s²)" />
+              <Readout label="電漿 β" value={sw.beta.toFixed(2)} note="熱壓／磁壓" />
+            </Readouts>
+            <button type="button" onClick={() => setMach(Math.min(15, Math.max(2, Math.round(sw.fastMach * 2) / 2)))} data-testid="mag-apply-mach">套用到弓形震波（限 2–15）</button>
+            <p className="sl-dim">理想 MHD、單流體、T_e = T_p；|B| 至少要有 |B_z| 那麼大。太陽風相對於快磁聲波是超音速，所以地球前方會形成弓形震波。</p>
+          </details>
           <Slider label="偶極傾角" unit="°" value={tilt} min={-35} max={35} step={1} onChange={setTilt} />
           <Toggle label="輻射帶示意" hint="內帶 L≈1.2–2.5、外帶 L≈3–7（概念範圍，實際隨磁暴劇烈變化）" checked={belts} onChange={setBelts} />
           <Readouts>
