@@ -1,9 +1,21 @@
 {
  "schema": "task-journal/1",
- "updated_local": "2026-12-18T05:42:17+08:00",
+ "updated_local": "2026-12-18T06:15:32+08:00",
  "started_local": "2026-12-18T03:57:00+08:00",
  "deadline_local": "2026-12-18T08:00:00+08:00",
  "commits": [
+  {
+   "short": "0dfaa16",
+   "subject": "test(spacelab): 粒子軌跡 E2E；文件補 D-28、E-02 基準比對與模型限制"
+  },
+  {
+   "short": "58abe40",
+   "subject": "feat(spacelab): 3D 磁層圖層加入 Boris 積分的捕獲粒子軌跡"
+  },
+  {
+   "short": "24010fe",
+   "subject": "docs(spacelab): 最終報告草稿（FULL_AUTONOMOUS_DEVELOPMENT_REPORT）"
+  },
   {
    "short": "c1ac3f4",
    "subject": "docs(spacelab): 檢查點——驗證報告、狀態、任務日誌、清單（由真實記錄產生）與新增決策／缺陷"
@@ -121,6 +133,10 @@
   {
    "t": "05:2x",
    "e": "完整 E2E 86 通過／2 失敗；phase1:222 偶發，探測顯示兩版啟動停頓相同"
+  },
+  {
+   "t": "05:5x",
+   "e": "整檔比對：基準版 phase1 18/19（222 失敗）、候選版 19/19 → E-02 改列既有偶發；3D 磁層圖層加入 Boris 捕獲粒子軌跡（D-28）"
   },
   {
    "t": "05:3x",

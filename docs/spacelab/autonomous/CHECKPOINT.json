@@ -1,11 +1,11 @@
 {
  "schema": "checkpoint/1",
- "updated_local": "2026-12-18T05:42:17+08:00",
- "phase": "檢查點",
+ "updated_local": "2026-12-18T06:15:32+08:00",
+ "phase": "最終",
  "branch": "feature/spacelab-autonomous-full",
  "worktree": "C:\\Users\\user\\Desktop\\AstroMap-SpaceLab-Integrated",
- "head_when_written": "c1ac3f4c7bebac90debaf46bfe3790fc9a2146e3",
- "code_sha": "0eab7d754053f4ed950f53865b809e4bc8b15a87",
+ "head_when_written": "0dfaa160830afc63435859e2c4720ceaa39025d4",
+ "code_sha": "0dfaa160830afc63435859e2c4720ceaa39025d4",
  "sources": {
   "p1c1": "87e202672d7b191272a650360708c05994f3f666",
   "p1d": "56cdd7de5ef326bb86d232112d2391d295749006",
@@ -15,9 +15,9 @@
  "implementation": "CANDIDATE_READY",
  "release": "RELEASE_BLOCKED",
  "regression": {
-  "sha": "0eab7d754053f4ed950f53865b809e4bc8b15a87",
-  "started": "2026-12-18T05:36:47+08:00",
-  "finished": "2026-12-18T05:37:47+08:00",
+  "sha": "0dfaa160830afc63435859e2c4720ceaa39025d4",
+  "started": "2026-12-18T06:14:32+08:00",
+  "finished": "2026-12-18T06:15:32+08:00",
   "dirty_tracked_files": 0,
   "typecheck": {
    "exit": 0
@@ -27,19 +27,19 @@
    "files_passed": 53,
    "files_total": 53,
    "tests_failed": 0,
-   "tests_passed": 582,
-   "tests_total": 582
+   "tests_passed": 587,
+   "tests_total": 587
   },
   "build": {
    "exit": 0,
    "chunks": {
     "sunwardOverlay": {
      "kB": 1.5,
-     "gzip_kB": 0.71
+     "gzip_kB": 0.72
     },
     "sunFieldLines": {
      "kB": 1.91,
-     "gzip_kB": 0.89
+     "gzip_kB": 0.9
     },
     "assessmentStems": {
      "kB": 17.47,
@@ -54,8 +54,8 @@
      "gzip_kB": 19.67
     },
     "SpaceLabShell": {
-     "kB": 165.43,
-     "gzip_kB": 62.92
+     "kB": 169.01,
+     "gzip_kB": 64.23
     },
     "index": {
      "kB": 974.44,
@@ -87,10 +87,13 @@
    "phase1.spec.mjs:222 正式場景整合（SceneController） › 真實／展示尺度切換後場景持續繪製",
    "ui.spec.mjs:224 Phase 2A AI 對話（Mock API） › iPad 橫向尺寸下 AI 輸入可直接操作，詳細來源可在獨立頁捲動"
   ],
-  "sha": "202333dec4609936b5824dc8bd52a1f10289ba27",
-  "log": "e2e-full-run2.log"
+  "sha": "0dfaa160830afc63435859e2c4720ceaa39025d4",
+  "log": "e2e-full-0dfaa16.log"
  },
- "qa_toolkit": "NOT_RUN",
+ "qa_toolkit": {
+  "overall": "BLOCKED",
+  "report": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\qa-run\\Run-final\\report-001\\report.json"
+ },
  "pushed": false,
  "resume": [
   "git -C <worktree> status --short  # 應為乾淨",
