@@ -58,3 +58,17 @@ export {
   type TerminationReason,
   type TraceOptions,
 } from './sun/fieldLine';
+
+// ── SpaceLab Batch A–C 科學層（太陽內部、日球層、地球磁層、粒子、電離層、太空天氣）──
+export * as physics from './physics';
+export * as interior from './sun/interior';
+export * as parker from './heliosphere/parker';
+export * as earthDipole from './earth/dipole';
+export * as magnetopause from './earth/magnetopause';
+export * as aurora from './earth/aurora';
+export * as ionosphere from './earth/ionosphere';
+export * as boris from './particles/boris';
+export * as mirror from './particles/mirror';
+export * as swScales from './spaceweather/scales';
+export * as dbm from './spaceweather/dbm';
+export * as swEvents from './spaceweather/events';
