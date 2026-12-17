@@ -11,6 +11,7 @@ import { PostPipeline } from './post/postPipeline';
 import { QUALITY_PRESETS, ResolutionGovernor, looksLikeIntegratedGpu, type QualityLevel } from './quality';
 import { GpuTimer } from './gpuTimer';
 import { SunVisual } from './visuals/sunVisual';
+import type { FieldLineBatch, FieldLineStats } from './visuals/sunFieldLines';
 import { drawSunFallback2d } from './sunFallback2d';
 import { makeBodyTexture, makeGlowTexture, makeHighlightTexture, makeRingTexture, makeStarField } from './visualTextures';
 import {
@@ -322,6 +323,21 @@ export class RenderSceneController implements SceneController {
   /** 顯示／隱藏太陽大氣（P1C 前後對照用）。 */
   setSunAtmosphereVisible(on: boolean): void {
     for (const v of this.visuals.values()) if (v.atmosphere) v.atmosphere.visible = on;
+  }
+
+  /**
+   * 太陽磁力線圖層（P1D-3）：資料由科學層經 App 傳入（控制器不做科學計算）。null＝清除。
+   * 回傳繪製統計；場景沒有太陽視覺時回傳全 0。
+   */
+  async setSunFieldLines(batch: FieldLineBatch | null): Promise<FieldLineStats> {
+    const sun = [...this.visuals.values()][0];
+    return sun ? sun.setFieldLines(batch) : { linesDrawn: 0, linesSkipped: 0, segments: 0 };
+  }
+
+  /** 活動區（示意佈局）的日面座標：供科學層在同一位置建立雙極磁場（緯度／經度，度；SUN_BODY）。 */
+  getSunActiveRegions(): { id: number; latitudeDeg: number; longitudeDeg: number }[] {
+    const sun = [...this.visuals.values()][0];
+    return sun ? sun.spotLayout.regions.map((r) => ({ id: r.id, latitudeDeg: r.latitudeDeg, longitudeDeg: r.longitudeDeg })) : [];
   }
 
   /** 測試：固定太陽視覺時間（重現截圖）。 */

@@ -7,11 +7,13 @@ import type { EphemerisProvider, JdTdbRange } from './contracts/ephemeris';
 import type { SceneCommand, SceneEvent } from './contracts/scene';
 import { createEphemerisProvider } from './ephemeris';
 import { SceneCanvas } from './render/SceneCanvas';
+import type { RenderSceneController } from './render/sceneController';
 import { toContractEvent } from './render/sceneLogic';
 import { detectWebGL } from './render/webgl';
 import { fetchHealth } from './services/api';
 import { ControlPanel, type BackendStatus } from './ui/ControlPanel';
 import { useUiStore } from './ui/uiStore';
+import { SpaceLabHost } from './spacelab/SpaceLabHost';
 
 /**
  * 組裝根元件（負責人：A）。只負責接線，不放業務邏輯：
@@ -40,6 +42,8 @@ export function App() {
   const [webgl] = useState(() => detectWebGL());
   const [hub] = useState(createSceneHub);
   const [backend, setBackend] = useState<BackendStatus>({ state: 'checking' });
+  // SpaceLab 的場景圖層（磁力線等）直接使用同一個正式控制器；不建立第二套
+  const [controller, setController] = useState<RenderSceneController | null>(null);
   const jdTdb = useAppStore((s) => s.simTimeJdTdb);
   const focusId = useAppStore((s) => s.focusId);
   const focusRequestId = useAppStore((s) => s.focusRequestId);
@@ -87,9 +91,13 @@ export function App() {
           const event = toContractEvent(e);
           if (event) hub.emit(event);
         }}
-        onController={(c) => hub.attach(c)}
+        onController={(c) => {
+          hub.attach(c);
+          setController(c);
+        }}
       />
       <ControlPanel provider={provider} webgl={webgl} backend={backend} scene={hub} />
+      <SpaceLabHost scene={{ controller }} />
     </div>
   );
 }

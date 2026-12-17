@@ -7,6 +7,7 @@ import { generateSunSpotLayout, MAX_REGIONS, MAX_SPOTS, type SunSpotLayout } fro
 import type { SunAtmosphere } from './sunAtmosphere';
 import type { AtmospherePreset } from '../quality';
 import { arcPoint, generateAtmosphereLayout, type SunAtmosphereLayout } from './sunAtmosphereLayout';
+import type { FieldLineBatch, FieldLineStats, SunFieldLines } from './sunFieldLines';
 
 /** 米粒格點頻率（每單位太陽半徑）：540 ≈ 米粒間距 1.3 Mm／太陽半徑 696 Mm（`approx`，示意）。 */
 export const GRANULE_FREQ_PER_RADIUS = 540;
@@ -43,6 +44,10 @@ export class SunVisual implements BodyVisual {
   atmosphereReady: Promise<void> = Promise.resolve();
   /** 載入失敗時的訊息（不影響光球；大氣不顯示）。 */
   atmosphereLoadError: string | null = null;
+  /** 磁力線圖層（P1D-3）；第一次 setFieldLines 時才動態載入（不進首屏 chunk）。 */
+  fieldLines: SunFieldLines | null = null;
+  /** 最新一次要求的批次序號：過時的非同步載入結果不得覆蓋較新的資料。 */
+  private fieldLineRequest = 0;
   /** 載入完成前收到的畫質設定（undefined＝尚未設定）。 */
   private pendingAtmospherePreset: AtmospherePreset | null | undefined = undefined;
 
@@ -101,6 +106,27 @@ export class SunVisual implements BodyVisual {
     // 大氣需要 HDR 管線（浮點 RT 與預乘合成）；無後處理的 Low 檔關閉
     this.pendingAtmospherePreset = p.post ? p.atmosphere : null;
     this.atmosphere?.setPreset(this.pendingAtmospherePreset);
+  }
+
+  /**
+   * 設定／清除磁力線（P1D-3）。資料由科學層計算；本方法只負責顯示與資源生命週期。
+   * 回傳繪製統計（略過的無效線數量供 UI 顯示）；圖層尚在載入時 resolve 於載入後。
+   */
+  async setFieldLines(batch: FieldLineBatch | null): Promise<FieldLineStats> {
+    const empty: FieldLineStats = { linesDrawn: 0, linesSkipped: 0, segments: 0 };
+    const request = ++this.fieldLineRequest;
+    if (this.disposed || !this.mesh) return empty;
+    if (!this.fieldLines) {
+      if (!batch) return empty;
+      const { SunFieldLines: Ctor } = await import('./sunFieldLines');
+      if (this.disposed || !this.mesh) return empty;
+      if (!this.fieldLines) {
+        this.fieldLines = new Ctor();
+        this.mesh.add(this.fieldLines.object);
+      }
+      if (request !== this.fieldLineRequest) return this.fieldLines.stats(); // 已有較新的要求
+    }
+    return this.fieldLines.setBatch(batch);
   }
 
   /** 主場景渲染前：太陽大氣的離屏 ray march。 */
@@ -174,6 +200,9 @@ export class SunVisual implements BodyVisual {
     this.disposed = true;
     this.atmosphere?.dispose();
     this.atmosphere = null;
+    this.fieldLineRequest += 1;
+    this.fieldLines?.dispose();
+    this.fieldLines = null;
     this.mesh?.removeFromParent();
     this.geometry?.dispose();
     this.material?.dispose();
