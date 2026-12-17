@@ -1,0 +1,470 @@
+{
+ "note": "GPU 計時＝整幀 GPU 時間（含大氣 ray march、主場景、Bloom、輸出）。vsync 開啟。",
+ "rounds": [
+  {
+   "quality": "high",
+   "view": "d4",
+   "atmosphere": true,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 991,
+    "msAvg": 4.715702345105955,
+    "msP50": 4.667392,
+    "msP95": 4.688544,
+    "msMax": 8.214432
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "smi": {
+    "gpuUtil": 98,
+    "vramMiB": 458,
+    "powerW": 61.21,
+    "clockMHz": 2700,
+    "tempC": 52
+   }
+  },
+  {
+   "quality": "high",
+   "view": "d4",
+   "atmosphere": false,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 992,
+    "msAvg": 1.5492646129032266,
+    "msP50": 1.23152,
+    "msP95": 4.21536,
+    "msMax": 6.145024
+   },
+   "calls": 20,
+   "triangles": 22768,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "smi": {
+    "gpuUtil": 46,
+    "vramMiB": 458,
+    "powerW": 30.72,
+    "clockMHz": 2700,
+    "tempC": 45
+   }
+  },
+  {
+   "quality": "high",
+   "view": "d2_3",
+   "atmosphere": true,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 991,
+    "msAvg": 4.909017025227045,
+    "msP50": 4.83328,
+    "msP95": 5.548032,
+    "msMax": 7.054144
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "smi": {
+    "gpuUtil": 98,
+    "vramMiB": 458,
+    "powerW": 64.5,
+    "clockMHz": 2700,
+    "tempC": 54
+   }
+  },
+  {
+   "quality": "high",
+   "view": "d2_3",
+   "atmosphere": false,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 991,
+    "msAvg": 2.2320878304742666,
+    "msP50": 1.980416,
+    "msP95": 4.898784,
+    "msMax": 6.693888
+   },
+   "calls": 20,
+   "triangles": 22768,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "smi": {
+    "gpuUtil": 59,
+    "vramMiB": 457,
+    "powerW": 38.38,
+    "clockMHz": 2700,
+    "tempC": 49
+   }
+  },
+  {
+   "quality": "high",
+   "view": "d1_3",
+   "atmosphere": true,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 733,
+    "msAvg": 7.992890892223728,
+    "msP50": 7.989248,
+    "msP95": 8.027136,
+    "msMax": 9.54368
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 78.62,
+    "clockMHz": 2685,
+    "tempC": 58
+   }
+  },
+  {
+   "quality": "high",
+   "view": "d1_3",
+   "atmosphere": false,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 915,
+    "msAvg": 6.376296708196725,
+    "msP50": 6.370304,
+    "msP95": 6.420192,
+    "msMax": 7.913088
+   },
+   "calls": 20,
+   "triangles": 22768,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 78.37,
+    "clockMHz": 2685,
+    "tempC": 61
+   }
+  },
+  {
+   "quality": "high",
+   "view": "d1_05",
+   "atmosphere": true,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 758,
+    "msAvg": 7.747315377308697,
+    "msP50": 7.721984,
+    "msP95": 7.926784,
+    "msMax": 9.42592
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 78.71,
+    "clockMHz": 2685,
+    "tempC": 63
+   }
+  },
+  {
+   "quality": "high",
+   "view": "d1_05",
+   "atmosphere": false,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 957,
+    "msAvg": 6.1010659310345075,
+    "msP50": 6.0928,
+    "msP95": 6.121088,
+    "msMax": 7.95648
+   },
+   "calls": 20,
+   "triangles": 22768,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 79.17,
+    "clockMHz": 2685,
+    "tempC": 64
+   }
+  },
+  {
+   "quality": "ultra",
+   "view": "d4",
+   "atmosphere": true,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 440,
+    "msAvg": 13.441922181818182,
+    "msP50": 13.44,
+    "msP95": 13.463552,
+    "msMax": 13.632512
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 488,
+    "powerW": 75.67,
+    "clockMHz": 2685,
+    "tempC": 65
+   }
+  },
+  {
+   "quality": "ultra",
+   "view": "d4",
+   "atmosphere": false,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 990,
+    "msAvg": 1.2330661818181803,
+    "msP50": 1.233824,
+    "msP95": 1.246208,
+    "msMax": 1.261568
+   },
+   "calls": 20,
+   "triangles": 22768,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "smi": {
+    "gpuUtil": 45,
+    "vramMiB": 474,
+    "powerW": 31.27,
+    "clockMHz": 2685,
+    "tempC": 54
+   }
+  },
+  {
+   "quality": "ultra",
+   "view": "d2_3",
+   "atmosphere": true,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 493,
+    "msAvg": 11.991520973630843,
+    "msP50": 11.990016,
+    "msP95": 12.01648,
+    "msMax": 12.29312
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 481,
+    "powerW": 76.77,
+    "clockMHz": 2685,
+    "tempC": 64
+   }
+  },
+  {
+   "quality": "ultra",
+   "view": "d2_3",
+   "atmosphere": false,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 994,
+    "msAvg": 2.2023776257545276,
+    "msP50": 1.983488,
+    "msP95": 4.826112,
+    "msMax": 6.691456
+   },
+   "calls": 20,
+   "triangles": 22768,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "smi": {
+    "gpuUtil": 59,
+    "vramMiB": 486,
+    "powerW": 39.19,
+    "clockMHz": 2685,
+    "tempC": 56
+   }
+  },
+  {
+   "quality": "ultra",
+   "view": "d1_3",
+   "atmosphere": true,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 467,
+    "msAvg": 12.64638780299785,
+    "msP50": 12.622848,
+    "msP95": 12.652544,
+    "msMax": 21.250048
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 79.33,
+    "clockMHz": 2685,
+    "tempC": 66
+   }
+  },
+  {
+   "quality": "ultra",
+   "view": "d1_3",
+   "atmosphere": false,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 906,
+    "msAvg": 6.438201430463575,
+    "msP50": 6.434816,
+    "msP95": 6.457952,
+    "msMax": 6.765568
+   },
+   "calls": 20,
+   "triangles": 22768,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 473,
+    "powerW": 79.84,
+    "clockMHz": 2685,
+    "tempC": 65
+   }
+  },
+  {
+   "quality": "ultra",
+   "view": "d1_05",
+   "atmosphere": true,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 479,
+    "msAvg": 12.364436242171198,
+    "msP50": 12.3728,
+    "msP95": 12.41056,
+    "msMax": 12.589056
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 473,
+    "powerW": 78.78,
+    "clockMHz": 2670,
+    "tempC": 68
+   }
+  },
+  {
+   "quality": "ultra",
+   "view": "d1_05",
+   "atmosphere": false,
+   "valid": true,
+   "reasons": [],
+   "timerSupported": true,
+   "gpu": {
+    "supported": true,
+    "samples": 947,
+    "msAvg": 6.168926884899685,
+    "msP50": 6.146016,
+    "msP95": 6.237888,
+    "msMax": 7.754752
+   },
+   "calls": 20,
+   "triangles": 22768,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 481,
+    "powerW": 80.43,
+    "clockMHz": 2670,
+    "tempC": 67
+   }
+  }
+ ],
+ "errors": []
+}

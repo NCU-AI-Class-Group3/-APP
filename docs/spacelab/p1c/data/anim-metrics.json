@@ -1,0 +1,145 @@
+{
+ "note": "逐幀 320x180 讀回 150 幀；差值為 0–255 尺度的平均絕對差；局部＝8x6 區塊；視覺時鐘 ×6（暫停時 1×dt×6 沸騰）；科學時間暫停於固定日期",
+ "validity": {
+  "valid": true,
+  "reasons": [],
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "stats": {
+   "quality": "high",
+   "renderScale": 1,
+   "governorLocked": false,
+   "integratedGpu": false,
+   "fallback2d": false,
+   "drawingBuffer": {
+    "w": 1920,
+    "h": 1080
+   },
+   "internalTarget": {
+    "w": 1920.0000286102295,
+    "h": 1080.000016093254
+   },
+   "calls": 21,
+   "triangles": 28496,
+   "geometries": 16,
+   "textures": 19,
+   "programs": 16,
+   "sunGranuleMagnification": 1,
+   "sunAtmosphere": {
+    "enabled": true,
+    "active": true,
+    "target": {
+     "w": 960,
+     "h": 540
+    },
+    "arcs": 19
+   }
+  },
+  "jdTdb": 2461044.500801233,
+  "date": "2026-01-04"
+ },
+ "views": {
+  "fulldisk": {
+   "frames": 150,
+   "meanAbsDiff": 0.011,
+   "maxAbsDiff": 0.0159,
+   "localCellMeanDiffMax": 0.0467,
+   "localCellDiffP95": 0.0344,
+   "temporalJumps": 0,
+   "clipFracMax": {
+    "r": 0.0002,
+    "g": 0,
+    "b": 0,
+    "all": 0
+   }
+  },
+  "limb": {
+   "frames": 150,
+   "meanAbsDiff": 0.0071,
+   "maxAbsDiff": 0.0101,
+   "localCellMeanDiffMax": 0.0231,
+   "localCellDiffP95": 0.0203,
+   "temporalJumps": 0,
+   "clipFracMax": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "all": 0
+   }
+  },
+  "promClose": {
+   "frames": 150,
+   "meanAbsDiff": 0.0609,
+   "maxAbsDiff": 0.2468,
+   "localCellMeanDiffMax": 1.2425,
+   "localCellDiffP95": 0.3644,
+   "temporalJumps": 0,
+   "clipFracMax": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "all": 0
+   }
+  },
+  "archClose": {
+   "frames": 150,
+   "meanAbsDiff": 0.0484,
+   "maxAbsDiff": 0.1488,
+   "localCellMeanDiffMax": 0.8383,
+   "localCellDiffP95": 0.3489,
+   "temporalJumps": 0,
+   "clipFracMax": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "all": 0
+   }
+  },
+  "loopClose": {
+   "frames": 150,
+   "meanAbsDiff": 0.0701,
+   "maxAbsDiff": 0.2412,
+   "localCellMeanDiffMax": 1.2367,
+   "localCellDiffP95": 0.4231,
+   "temporalJumps": 0,
+   "clipFracMax": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "all": 0
+   }
+  },
+  "orbit90": {
+   "frames": 150,
+   "meanAbsDiff": 0.0107,
+   "maxAbsDiff": 0.0149,
+   "localCellMeanDiffMax": 0.0375,
+   "localCellDiffP95": 0.0328,
+   "temporalJumps": 0,
+   "clipFracMax": {
+    "r": 0.0003,
+    "g": 0,
+    "b": 0,
+    "all": 0
+   }
+  }
+ },
+ "recording": {
+  "bytes": 46574572,
+  "render": {
+   "frames": 2872,
+   "intervalP50": 11.8,
+   "intervalP99": 18.7,
+   "intervalMax": 60.5,
+   "stallsOver50ms": 1
+  },
+  "video": {
+   "frames": 1566,
+   "durationS": 29.953,
+   "gapP50": 18,
+   "gapMax": 1723,
+   "gapsOver100ms": 1
+  },
+  "note": "播放端 requestVideoFrameCallback 在播放卡頓時可能跳過影格；video.gapMax 大而 render.intervalMax 小 → 錄影／編碼掉幀，而非渲染停頓。"
+ },
+ "errors": []
+}

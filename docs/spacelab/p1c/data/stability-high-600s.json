@@ -1,0 +1,1740 @@
+{
+ "quality": "high",
+ "view": "d1.3",
+ "mode": "vsync",
+ "seconds": 600,
+ "valid": true,
+ "reasons": [],
+ "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "start": "2026-12-17T17:10:29.191Z",
+ "samples": [
+  {
+   "tS": 10,
+   "frames": 1133,
+   "fpsAvg": 113.4,
+   "msAvg": 8.82,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.3,
+   "msMax": 24.7,
+   "gpuMsAvg": 8.62,
+   "gpuMsP95": 8.674,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 80.59,
+    "clockMHz": 2670,
+    "tempC": 69
+   },
+   "heapMB": 12.7,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 20,
+   "frames": 1136,
+   "fpsAvg": 113.7,
+   "msAvg": 8.79,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.3,
+   "msMax": 24.3,
+   "gpuMsAvg": 8.601,
+   "gpuMsP95": 8.659,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 81.47,
+    "clockMHz": 2670,
+    "tempC": 70
+   },
+   "heapMB": 18.3,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 30,
+   "frames": 1136,
+   "fpsAvg": 113.7,
+   "msAvg": 8.8,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 13,
+   "msMax": 18.4,
+   "gpuMsAvg": 8.596,
+   "gpuMsP95": 8.633,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.01,
+    "clockMHz": 2670,
+    "tempC": 71
+   },
+   "heapMB": 16.3,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 40,
+   "frames": 1135,
+   "fpsAvg": 113.6,
+   "msAvg": 8.8,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.3,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.606,
+   "gpuMsP95": 8.658,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.35,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 12.9,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 50,
+   "frames": 1134,
+   "fpsAvg": 113.5,
+   "msAvg": 8.81,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.2,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.613,
+   "gpuMsP95": 8.658,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.32,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 14.2,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 60,
+   "frames": 1135,
+   "fpsAvg": 113.5,
+   "msAvg": 8.81,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.2,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.609,
+   "gpuMsP95": 8.653,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.94,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 15.6,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 70,
+   "frames": 1138,
+   "fpsAvg": 113.8,
+   "msAvg": 8.79,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 12.9,
+   "msMax": 24.2,
+   "gpuMsAvg": 8.585,
+   "gpuMsP95": 8.619,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 83.19,
+    "clockMHz": 2670,
+    "tempC": 75
+   },
+   "heapMB": 16.6,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 80,
+   "frames": 1137,
+   "fpsAvg": 113.6,
+   "msAvg": 8.8,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.1,
+   "msMax": 24.3,
+   "gpuMsAvg": 8.595,
+   "gpuMsP95": 8.636,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 83.29,
+    "clockMHz": 2670,
+    "tempC": 75
+   },
+   "heapMB": 13.3,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 90,
+   "frames": 1134,
+   "fpsAvg": 113.5,
+   "msAvg": 8.81,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.1,
+   "msMax": 18.5,
+   "gpuMsAvg": 8.608,
+   "gpuMsP95": 8.661,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 83.05,
+    "clockMHz": 2655,
+    "tempC": 76
+   },
+   "heapMB": 13.3,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 100,
+   "frames": 1129,
+   "fpsAvg": 113,
+   "msAvg": 8.85,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.3,
+   "msMax": 25.1,
+   "gpuMsAvg": 8.653,
+   "gpuMsP95": 8.708,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 83.05,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 13.1,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 110,
+   "frames": 1129,
+   "fpsAvg": 113,
+   "msAvg": 8.85,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 12.5,
+   "msMax": 24.3,
+   "gpuMsAvg": 8.648,
+   "gpuMsP95": 8.691,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 83.01,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 12.8,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 120,
+   "frames": 1131,
+   "fpsAvg": 113.2,
+   "msAvg": 8.83,
+   "msP50": 6.2,
+   "msP95": 12.2,
+   "msP99": 12.7,
+   "msMax": 24.1,
+   "gpuMsAvg": 8.631,
+   "gpuMsP95": 8.67,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.95,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 12.7,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 130,
+   "frames": 1131,
+   "fpsAvg": 113.2,
+   "msAvg": 8.83,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 12.4,
+   "msMax": 24.3,
+   "gpuMsAvg": 8.63,
+   "gpuMsP95": 8.669,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.91,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 12.4,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 140,
+   "frames": 1131,
+   "fpsAvg": 113.2,
+   "msAvg": 8.83,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 12.3,
+   "msMax": 12.8,
+   "gpuMsAvg": 8.632,
+   "gpuMsP95": 8.672,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.84,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 14.2,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 150,
+   "frames": 1130,
+   "fpsAvg": 113,
+   "msAvg": 8.85,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 12.8,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.647,
+   "gpuMsP95": 8.691,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.75,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 13.5,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 160,
+   "frames": 1130,
+   "fpsAvg": 113,
+   "msAvg": 8.85,
+   "msP50": 6.2,
+   "msP95": 12.2,
+   "msP99": 12.5,
+   "msMax": 18.1,
+   "gpuMsAvg": 8.646,
+   "gpuMsP95": 8.684,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.79,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 12.6,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 170,
+   "frames": 1131,
+   "fpsAvg": 113.2,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.2,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.635,
+   "gpuMsP95": 8.673,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.75,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 24.3,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 180,
+   "frames": 1132,
+   "fpsAvg": 113.2,
+   "msAvg": 8.83,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 12.7,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.63,
+   "gpuMsP95": 8.664,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.8,
+    "clockMHz": 2655,
+    "tempC": 73
+   },
+   "heapMB": 23.7,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 190,
+   "frames": 1132,
+   "fpsAvg": 113.3,
+   "msAvg": 8.83,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 12.3,
+   "msMax": 24.8,
+   "gpuMsAvg": 8.626,
+   "gpuMsP95": 8.675,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.81,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 22.7,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 200,
+   "frames": 1130,
+   "fpsAvg": 113.1,
+   "msAvg": 8.84,
+   "msP50": 6.2,
+   "msP95": 12.2,
+   "msP99": 12.4,
+   "msMax": 18.3,
+   "gpuMsAvg": 8.644,
+   "gpuMsP95": 8.683,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.79,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 13.8,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 210,
+   "frames": 1129,
+   "fpsAvg": 113,
+   "msAvg": 8.85,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.2,
+   "msMax": 24.8,
+   "gpuMsAvg": 8.65,
+   "gpuMsP95": 8.702,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.63,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 12.5,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 220,
+   "frames": 1131,
+   "fpsAvg": 113.2,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 12.4,
+   "msMax": 13,
+   "gpuMsAvg": 8.635,
+   "gpuMsP95": 8.674,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.77,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 11.8,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 230,
+   "frames": 1130,
+   "fpsAvg": 113.1,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.3,
+   "msP99": 18.7,
+   "msMax": 24.3,
+   "gpuMsAvg": 8.645,
+   "gpuMsP95": 8.737,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.86,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 23.3,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 240,
+   "frames": 1130,
+   "fpsAvg": 113.1,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.3,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.64,
+   "gpuMsP95": 8.687,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.76,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 22.1,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 250,
+   "frames": 1129,
+   "fpsAvg": 113,
+   "msAvg": 8.85,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.2,
+   "msMax": 25.1,
+   "gpuMsAvg": 8.648,
+   "gpuMsP95": 8.689,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.78,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 20.9,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 260,
+   "frames": 1129,
+   "fpsAvg": 113,
+   "msAvg": 8.85,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 12.3,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.646,
+   "gpuMsP95": 8.684,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.79,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 14.5,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 270,
+   "frames": 1131,
+   "fpsAvg": 113.2,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.2,
+   "msMax": 24.5,
+   "gpuMsAvg": 8.638,
+   "gpuMsP95": 8.689,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.79,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 13.3,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 280,
+   "frames": 1132,
+   "fpsAvg": 113.3,
+   "msAvg": 8.82,
+   "msP50": 6.2,
+   "msP95": 12.2,
+   "msP99": 12.6,
+   "msMax": 18.2,
+   "gpuMsAvg": 8.627,
+   "gpuMsP95": 8.668,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.85,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 12.6,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 290,
+   "frames": 1130,
+   "fpsAvg": 113.1,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.3,
+   "msMax": 24.2,
+   "gpuMsAvg": 8.646,
+   "gpuMsP95": 8.7,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.86,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 24.2,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 300,
+   "frames": 1129,
+   "fpsAvg": 113,
+   "msAvg": 8.85,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 12.7,
+   "msMax": 18.3,
+   "gpuMsAvg": 8.645,
+   "gpuMsP95": 8.679,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.64,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 22.9,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 310,
+   "frames": 1129,
+   "fpsAvg": 113,
+   "msAvg": 8.85,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.3,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.654,
+   "gpuMsP95": 8.704,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.62,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 21.9,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 320,
+   "frames": 1131,
+   "fpsAvg": 113.2,
+   "msAvg": 8.83,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.2,
+   "msMax": 24.3,
+   "gpuMsAvg": 8.632,
+   "gpuMsP95": 8.677,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.8,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 18.3,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 330,
+   "frames": 1132,
+   "fpsAvg": 113.3,
+   "msAvg": 8.83,
+   "msP50": 6.2,
+   "msP95": 12.2,
+   "msP99": 12.3,
+   "msMax": 18.3,
+   "gpuMsAvg": 8.629,
+   "gpuMsP95": 8.668,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.79,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 17.3,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 340,
+   "frames": 1131,
+   "fpsAvg": 113.2,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.3,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.635,
+   "gpuMsP95": 8.685,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.73,
+    "clockMHz": 2655,
+    "tempC": 73
+   },
+   "heapMB": 16.4,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 350,
+   "frames": 1130,
+   "fpsAvg": 113,
+   "msAvg": 8.85,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 12.4,
+   "msMax": 24.3,
+   "gpuMsAvg": 8.649,
+   "gpuMsP95": 8.687,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.79,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 15.3,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 360,
+   "frames": 1129,
+   "fpsAvg": 113,
+   "msAvg": 8.85,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.1,
+   "msMax": 24.3,
+   "gpuMsAvg": 8.652,
+   "gpuMsP95": 8.695,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.78,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 13.9,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 370,
+   "frames": 1131,
+   "fpsAvg": 113.2,
+   "msAvg": 8.83,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 12.3,
+   "msMax": 18.3,
+   "gpuMsAvg": 8.634,
+   "gpuMsP95": 8.673,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.91,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 13,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 380,
+   "frames": 1132,
+   "fpsAvg": 113.3,
+   "msAvg": 8.83,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.2,
+   "msMax": 18.6,
+   "gpuMsAvg": 8.63,
+   "gpuMsP95": 8.664,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.88,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 21.1,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 390,
+   "frames": 1131,
+   "fpsAvg": 113.2,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 12.6,
+   "msMax": 24.1,
+   "gpuMsAvg": 8.636,
+   "gpuMsP95": 8.672,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.85,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 22.8,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 400,
+   "frames": 1130,
+   "fpsAvg": 113.1,
+   "msAvg": 8.84,
+   "msP50": 6.2,
+   "msP95": 12.2,
+   "msP99": 12.3,
+   "msMax": 13,
+   "gpuMsAvg": 8.646,
+   "gpuMsP95": 8.681,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.76,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 23.8,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 410,
+   "frames": 1130,
+   "fpsAvg": 113.1,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.2,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.645,
+   "gpuMsP95": 8.68,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.71,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 12.1,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 420,
+   "frames": 1130,
+   "fpsAvg": 113.1,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.2,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.643,
+   "gpuMsP95": 8.692,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.87,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 12.4,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 430,
+   "frames": 1131,
+   "fpsAvg": 113.2,
+   "msAvg": 8.83,
+   "msP50": 6.1,
+   "msP95": 12.3,
+   "msP99": 24.2,
+   "msMax": 24.8,
+   "gpuMsAvg": 8.637,
+   "gpuMsP95": 8.72,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.84,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 23.9,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 440,
+   "frames": 1133,
+   "fpsAvg": 113.3,
+   "msAvg": 8.83,
+   "msP50": 6.2,
+   "msP95": 12.2,
+   "msP99": 12.3,
+   "msMax": 18.3,
+   "gpuMsAvg": 8.625,
+   "gpuMsP95": 8.663,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.75,
+    "clockMHz": 2655,
+    "tempC": 73
+   },
+   "heapMB": 21.9,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 450,
+   "frames": 1130,
+   "fpsAvg": 113.1,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.3,
+   "msP99": 18.2,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.642,
+   "gpuMsP95": 8.686,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 515,
+    "powerW": 82.81,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 21,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 460,
+   "frames": 1131,
+   "fpsAvg": 113.2,
+   "msAvg": 8.83,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.3,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.646,
+   "gpuMsP95": 8.7,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.94,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 19.6,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 470,
+   "frames": 1129,
+   "fpsAvg": 113,
+   "msAvg": 8.85,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.2,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.65,
+   "gpuMsP95": 8.695,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.82,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 18.7,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 480,
+   "frames": 1132,
+   "fpsAvg": 113.3,
+   "msAvg": 8.83,
+   "msP50": 6.1,
+   "msP95": 12.8,
+   "msP99": 24.1,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.637,
+   "gpuMsP95": 8.779,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.99,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 17.9,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 490,
+   "frames": 1131,
+   "fpsAvg": 113.2,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.2,
+   "msMax": 24.3,
+   "gpuMsAvg": 8.635,
+   "gpuMsP95": 8.67,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.99,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 16.8,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 500,
+   "frames": 1130,
+   "fpsAvg": 113.1,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 18.2,
+   "msP99": 24.3,
+   "msMax": 24.7,
+   "gpuMsAvg": 8.645,
+   "gpuMsP95": 8.82,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.77,
+    "clockMHz": 2655,
+    "tempC": 73
+   },
+   "heapMB": 16,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 510,
+   "frames": 1130,
+   "fpsAvg": 113,
+   "msAvg": 8.85,
+   "msP50": 6.1,
+   "msP95": 12.3,
+   "msP99": 24.2,
+   "msMax": 24.6,
+   "gpuMsAvg": 8.658,
+   "gpuMsP95": 8.777,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.76,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 14.8,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 520,
+   "frames": 1129,
+   "fpsAvg": 112.8,
+   "msAvg": 8.86,
+   "msP50": 6.1,
+   "msP95": 12.3,
+   "msP99": 18.3,
+   "msMax": 25,
+   "gpuMsAvg": 8.65,
+   "gpuMsP95": 8.73,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.42,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 13.7,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 530,
+   "frames": 1131,
+   "fpsAvg": 113.1,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.3,
+   "msP99": 18.3,
+   "msMax": 25.2,
+   "gpuMsAvg": 8.645,
+   "gpuMsP95": 8.752,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.76,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 12.7,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 540,
+   "frames": 1131,
+   "fpsAvg": 113.1,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.3,
+   "msMax": 24.3,
+   "gpuMsAvg": 8.639,
+   "gpuMsP95": 8.687,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 83.08,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 24.5,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 550,
+   "frames": 1131,
+   "fpsAvg": 113.1,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.3,
+   "msP99": 24.2,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.638,
+   "gpuMsP95": 8.705,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.73,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 23.5,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 560,
+   "frames": 1128,
+   "fpsAvg": 112.9,
+   "msAvg": 8.86,
+   "msP50": 6.1,
+   "msP95": 18.2,
+   "msP99": 24.2,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.661,
+   "gpuMsP95": 8.848,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.85,
+    "clockMHz": 2655,
+    "tempC": 74
+   },
+   "heapMB": 18,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 570,
+   "frames": 1130,
+   "fpsAvg": 113.1,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.2,
+   "msMax": 24.3,
+   "gpuMsAvg": 8.643,
+   "gpuMsP95": 8.684,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 83.14,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 19.4,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 580,
+   "frames": 1132,
+   "fpsAvg": 113.2,
+   "msAvg": 8.83,
+   "msP50": 6.1,
+   "msP95": 12.3,
+   "msP99": 18.3,
+   "msMax": 24.3,
+   "gpuMsAvg": 8.633,
+   "gpuMsP95": 8.666,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 83.04,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 20.7,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 590,
+   "frames": 1133,
+   "fpsAvg": 113.2,
+   "msAvg": 8.83,
+   "msP50": 6.1,
+   "msP95": 12.3,
+   "msP99": 18.2,
+   "msMax": 24.3,
+   "gpuMsAvg": 8.63,
+   "gpuMsP95": 8.684,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 83.01,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 22.4,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 600,
+   "frames": 1130,
+   "fpsAvg": 113.1,
+   "msAvg": 8.84,
+   "msP50": 6.1,
+   "msP95": 18.2,
+   "msP99": 24.2,
+   "msMax": 24.4,
+   "gpuMsAvg": 8.646,
+   "gpuMsP95": 8.82,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 466,
+    "powerW": 82.95,
+    "clockMHz": 2655,
+    "tempC": 75
+   },
+   "heapMB": 23.1,
+   "geometries": 17,
+   "textures": 20,
+   "programs": 16,
+   "atmoTarget": {
+    "w": 960,
+    "h": 540
+   },
+   "ctxLost": 0
+  }
+ ],
+ "summary": {
+  "frameP95FirstMin": 12.2,
+  "frameP95LastMin": 14.25,
+  "frameAvgFirstMin": 8.805,
+  "frameAvgLastMin": 8.84,
+  "driftAvgPct": 0.4,
+  "gpuP95FirstMin": 8.656,
+  "gpuP95LastMin": 8.735,
+  "gpuDriftPct": 0.91,
+  "vramStartMiB": 466,
+  "vramEndMiB": 466,
+  "vramMaxMiB": 515,
+  "heapStartMB": 12.7,
+  "heapEndMB": 23.1,
+  "heapMaxMB": 24.5,
+  "texturesMinMax": [
+   20,
+   20
+  ],
+  "geometriesMinMax": [
+   17,
+   17
+  ],
+  "programsMinMax": [
+   16,
+   16
+  ],
+  "clockMinMaxMHz": [
+   2655,
+   2670
+  ],
+  "powerMinMaxW": [
+   80.59,
+   83.29
+  ],
+  "tempMaxC": 76,
+  "contextLost": 0,
+  "overall": {
+   "frames": 67990,
+   "fpsAvg": 113.3,
+   "msAvg": 8.83,
+   "msP50": 6.1,
+   "msP95": 12.2,
+   "msP99": 18.2,
+   "msMax": 25.2
+  }
+ },
+ "errors": []
+}

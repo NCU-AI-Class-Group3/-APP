@@ -20,13 +20,27 @@ export interface QualityPreset {
   readonly fbmOctaves: number;
   /** 舊加法光暈精靈的不透明度（有 Bloom 時降低以免重複發光）。 */
   readonly glowOpacity: number;
+  /** 太陽大氣（P1C：色球、日冕、日冕環、日珥）；null＝關閉（Low 改用光暈精靈）。 */
+  readonly atmosphere: AtmospherePreset | null;
+}
+
+/** 太陽大氣 ray march 的成本旋鈕（視覺預設，非科學資料）。 */
+export interface AtmospherePreset {
+  /** 大氣 RT 相對主 HDR RT 的解析度比例（0.5＝半解析度）。 */
+  readonly resolutionScale: number;
+  /** 日冕步數（每像素）。 */
+  readonly steps: number;
+  /** 每條日冕環／日珥包圍區間的步數。 */
+  readonly arcSteps: number;
+  /** 日冕細絲層數（1–3）。 */
+  readonly octaves: 1 | 2 | 3;
 }
 
 export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
-  low: { budgetMs: 10, baseRenderScale: 0.75, post: false, bloomStrength: 0, bloomRadius: 0, bloomThreshold: 1, cellLayers: 0, fbmOctaves: 3, glowOpacity: 1 },
-  medium: { budgetMs: 10, baseRenderScale: 1, post: true, bloomStrength: 0.55, bloomRadius: 0.5, bloomThreshold: 1.0, cellLayers: 1, fbmOctaves: 4, glowOpacity: 0 },
-  high: { budgetMs: 14, baseRenderScale: 1, post: true, bloomStrength: 0.7, bloomRadius: 0.65, bloomThreshold: 1.0, cellLayers: 3, fbmOctaves: 5, glowOpacity: 0 },
-  ultra: { budgetMs: 28, baseRenderScale: 1, post: true, bloomStrength: 0.8, bloomRadius: 0.75, bloomThreshold: 0.95, cellLayers: 3, fbmOctaves: 7, glowOpacity: 0 },
+  low: { budgetMs: 10, baseRenderScale: 0.75, post: false, bloomStrength: 0, bloomRadius: 0, bloomThreshold: 1, cellLayers: 0, fbmOctaves: 3, glowOpacity: 1, atmosphere: null },
+  medium: { budgetMs: 10, baseRenderScale: 1, post: true, bloomStrength: 0.55, bloomRadius: 0.5, bloomThreshold: 1.0, cellLayers: 1, fbmOctaves: 4, glowOpacity: 0, atmosphere: { resolutionScale: 0.5, steps: 16, arcSteps: 20, octaves: 1 } },
+  high: { budgetMs: 14, baseRenderScale: 1, post: true, bloomStrength: 0.7, bloomRadius: 0.65, bloomThreshold: 1.0, cellLayers: 3, fbmOctaves: 5, glowOpacity: 0, atmosphere: { resolutionScale: 0.5, steps: 28, arcSteps: 32, octaves: 2 } },
+  ultra: { budgetMs: 28, baseRenderScale: 1, post: true, bloomStrength: 0.8, bloomRadius: 0.75, bloomThreshold: 0.95, cellLayers: 3, fbmOctaves: 7, glowOpacity: 0, atmosphere: { resolutionScale: 0.75, steps: 40, arcSteps: 48, octaves: 3 } },
 };
 
 export function isQualityLevel(v: unknown): v is QualityLevel {

@@ -25,6 +25,11 @@ export interface BodyVisual {
   attach(parent: THREE.Group): void;
   update(frame: VisualFrame): void;
   setQuality(level: QualityLevel, preset: QualityPreset): void;
+  /**
+   * 選用：主場景渲染前的離屏 pass（例如太陽大氣的半解析度 ray march，P1C）。
+   * `internalW/H`＝主 HDR RT 的像素尺寸（含 renderScale）；只在有後處理管線時呼叫。
+   */
+  beforeRender?(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, internalW: number, internalH: number): void;
   /** 物件命中點選用的網格名稱（沿用既有 `mesh.name = bodyId` 慣例）。 */
   dispose(): void;
 }

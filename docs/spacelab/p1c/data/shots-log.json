@@ -1,0 +1,182 @@
+{
+ "validity": {
+  "valid": true,
+  "reasons": [],
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "stats": {
+   "quality": "high",
+   "renderScale": 1,
+   "governorLocked": false,
+   "integratedGpu": false,
+   "fallback2d": false,
+   "drawingBuffer": {
+    "w": 1920,
+    "h": 1080
+   },
+   "internalTarget": {
+    "w": 1920.0000286102295,
+    "h": 1080.000016093254
+   },
+   "calls": 21,
+   "triangles": 28496,
+   "geometries": 16,
+   "textures": 19,
+   "programs": 16,
+   "sunGranuleMagnification": 1,
+   "sunAtmosphere": {
+    "enabled": true,
+    "active": true,
+    "target": {
+     "w": 960,
+     "h": 540
+    },
+    "arcs": 19
+   }
+  },
+  "jdTdb": 2461044.5008013723,
+  "date": "2026-01-04"
+ },
+ "log": [
+  {
+   "name": "fulldisk",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-fulldisk.png",
+   "ok": true,
+   "camDistR": 4,
+   "expectDistR": 4
+  },
+  {
+   "name": "limb",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-limb.png",
+   "ok": true,
+   "camDistR": 2.3,
+   "expectDistR": 2.3
+  },
+  {
+   "name": "promClose",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-promClose.png",
+   "ok": true,
+   "camDistR": 1.1123,
+   "expectDistR": 1.1123
+  },
+  {
+   "name": "promEdge",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-promEdge.png",
+   "ok": true,
+   "camDistR": 1.1123,
+   "expectDistR": 1.1123
+  },
+  {
+   "name": "archClose",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-archClose.png",
+   "ok": true,
+   "camDistR": 1.1216,
+   "expectDistR": 1.1216
+  },
+  {
+   "name": "loopClose",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-loopClose.png",
+   "ok": true,
+   "camDistR": 1.1539,
+   "expectDistR": 1.1539
+  },
+  {
+   "name": "loopOblique",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-loopOblique.png",
+   "ok": true,
+   "camDistR": 1.45,
+   "expectDistR": 1.45
+  },
+  {
+   "name": "orbit0",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-orbit0.png",
+   "ok": true,
+   "camDistR": 3.2,
+   "expectDistR": 3.2
+  },
+  {
+   "name": "orbit45",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-orbit45.png",
+   "ok": true,
+   "camDistR": 3.2,
+   "expectDistR": 3.2
+  },
+  {
+   "name": "orbit90",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-orbit90.png",
+   "ok": true,
+   "camDistR": 3.2,
+   "expectDistR": 3.2
+  },
+  {
+   "name": "orbit135",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-orbit135.png",
+   "ok": true,
+   "camDistR": 3.2,
+   "expectDistR": 3.2
+  },
+  {
+   "name": "orbit180",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-orbit180.png",
+   "ok": true,
+   "camDistR": 3.2,
+   "expectDistR": 3.2
+  },
+  {
+   "name": "orbit225",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-orbit225.png",
+   "ok": true,
+   "camDistR": 3.2,
+   "expectDistR": 3.2
+  },
+  {
+   "name": "orbit270",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-orbit270.png",
+   "ok": true,
+   "camDistR": 3.2,
+   "expectDistR": 3.2
+  },
+  {
+   "name": "orbit315",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-orbit315.png",
+   "ok": true,
+   "camDistR": 3.2,
+   "expectDistR": 3.2
+  },
+  {
+   "name": "zoom60",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-zoom60.png",
+   "ok": true,
+   "camDistR": 60,
+   "expectDistR": 60
+  },
+  {
+   "name": "zoom20",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-zoom20.png",
+   "ok": true,
+   "camDistR": 20,
+   "expectDistR": 20
+  },
+  {
+   "name": "zoom6",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-zoom6.png",
+   "ok": true,
+   "camDistR": 6,
+   "expectDistR": 6
+  },
+  {
+   "name": "zoom2",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-zoom2.png",
+   "ok": true,
+   "camDistR": 2,
+   "expectDistR": 2
+  },
+  {
+   "name": "zoom1.15",
+   "file": "C:/Users/user/Desktop/SpaceLab-Resources/p1c-review/final/p1c-zoom1.15.png",
+   "ok": true,
+   "camDistR": 1.15,
+   "expectDistR": 1.15
+  }
+ ],
+ "errors": []
+}

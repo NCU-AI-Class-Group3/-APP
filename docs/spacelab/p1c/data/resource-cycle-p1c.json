@@ -1,0 +1,297 @@
+{
+ "cycles": 60,
+ "validity": {
+  "valid": true,
+  "reasons": [],
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ "series": [
+  {
+   "cycle": 0,
+   "geometries": 16,
+   "textures": 19,
+   "programs": 16,
+   "atmo": {
+    "enabled": true,
+    "active": true,
+    "target": {
+     "w": 960,
+     "h": 540
+    },
+    "arcs": 19
+   },
+   "heapMB": 17,
+   "vramMiB": 517
+  },
+  {
+   "cycle": 10,
+   "geometries": 16,
+   "textures": 19,
+   "programs": 20,
+   "atmo": {
+    "enabled": true,
+    "active": true,
+    "target": {
+     "w": 960,
+     "h": 540
+    },
+    "arcs": 19
+   },
+   "heapMB": 12,
+   "vramMiB": 488
+  },
+  {
+   "cycle": 20,
+   "geometries": 16,
+   "textures": 19,
+   "programs": 20,
+   "atmo": {
+    "enabled": true,
+    "active": true,
+    "target": {
+     "w": 960,
+     "h": 540
+    },
+    "arcs": 19
+   },
+   "heapMB": 15,
+   "vramMiB": 485
+  },
+  {
+   "cycle": 30,
+   "geometries": 16,
+   "textures": 19,
+   "programs": 20,
+   "atmo": {
+    "enabled": true,
+    "active": true,
+    "target": {
+     "w": 960,
+     "h": 540
+    },
+    "arcs": 19
+   },
+   "heapMB": 23,
+   "vramMiB": 476
+  },
+  {
+   "cycle": 40,
+   "geometries": 16,
+   "textures": 19,
+   "programs": 20,
+   "atmo": {
+    "enabled": true,
+    "active": true,
+    "target": {
+     "w": 960,
+     "h": 540
+    },
+    "arcs": 19
+   },
+   "heapMB": 20,
+   "vramMiB": 476
+  },
+  {
+   "cycle": 50,
+   "geometries": 16,
+   "textures": 19,
+   "programs": 20,
+   "atmo": {
+    "enabled": true,
+    "active": true,
+    "target": {
+     "w": 960,
+     "h": 540
+    },
+    "arcs": 19
+   },
+   "heapMB": 17,
+   "vramMiB": 468
+  },
+  {
+   "cycle": 60,
+   "geometries": 16,
+   "textures": 19,
+   "programs": 20,
+   "atmo": {
+    "enabled": true,
+    "active": true,
+    "target": {
+     "w": 960,
+     "h": 540
+    },
+    "arcs": 19
+   },
+   "heapMB": 22,
+   "vramMiB": 476
+  }
+ ],
+ "lowChecks": [
+  {
+   "cycle": 10,
+   "geometries": 15,
+   "textures": 5,
+   "programs": 12,
+   "atmo": {
+    "enabled": false,
+    "active": false,
+    "target": null,
+    "arcs": 19
+   },
+   "heapMB": 14
+  },
+  {
+   "cycle": 20,
+   "geometries": 15,
+   "textures": 5,
+   "programs": 12,
+   "atmo": {
+    "enabled": false,
+    "active": false,
+    "target": null,
+    "arcs": 19
+   },
+   "heapMB": 17
+  },
+  {
+   "cycle": 30,
+   "geometries": 15,
+   "textures": 5,
+   "programs": 12,
+   "atmo": {
+    "enabled": false,
+    "active": false,
+    "target": null,
+    "arcs": 19
+   },
+   "heapMB": 22
+  },
+  {
+   "cycle": 40,
+   "geometries": 15,
+   "textures": 5,
+   "programs": 12,
+   "atmo": {
+    "enabled": false,
+    "active": false,
+    "target": null,
+    "arcs": 19
+   },
+   "heapMB": 19
+  },
+  {
+   "cycle": 50,
+   "geometries": 15,
+   "textures": 5,
+   "programs": 12,
+   "atmo": {
+    "enabled": false,
+    "active": false,
+    "target": null,
+    "arcs": 19
+   },
+   "heapMB": 17
+  },
+  {
+   "cycle": 60,
+   "geometries": 15,
+   "textures": 5,
+   "programs": 12,
+   "atmo": {
+    "enabled": false,
+    "active": false,
+    "target": null,
+    "arcs": 19
+   },
+   "heapMB": 17
+  }
+ ],
+ "reloads": [
+  {
+   "k": 0,
+   "geometries": 12,
+   "textures": 16,
+   "programs": 13,
+   "atmo": {
+    "enabled": true,
+    "active": true,
+    "target": {
+     "w": 816,
+     "h": 459
+    },
+    "arcs": 19
+   },
+   "heapMB": 43,
+   "vramMiB": 397
+  },
+  {
+   "k": 1,
+   "geometries": 12,
+   "textures": 16,
+   "programs": 13,
+   "atmo": {
+    "enabled": true,
+    "active": true,
+    "target": {
+     "w": 816,
+     "h": 459
+    },
+    "arcs": 19
+   },
+   "heapMB": 32,
+   "vramMiB": 398
+  },
+  {
+   "k": 2,
+   "geometries": 12,
+   "textures": 16,
+   "programs": 13,
+   "atmo": {
+    "enabled": true,
+    "active": true,
+    "target": {
+     "w": 816,
+     "h": 459
+    },
+    "arcs": 19
+   },
+   "heapMB": 29,
+   "vramMiB": 388
+  },
+  {
+   "k": 3,
+   "geometries": 12,
+   "textures": 16,
+   "programs": 13,
+   "atmo": {
+    "enabled": true,
+    "active": true,
+    "target": {
+     "w": 816,
+     "h": 459
+    },
+    "arcs": 19
+   },
+   "heapMB": 34,
+   "vramMiB": 397
+  },
+  {
+   "k": 4,
+   "geometries": 12,
+   "textures": 16,
+   "programs": 13,
+   "atmo": {
+    "enabled": true,
+    "active": true,
+    "target": {
+     "w": 816,
+     "h": 459
+    },
+    "arcs": 19
+   },
+   "heapMB": 39,
+   "vramMiB": 397
+  }
+ ],
+ "errors": []
+}

@@ -4,6 +4,8 @@ import type { BodyVisual, VisualFrame } from './bodyVisual';
 import { sunPhases, VisualClock } from './sunTime';
 import { SUN_FRAGMENT, SUN_VERTEX } from './sunShaders';
 import { generateSunSpotLayout, MAX_REGIONS, MAX_SPOTS, type SunSpotLayout } from './sunSpots';
+import { SunAtmosphere } from './sunAtmosphere';
+import { arcPoint, generateAtmosphereLayout, type SunAtmosphereLayout } from './sunAtmosphereLayout';
 
 /** 米粒格點頻率（每單位太陽半徑）：540 ≈ 米粒間距 1.3 Mm／太陽半徑 696 Mm（`approx`，示意）。 */
 export const GRANULE_FREQ_PER_RADIUS = 540;
@@ -29,6 +31,10 @@ export class SunVisual implements BodyVisual {
   teachingMagnification = 1;
   /** 黑子／活動區的示意佈局（`concept`，決定性）。 */
   readonly spotLayout: SunSpotLayout = generateSunSpotLayout();
+  /** 日冕環／日珥的示意佈局（P1C，`concept`，決定性；日冕環以黑子佈局為足點）。 */
+  readonly atmosphereLayout: SunAtmosphereLayout = generateAtmosphereLayout(this.spotLayout);
+  /** 太陽大氣（P1C）；attach 後建立，dispose 時一併釋放。 */
+  atmosphere: SunAtmosphere | null = null;
 
   constructor(bodyId: string) {
     this.bodyId = bodyId;
@@ -61,6 +67,8 @@ export class SunVisual implements BodyVisual {
     this.mesh = new THREE.Mesh(this.geometry, this.material);
     this.mesh.name = this.bodyId;
     parent.add(this.mesh);
+    this.atmosphere = new SunAtmosphere(this.atmosphereLayout);
+    this.mesh.add(this.atmosphere.compositeMesh);
   }
 
   setQuality(_level: QualityLevel, p: QualityPreset): void {
@@ -70,6 +78,13 @@ export class SunVisual implements BodyVisual {
     u['uOctaves']!.value = p.fbmOctaves;
     u['uInternalTone']!.value = p.post ? 0 : 1;
     u['uGain']!.value = p.post ? 1.95 : 1.25; // 無後處理時用轊低增益避免軍裁發白
+    // 大氣需要 HDR 管線（浮點 RT 與預乘合成）；無後處理的 Low 檔關閉
+    this.atmosphere?.setPreset(p.post ? p.atmosphere : null);
+  }
+
+  /** 主場景渲染前：太陽大氣的離屏 ray march。 */
+  beforeRender(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, internalW: number, internalH: number): void {
+    if (this.mesh) this.atmosphere?.render(renderer, camera, this.mesh, internalW, internalH);
   }
 
   /** 設定教學放大倍率（1–50）；回傳實際採用值。 */
@@ -101,6 +116,23 @@ export class SunVisual implements BodyVisual {
     }));
   }
 
+  /** 日冕環／日珥頂點在世界座標的方向（截圖腳本對準視角用；非渲染路徑）。 */
+  arcWorldDirs(): { kind: string; regionId: number; apexDir: [number, number, number]; apexHeight: number; chord: number; chordDir: [number, number, number] }[] {
+    const rotY = this.mesh?.parent?.rotation.y ?? 0;
+    const c = Math.cos(rotY), s = Math.sin(rotY);
+    const arcs = [...this.atmosphereLayout.loops, ...this.atmosphereLayout.prominences];
+    return arcs.map((a) => {
+      const p = arcPoint(a, 0.5);
+      const n = Math.hypot(p[0], p[1], p[2]);
+      const d = [p[0] / n, p[1] / n, p[2] / n] as const;
+      const f = [a.foot2[0] - a.foot1[0], a.foot2[1] - a.foot1[1], a.foot2[2] - a.foot1[2]];
+      const fl = Math.hypot(f[0]!, f[1]!, f[2]!);
+      return { kind: a.kind, regionId: a.regionId, apexHeight: a.apexHeight, chord: fl,
+        chordDir: [(f[0]! * c + f[2]! * s) / fl, f[1]! / fl, (-f[0]! * s + f[2]! * c) / fl] as [number, number, number],
+        apexDir: [d[0] * c + d[2] * s, d[1], -d[0] * s + d[2] * c] as [number, number, number] };
+    });
+  }
+
   update(f: VisualFrame): void {
     const u = this.material?.uniforms;
     if (!u) return;
@@ -109,12 +141,18 @@ export class SunVisual implements BodyVisual {
     (u['uPhase']!.value as THREE.Vector3).set(a, b, c);
     // 近距離曝光補償：日面占滿畫面時降低增益，避免過曝（表面細節得以保留）
     const apparent = f.radiusUnits / Math.max(f.cameraDistanceUnits, 1e-9);
-    u['uDimming']!.value = Math.min(1, Math.max(0, (apparent - 0.25) / 0.75));
+    const dimming = Math.min(1, Math.max(0, (apparent - 0.25) / 0.75));
+    u['uDimming']!.value = dimming;
+    // 太陽在畫面上的半徑（像素）：決定是否執行大氣 pass
+    const radiusPx = (Math.asin(Math.min(1, apparent)) / Math.max(f.fovRad, 1e-6)) * f.viewportHeightPx;
+    this.atmosphere?.update([a, b, c], 1 - 0.3 * dimming, radiusPx);
   }
 
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.atmosphere?.dispose();
+    this.atmosphere = null;
     this.mesh?.removeFromParent();
     this.geometry?.dispose();
     this.material?.dispose();

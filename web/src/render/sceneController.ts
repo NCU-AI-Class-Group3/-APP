@@ -237,6 +237,8 @@ export class RenderSceneController implements SceneController {
       programs: info?.programs?.length ?? 0,
       /** 太陽米粒教學放大倍率（1＝接近真實尺度；> 1 時 UI 必須標示「教學放大」）。 */
       sunGranuleMagnification: [...this.visuals.values()][0]?.teachingMagnification ?? 1,
+      /** 太陽大氣（P1C）狀態：RT 尺寸、是否執行。 */
+      sunAtmosphere: [...this.visuals.values()][0]?.atmosphere?.stats() ?? null,
     };
   }
 
@@ -279,6 +281,16 @@ export class RenderSceneController implements SceneController {
   /** 黑子的世界座標方向（截圖腳本對準視角用；非渲染路徑）。 */
   getSunSpotDirs(): ReturnType<SunVisual['spotWorldDirs']> {
     return [...this.visuals.values()][0]?.spotWorldDirs() ?? [];
+  }
+
+  /** 日冕環／日珥頂點方向（截圖腳本對準視角用；非渲染路徑）。 */
+  getSunArcDirs(): ReturnType<SunVisual['arcWorldDirs']> {
+    return [...this.visuals.values()][0]?.arcWorldDirs() ?? [];
+  }
+
+  /** 顯示／隱藏太陽大氣（P1C 前後對照用）。 */
+  setSunAtmosphereVisible(on: boolean): void {
+    for (const v of this.visuals.values()) if (v.atmosphere) v.atmosphere.visible = on;
   }
 
   /** 測試：固定太陽視覺時間（重現截圖）。 */
@@ -411,7 +423,11 @@ export class RenderSceneController implements SceneController {
     this.updateVisuals(model, dt);
     this.renderer.info.reset();
     this.gpuTimer?.begin();
-    if (this.post) this.post.render(dt);
+    if (this.post) {
+      const { w, h } = this.post.internalSize;
+      for (const v of this.visuals.values()) v.beforeRender?.(this.renderer, this.camera, w, h);
+      this.post.render(dt);
+    }
     else this.renderer.render(this.scene, this.camera);
     if (this.gpuTimer) { this.gpuTimer.end(); this.gpuTimer.poll(); }
     this.frames += 1;
