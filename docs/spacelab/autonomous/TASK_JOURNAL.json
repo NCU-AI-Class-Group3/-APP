@@ -1,9 +1,13 @@
 {
  "schema": "task-journal/1",
- "updated_local": "2026-12-18T05:40:36+08:00",
+ "updated_local": "2026-12-18T05:42:17+08:00",
  "started_local": "2026-12-18T03:57:00+08:00",
  "deadline_local": "2026-12-18T08:00:00+08:00",
  "commits": [
+  {
+   "short": "c1ac3f4",
+   "subject": "docs(spacelab): 檢查點——驗證報告、狀態、任務日誌、清單（由真實記錄產生）與新增決策／缺陷"
+  },
   {
    "short": "0eab7d7",
    "subject": "perf(spacelab): SpaceLab 不再隨 App 每幀重繪；新增電漿基本量與馬赫數估算"

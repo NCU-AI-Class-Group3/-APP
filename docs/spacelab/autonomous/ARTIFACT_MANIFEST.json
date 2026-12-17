@@ -1,11 +1,12 @@
 {
  "schema": "artifact-manifest/1",
- "updated_local": "2026-12-18T05:40:36+08:00",
+ "updated_local": "2026-12-18T05:42:17+08:00",
  "repository_remote": "NCU-AI-Class-Group6/-APP（本機工作樹；未 push）",
  "branch": "feature/spacelab-autonomous-full",
  "code_sha": "0eab7d754053f4ed950f53865b809e4bc8b15a87",
  "in_repo": {
   "docs": [
+   "ARTIFACT_MANIFEST.json",
    "AUTONOMOUS_STATUS.md",
    "CHECKPOINT.json",
    "DECISIONS.md",
@@ -78,8 +79,8 @@
    },
    {
     "file": "e2e-full-0eab7d7.log",
-    "bytes": 1394,
-    "sha256": "8bceb9ff55ae63ac876be34492dc97fa74f3abb1be87050254dd7bebc14cbd40"
+    "bytes": 3491,
+    "sha256": "950676a2e635efcb68f8489adbadb4dc0593fad6682751835bda3ee658f6a59d"
    },
    {
     "file": "e2e-full-0eab7d7.sha",
