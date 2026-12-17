@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { dbm, swEvents, swScales } from '../../science';
+import { useEffect, useMemo, useState } from 'react';
+import { dbm, dst, parker, swEvents, swScales } from '../../science';
 import { Card, Formula, LineChart, ModelCard, Notice, Readout, Readouts, Slider, StatusBadge, fmt, range } from '../ui';
 
 const NONE = '無資料';
@@ -11,6 +11,7 @@ export function SpaceWeatherPage() {
       <LiveStatus />
       <ChainLab />
       <DbmLab />
+      <DstLab />
       <EventsLab />
     </div>
   );
@@ -162,6 +163,43 @@ function EventsLab() {
       <p className="sl-dim">{e.note}</p>
       <Notice kind="warn">這是<strong>事件摘要</strong>，不是觀測資料重播：未收錄逐時 Kp／Dst／AE 序列，數值為廣泛引用的摘要值，本輪未逐筆對照原始資料中心（全部標示「二手來源」）。缺少的欄位顯示「{NONE}」。</Notice>
       <ModelCard level="observed" title="歷史事件摘要值" sourceIds={['historicalEventsSecondary', 'noaaScales']} limits={['層級標為「觀測資料」是指數值的性質；查證狀態為二手來源，尚未對照一手資料。', 'Dst 臨時值與最終值可能不同；1859 年事件早於現代指數，不列數值。', '正式需求的「歷史事件重播」需要逐時觀測序列與授權確認，尚未完成。']} />
+    </Card>
+  );
+}
+
+const DST_CLASS: Record<swScales.DstStormClass, string> = { quiet: '平靜', weak: '弱磁暴', moderate: '中度磁暴', intense: '強烈磁暴', super: '超級磁暴' };
+
+/** 南向 IMF → 環電流 → Dst：經驗注入—衰減模型（approx）。輸入為使用者假設，非觀測。 */
+function DstLab() {
+  const [speed, setSpeed] = useState(600);
+  const [bz, setBz] = useState(-15);
+  const [hours, setHours] = useState(8);
+  const [density, setDensity] = useState(10);
+  const series = useMemo(() => dst.integrateDst(dst.southwardIntervalDriver({ quietSpeedKmS: 400, stormSpeedKmS: speed, bzNt: bz, densityCm3: density, startH: 6, durationH: hours }), 96), [speed, bz, hours, density]);
+  const vbs = dst.vbsMvPerM(speed, bz);
+  const cls = swScales.dstStormClass(series.minDstNt);
+  const pts = useMemo(() => series.timeH.map((t, i) => [t, series.dstNt[i]!] as const), [series]);
+  const star = useMemo(() => series.timeH.map((t, i) => [t, series.dstStarNt[i]!] as const), [series]);
+  return (
+    <Card title="南向磁場與磁暴：Dst 反應模型">
+      <div id="exp-dst" className="sl-controls">
+        <Slider label="擾動期間太陽風速率" unit="km/s" value={speed} min={300} max={2000} step={10} onChange={setSpeed} testId="dst-speed" />
+        <Slider label="IMF B_z（負為南向）" unit="nT" value={bz} min={-50} max={20} step={1} onChange={setBz} testId="dst-bz" />
+        <Slider label="持續時間" unit="h" value={hours} min={1} max={36} step={1} onChange={setHours} testId="dst-hours" />
+        <Slider label="質子數密度" unit="cm⁻³" value={density} min={1} max={50} step={1} onChange={setDensity} />
+      </div>
+      <LineChart title="Dst 對假設太陽風的反應（擾動自第 6 小時開始）" xLabel="時間（h）" yLabel="nT" series={[{ label: 'Dst（含動壓修正）', color: '#ff7a45', points: pts }, { label: 'Dst*（環電流）', color: '#4cc9f0', points: star }]} markers={[{ x: series.minDstTimeH, y: series.minDstNt, label: '極小' }]} height={240} />
+      <Readouts>
+        <Readout label="VBs = v · B_s" value={vbs.toFixed(2)} unit="mV/m" note={vbs > dst.DST_INJECTION_THRESHOLD_MV_PER_M ? '超過注入門檻 0.49' : '低於注入門檻：無注入'} />
+        <Readout label="注入率 Q" value={dst.injectionNtPerH(vbs).toFixed(1)} unit="nT/h" />
+        <Readout label="衰減時間 τ" value={dst.decayTimeH(vbs).toFixed(1)} unit="h" note={`平靜時 ${dst.decayTimeH(0).toFixed(1)} h`} />
+        <Readout label="動壓" value={parker.dynamicPressureNPa(density, speed).toFixed(1)} unit="nPa" />
+        <Readout label="模型 Dst 極小" value={series.minDstNt.toFixed(0)} unit="nT" note={`第 ${series.minDstTimeH.toFixed(1)} 小時`} />
+        <Readout label="分級（依 Dst 極小）" value={cls ? DST_CLASS[cls] : NONE} />
+      </Readouts>
+      <Notice kind="info">把 B_z 調成正值（北向）：無論速度多快，環電流都不會增強，Dst 只因動壓上升而略為變正。<strong>磁暴強度取決於南向磁場、速度與持續時間的組合，不能只由 CME 速度推定。</strong></Notice>
+      <Formula caption="VBs 單位 mV/m、P 單位 nPa、時間單位小時">dDst*/dt = Q − Dst*/τ　　Q = −4.4 (VBs − 0.49)　　τ = 2.40 e^(9.74/(4.69+VBs))　　Dst = Dst* + 7.26√P − 11</Formula>
+      <ModelCard level="approx" title="環電流注入—衰減經驗模型" sourceIds={['obrienMcPherron2000']} limits={['輸入的太陽風是你設定的假設值，不是觀測；輸出是模型反應，不是預報，也不是任何實際事件的重現。', '由逐時資料統計擬合的平均反應；不含次暴、尾電流與磁層預處理，極端事件誤差大。', '南向分量以固定值的方波表示；實際磁雲的 B_z 會旋轉、鞘區會劇烈起伏。', '係數經引用文獻核對，未取得 2000 年原文（來源狀態：二手）。']} />
     </Card>
   );
 }

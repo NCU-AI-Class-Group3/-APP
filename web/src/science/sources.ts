@@ -143,6 +143,13 @@ export const SOURCES = {
     accessedOn: '2026-12-18',
     note: '等級門檻（G：Kp 5–9；S：≥10 MeV 質子通量 10–10⁵ pfu；R：GOES X 射線 M1／M5／X1／X10／X20）；本輪未重新開啟頁面核對，列 secondary。',
   },
+  obrienMcPherron2000: {
+    id: 'obrienMcPherron2000',
+    title: "O'Brien & McPherron (2000) An empirical phase space analysis of ring current dynamics, JGR 105, 7707；Burton et al. (1975)",
+    url: 'https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2002GL015556',
+    accessedOn: '2026-12-18',
+    note: '係數（Q = −4.4(VBs − 0.49)、τ = 2.40 exp(9.74/(4.69+VBs))、Dst* = Dst − 7.26√P + 11）由引用該模型的後續論文（連結為 O’Brien et al. 2002 GRL；另 Earth Planets Space 54, 2002）之摘述核對一致；未取得 2000 年原文，列 secondary。',
+  },
   historicalEventsSecondary: {
     id: 'historicalEventsSecondary',
     title: '歷史太空天氣事件摘要值（WDC Kyoto Dst、NOAA SWPC、GFZ Kp 之公開彙整）',
