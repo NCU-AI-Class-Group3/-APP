@@ -1,0 +1,22 @@
+<!doctype html><canvas id=c></canvas><script>
+// 一次性 WebGL2 微基準：全螢幕 fBm 電漿（太陽表面類比）。非正式功能、不屬於 repo。
+const W=+new URLSearchParams(location.search).get('w')||1920,H=Math.round(W*9/16);
+const c=document.getElementById('c');c.width=W;c.height=H;
+const gl=c.getContext('webgl2',{powerPreference:'high-performance',antialias:false});
+const fs=`#version 300 es
+precision highp float;uniform float t;uniform int oct;out vec4 o;
+float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<12;i++){if(i>=oct)break;s+=a*n(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+void main(){vec2 uv=(gl_FragCoord.xy/vec2(${W},${H})-.5)*2.;uv.x*=${W/H};float r=length(uv);
+vec3 p=vec3(uv*3.,t*.2);float v=fbm(p+fbm(p*.7+t*.1));o=vec4(vec3(v,v*v,v*v*v)*(1.2-r*.4),1);}`;
+const vs=`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+gl.viewport(0,0,W,H);const px=new Uint8Array(4);
+window.run=async(oct,passes)=>{gl.uniform1i(gl.getUniformLocation(pr,'oct'),oct);const tl=gl.getUniformLocation(pr,'t');
+ const one=()=>{for(let k=0;k<passes;k++){gl.uniform1f(tl,performance.now()/1000);gl.drawArrays(gl.TRIANGLES,0,3);}gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);};
+ for(let i=0;i<10;i++)one();const a=[];for(let i=0;i<60;i++){const s=performance.now();one();a.push(performance.now()-s);}
+ a.sort((x,y)=>x-y);return{W,H,oct,passes,msMedian:+a[30].toFixed(2),msP95:+a[57].toFixed(2),gpu:gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)};};
+</script>

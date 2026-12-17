@@ -1,0 +1,86 @@
+{
+  "tag": "1080p",
+  "viewport": "1920x1080@1x",
+  "info": {
+    "dbg": {
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "isWebGL2": true
+    },
+    "unmasked": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 1.0000000149011612,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  "scenarios": {
+    "overview": {
+      "frames": 3919,
+      "fpsAvg": 489.9,
+      "msAvg": 2.04,
+      "msP50": 1.9,
+      "msP95": 3.3,
+      "msP99": 4.2,
+      "msMax": 8.8,
+      "fps1pctLow": 238.1,
+      "gpuSample_util_memMiB_W_MHz": [
+        "66, 184, 25.72, 2700",
+        "52, 179, 25.65, 2700"
+      ],
+      "jsHeapMB": 35
+    },
+    "earth-focus": {
+      "frames": 4445,
+      "fpsAvg": 555.6,
+      "msAvg": 1.8,
+      "msP50": 1.7,
+      "msP95": 2.8,
+      "msP99": 3.5,
+      "msMax": 8.4,
+      "fps1pctLow": 285.7,
+      "gpuSample_util_memMiB_W_MHz": [
+        "76, 199, 27.01, 2700",
+        "65, 172, 26.75, 2700"
+      ],
+      "jsHeapMB": 15
+    },
+    "sun-focus": {
+      "frames": 4121,
+      "fpsAvg": 515.1,
+      "msAvg": 1.94,
+      "msP50": 1.9,
+      "msP95": 3,
+      "msP99": 3.7,
+      "msMax": 8.9,
+      "fps1pctLow": 270.3,
+      "gpuSample_util_memMiB_W_MHz": [
+        "80, 189, 28.42, 2700",
+        "79, 178, 29.65, 2700"
+      ],
+      "jsHeapMB": 40
+    },
+    "orbits-off": {
+      "frames": 4866,
+      "fpsAvg": 608.2,
+      "msAvg": 1.64,
+      "msP50": 1.5,
+      "msP95": 2.6,
+      "msP99": 3.4,
+      "msMax": 8.9,
+      "fps1pctLow": 294.1,
+      "gpuSample_util_memMiB_W_MHz": [
+        "79, 182, 30.46, 2700",
+        "80, 161, 30.64, 2700"
+      ],
+      "jsHeapMB": 19
+    }
+  },
+  "flight": {
+    "earth": "arrived",
+    "earth_alt": "距表面 10,030,775 km",
+    "sun": "arrived",
+    "sun_alt": "距表面 27,674,760 km"
+  },
+  "errors": [
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}
