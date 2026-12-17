@@ -1,11 +1,11 @@
 {
  "schema": "checkpoint/1",
- "updated_local": "2026-12-18T06:15:32+08:00",
+ "updated_local": "2026-12-18T06:55:20+08:00",
  "phase": "最終",
  "branch": "feature/spacelab-autonomous-full",
  "worktree": "C:\\Users\\user\\Desktop\\AstroMap-SpaceLab-Integrated",
- "head_when_written": "0dfaa160830afc63435859e2c4720ceaa39025d4",
- "code_sha": "0dfaa160830afc63435859e2c4720ceaa39025d4",
+ "head_when_written": "17cb3ba2e9f740227ff514e0980e9a4354ff722d",
+ "code_sha": "91296582aef30d392795ff815d4f7812fdaf0107",
  "sources": {
   "p1c1": "87e202672d7b191272a650360708c05994f3f666",
   "p1d": "56cdd7de5ef326bb86d232112d2391d295749006",
@@ -15,31 +15,31 @@
  "implementation": "CANDIDATE_READY",
  "release": "RELEASE_BLOCKED",
  "regression": {
-  "sha": "0dfaa160830afc63435859e2c4720ceaa39025d4",
-  "started": "2026-12-18T06:14:32+08:00",
-  "finished": "2026-12-18T06:15:32+08:00",
+  "sha": "3ab79528fc7072cda60bf015787d13bb472ba9ac",
+  "started": "2026-12-18T06:37:16+08:00",
+  "finished": "2026-12-18T06:38:18+08:00",
   "dirty_tracked_files": 0,
   "typecheck": {
    "exit": 0
   },
   "vitest": {
    "exit": 0,
-   "files_passed": 53,
-   "files_total": 53,
+   "files_passed": 54,
+   "files_total": 54,
    "tests_failed": 0,
-   "tests_passed": 587,
-   "tests_total": 587
+   "tests_passed": 593,
+   "tests_total": 593
   },
   "build": {
    "exit": 0,
    "chunks": {
     "sunwardOverlay": {
      "kB": 1.5,
-     "gzip_kB": 0.72
+     "gzip_kB": 0.71
     },
     "sunFieldLines": {
      "kB": 1.91,
-     "gzip_kB": 0.9
+     "gzip_kB": 0.89
     },
     "assessmentStems": {
      "kB": 17.47,
@@ -54,8 +54,8 @@
      "gzip_kB": 19.67
     },
     "SpaceLabShell": {
-     "kB": 169.01,
-     "gzip_kB": 64.23
+     "kB": 171.11,
+     "gzip_kB": 65.12
     },
     "index": {
      "kB": 974.44,
@@ -81,18 +81,19 @@
   }
  },
  "e2e": {
-  "passed": 86,
-  "failed": 2,
+  "passed": 85,
+  "failed": 3,
   "failures": [
    "phase1.spec.mjs:222 正式場景整合（SceneController） › 真實／展示尺度切換後場景持續繪製",
+   "spacelab.spec.mjs:33 SpaceLab 殼層 › 未知頁面與惡意 hash 回到首頁，不注入標記",
    "ui.spec.mjs:224 Phase 2A AI 對話（Mock API） › iPad 橫向尺寸下 AI 輸入可直接操作，詳細來源可在獨立頁捲動"
   ],
-  "sha": "0dfaa160830afc63435859e2c4720ceaa39025d4",
-  "log": "e2e-full-0dfaa16.log"
+  "sha": "3ab79528fc7072cda60bf015787d13bb472ba9ac",
+  "log": "e2e-full-3ab7952.log"
  },
  "qa_toolkit": {
   "overall": "BLOCKED",
-  "report": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\qa-run\\Run-final\\report-001\\report.json"
+  "report": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\qa-run\\Run-final2\\report-001\\report.json"
  },
  "pushed": false,
  "resume": [

@@ -1,9 +1,33 @@
 {
  "schema": "task-journal/1",
- "updated_local": "2026-12-18T06:15:32+08:00",
+ "updated_local": "2026-12-18T06:55:20+08:00",
  "started_local": "2026-12-18T03:57:00+08:00",
  "deadline_local": "2026-12-18T08:00:00+08:00",
  "commits": [
+  {
+   "short": "17cb3ba",
+   "subject": "docs(spacelab): E-03 改列未解缺陷；C-6 驗證狀態改為 FAIL"
+  },
+  {
+   "short": "3ab7952",
+   "subject": "docs(spacelab): 記錄 E-03（E2E 偶發逾時）並修正 DECISIONS 檔尾空行"
+  },
+  {
+   "short": "9129658",
+   "subject": "test(spacelab): 日側壓縮 E2E；文件補 D-29 與模型限制"
+  },
+  {
+   "short": "56850b6",
+   "subject": "test(spacelab): memo 檢查改用靜態匯入"
+  },
+  {
+   "short": "72b35ae",
+   "subject": "feat(spacelab): 3D 磁層可選日側壓縮（Chapman–Ferraro 平面鏡像偶極，概念）"
+  },
+  {
+   "short": "c4fbaa1",
+   "subject": "docs(spacelab): 最終檢查點——回歸、E2E、煙霧與 QA 驗證（皆於 0dfaa16）"
+  },
   {
    "short": "0dfaa16",
    "subject": "test(spacelab): 粒子軌跡 E2E；文件補 D-28、E-02 基準比對與模型限制"
@@ -135,12 +159,24 @@
    "e": "完整 E2E 86 通過／2 失敗；phase1:222 偶發，探測顯示兩版啟動停頓相同"
   },
   {
+   "t": "05:3x",
+   "e": "修正 SpaceLab 隨 App 每幀重繪；電漿基本量與馬赫數估算；真實前後端煙霧 9/9"
+  },
+  {
    "t": "05:5x",
    "e": "整檔比對：基準版 phase1 18/19（222 失敗）、候選版 19/19 → E-02 改列既有偶發；3D 磁層圖層加入 Boris 捕獲粒子軌跡（D-28）"
   },
   {
-   "t": "05:3x",
-   "e": "修正 SpaceLab 隨 App 每幀重繪；電漿基本量與馬赫數估算；真實前後端煙霧 9/9"
+   "t": "06:0x",
+   "e": "完整 E2E（0dfaa16）86 通過／2 既有失敗；煙霧 9/9；QA 工具正式 verify = BLOCKED（無收據）、錯誤 SHA 對照 = FAIL；最終檢查點 c4fbaa1"
+  },
+  {
+   "t": "06:1x",
+   "e": "3D 磁層加入日側壓縮選項（Chapman–Ferraro 平面鏡像偶極，D-29）；回歸一次 Vitest 逾時 → memo 檢查改靜態匯入後 593/593"
+  },
+  {
+   "t": "06:3x–06:5x",
+   "e": "完整 E2E 兩次（9129658：86/2；3ab7952：85/3）；spacelab.spec:33 連續兩次逾時但單獨 6/6、子集通過 → 登記 E-03（未解），依重試上限停止追查"
   }
  ],
  "retries": [

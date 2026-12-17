@@ -1,9 +1,9 @@
 {
  "schema": "artifact-manifest/1",
- "updated_local": "2026-12-18T06:15:32+08:00",
+ "updated_local": "2026-12-18T06:55:20+08:00",
  "repository_remote": "NCU-AI-Class-Group6/-APP（本機工作樹；未 push）",
  "branch": "feature/spacelab-autonomous-full",
- "code_sha": "0dfaa160830afc63435859e2c4720ceaa39025d4",
+ "code_sha": "91296582aef30d392795ff815d4f7812fdaf0107",
  "in_repo": {
   "docs": [
    "ARTIFACT_MANIFEST.json",
@@ -99,6 +99,26 @@
     "sha256": "6e5735c1f1cb37a6eb4b04548b9592d20023f1f2bdc8bd30b78a04a3a07f88db"
    },
    {
+    "file": "e2e-full-3ab7952.log",
+    "bytes": 16835,
+    "sha256": "e8c2ab026dbe3ecc3fbf7eff1de2ca362fb58ccf457e631bc50c0d6ed417f2a2"
+   },
+   {
+    "file": "e2e-full-3ab7952.sha",
+    "bytes": 41,
+    "sha256": "f72ac1e8e31e32cd7d0ae51d8040a43201ae1ba7eeea6a4243732668989cedd1"
+   },
+   {
+    "file": "e2e-full-9129658.log",
+    "bytes": 16035,
+    "sha256": "c4fb4d3432aa4f8e371793cf42ce0d45c94a58007b7266c40832838a58f51d77"
+   },
+   {
+    "file": "e2e-full-9129658.sha",
+    "bytes": 41,
+    "sha256": "883fdeb06ccf65cf133b88248118ffa9531a3c3c6d7b5b4dfff0cf2e605abd3f"
+   },
+   {
     "file": "e2e-full-run1-contaminated.log",
     "bytes": 22953,
     "sha256": "57b96e3321d494597cced91802b222f4ab74d08f06290cf275a8849d6bbd29e8"
@@ -162,6 +182,11 @@
     "file": "e2e-rerun-4.log",
     "bytes": 2008,
     "sha256": "38d4ba00d24ff6838c8d6e763272a1f05fef6ac27fc57c351dad712b30d99e2f"
+   },
+   {
+    "file": "e2e-spacelab-33-x6.log",
+    "bytes": 856,
+    "sha256": "eae7ea0b4f5af41f01dd194f72693b7b1b27bc0b0e02fc526beb93bda1271f26"
    },
    {
     "file": "e2e-spacelab-shell-rerun.log",
@@ -239,6 +264,56 @@
     "sha256": "684e449b2c4d0d65c9ccec0be50f7445e5b8cbf3bae1a63c77bbdc2c89d3540a"
    },
    {
+    "file": "reg-3ab7952-build.log",
+    "bytes": 1168,
+    "sha256": "080eba47d8ba552c90ac5ddf2be372376fbe80c143be0f1886a7d9d98bcda86a"
+   },
+   {
+    "file": "reg-3ab7952-diffcheck.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "file": "reg-3ab7952-pytest.log",
+    "bytes": 1016,
+    "sha256": "4b21ad55fbcac13a6f46eb7f226c98cf9f7bf9ccbe671201192a2a8f73cb9c6a"
+   },
+   {
+    "file": "reg-3ab7952-typecheck.log",
+    "bytes": 71,
+    "sha256": "7358bddade03617a214340be1c0b5db7357810ec28b29834fcb8fef31c0cbf0d"
+   },
+   {
+    "file": "reg-3ab7952-vitest.log",
+    "bytes": 527,
+    "sha256": "616c97aba72c30a88bafd4adf39335b2dc15735aecce4e79807fc960d04cf1f8"
+   },
+   {
+    "file": "reg-56850b6-build.log",
+    "bytes": 1168,
+    "sha256": "67f325dd70fa5ec8d8a4790ab7072c41a0d3a60a9daac45dcd4fa022d02ebf05"
+   },
+   {
+    "file": "reg-56850b6-diffcheck.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "file": "reg-56850b6-pytest.log",
+    "bytes": 1016,
+    "sha256": "00a0c1790d5fa4d9878ebe88f8503bcc75a86752a3ecb3b2e525b3500c080731"
+   },
+   {
+    "file": "reg-56850b6-typecheck.log",
+    "bytes": 71,
+    "sha256": "7358bddade03617a214340be1c0b5db7357810ec28b29834fcb8fef31c0cbf0d"
+   },
+   {
+    "file": "reg-56850b6-vitest.log",
+    "bytes": 527,
+    "sha256": "7dc9b086eefc2e4b934da93207af756a7ba753efa9a7990dff1e3be954ff3a67"
+   },
+   {
     "file": "reg-58abe40-build.log",
     "bytes": 1168,
     "sha256": "248edded85a7cfd9cd698e9fbc35e6f3e71f23d8528bd164aebe5f00a86ac7dc"
@@ -264,6 +339,56 @@
     "sha256": "4583fd47940dcd05c3eaa6ad52fa077a60e4a6519eea7ef47cbe55d2a0a215c7"
    },
    {
+    "file": "reg-72b35ae-build.log",
+    "bytes": 1168,
+    "sha256": "7fa988c75be741808f761ff78e4d3888b65e4b6e6e5a265670564ec4bc8254c5"
+   },
+   {
+    "file": "reg-72b35ae-diffcheck.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "file": "reg-72b35ae-pytest.log",
+    "bytes": 1016,
+    "sha256": "597d6d1d216170939dcf88406cb060862dfa0379b1c89231e7df70392b1f6eb6"
+   },
+   {
+    "file": "reg-72b35ae-typecheck.log",
+    "bytes": 71,
+    "sha256": "7358bddade03617a214340be1c0b5db7357810ec28b29834fcb8fef31c0cbf0d"
+   },
+   {
+    "file": "reg-72b35ae-vitest.log",
+    "bytes": 1530,
+    "sha256": "78a2b3b66346cc612ca5dbf52d1b5fd5a26389e60a0ff315bd1b3bb8378dc512"
+   },
+   {
+    "file": "reg-9129658-build.log",
+    "bytes": 1168,
+    "sha256": "cc310f0e25c83a1d0b21344d9d9cb71ccd86f90bc8e3cccdaaab60744ca83a91"
+   },
+   {
+    "file": "reg-9129658-diffcheck.log",
+    "bytes": 66,
+    "sha256": "1a2b1f8873d76dc86465cdee461852a233329578d0580e8357666f258a74b0b0"
+   },
+   {
+    "file": "reg-9129658-pytest.log",
+    "bytes": 1016,
+    "sha256": "0dc6d48721f6a8de01b56fcff8fbf1eac713bea3d52a5b24dab4f60710ea7a4c"
+   },
+   {
+    "file": "reg-9129658-typecheck.log",
+    "bytes": 71,
+    "sha256": "7358bddade03617a214340be1c0b5db7357810ec28b29834fcb8fef31c0cbf0d"
+   },
+   {
+    "file": "reg-9129658-vitest.log",
+    "bytes": 527,
+    "sha256": "bdaa294cce4278709bee302cfafc0745fa19f6a463dff11826ea2f0437f29018"
+   },
+   {
     "file": "regression-0dfaa16.json",
     "bytes": 1146,
     "sha256": "b9dc6be59c16ac3d778623932b961e9e09676ceeb399b2b55709779cabdcdea4"
@@ -274,14 +399,34 @@
     "sha256": "ab24ed9c023bd207b0e97884b437592ba55c482301e0887ac6b5b2abf6484e6b"
    },
    {
+    "file": "regression-3ab7952.json",
+    "bytes": 1147,
+    "sha256": "3bb47a4cf66ce544870b40ae2234934dedfbac1c0316fadb355742860bc86bd6"
+   },
+   {
+    "file": "regression-56850b6.json",
+    "bytes": 1147,
+    "sha256": "3b97302fae445ddc1628f78aa84341a03e1be77755e8aaeb8a89f3364c4885df"
+   },
+   {
     "file": "regression-58abe40.json",
     "bytes": 1146,
     "sha256": "76769abd18a0e4ef161fc9050252f95807a73e0f4cc7995c80f996b5245b7bfb"
    },
    {
+    "file": "regression-72b35ae.json",
+    "bytes": 1147,
+    "sha256": "16d5f06521514def60790ab8dfba9680c58d2c20d6a82b8da62af9dc989ff5b8"
+   },
+   {
+    "file": "regression-9129658.json",
+    "bytes": 1147,
+    "sha256": "3e73601784ead0b9a709dd93118d1f33818ecb03dee0c651f2eb1d307d3f4edc"
+   },
+   {
     "file": "regression-latest.json",
-    "bytes": 1146,
-    "sha256": "b9dc6be59c16ac3d778623932b961e9e09676ceeb399b2b55709779cabdcdea4"
+    "bytes": 1147,
+    "sha256": "3bb47a4cf66ce544870b40ae2234934dedfbac1c0316fadb355742860bc86bd6"
    },
    {
     "file": "server-pytest.log",
@@ -302,6 +447,11 @@
     "file": "smoke-real-backend-0dfaa16.log",
     "bytes": 1991,
     "sha256": "d68dcf80bb4cc257e449aa068720e4f57918d9d6607d4c1260be531427822c32"
+   },
+   {
+    "file": "smoke-real-backend-9129658.log",
+    "bytes": 1991,
+    "sha256": "8682478fd507fb096008530d7fa2411313178b9f20967f22f4e1bfb540acbd5f"
    },
    {
     "file": "smoke-real-backend.log",
