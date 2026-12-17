@@ -16,6 +16,7 @@ import {
   AMBIENT_INTENSITY,
   GLOW_MIN_PX,
   HIGHLIGHT_MIN_PX,
+  highlightVisible,
   markerDiameterUnits,
   orbitLineStyle,
   SATURN_RING_VISUAL,
@@ -230,6 +231,8 @@ export class RenderSceneController implements SceneController {
       geometries: info?.memory.geometries ?? 0,
       textures: info?.memory.textures ?? 0,
       programs: info?.programs?.length ?? 0,
+      /** 太陽米粒教學放大倍率（1＝接近真實尺度；> 1 時 UI 必須標示「教學放大」）。 */
+      sunGranuleMagnification: [...this.visuals.values()][0]?.teachingMagnification ?? 1,
     };
   }
 
@@ -241,6 +244,13 @@ export class RenderSceneController implements SceneController {
       this.governor = new ResolutionGovernor(QUALITY_PRESETS[this.quality].budgetMs);
       this.applySize();
     }
+  }
+
+  /** 太陽米粒教學放大（1–50，1＝接近真實尺度）。> 1 時呼叫端（UI）必須另外標示「教學放大」；本階段 UI 未接線。 */
+  setSunTeachingMagnification(k: number): number {
+    let applied = 1;
+    for (const v of this.visuals.values()) applied = v.setTeachingMagnification(k);
+    return applied;
   }
 
   /** 測試：固定太陽視覺時間（重現截圖）。 */
@@ -416,7 +426,7 @@ export class RenderSceneController implements SceneController {
       // 天體在畫面上很大時（例如近距太陽）高亮環會變成厚帶學蛋：隐藏
       const selDist = sel ? Math.hypot(sel.renderPosition.x, sel.renderPosition.y, sel.renderPosition.z) : 0;
       const selRadiusFrac = sel && selDist > 0 ? sel.radiusUnits / (selDist * Math.tan(fovRad / 2)) : 0;
-      this.highlight.visible = !!sel && selRadiusFrac < 0.45;
+      this.highlight.visible = !!sel && highlightVisible(sel.body.kind, selRadiusFrac, heightPx);
       if (sel) {
         const p = sel.renderPosition;
         this.highlight.position.set(p.x, p.y, p.z);

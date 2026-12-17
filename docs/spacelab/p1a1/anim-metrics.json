@@ -1,0 +1,33 @@
+{
+ "d16": {
+  "frames": 150,
+  "meanAbsDiff": 0,
+  "maxAbsDiff": 0,
+  "clippedFracMax": 0
+ },
+ "d4": {
+  "frames": 150,
+  "meanAbsDiff": 0,
+  "maxAbsDiff": 0,
+  "clippedFracMax": 0
+ },
+ "d1.3": {
+  "frames": 150,
+  "meanAbsDiff": 0.491,
+  "maxAbsDiff": 0.552,
+  "clippedFracMax": 0
+ },
+ "d1.05": {
+  "frames": 150,
+  "meanAbsDiff": 0.575,
+  "maxAbsDiff": 0.662,
+  "clippedFracMax": 0
+ },
+ "d1.02": {
+  "frames": 150,
+  "meanAbsDiff": 0.754,
+  "maxAbsDiff": 0.833,
+  "clippedFracMax": 0
+ },
+ "errors": []
+}

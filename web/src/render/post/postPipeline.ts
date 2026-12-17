@@ -5,6 +5,9 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import type { QualityPreset } from '../quality';
 
+/** 背景在 HDR 目標中的數值（見建構子說明）：Neutral 偏移 x−6.25x² 後再編碼即約為 #05070d。 */
+export const BACKGROUND_RT_SRGB: readonly [number, number, number] = [0.0155, 0.0161, 0.018];
+
 /**
  * HDR 管線：Scene → 半精度浮點 RT（4× MSAA）→ Bloom → 色調映射（Khronos Neutral，低亮度近乎恆等，
  * 因此既有行星色彩大致不變）→ sRGB 輸出。`renderScale` 只縮放內部 RT，最終輸出仍為完整解析度。
@@ -19,7 +22,10 @@ export class PostPipeline {
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, w: number, h: number, pixelRatio: number, p: QualityPreset) {
     const rt = new THREE.WebGLRenderTarget(Math.max(1, Math.floor(w * pixelRatio)), Math.max(1, Math.floor(h * pixelRatio)), { type: THREE.HalfFloatType, samples: 4 });
     this.composer = new EffectComposer(renderer, rt);
-    this.composer.addPass(new RenderPass(scene, camera));
+    // 背景清除色：RenderPass 以 sRGB 數值寫入線性 HDR 目標，再經 Neutral 色調映射的黑階偏移與 sRGB 編碼，
+    // 0x05070d 會被抬成藍灰 (8,26,51)（P1A.1 實測）。此處直接指定「目標內數值」，使最終輸出約為 (5,7,13)，與 Low 檔一致。
+    const clear = new RenderPass(scene, camera, undefined, new THREE.Color().setRGB(...BACKGROUND_RT_SRGB, THREE.SRGBColorSpace), 1);
+    this.composer.addPass(clear);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), p.bloomStrength, p.bloomRadius, p.bloomThreshold);
     this.composer.addPass(this.bloom);
     this.output = new OutputPass();

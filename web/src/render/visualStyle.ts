@@ -17,6 +17,18 @@ export const SUN_GLOW_RADII = 4;
 export const HIGHLIGHT_MIN_PX = 40;
 export const GLOW_MIN_PX = 90;
 
+/**
+ * 選取高亮環是否顯示。自發光的恆星（太陽）在畫面上已大於高亮環最小尺寸時隱藏：
+ * 否則緊貼肢緣的琥珀色環看起來像不存在的黃色色球／環帶（P1A 視覺驗收問題）。
+ * 其他天體沿用原規則：在畫面上很大（半徑超過半個視野的 45%）時隱藏。
+ * `radiusFrac`＝天體半徑／(距離·tan(fov/2))。
+ */
+export function highlightVisible(kind: string, radiusFrac: number, heightPx: number): boolean {
+  if (radiusFrac >= 0.45) return false;
+  if (kind === 'star' && radiusFrac * heightPx >= HIGHLIGHT_MIN_PX) return false;
+  return true;
+}
+
 export const ORBIT_COLOR_SELECTED = 0xffb703;
 export const ORBIT_COLOR_FOCUS = 0xffd166;
 export const ORBIT_COLOR_DEFAULT = 0x4cc9f0;
