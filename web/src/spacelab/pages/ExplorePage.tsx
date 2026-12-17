@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppStore } from '../../app/store';
 import type { SunwardOverlay } from '../../render/visuals/sunwardOverlay';
 import type { BodyId } from '../../core/types';
+import { dbm } from '../../science';
+import { buildCmeScene, earthInsideCone } from '../cmeField';
 import { buildMagnetosphereScene } from '../earthField';
 import { buildParkerScene } from '../heliosphereField';
 import type { LabScene } from '../scene';
@@ -28,6 +30,7 @@ export function ExplorePage({ scene }: { scene: LabScene }) {
       </Card>
       <MagnetosphereLayer scene={scene} />
       <ParkerLayer scene={scene} />
+      <CmeLayer scene={scene} />
     </div>
   );
 }
@@ -79,6 +82,32 @@ function useOverlay(c: Controller | null, on: boolean, anchor: BodyId, target: B
   }, [data]);
 
   return { segments, failed };
+}
+
+/**
+ * 日地距離（R☉）取自場景：真實尺度下距離與半徑同一比例。尺度切換與日期變動要等場景下一幀才反映，
+ * 因此定期重讀（變化超過 0.05% 才更新）；合理範圍（約 0.9–1.1 AU）外視為場景尚未就緒，回傳 null。
+ */
+function useEarthDistanceRsun(c: Controller | null, active: boolean): number | null {
+  const [value, setValue] = useState<number | null>(null);
+  useEffect(() => {
+    if (!c || !active) {
+      setValue(null);
+      return undefined;
+    }
+    const read = (): void => {
+      const sun = c.getBodyGroup('sun');
+      const earth = c.getBodyGroup('earth');
+      const r = sun?.getObjectByName('sun')?.scale.x ?? 0;
+      const d = sun && earth && r > 0 ? sun.position.distanceTo(earth.position) / r : Number.NaN;
+      const ok = Number.isFinite(d) && d > 190 && d < 240;
+      setValue((prev) => (!ok ? null : prev !== null && Math.abs(d / prev - 1) < 5e-4 ? prev : d));
+    };
+    read();
+    const id = window.setInterval(read, 500);
+    return () => window.clearInterval(id);
+  }, [c, active]);
+  return value;
 }
 
 function MagnetosphereLayer({ scene }: { scene: LabScene }) {
@@ -133,27 +162,7 @@ function ParkerLayer({ scene }: { scene: LabScene }) {
   const [maxAu, setMaxAu] = useState(3);
   const c = scene.controller;
   const real = scaleMode === 'real';
-  // 日地距離（R☉）取自場景：真實尺度下距離與半徑同一比例。尺度切換與日期變動要等場景下一幀才反映，
-  // 因此定期重讀（變化超過 0.05% 才更新，避免無謂重建）
-  const [earthDistanceRsun, setEarthDistanceRsun] = useState<number | null>(null);
-  useEffect(() => {
-    if (!c || !real || !on) {
-      setEarthDistanceRsun(null);
-      return undefined;
-    }
-    const read = (): void => {
-      const sun = c.getBodyGroup('sun');
-      const earth = c.getBodyGroup('earth');
-      const r = sun?.getObjectByName('sun')?.scale.x ?? 0;
-      const d = sun && earth && r > 0 ? sun.position.distanceTo(earth.position) / r : Number.NaN;
-      // 合理範圍（0.9–1.1 AU）外視為場景尚未就緒（例如尺度切換中）
-      const ok = Number.isFinite(d) && d > 190 && d < 240;
-      setEarthDistanceRsun((prev) => (!ok ? null : prev !== null && Math.abs(d / prev - 1) < 5e-4 ? prev : d));
-    };
-    read();
-    const id = window.setInterval(read, 500);
-    return () => window.clearInterval(id);
-  }, [c, real, on]);
+  const earthDistanceRsun = useEarthDistanceRsun(c, real && on);
   const data = useMemo(() => (earthDistanceRsun === null ? null : buildParkerScene({ speedKmS: speed, siderealPeriodDays: 25.38, earthDistanceRsun, arms: 12, maxAu })), [earthDistanceRsun, speed, maxAu]);
   const { segments, failed } = useOverlay(c, on && real, 'sun', 'earth', 'parker-spiral', data);
   return (
@@ -181,6 +190,83 @@ function ParkerLayer({ scene }: { scene: LabScene }) {
           <Readout label="繪製線段" value={on && real ? String(segments) : '—'} />
         </Readouts>
         <ModelCard level="approx" title="Parker 螺旋 3D 圖層" sourceIds={['parker1958']} limits={['定速徑向外流、磁場凍結；以黃道面代替太陽赤道面（忽略 7.25° 傾角）。', '不含磁扇形結構、日球層電流片的起伏、高低速流交互作用與 CME 擾動。', '風速是你設定的假設值，不是即時觀測；通過地球的那條線只表示「此風速下的理想連接」。', '只在真實尺度下繪製。']} />
+      </div>
+    </Card>
+  );
+}
+
+const RSUN_KM = dbm.DBM_UNITS.RSUN_KM;
+const CME_MAX_RSUN = 2.2 * 215.032;
+
+/** CME 前緣 3D 圖層：Drag-Based Model 的前緣距離隨模擬時間推進。只在真實尺度下繪製。 */
+function CmeLayer({ scene }: { scene: LabScene }) {
+  const dispatch = useAppStore((st) => st.dispatch);
+  const scaleMode = useAppStore((st) => st.scaleMode);
+  const [launchJd, setLaunchJd] = useState<number | null>(null);
+  // 發射後才訂閱模擬時間，並以 30 分鐘為粒度，避免每幀重繪
+  const bucket = useAppStore((st) => (launchJd === null ? 0 : Math.floor(st.simTimeJdTdb * 48)));
+  const [v0, setV0] = useState(1200);
+  const [wind, setWind] = useState(400);
+  const [gamma, setGamma] = useState(0.5);
+  const [half, setHalf] = useState(35);
+  const [direction, setDirection] = useState(0);
+  const c = scene.controller;
+  const real = scaleMode === 'real';
+  const on = launchJd !== null;
+  const earthDistanceRsun = useEarthDistanceRsun(c, real && on);
+  const input = useMemo(() => ({ r0Rsun: 20, v0KmS: v0, windKmS: wind, gammaPerKm: gamma * 1e-7 }), [v0, wind, gamma]);
+  const elapsedS = launchJd === null ? null : (bucket / 48 - launchJd) * 86400;
+  const state = useMemo(() => {
+    if (elapsedS === null) return { phase: 'idle' as const };
+    if (elapsedS < 0) return { phase: 'before' as const };
+    const rRsun = dbm.dbmDistanceKm(input, elapsedS) / RSUN_KM;
+    return { phase: rRsun > CME_MAX_RSUN ? ('gone' as const) : ('flying' as const), rRsun, speed: dbm.dbmSpeedKmS(input, elapsedS) };
+  }, [elapsedS, input]);
+  const data = useMemo(() => (state.phase === 'flying' ? buildCmeScene({ distanceRsun: state.rRsun, halfWidthDeg: half, directionDeg: direction }) : null), [state, half, direction]);
+  const { segments, failed } = useOverlay(c, on && real, 'sun', 'earth', 'cme-front', data);
+  const hit = earthInsideCone(half, direction);
+  const arrival = useMemo(() => (earthDistanceRsun === null || earthDistanceRsun <= input.r0Rsun ? null : dbm.dbmArrival(input, earthDistanceRsun * RSUN_KM)), [input, earthDistanceRsun]);
+  const launch = (): void => {
+    const st = useAppStore.getState();
+    // 對齊到 30 分鐘粒度，讓「經過時間」從 0 開始
+    setLaunchJd(Math.floor(st.simTimeJdTdb * 48) / 48);
+    dispatch({ type: 'setScale', mode: 'real' });
+    dispatch({ type: 'focus', bodyId: 'sun' });
+    dispatch({ type: 'setTimeRate', daysPerSecond: 1 / 24 }); // 主畫面時間列的階梯值
+    dispatch({ type: 'setPaused', paused: false });
+  };
+  const phaseText = state.phase === 'idle' ? '尚未發射' : state.phase === 'before' ? '模擬時間早於發射時間' : state.phase === 'gone' ? '已離開繪製範圍（2.2 AU）' : earthDistanceRsun !== null && state.rRsun >= earthDistanceRsun ? '前緣已越過地球軌道距離' : '傳播中';
+  return (
+    <Card title="CME 前緣圖層（3D，Drag-Based Model）">
+      <div id="exp-cme-3d">
+        {!c && <Notice kind="warn">3D 場景尚未就緒（或 WebGL 不可用）：無法顯示圖層。</Notice>}
+        {failed && <Notice kind="warn">找不到場景中的太陽或地球，圖層未建立。</Notice>}
+        <div className="sl-btnrow">
+          <button type="button" className="sl-primary" onClick={launch} data-testid="cme3d-launch">在目前模擬時間發射（時間流速設為 1 小時／秒）</button>
+          <button type="button" onClick={() => setLaunchJd(null)} disabled={!on} data-testid="cme3d-clear">清除</button>
+        </div>
+        {on && !real && (
+          <Notice kind="warn">
+            展示尺度下距離不成比例，圖層已暫停。
+            <button type="button" onClick={() => dispatch({ type: 'setScale', mode: 'real' })}>切換到真實尺度</button>
+          </Notice>
+        )}
+        <Slider label="初速 v₀（20 R☉ 處）" unit="km/s" value={v0} min={300} max={3000} step={50} onChange={setV0} testId="cme3d-v0" />
+        <Slider label="背景太陽風速 w" unit="km/s" value={wind} min={300} max={800} step={10} onChange={setWind} />
+        <Slider label="阻力參數 γ" unit="×10⁻⁷ km⁻¹" value={gamma} min={0.1} max={2} step={0.1} onChange={setGamma} format={(v) => v.toFixed(1)} />
+        <Slider label="圓錐半角" unit="°" value={half} min={10} max={90} step={5} onChange={setHalf} />
+        <Slider label="傳播方向（相對日地連線；正＝日面西側）" unit="°" value={direction} min={-90} max={90} step={5} onChange={setDirection} testId="cme3d-direction" />
+        <Readouts>
+          <Readout label="狀態" value={phaseText} />
+          <Readout label="發射後經過" value={elapsedS !== null && elapsedS >= 0 ? (elapsedS / 3600).toFixed(1) : '—'} unit="h" />
+          <Readout label="前緣日心距離" value={state.phase === 'flying' ? (state.rRsun / 215.032).toFixed(3) : '—'} unit="AU" />
+          <Readout label="前緣速率" value={state.phase === 'flying' ? state.speed.toFixed(0) : '—'} unit="km/s" />
+          <Readout label="抵達地球軌道距離（模型）" value={arrival ? (arrival.transitS / 3600).toFixed(1) : '—'} unit="h" note={arrival ? `到達速率 ${arrival.arrivalSpeedKmS.toFixed(0)} km/s` : '需要真實尺度下的日地距離'} />
+          <Readout label="地球是否在圓錐內" value={hit ? '是：前緣會掃過地球' : '否：此幾何下不會直接掃過地球'} />
+          <Readout label="繪製線段" value={on && real ? String(segments) : '—'} />
+        </Readouts>
+        <Notice kind="warn">即使前緣掃過地球，<strong>是否引發磁暴仍取決於 CME 內部磁場是否南向</strong>（見「太空天氣」頁的 Dst 實驗）；本圖層不推定磁暴等級。</Notice>
+        <ModelCard level="approx" title="CME 前緣：Drag-Based Model＋固定半角圓錐" sourceIds={['vrsnak2013']} limits={['教學用傳播估計，不是預報；v₀、w、γ、半角與方向都是你設定的假設值。', '真實 CME 不是剛性圓錐：前緣會變形、偏轉，側翼比鼻端晚到；這裡整個球冠同時到達同一距離。', '傳播方向限制在黃道面內；起始距離固定為 20 R☉，更靠近太陽的加速階段沒有建模。', '只在真實尺度下繪製；以 30 分鐘為時間粒度更新。']} />
       </div>
     </Card>
   );

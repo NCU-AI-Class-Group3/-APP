@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAppStore } from '../../app/store';
 import { SDO_CHANNELS, cycleState, leadingPolarity, physics, radiation, shearLagDeg, siderealPeriodDays, siderealRateDegPerDay, sporerMeanLatitudeDeg } from '../../science';
+import { RATE_LADDER } from '../../ui/timeRates';
 import type { LabScene } from '../scene';
 import { Card, Formula, LineChart, ModelCard, Notice, Readout, Readouts, Slider, StatusBadge, Toggle, fmt, range } from '../ui';
 
-const RATES = [
-  { label: '即時', d: 1 / 86400 },
-  { label: '1 小時/秒', d: 1 / 24 },
-  { label: '1 日/秒', d: 1 },
-  { label: '5 日/秒', d: 5 },
-];
+// 只用主畫面時間列的階梯值：非階梯流速會讓主畫面的流速標示對不上
+const RATES = RATE_LADDER.filter((r) => r.daysPerSecond > 0 && r.daysPerSecond <= 30).map((r) => ({ label: r.label, d: r.daysPerSecond }));
 const POL = (p: 1 | -1): string => (p > 0 ? '正（朝外）' : '負（朝內）');
 
 /** 太陽物理實驗室（EXP-M1-rotation、EXP-M3-cycle、EXP-M2-bands）：與 3D 太陽場景連動。 */

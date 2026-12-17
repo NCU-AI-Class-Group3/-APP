@@ -8,6 +8,8 @@ import stems from './education/data/assessmentStems.json';
 import type { EduContent } from './education/content';
 import { EXPERIMENT_BINDINGS, PAGES, bindingFor } from './education/registry';
 import { answer, tokens } from './education/tutor';
+import { useAppStore } from '../app/store';
+import { RATE_LADDER } from '../ui/timeRates';
 import { useLabStore } from './labStore';
 import { PAGE_IDS, isPageId } from './pageIds';
 import { pageFromHash, useRouteStore } from './routeStore';
@@ -215,6 +217,17 @@ describe('殼層與各頁（jsdom 煙霧測試；無 3D 控制器）', () => {
     expect(host.querySelector('[data-testid=sl-page-error]')).toBeNull();
     expect([...parkerCard.querySelectorAll('.sl-readout')].some((e) => /地球處螺旋角—/.test(e.textContent ?? ''))).toBe(true);
     expect(parkerCard.textContent).toMatch(/只在真實尺度下繪製/);
+    // CME 圖層：發射後使用主畫面時間列的階梯流速；無控制器時不拋錯；清除後回到未發射
+    const cme = host.querySelector('#exp-cme-3d')!;
+    expect(cme.textContent).toMatch(/尚未發射/);
+    act(() => (host.querySelector('[data-testid=cme3d-launch]') as HTMLButtonElement).click());
+    expect(RATE_LADDER.some((r) => r.daysPerSecond === useAppStore.getState().timeRateDaysPerSecond)).toBe(true);
+    expect(useAppStore.getState().scaleMode).toBe('real');
+    expect(cme.textContent).toMatch(/傳播中/);
+    expect(cme.textContent).toMatch(/本圖層不推定磁暴等級/);
+    expect(host.querySelector('[data-testid=sl-page-error]')).toBeNull();
+    act(() => (host.querySelector('[data-testid=cme3d-clear]') as HTMLButtonElement).click());
+    expect(cme.textContent).toMatch(/尚未發射/);
     act(() => useRouteStore.getState().open('magnetosphere'));
     render(<SpaceLabShell scene={{ controller: null }} />);
     act(() => (host.querySelector('[data-testid=goto-mag3d]') as HTMLButtonElement).click());
