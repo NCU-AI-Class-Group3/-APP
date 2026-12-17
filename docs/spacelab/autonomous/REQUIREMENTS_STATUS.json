@@ -200,9 +200,9 @@
    "batch": "C",
    "title": "統一 UI：13 頁",
    "implementation": "IMPLEMENTED",
-   "verification": "PASS",
-   "evidence": "Vitest spacelabUi.test.tsx＋Playwright spacelab.spec.mjs（SwiftShader）；axe 10 頁無 serious／critical",
-   "note": ""
+   "verification": "FAIL",
+   "evidence": "Vitest spacelabUi.test.tsx（通過）＋Playwright spacelab.spec.mjs（SwiftShader）；axe 10 頁無 serious／critical",
+   "note": "E-03：spacelab.spec.mjs:33（惡意 hash 回首頁）在最後兩次完整 E2E 逾時；單獨執行 6/6 與 Vitest 的路由／內容安全測試通過。原因未定位，故列 FAIL"
   },
   {
    "id": "D-1",
