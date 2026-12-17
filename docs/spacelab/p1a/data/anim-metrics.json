@@ -1,0 +1,189 @@
+{
+ "high-d16": {
+  "frames": 150,
+  "meanAbsDiff": 0,
+  "maxAbsDiff": 0.001,
+  "lumMean": 29.3,
+  "lumMinMax": [
+   29.3,
+   29.3
+  ],
+  "clippedFracMax": 0
+ },
+ "high-d4": {
+  "frames": 150,
+  "meanAbsDiff": 0.044,
+  "maxAbsDiff": 0.055,
+  "lumMean": 40.7,
+  "lumMinMax": [
+   40.6,
+   40.7
+  ],
+  "clippedFracMax": 0
+ },
+ "high-d1.3": {
+  "frames": 150,
+  "meanAbsDiff": 1.174,
+  "maxAbsDiff": 2.377,
+  "lumMean": 81.9,
+  "lumMinMax": [
+   81.5,
+   82.1
+  ],
+  "clippedFracMax": 0
+ },
+ "high-d1.02": {
+  "frames": 150,
+  "meanAbsDiff": 2.463,
+  "maxAbsDiff": 4.927,
+  "lumMean": 66,
+  "lumMinMax": [
+   62.5,
+   69.2
+  ],
+  "clippedFracMax": 0
+ },
+ "high-orbit360": [
+  {
+   "lum": 87.3,
+   "clip": 0
+  },
+  {
+   "lum": 93.8,
+   "clip": 0
+  },
+  {
+   "lum": 89.7,
+   "clip": 0
+  },
+  {
+   "lum": 94.1,
+   "clip": 0
+  },
+  {
+   "lum": 85.6,
+   "clip": 0
+  },
+  {
+   "lum": 88.6,
+   "clip": 0
+  },
+  {
+   "lum": 89.4,
+   "clip": 0
+  },
+  {
+   "lum": 91.2,
+   "clip": 0
+  }
+ ],
+ "ultra-d16": {
+  "frames": 150,
+  "meanAbsDiff": 0,
+  "maxAbsDiff": 0,
+  "lumMean": 29.3,
+  "lumMinMax": [
+   29.3,
+   29.4
+  ],
+  "clippedFracMax": 0
+ },
+ "ultra-d4": {
+  "frames": 150,
+  "meanAbsDiff": 0.034,
+  "maxAbsDiff": 0.045,
+  "lumMean": 40.9,
+  "lumMinMax": [
+   40.9,
+   41
+  ],
+  "clippedFracMax": 0
+ },
+ "ultra-d1.3": {
+  "frames": 150,
+  "meanAbsDiff": 1.853,
+  "maxAbsDiff": 3.365,
+  "lumMean": 83.8,
+  "lumMinMax": [
+   83.3,
+   84.1
+  ],
+  "clippedFracMax": 0
+ },
+ "ultra-d1.02": {
+  "frames": 150,
+  "meanAbsDiff": 1.516,
+  "maxAbsDiff": 4.067,
+  "lumMean": 70,
+  "lumMinMax": [
+   68,
+   72.2
+  ],
+  "clippedFracMax": 0
+ },
+ "ultra-orbit360": [
+  {
+   "lum": 91,
+   "clip": 0
+  },
+  {
+   "lum": 92.4,
+   "clip": 0
+  },
+  {
+   "lum": 88.6,
+   "clip": 0
+  },
+  {
+   "lum": 96,
+   "clip": 0
+  },
+  {
+   "lum": 88.7,
+   "clip": 0
+  },
+  {
+   "lum": 89.6,
+   "clip": 0
+  },
+  {
+   "lum": 91.8,
+   "clip": 0
+  },
+  {
+   "lum": 93.9,
+   "clip": 0
+  }
+ ],
+ "zoomSeq": [
+  [
+   60,
+   0
+  ],
+  [
+   20,
+   0
+  ],
+  [
+   8,
+   0.004
+  ],
+  [
+   3,
+   0.158
+  ],
+  [
+   1.5,
+   2.528
+  ],
+  [
+   1.1,
+   1.35
+  ],
+  [
+   1.02,
+   0.603
+  ]
+ ],
+ "errors": []
+}
