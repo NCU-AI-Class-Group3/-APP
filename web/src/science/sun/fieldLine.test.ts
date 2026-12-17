@@ -91,10 +91,12 @@ describe('終止條件', () => {
     expect(line.classification).toBe('incomplete');
   });
 
-  it('非有限數值：起點含 NaN、或起點位於偶極源（r=0）→ nonFinite', () => {
+  it('非有限種子 → nonFinite 且不輸出壞頂點；r=0 位於計算域外 → RangeError', () => {
     const model = createMagneticModel(AXIAL);
-    expect(traceOneWay(model, vec3(Number.NaN, 0, 2), 1).reason).toBe('nonFinite');
-    expect(traceOneWay(model, vec3(0, 0, 0), 1).reason).toBe('nonFinite');
+    const invalid = traceOneWay(model, vec3(Number.NaN, 0, 2), 1);
+    expect(invalid.reason).toBe('nonFinite');
+    expect(invalid.points).toHaveLength(0);
+    expect(() => traceOneWay(model, vec3(0, 0, 0), 1)).toThrow(RangeError);
     expect(traceOneWay(model, vec3(Infinity, 0, 0), -1).reason).toBe('nonFinite');
   });
 

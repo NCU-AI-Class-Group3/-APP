@@ -23,17 +23,15 @@ describe('科學常數註冊表', () => {
     }
   });
 
-  it('未查證項目維持 pending（Joy、Hale 符號、黑子與大氣參數、肢體昏暗、Carrington 率）', () => {
+  it('未查證項目維持 pending（Joy、黑子與大氣參數、肢體昏暗）', () => {
     for (const k of [
       'JOY_TILT_COEFFICIENT',
-      'HALE_NORTH_LEADING_POLARITY_EVEN_CYCLE',
       'UMBRA_TO_PENUMBRA_RADIUS_RATIO',
       'PENUMBRA_RADIUS_MM_RANGE',
       'SPOT_LATITUDE_BAND_DEG',
       'GRANULE_SCALE_KM',
       'PHOTOSPHERE_THICKNESS_KM',
       'LIMB_DARKENING_U',
-      'CARRINGTON_SIDEREAL_RATE_DEG_PER_DAY',
       'MEAN_CYCLE_LENGTH_YEARS',
     ] as const) {
       expect(SUN_CONSTANTS[k].status, k).toBe('pending');
@@ -41,11 +39,16 @@ describe('科學常數註冊表', () => {
     expect(SUN_CONSTANTS.LIMB_DARKENING_U.value).toBeNull(); // 不提供未查證的數值
   });
 
-  it('自轉係數：secondary，值如負責人指定', () => {
+  it('自轉係數：已核對原表，保留負責人指定近似值', () => {
     expect(SUN_CONSTANTS.ROTATION_A_DEG_PER_DAY.value).toBe(14.713);
     expect(SUN_CONSTANTS.ROTATION_B_DEG_PER_DAY.value).toBe(-2.396);
     expect(SUN_CONSTANTS.ROTATION_C_DEG_PER_DAY.value).toBe(-1.787);
-    expect(SUN_CONSTANTS.ROTATION_A_DEG_PER_DAY.status).toBe('secondary');
+    const factor = 1e-6 * 86400 * 180 / Math.PI;
+    for (const [c, raw] of [[SUN_CONSTANTS.ROTATION_A_DEG_PER_DAY, 2.972], [SUN_CONSTANTS.ROTATION_B_DEG_PER_DAY, -0.484], [SUN_CONSTANTS.ROTATION_C_DEG_PER_DAY, -0.361]] as const) {
+      expect(c.status).toBe('verified');
+      expect(Math.abs(c.value - raw * factor)).toBeLessThan(0.001);
+    }
+    for (const c of [SUN_CONSTANTS.HALE_NORTH_LEADING_POLARITY_EVEN_CYCLE, SUN_CONSTANTS.CARRINGTON_SIDEREAL_RATE_DEG_PER_DAY, SUN_CONSTANTS.SUN_POLE_RA_DEG, SUN_CONSTANTS.SUN_POLE_DEC_DEG]) expect(c.status).toBe('verified');
   });
 
   it('每筆來源有取得日', () => {

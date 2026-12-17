@@ -73,3 +73,18 @@ Joy 係數 k（0.5 為 P1B 示意值）、Hale 極性符號慣例、本影／半
 
 ## 9. 成本
 環境無法讀取金額。本輪：約 3 次網路查證（SDO 頁面、IAU PDF、前一輪的搜尋摘要）、無子 agent、無建置與 GPU 工作。請以帳務後台為準。
+
+## 10. 獨立科學審查 Patch 整合（P1D-formal-minimal.patch）
+- 來源：ChatGPT 獨立審查（`SpaceLab-Resources/handoff/P1D-formal-audit/`，其報告 `P1D-formal-audit-report.md` 為審查者結論；該報告以離線 harness 取得 78/78，**不是 Vitest**）。基準 `bd5beb4`；13 個基準 blob ID 全數與 `P1D-baseline-blobs.txt` 一致；`git apply --check --index` 通過；**只套用 formal-minimal，未使用 Reference Patch**。
+- 範圍：14 個檔案、全在 `web/src/science/`（+439／−119，含新測試 `numericalAudit.test.ts` 241 行）；未動 core、contracts、渲染、UI、依賴與設定。
+- 缺陷重現：先把新回歸測試單獨放在**未修正的基準程式**上執行：`numericalAudit.test.ts` **15 項中 8 失敗、7 通過**（與審查報告一致）。失敗涵蓋：解析偶極場強與極限、參考系組合、反子午線／極點往返、絕對 Hale 錨點、Joy 球面幾何、非有限輸入拒絕、表面向內／切向／外界、零場與非有限場終止。套用 Patch 後全部通過，證明修正有實際效果。
+- 介面變更：`FootpointLine.footPolarity` 為 `1|-1|null`（零場、非有限場或純切向時未定義）。程式庫內唯一消費端就是 `fieldLine.ts` 自身（`grep` 確認），無其他讀取者；`advanceLongitudeDeg` 加可選第 5 參數 `frameRateDegPerDay`；`bipoleFootLatitudes` 改球面大圓；無效輸入拋 `RangeError`、非有限種子回傳空折線。P1C／渲染端消費者仍未驗證。
+- `open` 語意：僅為「計算域截斷」分類（程式註解已明示），**不是已驗證的真實開放磁力線**；`closed` 需非零弧長的光球連接。UI 不得稱為真實開放場。
+- 常數狀態變動（來自審查者，本輪未重新研究）：自轉係數、IAU 自轉軸、Hale 符號被審查者升為 `verified`／核對；Joy k=0.5、週期起點等維持 pending／secondary（見 `constants.ts`）。審查者引用的來源（S&U 原表、NAIF pck00011、Chen 2025、Zhao 等）我**未獨立複查**。
+- 整合後驗證（Windows，GPU 0%、無正式量測進行；`web/`）：
+  - `npx tsc -p tsconfig.json --noEmit`：exit 0。
+  - `npx vitest run`：**40 檔、442 項全過**（先前 427；+15 ＝ 新測試檔）。實際數量即 442，未調整任何測試。
+  - `npm run build`：成功（96 modules，`index-*.js` 963.03 kB／gzip 272.36 kB；science 未被 App 引用）。
+  - `git diff --check`：無問題（暫存與工作樹皆然）。
+- 未執行：Playwright／GPU、server `pytest`、完整 CI。
+- 仍存風險：固定步長 RK4 對近磁零點、掠切後返回等情形可能漏事件；雙極模型仍是平面近似勢場（非 PFSS／MHD）；P1C.1 API 未取得；審查者引用文獻未經本方複查；`frames.ts` 仍在 `science/sun/` 而非 `core/frames.ts`（架構待決）。

@@ -6,15 +6,16 @@
  *
  * 終止條件（`TerminationReason`），每一種都會在折線末端精確落在邊界（見下）或當前點：
  * - `surface`：場線回到光球（r ≤ `surfaceRadiusRsun`）；以二分法求步內與球面的交點，末點 r=surface（誤差 ≲ 1e-12 R☉）。
- *   「離開過表面」之後才判定，避免起點在表面時誤判。
- * - `outside`：離開計算域（r > `outerRadiusRsun`）；同樣二分求末點落在外球面。
- * - `zeroField`：任一 RK4 階段 |B| < `minFieldNorm`（零場／中性點附近，切向不定義）；末點為上一個接受的點。
- * - `nonFinite`：場或位置出現 NaN／Infinity（例如種子位於偶極源上）；末點為上一個接受的點。
+ *   表面向內的種子直接終止（零弧長）；不輸出光球內頂點。
+ * - `outside`：抵達計算域外界（r ≥ `outerRadiusRsun`）；同樣二分求末點落在外球面。
+ * - `zeroField`：任一 RK4 階段 |B| ≤ `minFieldNorm`（零場／中性點附近，切向不定義）；末點為上一個接受的點。
+ * - `nonFinite`：場／位置非有限，或步長已無法產生可表示的位移；保留上一個接受點（非有限種子不輸出）。
  * - `maxSteps`：達步數上限；折線為截斷結果，分類為 `incomplete`。
  *
  * 分類（`FieldLine.classification`）：兩端皆回到表面（或錨定於表面的足點）→ `closed`；
  * 任一端離開計算域且另一端為表面／離開 → `open`；其餘 → `incomplete`。
- * 注意：`closed` 表示「兩端都落在光球」，不是「幾何上自我閉合的迴圈」（磁力線不會自閉合）。
+ * 注意：`closed` 表示非零弧長的光球連接；`open` 僅為相容既有 API 的數值域截斷分類，不代表真實開放磁通。
+ * 固定名目步長；靠近邊界檢查半步，遇到無效 stage 直接終止，不能保證捕捉所有掠切或未被採樣的磁零點。
  */
 import { vec3, type Vec3 } from '../../core/vector';
 import { addScaled, dot, isFiniteVec } from '../vec';
@@ -31,7 +32,7 @@ export interface TraceOptions {
   /** 計算域外邊界半徑（R☉）。預設 30。 */
   readonly outerRadiusRsun?: number;
   readonly surfaceRadiusRsun?: number;
-  /** |B| 低於此值視為零場（單位 B0）。預設 1e-12。 */
+  /** |B| 不大於此值視為零場（無因次 B/B_ref）。預設 1e-12。 */
   readonly minFieldNorm?: number;
 }
 
@@ -52,11 +53,11 @@ export function resolveTraceOptions(o: TraceOptions = {}): ResolvedOptions {
     minFieldNorm: o.minFieldNorm ?? 1e-12,
   };
   if (!(r.stepRsun > 0) || !Number.isFinite(r.stepRsun)) throw new RangeError('stepRsun 需為正的有限值');
-  if (!Number.isInteger(r.maxSteps) || r.maxSteps < 1) throw new RangeError('maxSteps 需為 ≥1 的整數');
+  if (!Number.isSafeInteger(r.maxSteps) || r.maxSteps < 1) throw new RangeError('maxSteps 需為 ≥1 的整數');
   if (!(r.surfaceRadiusRsun > 0) || !(r.outerRadiusRsun > r.surfaceRadiusRsun) || !Number.isFinite(r.outerRadiusRsun)) {
     throw new RangeError('需滿足 0 < surfaceRadiusRsun < outerRadiusRsun（有限）');
   }
-  if (!(r.minFieldNorm > 0)) throw new RangeError('minFieldNorm 需 > 0');
+  if (!(r.minFieldNorm > 0) || !Number.isFinite(r.minFieldNorm)) throw new RangeError('minFieldNorm 需為有限正值');
   return r;
 }
 
@@ -73,6 +74,7 @@ export interface FieldLine {
   readonly points: readonly Vec3[];
   readonly tailEnd: TerminationReason | 'anchor';
   readonly headEnd: TerminationReason | 'anchor';
+  /** `open` 是計算域截斷（非 PFSS 的物理開放場）；`closed` 需有非零弧長。 */
   readonly classification: FieldLineClass;
   readonly lengthRsun: number;
   readonly steps: number;
@@ -86,7 +88,7 @@ function unitTangent(model: MagneticModel, p: Vec3, dir: 1 | -1, minNorm: number
   if (!isFiniteVec(b)) return { ok: false, reason: 'nonFinite' };
   const n = Math.hypot(b.x, b.y, b.z);
   if (!Number.isFinite(n)) return { ok: false, reason: 'nonFinite' };
-  if (n < minNorm) return { ok: false, reason: 'zeroField' };
+  if (n <= minNorm) return { ok: false, reason: 'zeroField' };
   return { ok: true, t: vec3((b.x / n) * dir, (b.y / n) * dir, (b.z / n) * dir) };
 }
 
@@ -112,60 +114,84 @@ function rk4Step(model: MagneticModel, x: Vec3, dir: 1 | -1, s: number, minNorm:
 
 const radius = (p: Vec3): number => Math.hypot(p.x, p.y, p.z);
 
-/** 在 (0, h] 內二分求使 r(step(s)) 越過 `target` 的步長，回傳越界瞬間的點與該步長。 */
+/** 只在已確認合法的 bracket 中二分；求值失敗不能當作越界。 */
+type Crossing = { ok: true; p: Vec3; s: number } | { ok: false; reason: 'zeroField' | 'nonFinite' };
 function bisectCrossing(
-  model: MagneticModel, x: Vec3, dir: 1 | -1, h: number, target: number, goingOut: boolean, minNorm: number,
-): { p: Vec3; s: number } {
+  model: MagneticModel, x: Vec3, dir: 1 | -1, h: number, target: number, goingOut: boolean, minNorm: number, end: Vec3,
+): Crossing {
   let lo = 0;
   let hi = h;
-  let best: { p: Vec3; s: number } | null = null;
+  let best = end;
   for (let i = 0; i < 60; i++) {
-    const mid = 0.5 * (lo + hi);
+    const mid = lo + (hi - lo) / 2;
+    if (mid === lo || mid === hi) break;
     const res = rk4Step(model, x, dir, mid, minNorm);
-    const crossed = res.ok ? (goingOut ? radius(res.p) > target : radius(res.p) < target) : true;
-    if (crossed) {
-      hi = mid;
-      if (res.ok) best = { p: res.p, s: mid };
-    } else lo = mid;
+    if (!res.ok) return res;
+    const crossed = goingOut ? radius(res.p) >= target : radius(res.p) <= target;
+    if (crossed) { hi = mid; best = res.p; } else lo = mid;
   }
-  if (best) return best;
-  const last = rk4Step(model, x, dir, hi, minNorm);
-  return last.ok ? { p: last.p, s: hi } : { p: x, s: 0 };
+  const r = radius(best);
+  // 只有已定位至浮點精度的交點才消除徑向捨入誤差，不能投影任意越界點。
+  if (!(r > 0) || Math.abs(r - target) > 1e-10 * target) return { ok: false, reason: 'nonFinite' };
+  return { ok: true, p: vec3(best.x * target / r, best.y * target / r, best.z * target / r), s: hi };
 }
 
-/** 自 `start` 沿 dir（+1＝順 B、−1＝逆 B）單向積分。 */
+/** 自 `start` 沿 dir（+1＝順 B、−1＝逆 B）單向積分；有限種子須在計算域內。 */
 export function traceOneWay(model: MagneticModel, start: Vec3, dir: 1 | -1, options?: TraceOptions): OneWayTrace {
   const o = resolveTraceOptions(options);
-  const points: Vec3[] = [start];
-  if (!isFiniteVec(start)) return { points, reason: 'nonFinite', steps: 0, lengthRsun: 0 };
+  if (dir !== 1 && dir !== -1) throw new RangeError('dir 需為 ±1');
+  const r0 = radius(start);
+  if (!isFiniteVec(start) || !Number.isFinite(r0)) return { points: [], reason: 'nonFinite', steps: 0, lengthRsun: 0 };
+  const surfaceEps = 8 * Number.EPSILON * o.surfaceRadiusRsun;
+  const outerEps = 8 * Number.EPSILON * o.outerRadiusRsun;
+  if (r0 < o.surfaceRadiusRsun - surfaceEps || r0 > o.outerRadiusRsun + outerEps) throw new RangeError('種子點須在光球與外界之間');
   let x = start;
   let length = 0;
-  let hasLeft = radius(x) > o.surfaceRadiusRsun + 1e-9;
+  const points: Vec3[] = [start];
+  const finish = (reason: TerminationReason, steps: number): OneWayTrace => ({ points, reason, steps, lengthRsun: length });
+  const initial = unitTangent(model, x, dir, o.minFieldNorm);
+  if (!initial.ok) return finish(initial.reason, 0);
+  const radial = dot(x, initial.t) / r0;
+  if (r0 <= o.surfaceRadiusRsun + surfaceEps && radial < -8 * Number.EPSILON) return finish('surface', 0);
+  if (r0 >= o.outerRadiusRsun - outerEps && radial > 8 * Number.EPSILON) return finish('outside', 0);
   for (let i = 0; i < o.maxSteps; i++) {
-    const res = rk4Step(model, x, dir, o.stepRsun, o.minFieldNorm);
-    if (!res.ok) return { points, reason: res.reason, steps: i, lengthRsun: length };
-    const r1 = radius(res.p);
-    if (r1 > o.outerRadiusRsun) {
-      const c = bisectCrossing(model, x, dir, o.stepRsun, o.outerRadiusRsun, true, o.minFieldNorm);
+    const h = o.stepRsun;
+    const r = radius(x);
+    const boundary = (p: Vec3): 'surface' | 'outside' | undefined =>
+      radius(p) <= o.surfaceRadiusRsun ? 'surface' : radius(p) >= o.outerRadiusRsun ? 'outside' : undefined;
+    // 半步探測減少一步內穿越後又返回的漏判；不宣稱是完整事件檢測。
+    const near = Math.min(r - o.surfaceRadiusRsun, o.outerRadiusRsun - r) <= h;
+    let ds = h;
+    let res: StepResult;
+    if (near) {
+      const mid = rk4Step(model, x, dir, h / 2, o.minFieldNorm);
+      if (!mid.ok) return finish(mid.reason, i);
+      if (boundary(mid.p)) { res = mid; ds = h / 2; }
+      else res = rk4Step(model, x, dir, h, o.minFieldNorm);
+    } else res = rk4Step(model, x, dir, h, o.minFieldNorm);
+    if (!res.ok) return finish(res.reason, i);
+    const stop = boundary(res.p);
+    if (stop) {
+      const target = stop === 'surface' ? o.surfaceRadiusRsun : o.outerRadiusRsun;
+      const c = bisectCrossing(model, x, dir, ds, target, stop === 'outside', o.minFieldNorm, res.p);
+      if (!c.ok) return finish(c.reason, i);
+      const endpoint = unitTangent(model, c.p, dir, o.minFieldNorm);
+      if (!endpoint.ok) return finish(endpoint.reason, i);
+      // 表面切向且立即進入光球的退化場線，不能算作正長度的閉合線。
+      const epsilon = stop === 'surface' ? surfaceEps : outerEps;
+      if (Math.abs(r - target) <= epsilon && c.s <= Math.sqrt(Number.EPSILON) * target) return finish(stop, i);
       points.push(c.p);
-      return { points, reason: 'outside', steps: i + 1, lengthRsun: length + c.s };
+      length += c.s;
+      return finish(stop, i + 1);
     }
-    if (r1 < o.surfaceRadiusRsun) {
-      if (!hasLeft) {
-        // 起點在表面且第一步即向內：退化（場線沿表面或向內），不求交點。
-        points.push(res.p);
-        return { points, reason: 'surface', steps: i + 1, lengthRsun: length + o.stepRsun };
-      }
-      const c = bisectCrossing(model, x, dir, o.stepRsun, o.surfaceRadiusRsun, false, o.minFieldNorm);
-      points.push(c.p);
-      return { points, reason: 'surface', steps: i + 1, lengthRsun: length + c.s };
-    }
-    if (r1 > o.surfaceRadiusRsun + 1e-9) hasLeft = true;
+    const endpoint = unitTangent(model, res.p, dir, o.minFieldNorm);
+    if (!endpoint.ok) return finish(endpoint.reason, i);
+    if ((res.p.x === x.x && res.p.y === x.y && res.p.z === x.z) || !Number.isFinite(length + h)) return finish('nonFinite', i);
     points.push(res.p);
-    length += o.stepRsun;
+    length += h;
     x = res.p;
   }
-  return { points, reason: 'maxSteps', steps: o.maxSteps, lengthRsun: length };
+  return finish('maxSteps', o.maxSteps);
 }
 
 function classify(tail: TerminationReason | 'anchor', head: TerminationReason | 'anchor'): FieldLineClass {
@@ -178,7 +204,6 @@ function classify(tail: TerminationReason | 'anchor', head: TerminationReason | 
 /** 通過任意種子點（r ≥ surface）的完整場線：向前、向後各積分一次後接起來。 */
 export function traceFieldLine(model: MagneticModel, seed: Vec3, options?: TraceOptions): FieldLine {
   const o = resolveTraceOptions(options);
-  if (isFiniteVec(seed) && radius(seed) < o.surfaceRadiusRsun - 1e-12) throw new RangeError('種子點須在光球上或其外');
   const fwd = traceOneWay(model, seed, 1, o);
   const bwd = traceOneWay(model, seed, -1, o);
   const points = [...bwd.points.slice(1).reverse(), ...fwd.points];
@@ -186,7 +211,7 @@ export function traceFieldLine(model: MagneticModel, seed: Vec3, options?: Trace
     points,
     tailEnd: bwd.reason,
     headEnd: fwd.reason,
-    classification: classify(bwd.reason, fwd.reason),
+    classification: fwd.lengthRsun + bwd.lengthRsun > 0 ? classify(bwd.reason, fwd.reason) : 'incomplete',
     lengthRsun: fwd.lengthRsun + bwd.lengthRsun,
     steps: fwd.steps + bwd.steps,
   };
@@ -194,7 +219,7 @@ export function traceFieldLine(model: MagneticModel, seed: Vec3, options?: Trace
 
 export interface FootpointLine extends FieldLine {
   /** 足點處 B·r̂ 的符號：+1＝磁場朝外（場線由此出發順 B），−1＝朝內（逆 B 追蹤向外）。 */
-  readonly footPolarity: 1 | -1;
+  readonly footPolarity: 1 | -1 | null; // 零場、非有限場或純切向時未定義
 }
 
 /** 由表面足點（緯度、經度，度）向外追蹤；折線由足點出發。足點即錨點（tailEnd＝'anchor'）。 */
@@ -202,15 +227,17 @@ export function traceFromFootpoint(model: MagneticModel, latDeg: number, lonDeg:
   const o = resolveTraceOptions(options);
   const dir0 = latLonToVec(latDeg, lonDeg);
   const start = vec3(dir0.x * o.surfaceRadiusRsun, dir0.y * o.surfaceRadiusRsun, dir0.z * o.surfaceRadiusRsun);
-  const b = fieldAt(model, start);
-  const br = dot(b, dir0);
-  const footPolarity: 1 | -1 = br >= 0 ? 1 : -1;
-  const t = traceOneWay(model, start, footPolarity, o);
+  const tangent = unitTangent(model, start, 1, o.minFieldNorm);
+  const footPolarity: 1 | -1 | null = tangent.ok && Math.abs(dot(tangent.t, dir0)) > 8 * Number.EPSILON
+    ? (dot(tangent.t, dir0) > 0 ? 1 : -1) : null;
+  const t: OneWayTrace = footPolarity === null
+    ? { points: [start], reason: tangent.ok ? 'surface' : tangent.reason, steps: 0, lengthRsun: 0 }
+    : traceOneWay(model, start, footPolarity, o);
   return {
     points: t.points,
     tailEnd: 'anchor',
     headEnd: t.reason,
-    classification: classify('anchor', t.reason),
+    classification: t.lengthRsun > 0 ? classify('anchor', t.reason) : 'incomplete',
     lengthRsun: t.lengthRsun,
     steps: t.steps,
     footPolarity,

@@ -36,10 +36,11 @@ export interface CycleState {
 
 export function cycleState(jd: number, anchor: CycleAnchor = DEFAULT_CYCLE_ANCHOR): CycleState {
   if (!Number.isFinite(jd)) throw new RangeError('jd 需為有限值');
-  if (!(anchor.lengthDays > 0)) throw new RangeError('週期長度需為正');
+  if (!Number.isFinite(anchor.startJd) || !Number.isFinite(anchor.lengthDays) || !(anchor.lengthDays > 0) || !Number.isSafeInteger(anchor.cycleNumber)) throw new RangeError('週期基準不合法');
   const k = Math.floor((jd - anchor.startJd) / anchor.lengthDays);
   const phase = (jd - anchor.startJd) / anchor.lengthDays - k;
   const cycleNumber = anchor.cycleNumber + k;
+  if (!Number.isSafeInteger(cycleNumber) || !(phase >= 0 && phase < 1)) throw new RangeError('週期超出數值範圍');
   return { cycleNumber, phase, parity: Math.abs(cycleNumber) % 2 === 0 ? 'even' : 'odd' };
 }
 

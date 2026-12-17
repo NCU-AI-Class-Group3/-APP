@@ -51,10 +51,15 @@ describe('Joy 定律（k 未查證，作為參數）', () => {
     expect(e.followingLatDeg).toBe(0);
   });
 
-  it('平均緯度守恆、傾角 0 時兩足點同緯度', () => {
+  it('大圓幾何：南北對稱，傾角 0 時兩足點同緯度（不等於中心緯度）', () => {
     const f = bipoleFootLatitudes(25, 6, 12);
-    expect((f.leadingLatDeg + f.followingLatDeg) / 2).toBeCloseTo(25, 12);
-    expect(bipoleFootLatitudes(25, 6, 0).leadingLatDeg).toBe(25);
+    const south = bipoleFootLatitudes(-25, 6, 12);
+    expect(south.leadingLatDeg).toBeCloseTo(-f.leadingLatDeg, 12);
+    expect(south.followingLatDeg).toBeCloseTo(-f.followingLatDeg, 12);
+    const untilted = bipoleFootLatitudes(25, 6, 0);
+    const rad = Math.PI / 180;
+    expect(untilted.leadingLatDeg).toBeCloseTo(Math.asin(Math.sin(25 * rad) * Math.cos(3 * rad)) / rad, 12);
+    expect(untilted.followingLatDeg).toBe(untilted.leadingLatDeg);
   });
 
   it('無效輸入丟錯', () => {

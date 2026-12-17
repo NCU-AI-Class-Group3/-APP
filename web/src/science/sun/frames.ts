@@ -5,19 +5,21 @@
  *   (x, y, z) = (cosφ·cosλ, cosφ·sinλ, sinφ)。λ 沿自轉方向增加（見 rotation.ts）。
  * 渲染（P1B 的 SunVisual 物件座標）：Y 向上、(x, y, z) = (cosφ·sinλ, sinφ, cosφ·cosλ)。
  *   對應 `sunBodyToRenderYUp`：(X, Y, Z) → (Y, Z, X)（行列式 +1，右手系保持）。**P1D-1／2 不接渲染**，此函式供日後整合。
- * ICRF → SUN_BODY：IAU 慣例 R = Rz(W)·Rx(90°−δ0)·Rz(90°+α0)。α0、δ0 見 constants（secondary）；
- * 本初子午線角 W（含其自轉率）**未採用**——IAU 原表本輪未讀到，W 由呼叫端提供。
+ * ICRF → SUN_BODY：IAU 慣例 R = Rz(W)·Rx(90°−δ0)·Rz(90°+α0)。α0、δ0 見 constants（verified；NAIF PCK）；
+ * 本初子午線角 W 由呼叫端提供；本模組不自行推進場景時間。
  */
 import { vec3, type Vec3 } from '../../core/vector';
 import { SUN_POLE_DEC_DEG, SUN_POLE_RA_DEG } from './constants';
-import { DEG_TO_RAD, RAD_TO_DEG } from '../vec';
+import { DEG_TO_RAD, RAD_TO_DEG, wrapLongitudeDeg } from '../vec';
 
 /** 3×3 矩陣，列優先（row-major）。 */
 export type Mat3 = readonly [number, number, number, number, number, number, number, number, number];
 
 export function latLonToVec(latDeg: number, lonDeg: number): Vec3 {
+  if (!Number.isFinite(latDeg) || Math.abs(latDeg) > 90 || !Number.isFinite(lonDeg)) throw new RangeError('緯經度不合法');
+  if (Math.abs(latDeg) === 90) return vec3(0, 0, Math.sign(latDeg));
   const p = latDeg * DEG_TO_RAD;
-  const l = lonDeg * DEG_TO_RAD;
+  const l = wrapLongitudeDeg(lonDeg) * DEG_TO_RAD;
   return vec3(Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p));
 }
 
@@ -25,8 +27,8 @@ export function latLonToVec(latDeg: number, lonDeg: number): Vec3 {
 export function vecToLatLon(v: Vec3): { latDeg: number; lonDeg: number } {
   const r = Math.hypot(v.x, v.y, v.z);
   if (!(r > 0) || !Number.isFinite(r)) return { latDeg: NaN, lonDeg: NaN };
-  const latDeg = Math.asin(Math.max(-1, Math.min(1, v.z / r))) * RAD_TO_DEG;
-  const lonDeg = Math.hypot(v.x, v.y) === 0 ? 0 : Math.atan2(v.y, v.x) * RAD_TO_DEG;
+  const latDeg = Math.atan2(v.z, Math.hypot(v.x, v.y)) * RAD_TO_DEG;
+  const lonDeg = Math.hypot(v.x, v.y) === 0 ? 0 : wrapLongitudeDeg(Math.atan2(v.y, v.x) * RAD_TO_DEG);
   return { latDeg, lonDeg };
 }
 
@@ -67,7 +69,7 @@ export function icrfToSunBodyMatrix(
   poleRaDeg: number = SUN_POLE_RA_DEG.value,
   poleDecDeg: number = SUN_POLE_DEC_DEG.value,
 ): Mat3 {
-  if (![primeMeridianWDeg, poleRaDeg, poleDecDeg].every(Number.isFinite)) throw new RangeError('角度需為有限值');
+  if (![primeMeridianWDeg, poleRaDeg, poleDecDeg].every(Number.isFinite) || Math.abs(poleDecDeg) > 90) throw new RangeError('角度需為有限值');
   return mat3Mul(mat3Mul(rotZ(primeMeridianWDeg * DEG_TO_RAD), rotX((90 - poleDecDeg) * DEG_TO_RAD)), rotZ((90 + poleRaDeg) * DEG_TO_RAD));
 }
 
@@ -75,6 +77,7 @@ export const sunBodyToIcrfMatrix = (primeMeridianWDeg: number): Mat3 => mat3Tran
 
 /** 自轉軸在 ICRF 的單位向量。 */
 export function sunPoleIcrf(poleRaDeg: number = SUN_POLE_RA_DEG.value, poleDecDeg: number = SUN_POLE_DEC_DEG.value): Vec3 {
+  if (![poleRaDeg, poleDecDeg].every(Number.isFinite) || Math.abs(poleDecDeg) > 90) throw new RangeError('自轉軸角度不合法');
   const a = poleRaDeg * DEG_TO_RAD;
   const d = poleDecDeg * DEG_TO_RAD;
   return vec3(Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d));

@@ -15,7 +15,7 @@ import { dot, RAD_TO_DEG } from '../vec';
 export function dipoleLShell(footMagLatDeg: number): number {
   if (!Number.isFinite(footMagLatDeg) || Math.abs(footMagLatDeg) > 90) throw new RangeError('磁緯度需在 [−90, 90]');
   const c = Math.cos((footMagLatDeg * Math.PI) / 180);
-  return c === 0 ? Infinity : 1 / (c * c);
+  return Math.abs(footMagLatDeg) === 90 ? Infinity : 1 / (c * c);
 }
 
 export function dipoleFootLatitudeDeg(lShell: number): number {
@@ -24,11 +24,14 @@ export function dipoleFootLatitudeDeg(lShell: number): number {
 }
 
 export function dipoleLineRadius(lShell: number, magLatDeg: number): number {
+  if (!Number.isFinite(lShell) || !(lShell >= 1) || !Number.isFinite(magLatDeg) || Math.abs(magLatDeg) > 90) throw new RangeError('有限 L 殼與磁緯度不合法');
+  if (Math.abs(magLatDeg) === 90) return 0;
   const c = Math.cos((magLatDeg * Math.PI) / 180);
   return lShell * c * c;
 }
 
 export function dipoleFieldMagnitude(radiusRsun: number, magLatDeg: number, b0: number): number {
+  if (![radiusRsun, magLatDeg, b0].every(Number.isFinite) || !(radiusRsun > 0) || Math.abs(magLatDeg) > 90 || b0 < 0) throw new RangeError('解析場強參數不合法');
   const s = Math.sin((magLatDeg * Math.PI) / 180);
   return (b0 / radiusRsun ** 3) * Math.sqrt(1 + 3 * s * s);
 }
@@ -42,12 +45,13 @@ export interface DipoleLineError {
 
 /** 以偶極軸單位向量 `axis` 計算折線各點相對解析場線 r=L·cos²λ 的徑向相對誤差。 */
 export function dipoleLineError(points: readonly Vec3[], axis: Vec3, lShell: number): DipoleLineError {
-  if (points.length === 0) throw new RangeError('折線為空');
+  if (points.length === 0 || !Number.isFinite(lShell) || lShell < 1 || Math.abs(Math.hypot(axis.x, axis.y, axis.z) - 1) > 1e-12 || ![axis.x, axis.y, axis.z].every(Number.isFinite)) throw new RangeError('解析誤差參數不合法');
   let max = 0;
   let sumSq = 0;
   for (const p of points) {
     const r = Math.hypot(p.x, p.y, p.z);
-    const sinLat = dot(p, axis) / r;
+    if (!(r > 0) || !Number.isFinite(r)) throw new RangeError('折線點不合法');
+    const sinLat = Math.max(-1, Math.min(1, dot(p, axis) / r));
     const cos2 = 1 - sinLat * sinLat;
     const e = Math.abs(r - lShell * cos2) / lShell;
     if (e > max) max = e;

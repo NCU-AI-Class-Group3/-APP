@@ -6,29 +6,29 @@ import { sci } from '../types';
 
 // ── 差動自轉：Snodgrass & Ulrich (1990) 光球 Doppler 特徵，恆星自轉率 ─────────────────────────
 // ω(φ) = A + B·sin²φ + C·sin⁴φ（deg/day）。適用於光球 Doppler 特徵的近似模型（approx）。
-const SU_NOTE = '負責人指定；原論文未直接讀取（見 sources.ts）。僅適用光球 Doppler 特徵。';
-export const ROTATION_A_DEG_PER_DAY = sci(14.713, 'deg/day', 'secondary', ['snodgrassUlrich1990'], SU_NOTE);
-export const ROTATION_B_DEG_PER_DAY = sci(-2.396, 'deg/day', 'secondary', ['snodgrassUlrich1990', 'ervin2022'], `${SU_NOTE} 另一二手來源列出不同的 B、C，需核對原論文。`);
-export const ROTATION_C_DEG_PER_DAY = sci(-1.787, 'deg/day', 'secondary', ['snodgrassUlrich1990', 'ervin2022'], SU_NOTE);
+const SU_NOTE = 'Snodgrass & Ulrich (1990), p309、p315 Table 1；原表 2.972/−0.484/−0.361 μrad/s。保留專案指定的近似 deg/day 係數（與原表換算差 <0.001 deg/day），非精確有效位數；只適用 Doppler residuals（超米粒圖樣）。';
+export const ROTATION_A_DEG_PER_DAY = sci(14.713, 'deg/day', 'verified', ['snodgrassUlrich1990'], SU_NOTE);
+export const ROTATION_B_DEG_PER_DAY = sci(-2.396, 'deg/day', 'verified', ['snodgrassUlrich1990'], SU_NOTE);
+export const ROTATION_C_DEG_PER_DAY = sci(-1.787, 'deg/day', 'verified', ['snodgrassUlrich1990'], SU_NOTE);
 
 /** 講義 CURRICULUM 的赤道 25.05 d（黑子等其他示蹤物／定義）與本模型 24.47 d 不同；差異來源未逐項查證。 */
-export const HANDOUT_EQUATOR_PERIOD_DAYS = sci(25.05, 'day', 'pending', ['handoutSporer'], '講義與維基百科常見值；與 S&U Doppler 剖面不同，示蹤物與週期定義的差異本輪未查證。');
+export const HANDOUT_EQUATOR_PERIOD_DAYS = sci(25.05, 'day', 'pending', ['handoutSporer'], '講義與維基百科常見值；與 S&U Doppler 剖面不同，原文表 1 證實不同示蹤物轉速不同；講義特定值之來源仍待查。');
 export const HANDOUT_POLE_PERIOD_DAYS = sci(34.4, 'day', 'pending', ['handoutSporer'], '同上。');
 
-/** Carrington 恆星自轉率（慣例值）。憑一般知識填入，**未查證**。 */
-export const CARRINGTON_SIDEREAL_RATE_DEG_PER_DAY = sci(14.1844, 'deg/day', 'pending', [], '慣例值，本輪未查證來源。');
+/** Carrington/IAU 太陽本體座標恆星自轉率（慣例值；NAIF PCK BODY10_PM）。 */
+export const CARRINGTON_SIDEREAL_RATE_DEG_PER_DAY = sci(14.1844, 'deg/day', 'verified', ['naifSunPck'], 'NAIF pck00011.tpc BODY10_PM；非會合自轉率。');
 
 // ── 自轉軸（IAU WGCCRE 2015）─────────────────────────────────────────────────────────────
-export const SUN_POLE_RA_DEG = sci(286.13, 'deg', 'secondary', ['iauWgccre2015'], '搜尋摘要確認；原表未讀到。期間限定的建議值。');
-export const SUN_POLE_DEC_DEG = sci(63.87, 'deg', 'secondary', ['iauWgccre2015'], '同上。');
+export const SUN_POLE_RA_DEG = sci(286.13, 'deg', 'verified', ['naifSunPck'], 'NAIF pck00011.tpc BODY10_POLE_RA，IAU 2015 值。');
+export const SUN_POLE_DEC_DEG = sci(63.87, 'deg', 'verified', ['naifSunPck'], 'NAIF pck00011.tpc BODY10_POLE_DEC，IAU 2015 值。');
 
 // ── Joy 定律（傾角）：沿用 P1B 的示意係數，無文獻依據 ───────────────────────────────────────
 /** tilt ≈ k·|lat|；k=0.5 沿用 P1B 示意值。文獻量級與散布未查證，故 pending。 */
 export const JOY_TILT_COEFFICIENT = sci(0.5, '1', 'pending', ['p1bCarryover', 'haleLawSecondary'], '僅定性：傾角隨緯度增加（統計定律，個別區域散布大）。係數 pending。');
 
 // ── Hale 極性定律：極性符號慣例 ────────────────────────────────────────────────────────────
-/** 偶數週期、北半球領先黑子的極性（+1＝磁場朝外／N，−1＝朝內／S）。哪個符號正確本輪未查證，故 pending。 */
-export const HALE_NORTH_LEADING_POLARITY_EVEN_CYCLE = sci<1 | -1>(-1, '1', 'pending', ['haleLawSecondary'], '符號慣例待查證；定性規則（半球相反、每週期反轉）有文獻支持，符號本身沒有。');
+/** 偶數週期、北半球領先黑子的極性（+1＝磁場朝外／N，−1＝朝內／S）。Cycle 24 北負、南正；Cycle 25 相反。 */
+export const HALE_NORTH_LEADING_POLARITY_EVEN_CYCLE = sci<1 | -1>(-1, '1', 'verified', ['chenHale2025'], 'Cycle 24 北負南正；25 相反。統計趨勢，不排除 anti-Hale。');
 
 // ── 週期 ──────────────────────────────────────────────────────────────────────────────────
 /** 平均約 11 年；個別週期長度不同（未查證範圍）。均勻週期為近似。 */

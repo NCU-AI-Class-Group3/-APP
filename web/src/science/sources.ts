@@ -9,9 +9,8 @@ export const SOURCES = {
     id: 'snodgrassUlrich1990',
     title: 'Snodgrass & Ulrich (1990)：太陽光球 Doppler 特徵的自轉剖面 ω(φ)=A+B·sin²φ+C·sin⁴φ',
     accessedOn: '2026-12-18',
-    note:
-      '係數 A=14.713、B=−2.396、C=−1.787（deg/day，恆星）由專案負責人指定，並與 2026-12-18 的網路搜尋摘要（Mount Wilson 論文表、Imperial 表、JSol’Ex 文章）一致；' +
-      '未取得原論文全文，書目卷頁未核對，故不寫入。適用於光球 Doppler 特徵；不同示蹤物（黑子、磁特徵、日冕）係數不同。',
+    url: 'https://articles.adsabs.harvard.edu/pdf/1990ApJ...351..309S',
+    note: '原文 ApJ 351:309–316，p309 摘要與 p315 Table 1（頁面圖像）已核對。Doppler residuals 2.972、−0.484、−0.361 μrad/s；不同示蹤物係數不同。',
   },
   ervin2022: {
     id: 'ervin2022',
@@ -35,6 +34,20 @@ export const SOURCES = {
     note:
       '太陽自轉軸 α0=286.13°、δ0=63.87° 由 2026-12-18 搜尋摘要（含該報告與維基百科）確認；本輪嘗試讀取 PDF 但取得的只是單頁 CrossMark 檔，' +
       '**未讀到原表**，因此 W0 與自轉率 Ẇ 未採用。該報告的建議值只在指定期間有效。',
+  },
+  naifSunPck: {
+    id: 'naifSunPck',
+    title: 'NASA/JPL NAIF pck00011.tpc (2022-12-27), Sun orientation constants',
+    url: 'https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc',
+    accessedOn: '2026-12-18',
+    note: '直接核對 BODY10_POLE_RA/DEC/PM；2015 IAU 報告未更動太陽方向值。W 仍由呼叫端提供。',
+  },
+  chenHale2025: {
+    id: 'chenHale2025',
+    title: 'Chen et al. (2025), Statistical Analyses of Solar Active Regions in SDO/HMI Magnetograms Detected by the Unsupervised Machine Learning Method DSARD',
+    url: 'https://doi.org/10.3847/1538-4365/adfdd8',
+    accessedOn: '2026-12-18',
+    note: '文章索引正文核對 Cycle 24 北半球領先負極、Cycle 25 正極；亦見 Zhao et al. MNRAS 545 staf2140 §3（https://doi.org/10.1093/mnras/staf2140）。非每個活動區均遵守。',
   },
   livingReviewsActiveRegions: {
     id: 'livingReviewsActiveRegions',
