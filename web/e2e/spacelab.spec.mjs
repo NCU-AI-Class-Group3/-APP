@@ -63,6 +63,45 @@ test.describe('SpaceLab 實驗', () => {
     expect(errors.filter(backendNoise)).toEqual([]);
   });
 
+  test('太陽系探索：磁層 3D 圖層可開關，太陽風增強時磁層頂內縮', async ({ page }) => {
+    const errors = await open(page, { qs: '#/lab/solar-system' });
+    const card = page.locator('#exp-magnetosphere-3d');
+    const drawn = card.locator('.sl-readout', { hasText: '繪製線段' }).locator('.sl-mono');
+    await expect(drawn).toHaveText('—');
+    await page.getByTestId('mag3d-visible').check();
+    await expect(drawn).toHaveText(/^\d{3,}$/, { timeout: 20000 });
+    const r0 = async () => Number(await card.locator('.sl-readout', { hasText: '磁層頂日下點' }).locator('.sl-mono').innerText());
+    const before = await r0();
+    await page.getByTestId('mag3d-speed').focus();
+    for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowRight');
+    expect(await r0()).toBeLessThan(before);
+    await page.getByTestId('mag3d-visible').uncheck();
+    await expect(drawn).toHaveText('—');
+    expect(errors.filter(backendNoise)).toEqual([]);
+  });
+
+  test('太陽系探索：CME 圖層發射後隨模擬時間傳播，並聲明不推定磁暴等級', async ({ page }) => {
+    const errors = await open(page, { qs: '#/lab/solar-system' });
+    const card = page.locator('#exp-cme-3d');
+    await expect(card.locator('.sl-readout', { hasText: '狀態' })).toContainText('尚未發射');
+    await page.getByTestId('cme3d-launch').click();
+    await expect(card.locator('.sl-readout', { hasText: '狀態' })).toContainText('傳播中');
+    await expect(card.locator('.sl-readout', { hasText: '抵達地球軌道距離' }).locator('.sl-mono')).toHaveText(/^\d+\.\d$/, { timeout: 20000 });
+    await expect(card).toContainText('本圖層不推定磁暴等級');
+    await page.getByTestId('cme3d-clear').click();
+    await expect(card.locator('.sl-readout', { hasText: '狀態' })).toContainText('尚未發射');
+    expect(errors.filter(backendNoise)).toEqual([]);
+  });
+
+  test('太空天氣：北向 IMF 不產生磁暴，南向才會（Dst 模型）', async ({ page }) => {
+    await open(page, { qs: '#/lab/space-weather' });
+    const cls = page.locator('#exp-dst').locator('xpath=..').locator('.sl-readout', { hasText: '分級（依 Dst 極小）' });
+    await expect(cls).toContainText('強烈磁暴');
+    await page.getByTestId('dst-bz').focus();
+    await page.keyboard.press('End');
+    await expect(cls).toContainText('平靜');
+  });
+
   test('課程助手：離線回答附來源，無關問題不臆測', async ({ page }) => {
     await open(page, { qs: '#/lab/assistant' });
     const input = page.getByTestId('tutor-input');
