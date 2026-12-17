@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { parker, physics } from '../../science';
+import { boris, parker, physics } from '../../science';
 import { Card, Formula, LineChart, ModelCard, Notice, Readout, Readouts, Slider, Toggle, fmt, range } from '../ui';
 
 const AU = physics.PHYSICS.auM;
@@ -42,6 +42,8 @@ export function SolarWindPage() {
   };
   const px = (rAu / view) * S;
   const phiHere = parker.parkerSpiralLongitudeRad(rAu * AU, speed * 1e3, omega, 0);
+  const connection = parker.parkerConnectionLongitudeDeg(rAu * AU, speed * 1e3, omega);
+  const pathM = parker.parkerSpiralPathLengthM(rAu * AU, speed * 1e3, omega);
 
   return (
     <div className="sl-page">
@@ -101,12 +103,18 @@ export function SolarWindPage() {
               <Readout label="tan ψ" value={Math.tan(psi).toFixed(4)} />
               <Readout label="風速加倍時 ψ" value={(psi2 * DEG).toFixed(2)} unit="°" note={`tanψ 比值 ${(Math.tan(psi2) / Math.tan(psi)).toFixed(3)}`} />
               <Readout label="自轉角速度 Ω" value={fmt(omega, 4)} unit="rad/s" />
+              <Readout label="磁力線足點經度" value={`W ${connection.toFixed(0)}`} unit="°" note="相對正對觀測者的日面子午線；超過 90° 表示在日面背側" />
+              <Readout label="沿磁力線路徑長" value={(pathM / AU).toFixed(3)} unit="AU" note={`直線 ${rAu.toFixed(2)} AU`} />
+              <Readout label="光／X 射線到達" value={(rAu * AU / physics.PHYSICS.c / 60).toFixed(1)} unit="分" note="直線傳播" />
+              <Readout label="100 MeV 質子最短到達" value={(pathM / boris.speedFromKineticEnergy(1e8, boris.PROTON).speedMS / 60).toFixed(1)} unit="分" note="沿磁力線、無散射的下限" />
+              <Readout label="10 MeV 質子最短到達" value={(pathM / boris.speedFromKineticEnergy(1e7, boris.PROTON).speedMS / 60).toFixed(1)} unit="分" note="沿磁力線、無散射的下限" />
             </Readouts>
             <p className="sl-dim">藍線：目前風速的磁力線；黃色虛線：風速加倍；灰色虛線：徑向。綠點：量測位置。視角為由太陽北極俯視，自轉逆時針。</p>
           </div>
         </div>
         <Formula caption="赤道面、定速徑向外流、磁場凍結於電漿">tan ψ = Ω r / v　　φ(r) = φ₀ − Ω r / v</Formula>
         <Notice>螺旋是「磁力線」的形狀；電漿本身沿徑向外流，並不沿螺線運動。</Notice>
+        <Notice>高能帶電粒子被磁場束縛、沿磁力線傳播，所以日面<strong>西半球</strong>（約 W60° 附近）的閃焰粒子較容易到達地球；這是統計趨勢，實際事件還受 CME 震波範圍與磁力線擾動影響。到達時間是「沒有任何散射」的下限，實際通常更晚。</Notice>
         <ModelCard level="approx" title="Parker 螺旋" sourceIds={['parker1958']} limits={['定速、赤道面、忽略源面半徑與湍流；高緯度需乘 sinθ。', '日球層尺度（終端震波、日球層頂）未建模；圖中距離僅到 5 AU。', '座標：日心、赤道面極座標，由北極俯視、自轉方向為正。']} />
       </Card>
     </div>

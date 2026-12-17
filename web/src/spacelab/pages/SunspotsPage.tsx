@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppStore } from '../../app/store';
 import type { LabScene } from '../scene';
 import { DEFAULT_SOLAR_FIELD_PARAMS, buildSolarFieldModel, traceSolarField, type FieldLineSummary, type SolarFieldParams } from '../solarField';
+import { radiation } from '../../science';
 import { Card, Formula, ModelCard, Notice, Readout, Readouts, Slider, Toggle } from '../ui';
 
 const POL = (p: 1 | -1): string => (p > 0 ? '＋（朝外）' : '−（朝內）');
@@ -109,6 +110,33 @@ export function SunspotsPage({ scene }: { scene: LabScene }) {
         <Formula caption="Joy 定律（統計趨勢）：領先黑子較靠近赤道">傾角 ≈ k · |緯度|</Formula>
         <ModelCard level="approx" title="理想化勢場：全域偶極＋埋藏水平偶極（活動區）" sourceIds={['chenHale2025', 'haleLawSecondary', 'p1bCarryover']} limits={['不是觀測磁圖，也不是 PFSS 或全球 MHD 模擬；無電流、無扭轉。', '「計算域截斷」的線只是抵達數值外界，不等於真實開放磁通。', '固定步長 RK4：靠近磁零點或掠切光球時可能提前終止（列為未完成）。', 'Joy 係數查證狀態為待查證；活動區位置為示意佈局，3D 黑子位置與模型足點僅近似對應。', '全域偶極隨週期奇偶瞬間反轉是教學簡化；實際反轉發生在極大期附近且兩極不同步。']} />
       </Card>
+      <ContrastCard />
     </div>
+  );
+}
+
+const T_PHOT = radiation.SOLAR_EFFECTIVE_TEMPERATURE_K.value;
+
+/** 黑子為什麼看起來是黑的：等效黑體的亮度對比（approx）。 */
+function ContrastCard() {
+  const [tUmbra, setTUmbra] = useState(4000);
+  const bol = (tUmbra / T_PHOT) ** 4;
+  const at = (nm: number): number => radiation.planckSpectralRadiance(nm * 1e-9, tUmbra) / radiation.planckSpectralRadiance(nm * 1e-9, T_PHOT);
+  return (
+    <Card title="黑子為什麼是「黑」的">
+      <div id="exp-contrast">
+        <Slider label="本影溫度（假設值）" unit="K" value={tUmbra} min={3000} max={5700} step={50} onChange={setTUmbra} testId="umbra-temp" />
+        <Readouts>
+          <Readout label="總輻射亮度比（T⁴）" value={(bol * 100).toFixed(0)} unit="%" note={`相對 ${T_PHOT} K 光球`} />
+          <Readout label="藍光 450 nm 亮度比" value={(at(450) * 100).toFixed(0)} unit="%" />
+          <Readout label="紅光 650 nm 亮度比" value={(at(650) * 100).toFixed(0)} unit="%" />
+          <Readout label="紅外 1600 nm 亮度比" value={(at(1600) * 100).toFixed(0)} unit="%" />
+          <Readout label="本影峰值波長" value={(radiation.wienPeakWavelengthM(tUmbra) * 1e9).toFixed(0)} unit="nm" />
+        </Readouts>
+        <Notice>黑子並不是不發光：本影仍有數千 K，單獨放在夜空會非常明亮。它看起來黑，是因為和周圍更熱的光球相比亮度低很多；波長越短對比越強，所以在紅外線中黑子明顯較「淡」。</Notice>
+        <Formula caption="等效黑體；強磁場抑制對流熱輸送，使本影較冷">I_本影 / I_光球 = B_λ(T_本影) / B_λ(T_光球)　　總輻射比 = (T_本影 / T_光球)⁴</Formula>
+        <ModelCard level="approx" title="黑子亮度對比（等效黑體）" sourceIds={['codata2018']} limits={['本影溫度由你設定；3000–4500 K 為教科書常見量級，本平台未收錄具來源的黑子溫度觀測資料。', '以黑體近似；實際本影光譜有大量分子吸收帶，對比會偏離此估計。', '未區分本影與半影，也未含臨邊昏暗與 Wilson 效應。', '3D 場景黑子的明暗為美術渲染，未套用此模型。']} />
+      </div>
+    </Card>
   );
 }

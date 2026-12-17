@@ -134,6 +134,29 @@ export function parkerSpiralLongitudeRad(radiusM: number, speedMS: number, omega
   return footLongitudeRad - (omegaRadS * (radiusM - sourceRadiusM)) / speedMS;
 }
 
+/**
+ * 沿 Parker 螺旋磁力線由太陽到日心距離 r 的弧長（m；赤道面、定速、源面半徑 0）。
+ * 阿基米德螺線 r = aφ（a = v/Ω）：s = (a/2)[ψ√(1+ψ²) + asinh ψ]，ψ = r/a = tan(螺旋角)。
+ * 1 AU、400 km/s 時約 1.17 AU，比直線距離長。
+ */
+export function parkerSpiralPathLengthM(radiusM: number, speedMS: number, omegaRadS: number): number {
+  requireFinite(radiusM, 'radiusM', 0, 1e15);
+  requireFinite(speedMS, 'speedMS', 1e3, 1e7);
+  requireFinite(omegaRadS, 'omegaRadS', 0, 1e-3);
+  if (omegaRadS === 0) return radiusM;
+  const a = speedMS / omegaRadS;
+  const psi = radiusM / a;
+  return (a / 2) * (psi * Math.sqrt(1 + psi * psi) + Math.asinh(psi));
+}
+
+/**
+ * 與日心距離 r 處觀測者以磁力線相連的日面足點，相對「日面正對觀測者的子午線」的經度（度，正值＝西）：
+ * Δφ = Ω r / v。1 AU、400 km/s 約 W60°——這是日面西半球閃焰的高能粒子較容易抵達地球的原因（統計趨勢）。
+ */
+export function parkerConnectionLongitudeDeg(radiusM: number, speedMS: number, omegaRadS: number): number {
+  return (-parkerSpiralLongitudeRad(radiusM, speedMS, omegaRadS) * 180) / Math.PI;
+}
+
 /** 太陽風動壓 P_dyn = m_p n v²（僅質子），輸入 n（cm⁻³）、v（km/s），輸出 nPa。 */
 export function dynamicPressureNPa(densityCm3: number, speedKmS: number): number {
   requireFinite(densityCm3, 'densityCm3', 0, 1e4);
