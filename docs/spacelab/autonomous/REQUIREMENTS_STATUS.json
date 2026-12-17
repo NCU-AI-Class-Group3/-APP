@@ -1,0 +1,289 @@
+{
+ "schema": "requirements-status/1",
+ "vocabulary": {
+  "implementation": [
+   "PENDING",
+   "RUNNING",
+   "IMPLEMENTED",
+   "CANDIDATE_READY",
+   "BLOCKED"
+  ],
+  "verification": [
+   "PASS",
+   "FAIL",
+   "NOT_RUN",
+   "BLOCKED",
+   "INVALID",
+   "MANUAL_REVIEW_REQUIRED"
+  ],
+  "release": [
+   "RELEASE_READY",
+   "RELEASE_BLOCKED"
+  ]
+ },
+ "note": "IMPLEMENTED 不等於 PASS；PASS 指列出的自動化證據通過，不含獨立人工驗收。",
+ "release": "RELEASE_BLOCKED",
+ "requirements": [
+  {
+   "id": "B0-1",
+   "batch": "0",
+   "title": "預檢：來源 SHA、工作樹乾淨、無重疊",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "DECISIONS D-01",
+   "note": ""
+  },
+  {
+   "id": "B0-2",
+   "batch": "0",
+   "title": "合併 P1C.1 與 P1D 至新候選分支",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "merge 32b8da7；typecheck／Vitest 457／build",
+   "note": ""
+  },
+  {
+   "id": "B0-3",
+   "batch": "0",
+   "title": "QA 工具 v1.0.1-compat 檢查",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "SHA256SUMS 0 不符；自測 101 過、6 略過（FFmpeg）",
+   "note": "6 項略過記 NOT_RUN"
+  },
+  {
+   "id": "B0-4",
+   "batch": "0",
+   "title": "Autonomous Development Kit",
+   "implementation": "BLOCKED",
+   "verification": "NOT_RUN",
+   "evidence": "—",
+   "note": "找不到套件（D-02）"
+  },
+  {
+   "id": "A-1",
+   "batch": "A",
+   "title": "P1D-3 科學圖層接入渲染（磁力線）",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "solarField.test.ts；瀏覽器實測 148 條／15157 線段；E2E",
+   "note": "畫質未經人工評分"
+  },
+  {
+   "id": "A-2",
+   "batch": "A",
+   "title": "P1D-4 科學教學 UI（自轉、週期、Hale、Joy）",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "Vitest spacelabUi.test.tsx＋Playwright spacelab.spec.mjs（SwiftShader）",
+   "note": ""
+  },
+  {
+   "id": "A-3",
+   "batch": "A",
+   "title": "太陽內部（Model S）",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "Vitest（web/src/science）；Vitest spacelabUi.test.tsx＋Playwright spacelab.spec.mjs（SwiftShader）",
+   "note": ""
+  },
+  {
+   "id": "A-4",
+   "batch": "A",
+   "title": "太陽大氣與觀測模式",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "Vitest（web/src/science）（radiation）",
+   "note": "部分：光球輻射＋SDO 波段表＋分層概念；無 Hα／EUV 合成模式、無數值溫度剖面（G-01、G-04）"
+  },
+  {
+   "id": "A-5",
+   "batch": "A",
+   "title": "太陽活動（黑子、閃焰、CME）",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "Vitest spacelabUi.test.tsx＋Playwright spacelab.spec.mjs（SwiftShader）",
+   "note": "部分：無閃焰／CME 3D 動畫（G-02）"
+  },
+  {
+   "id": "B-1",
+   "batch": "B",
+   "title": "Parker 太陽風與螺旋",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "Vitest（web/src/science）；Vitest spacelabUi.test.tsx＋Playwright spacelab.spec.mjs（SwiftShader）",
+   "note": "僅 2D"
+  },
+  {
+   "id": "B-2",
+   "batch": "B",
+   "title": "地球磁層（偶極、L-shell、Shue 1998、弓形震波）",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "Vitest（web/src/science）；E2E 磁層頂內縮",
+   "note": "僅 2D（G-03）"
+  },
+  {
+   "id": "B-3",
+   "batch": "B",
+   "title": "帶電粒子實驗（Boris＋RK4、磁鏡、損失錐）",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "Vitest（web/src/science）；瀏覽器實測 1 MeV 質子鏡點 22.80° 對解析 23.13°",
+   "note": ""
+  },
+  {
+   "id": "B-4",
+   "batch": "B",
+   "title": "極光",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "Vitest（web/src/science）",
+   "note": "概念橢圓（G-05）"
+  },
+  {
+   "id": "B-5",
+   "batch": "B",
+   "title": "電離層（Chapman、電漿頻率、噴泉）",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "Vitest（web/src/science）",
+   "note": "噴泉為示意"
+  },
+  {
+   "id": "C-1",
+   "batch": "C",
+   "title": "閃焰／CME 因果鏈與 DBM",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "Vitest（web/src/science）；Vitest spacelabUi.test.tsx＋Playwright spacelab.spec.mjs（SwiftShader）",
+   "note": "DBM 非預報"
+  },
+  {
+   "id": "C-2",
+   "batch": "C",
+   "title": "Kp／Dst／AE 與 NOAA G／S／R",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "Vitest（web/src/science）",
+   "note": "部分：無觀測時間序列、AE 無資料（G-06）"
+  },
+  {
+   "id": "C-3",
+   "batch": "C",
+   "title": "歷史事件",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "Vitest（web/src/science）；缺值顯示測試",
+   "note": "二手摘要，未回一手資料"
+  },
+  {
+   "id": "C-4",
+   "batch": "C",
+   "title": "教育包：8 模組、3 層級、15 實驗、96 題",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "Vitest spacelabUi.test.tsx＋Playwright spacelab.spec.mjs（SwiftShader）",
+   "note": "15 實驗中 9 available、6 partial；評量僅題幹（G-07）；授權待確認（Q-08）"
+  },
+  {
+   "id": "C-5",
+   "batch": "C",
+   "title": "AI 教學助手",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "Vitest spacelabUi.test.tsx＋Playwright spacelab.spec.mjs（SwiftShader）",
+   "note": "離線規則式；LLM 模式未做；dev 評估 NOT_RUN；test 集未接觸"
+  },
+  {
+   "id": "C-6",
+   "batch": "C",
+   "title": "統一 UI：13 頁",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "Vitest spacelabUi.test.tsx＋Playwright spacelab.spec.mjs（SwiftShader）；axe 10 頁無 serious／critical",
+   "note": ""
+  },
+  {
+   "id": "D-1",
+   "batch": "D",
+   "title": "電影級渲染／視覺缺陷修正",
+   "implementation": "PENDING",
+   "verification": "NOT_RUN",
+   "evidence": "—",
+   "note": "未進行（D-15）"
+  },
+  {
+   "id": "D-2",
+   "batch": "D",
+   "title": "A2 High 1080p P95 ≤14／P99 ≤16.7 ms",
+   "implementation": "PENDING",
+   "verification": "NOT_RUN",
+   "evidence": "—",
+   "note": "需 RTX 4050 可見視窗；本輪環境 INVALID"
+  },
+  {
+   "id": "D-3",
+   "batch": "D",
+   "title": "A3 Ultra P95 ≤28 ms",
+   "implementation": "PENDING",
+   "verification": "NOT_RUN",
+   "evidence": "—",
+   "note": "同上"
+  },
+  {
+   "id": "D-4",
+   "batch": "D",
+   "title": "A4 10 分鐘穩定、漂移 ≤10%",
+   "implementation": "PENDING",
+   "verification": "NOT_RUN",
+   "evidence": "—",
+   "note": "同上"
+  },
+  {
+   "id": "D-5",
+   "batch": "D",
+   "title": "A5 畫質人工評分",
+   "implementation": "PENDING",
+   "verification": "FAIL",
+   "evidence": "P1C1_REPORT §2.3",
+   "note": "繼承 FAIL，未修、未重評"
+  },
+  {
+   "id": "D-6",
+   "batch": "D",
+   "title": "A10 首屏主 chunk gzip 增量 ≤20 KB",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "見 VALIDATION_REPORT",
+   "note": "對照 P1C1 報告記載的基準 256.9 KB；基準建置未重跑"
+  },
+  {
+   "id": "X-1",
+   "batch": "—",
+   "title": "遠端 CI",
+   "implementation": "PENDING",
+   "verification": "NOT_RUN",
+   "evidence": "—",
+   "note": "未 push"
+  },
+  {
+   "id": "X-2",
+   "batch": "—",
+   "title": "授權與素材",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "DECISIONS D-14",
+   "note": "教材文字授權待負責人確認"
+  },
+  {
+   "id": "X-3",
+   "batch": "—",
+   "title": "獨立人工驗收",
+   "implementation": "PENDING",
+   "verification": "NOT_RUN",
+   "evidence": "—",
+   "note": "無任何人工批准"
+  }
+ ]
+}
