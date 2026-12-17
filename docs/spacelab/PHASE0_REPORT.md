@@ -13,7 +13,7 @@
 ## 2. Git／PR／CI／版本基準
 | 項目 | 事實（2026-12-17 讀自 `git`／`gh`） |
 | --- | --- |
-| 正式 repo | `NCU-AI-Class-Group6/-APP`（本機 `astronomy-map` 等 5 個 clone／worktree 指向它） |
+| 正式 repo | **`NCU-AI-Class-Group3/-APP`**（P0.1：組織由 Group6 改名為 Group3，僅更名；本機 clone 的 remote 仍顯示舊名 `Group6`，GitHub 會轉址，不在本次修改範圍；repo 內 `AGENTS.md` 等仍寫舊名，屬正式檔案，本輪不動） |
 | 分支結構 | `main`（226e008）← `development/all`（d3ec9c9）← 模組分支；符合 AGENTS §5 |
 | 最新整合 | PR #30「release: Astro Map v0.2.0-beta candidate」，**OPEN**，目標 `development/all`，`MERGEABLE`，4 個 CI job（web、server、docker＋HTTP smoke、e2e）**全 SUCCESS**；`release/v0.2.0-beta`＝`e1339c2`，領先 `development/all` 48 commit |
 | 其他開啟 PR | #22、#25、#26、#27（3D P1.1，CI 綠）、#23／#21／#28／#29（Draft） |
@@ -61,4 +61,11 @@
 ## 11. 需負責人決策
 (1) 基準分支與 PR 目標；(2) SpaceLab 與主 ROADMAP 的 Phase 編號；(3) 是否由 D 或授課者核對中文講義；(4) 是否使用查證後的 NASA／ESO 觀測資料；(5) 是否審查本階段文件並同意 commit 到 `docs/spacelab-p0`（目前未 commit）。
 
-**Phase 0 到此停止，等待驗收。**
+## 12. P0.1 審查修正紀錄（2026-12-17）
+審查結論 CONDITIONAL GO；保留 commit `985d8d6`，在 `docs/spacelab-p0` 新增修正 commit。負責人決策已回填：基準 `e1339c2`（`release/v0.2.0-beta`）、SL-P 獨立編號、ChatGPT 協助核對中文講義（**核對結果尚未回填，CURRICULUM 待查證項仍有效**）、NASA／ESO 資料經來源與授權查證後可用、保留 Three.js＋WebGL2＋GLSL 並暫緩 WebGPU。
+修改：①Repo 名稱與基準（本文件 §2）；②CURRICULUM：階段對應、Parker Solar Probe 日期與距離基準、Requirement ID 與補充內容（附錄 A）；③TECHNICAL_DESIGN §7：獨立 2D 降級、GPU 資源生命週期、動態解析度防震盪、體積渲染遮擋與混合、資料授權流程；④ROADMAP：畫質門檻提高（核心 ≥ 4、加權平均 ≥ 4、全項 ≥ 3）、新增連續動畫／360° 環繞／跨尺度縮放與人工覆核、P1 拆 P1A–P1E（$4／$4／$6／$3／$3，候選上限 $20）；⑤PERFORMANCE_BASELINE §6.1：≥ 3 輪×30 s、10 分鐘穩定性、完整記錄欄位，並聲明簡易場景數字不得外推。
+**原始測試資料與歷史 commit 未更動；未重新量測、未做額外研究。**
+**本輪成本**：無法自動取得 USD 金額（同 §9）；本輪僅改 Markdown、無影片／PDF 讀取與網頁抓取，範圍已縮小，但**無法保證**低於 USD 1 目標，請以帳務後台為準。
+**剩餘風險**：中文講義核對未回填；物理參數仍待查證（TECHNICAL_DESIGN §7.6）；$20 預算為候選值且成本不可自動監控；日冕體積渲染成本仍是最大不確定性；Phase 0 的效能基線為單機單輪、缺 Draw Calls／Triangles／GPU pass 時間；本機 5 個工作樹與開啟中的 PR 有整合風險。
+
+**Phase 0 與 P0.1 到此停止，等待驗收。**

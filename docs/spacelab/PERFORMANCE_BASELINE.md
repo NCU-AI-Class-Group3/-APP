@@ -76,3 +76,9 @@ Chrome 在此機器**預設選 AMD 內顯**（`renderer: ANGLE (AMD, AMD Radeon 
 | 壓力 | 4K（僅參考） | — | 記錄 | 不設門檻 |
 
 每次量測必須先確認 `renderer` 為 RTX 4050，否則視為無效。
+
+### 6.1 P0.1 修訂：正式驗收協定（取代上表的單次量測做法）
+- **本文件第 3 節的數字只是「現有簡易場景」的基線，不得用來推定高畫質太陽場景的效能**（該場景 1080p 與 4K 幀時間相同，顯示為 CPU 端受限，與 Phase 1 的像素著色器負載性質不同）。第 4 節微基準也僅為量級參考。
+- 每個檔位 **≥ 3 輪、每輪 30 秒**（輪間重新載入），回報中位數與最差輪；另做 **10 分鐘穩定性測試**（High、Ultra 各一次）。
+- 每輪記錄：實際渲染解析度（drawing buffer）、GPU renderer 字串、VRAM（`nvidia-smi`）、Draw Calls、Triangles（`renderer.info.render`）、GPU pass 時間（僅 `EXT_disjoint_timer_query_webgl2` 可用時；否則標「不支援」，不得估算）。
+- 本階段（P0）**未**量測 Draw Calls、Triangles、GPU pass 時間，亦只有單輪 8 秒（見第 5 節）；上述欄位自 SL-P1A 起補齊。完整條文見 ROADMAP §3.4–§3.5。

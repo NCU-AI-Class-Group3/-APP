@@ -34,7 +34,7 @@
 | 方案 | 優點 | 缺點／風險 | 對 RTX 4050 6GB | 判定 |
 | --- | --- | --- | --- | --- |
 | **Three.js WebGL2＋自訂 GLSL（ShaderMaterial／RawShader）** | 已是現有架構；零新相依；實測 8–12 octave 噪聲 1080p 僅 1.3–1.7 ms；可用 `EffectComposer` 或自寫 bloom | 無原生 compute；體積渲染要自己做 | 充裕 | **主線** |
-| Three.js WebGPURenderer＋TSL／compute | 可做 GPU 粒子磁力線、較大噪聲場；HDR 輸出 | 瀏覽器相容性（Safari／Firefox 不一）、與現有 WebGL 路徑並行維護、`logarithmicDepthBuffer` 等行為差異 | 可行 | **Phase 3 後再評估**；先建立 WebGL2 降級可用 |
+| Three.js WebGPURenderer＋TSL／compute | 可做 GPU 粒子磁力線、較大噪聲場；HDR 輸出 | 瀏覽器相容性（Safari／Firefox 不一）、與現有 WebGL 路徑並行維護、`logarithmicDepthBuffer` 等行為差異 | 可行 | **暫緩（負責人決策，目前不在範圍）** |
 | 純 WebGL2（不經 Three.js） | 最少抽象 | 要重造相機／場景／資源管理，違反「不任意重寫」 | 可行 | 不採用 |
 | 程序化 Shader（fBm／Voronoi／curl noise） | 零素材授權風險；無需下載；可隨時間演化 | 看起來「像」不「是」；須標示為示意 | 輕 | **採用（表面、米粒、黑子）** |
 | 體積渲染（raymarch 日冕／磁層） | 日冕、極光簾幕的質感 | 成本與像素數×步數成正比；4K 風險最高 | 須實測；以 1/2 解析度＋時間重投影降成本 | **採用，但限定步數與半解析度** |
@@ -42,7 +42,7 @@
 | 直接嵌入觀測影片／影像（SDO） | 最真實 | NASA 影像雖多為公有領域，仍須逐項查證；大檔；不是互動模型 | 影片解碼成本 | 僅作 `observed` 層的外部連結／小圖 |
 
 ### 3.2 建議
-**延伸現有 Three.js＋WebGL2，以程序化 Shader 為主，體積效果半解析度，Blender 只烘不可即時的靜態資產。** 把 WebGPU 列為 Phase 3 後的可選 backend，不影響資料與場景契約。
+**延伸現有 Three.js＋WebGL2，以程序化 Shader 為主，體積效果半解析度，Blender 只烘不可即時的靜態資產。** WebGPU 遷移暫緩（負責人決策）。
 
 ### 3.3 關於「GPT-6.3 遊戲展示」水準（如實說明）
 - 本機 `rendering/` 只有 4 個連結（Abyss、Afterlight、Asteria、Strata），**我無法確認它們是否等同於「GPT-6.3」或其規格**，且只讀了 Afterlight 的技術文章一份；其他 3 個展示頁與 Asteria 互動示範**未分析**（需要在瀏覽器逐一開啟）。
@@ -109,4 +109,38 @@ ui/spacelab/ (新)           模組導覽、圖層、LayerMeta 徽章、品質�
 | 浮點抖動（近距離） | 沿用 floating origin；新增「貼近太陽表面」回歸測試 |
 | 雙 GPU 筆電跑在內顯 | 偵測並警告；文件說明 Windows 圖形偏好 |
 | 程序化外觀被誤認為觀測 | `LayerMeta`＋UI 徽章＋截圖驗收項 |
-| 授權 | 不引入外部影像；NASA／ESO 內容只存連結；若用，逐項查證條款 |
+| 授權 | 不引入外部影像；NASA／ESO 內容只存連結；若用，逐項查證條款（見 §7.5） |
+
+## 7. P0.1 補充規格（審查修正）
+
+**決策**：保留 Three.js＋WebGL2＋GLSL；**WebGPU 遷移暫緩**（負責人決策，§3.1 中「Phase 3 後評估」作廢，改為不在目前範圍）。階段編號一律 SL-P（見 ROADMAP）。
+
+### 7.1 獨立 2D 降級
+現有 `visualTextures.ts` 的 Canvas2D 只是 WebGL 場景內的貼圖，**WebGL 不可用時並不能獨立運作**，不能算降級。SL-P1A 須新增不依賴 WebGL 的 2D 路徑：以 Canvas2D（或 SVG）繪製太陽示意圖（圓盤、肢體昏暗漸層、黑子、日冕光暈），掛在同一 `BodyVisual` 介面的 `fallback2D` 實作。觸發條件：`getContext('webgl2')` 失敗、shader 編譯失敗、`webglcontextlost` 逾時未恢復、使用者選 Low。2D 路徑同樣顯示 `LayerMeta` 標示與教學文字，並有單元／E2E 測試。
+
+### 7.2 GPU 資源生命週期
+- 每個 `BodyVisual` 擁有並負責 dispose 其 geometry、material、texture、**render target**、程式；`quality` 切換或 `renderScale` 變更時重建 render target，舊的立即 dispose。
+- `webglcontextlost`：停止繪製並顯示降級；`webglcontextrestored`：全部 GPU 資源由 CPU 端描述重建（不保存 GPU 狀態）。
+- React Strict Mode 雙掛載：沿用「dispose 後不可重用」規則。
+- 驗證：以 `renderer.info.memory`（geometries／textures）在 mount→dispose→mount 循環 N 次後回到基準值（測試）；10 分鐘穩定性測試監看 VRAM 與 heap 不得持續增長（ROADMAP A4）。
+
+### 7.3 動態解析度防震盪
+- 狀態機：`renderScale` 以離散階（如 1.0／0.85／0.7／0.6／0.5）調整，**不連續微調**。
+- 降階：連續 30 幀 P95 超過該檔預算 → 降一階；兩次調整間冷卻 ≥ 3 秒。
+- 升階：連續 ≥ 10 秒 P95 低於預算的 70%，且距上次調整 ≥ 30 秒 → 升一階；**同一檔位 1 分鐘內最多調整 2 次**，超過則鎖定當前階並提示使用者手動選檔。
+- 不自動升到 Ultra；`prefers-reduced-motion` 與頁面隱藏（`visibilitychange`）時暫停調整，避免把後台節流誤判為過載。
+- 具滯後（hysteresis）：降階與升階門檻不同，避免在邊界來回。狀態機為純函式，附單元測試（以合成幀時間序列驗證不震盪）。
+
+### 7.4 體積渲染（日冕、日珥）的遮擋與透明混合
+- **繪製順序**：①不透明（太陽球、行星）寫深度 → ②日冕體積（半解析度 render target）→ ③日珥／暗紋（透明）→ ④磁力線與粒子（加法）→ ⑤bloom → ⑥色調映射 → ⑦UI 疊層。
+- **遮擋**：日冕 ray 與太陽球做射線—球體求交，光線在進入太陽球處終止，日面本身遮住其後的日冕；對近處行星／其他不透明物，以深度紋理在半解析度下取樣做 ray 截斷。
+- **上採樣**：半解析度結果以深度感知（depth-aware）雙邊上採樣合成至全解析度，避免太陽邊緣光暈與暈邊。
+- **透明混合**：日冕使用預乘 alpha（premultiplied）合成；日珥依相機距離由遠到近排序；磁力線與粒子用加法混合且不寫深度。不採用需要額外 pass 的 OIT，除非實測證明排序不足。
+- **待驗證**：`logarithmicDepthBuffer` 與自訂深度讀取／重建世界位置的一致性，列為 P1A 的 A/B 實測項，結果寫入 DECISIONS。
+- 驗收：360° 環繞與肢緣特寫無穿幫、無明顯暈邊；日面前方的日珥與日面後方的日冕前後關係正確。
+
+### 7.5 NASA／ESO 資料與授權（負責人已同意使用經查證者）
+每項外部資料入庫或載入前須建立一筆來源紀錄：來源 URL、提供者、**授權／使用條款原文出處**、取得日、檔案雜湊、用途與 `ScienceLevel`（`observed`／`simulated`）。條款未查證者標「待查證」，不得使用。大檔不入 git（只存清單與雜湊，需要時以腳本下載）。本機參考影片與講義維持「僅內部參考、不提交」。
+
+### 7.6 尚待查證（不得當作事實使用）
+IAU 太陽自轉軸方向；肢體昏暗係數 u；Shue 磁層頂參數；極光橢圓模型與授權；Chapman 層參數；各 NASA／ESO 資料之授權條款。
