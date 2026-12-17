@@ -211,6 +211,11 @@ describe('殼層與各頁（jsdom 煙霧測試；無 3D 控制器）', () => {
     act(() => (host.querySelector('[data-testid=mag3d-visible]') as HTMLInputElement).click());
     expect(host.querySelector('[data-testid=sl-page-error]')).toBeNull();
     expect([...card.querySelectorAll('.sl-readout')].some((e) => /磁層頂日下點10\.9/.test(e.textContent ?? ''))).toBe(true);
+    // 日側壓縮選項：切換不拋錯，磁層頂讀數不變（只改磁力線）
+    act(() => (host.querySelector('[data-testid=mag3d-compressed]') as HTMLInputElement).click());
+    expect(host.querySelector('[data-testid=sl-page-error]')).toBeNull();
+    expect([...card.querySelectorAll('.sl-readout')].some((e) => /磁層頂日下點10\.9/.test(e.textContent ?? ''))).toBe(true);
+    expect(card.textContent).toMatch(/平面鏡像偶極/);
     // 捕獲粒子：積分後顯示結果與漂移方向；清除後讀數消失
     act(() => (host.querySelector('[data-testid=mag3d-p-launch]') as HTMLButtonElement).click());
     expect(card.textContent).toMatch(/捕獲：繞行約一圈/);

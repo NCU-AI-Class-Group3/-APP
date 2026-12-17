@@ -13,6 +13,8 @@ export interface MagnetosphereSceneParams {
   readonly bzNt: number;
   /** 上游磁聲馬赫數（決定弓形震波距離）。 */
   readonly mach: number;
+  /** true＝磁力線改用平面鏡像偶極（Chapman–Ferraro 概念）追蹤，呈現日側壓縮；預設為純偶極。 */
+  readonly compressed?: boolean;
 }
 
 export interface MagnetosphereSceneData {
@@ -58,7 +60,7 @@ export function buildMagnetosphereScene(p: MagnetosphereSceneParams): Magnetosph
   let clipped = 0;
   for (const l of MAGNETOSPHERE_L_SHELLS) {
     for (let k = 0; k < 12; k += 1) {
-      const pts = earthDipole.traceDipoleLine(l, (k * Math.PI) / 6, 0, 64);
+      const pts = p.compressed ? earthDipole.traceCompressedLine(earthDipole.invariantLatitudeRad(l), (k * Math.PI) / 6, mp.standoffRe).points : earthDipole.traceDipoleLine(l, (k * Math.PI) / 6, 0, 64);
       if (pts.length < 2) continue;
       lines += 1;
       let cut = false;

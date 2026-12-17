@@ -110,6 +110,13 @@ export const SOURCES = {
     accessedOn: '2026-12-18',
     note: '僅採用 standoff 比例式 Δ/r0=1.1·((γ−1)M²+2)/((γ+1)(M²−1))；本輪未讀原文，列 secondary。震波外形為概念圓錐曲線，非該文結果。',
   },
+  chapmanFerraro1931: {
+    id: 'chapmanFerraro1931',
+    title: 'Chapman & Ferraro (1931), Terrestrial Magnetism and Atmospheric Electricity 36, 77：磁暴新理論（平面導體與鏡像偶極）',
+    url: 'https://doi.org/10.1029/TE036i002p00077',
+    accessedOn: '2026-12-18',
+    note: '僅採用「無限大導體平面＋同向鏡像偶極」的教科書概念（平面上法向場為零、日下點場強加倍）；書目資料（題名、卷期、頁碼、DOI）經 Crossref 核對；本輪未讀原文內容，列 secondary。不含原文其他推論。',
+  },
   boris1970: {
     id: 'boris1970',
     title: 'Boris (1970) 粒子推進法；Birdsall & Langdon, Plasma Physics via Computer Simulation',

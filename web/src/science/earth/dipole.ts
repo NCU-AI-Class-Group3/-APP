@@ -85,3 +85,61 @@ export function traceDipoleLine(l: number, lonRad = 0, tiltRad = 0, segments = 9
   }
   return out;
 }
+
+/**
+ * Chapman–Ferraro 平面鏡像偶極（概念）：把磁層頂當成位於 x = standoffRe、垂直日地連線的無限大理想導體平面，
+ * 以位於 x = 2·standoffRe 的同向鏡像偶極滿足平面上法向分量為零。結果：日下點場強為純偶極的 2 倍、日側磁力線被壓縮。
+ * 層級 `concept`：真實磁層頂是彎曲的、夜側有磁尾電流，這個模型都沒有；只在 x < standoffRe 的半空間有意義。無傾角。
+ */
+export function imageDipoleFieldT(pRe: Vec3, standoffRe: number, bEqT: number = PHYSICS.bEqEarthT): Vec3 {
+  requireFinite(standoffRe, 'standoffRe', 2, 100);
+  const a = earthDipoleFieldT(pRe, 0, bEqT);
+  const b = earthDipoleFieldT(vec3(pRe.x - 2 * standoffRe, pRe.y, pRe.z), 0, bEqT);
+  return vec3(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+export interface CompressedLine {
+  readonly points: Vec3[];
+  /** true＝回到地表（封閉）；false＝離開計算域（碰到 x = standoffRe 平面、超過 maxRadiusRe 或步數用盡），僅代表計算域截斷。 */
+  readonly closed: boolean;
+}
+
+/**
+ * 在鏡像偶極場中，由北半球地表足點（不變緯度 `invLatRad`、磁經度 `lonRad`，0＝向日）沿磁力線以 RK4 追蹤到南半球地表。
+ * 步長隨地心距離放大（0.03·r R_E）。
+ */
+export function traceCompressedLine(invLatRad: number, lonRad: number, standoffRe: number, maxRadiusRe = 60, maxSteps = 4000): CompressedLine {
+  requireFinite(invLatRad, 'invLatRad', 0.05, Math.PI / 2 - 1e-3);
+  requireFinite(lonRad, 'lonRad', -1e3, 1e3);
+  requireFinite(maxRadiusRe, 'maxRadiusRe', 2, 1e3);
+  if (!Number.isSafeInteger(maxSteps) || maxSteps < 2 || maxSteps > 100_000) throw new RangeError('maxSteps 需為 2–100000 的整數');
+  // 北半球地表的磁場指向地內：沿 −B 才是離開地表的方向
+  const dir = (p: Vec3): Vec3 => {
+    const b = imageDipoleFieldT(p, standoffRe, 1);
+    const m = Math.hypot(b.x, b.y, b.z);
+    return vec3(-b.x / m, -b.y / m, -b.z / m);
+  };
+  const at = (p: Vec3, d: Vec3, h: number): Vec3 => vec3(p.x + d.x * h, p.y + d.y * h, p.z + d.z * h);
+  let p = vec3(Math.cos(invLatRad) * Math.cos(lonRad), Math.cos(invLatRad) * Math.sin(lonRad), Math.sin(invLatRad));
+  const points: Vec3[] = [p];
+  for (let i = 0; i < maxSteps; i += 1) {
+    const r = Math.hypot(p.x, p.y, p.z);
+    const h = 0.03 * r;
+    const k1 = dir(p);
+    const k2 = dir(at(p, k1, h / 2));
+    const k3 = dir(at(p, k2, h / 2));
+    const k4 = dir(at(p, k3, h));
+    const q = vec3(p.x + (h / 6) * (k1.x + 2 * k2.x + 2 * k3.x + k4.x), p.y + (h / 6) * (k1.y + 2 * k2.y + 2 * k3.y + k4.y), p.z + (h / 6) * (k1.z + 2 * k2.z + 2 * k3.z + k4.z));
+    const rq = Math.hypot(q.x, q.y, q.z);
+    if (rq < 1) {
+      // 內插到地表
+      const t = (r - 1) / (r - rq);
+      points.push(vec3(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t, p.z + (q.z - p.z) * t));
+      return { points, closed: true };
+    }
+    if (q.x >= standoffRe * 0.98 || rq > maxRadiusRe || !Number.isFinite(rq)) return { points, closed: false };
+    points.push(q);
+    p = q;
+  }
+  return { points, closed: false };
+}

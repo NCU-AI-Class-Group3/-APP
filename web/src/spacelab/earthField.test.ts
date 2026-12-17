@@ -97,3 +97,27 @@ describe('捕獲粒子 3D 軌跡（Boris 積分）', () => {
     expect(m.positions[6]).toBe(1);
   });
 });
+
+describe('磁層圖層：日側壓縮（鏡像偶極概念）', () => {
+  it('壓縮模式：線段皆有限；日側 L=10 磁力線最遠點比純偶極近；不超出磁層頂', () => {
+    const base = { densityCm3: 5, speedKmS: 400, bzNt: 0, mach: 8 };
+    const plain = buildMagnetosphereScene(base);
+    const comp = buildMagnetosphereScene({ ...base, compressed: true });
+    expect(comp.positions.every(Number.isFinite)).toBe(true);
+    expect(comp.stats.fieldLines).toBe(plain.stats.fieldLines);
+    expect(comp.stats.standoffRe).toBe(plain.stats.standoffRe);
+    // 藍色磁力線線段（顏色比例 0.3:0.79:0.94）在日地連線附近的最大 x
+    const maxFieldX = (d: typeof plain): number => {
+      let m = 0;
+      for (let i = 0; i < d.positions.length; i += 3) {
+        const isField = Math.abs(d.colors[i]! / d.colors[i + 2]! - 0.3 / 0.94) < 1e-3;
+        if (isField && Math.abs(d.positions[i + 1]!) < 1e-6 && Math.abs(d.positions[i + 2]!) < 0.5) m = Math.max(m, d.positions[i]!);
+      }
+      return m;
+    };
+    expect(maxFieldX(plain)).toBeCloseTo(10, 1);
+    expect(maxFieldX(comp)).toBeLessThan(9.5);
+    expect(maxFieldX(comp)).toBeGreaterThan(6);
+    expect(maxFieldX(comp)).toBeLessThan(comp.stats.standoffRe);
+  });
+});

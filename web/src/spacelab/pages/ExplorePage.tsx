@@ -117,7 +117,8 @@ function MagnetosphereLayer({ scene }: { scene: LabScene }) {
   const [speed, setSpeed] = useState(400);
   const [bz, setBz] = useState(0);
   const c = scene.controller;
-  const data = useMemo(() => buildMagnetosphereScene({ densityCm3: density, speedKmS: speed, bzNt: bz, mach: 8 }), [density, speed, bz]);
+  const [compressed, setCompressed] = useState(false);
+  const data = useMemo(() => buildMagnetosphereScene({ densityCm3: density, speedKmS: speed, bzNt: bz, mach: 8, compressed }), [density, speed, bz, compressed]);
 
   const [species, setSpecies] = useState<'proton' | 'electron'>('proton');
   const [energyMev, setEnergyMev] = useState(10);
@@ -135,6 +136,7 @@ function MagnetosphereLayer({ scene }: { scene: LabScene }) {
         {!c && <Notice kind="warn">3D 場景尚未就緒（或 WebGL 不可用）：無法顯示圖層；下方讀數仍可使用。</Notice>}
         {failed && <Notice kind="warn">找不到場景中的地球或太陽，圖層未建立。</Notice>}
         <Toggle label="顯示磁層圖層" hint="偶極磁力線＋磁層頂＋弓形震波線框" checked={on} onChange={setOn} testId="mag3d-visible" />
+        <Toggle label="日側壓縮（鏡像偶極概念）" hint="磁力線改以 Chapman–Ferraro 平面鏡像偶極追蹤" checked={compressed} onChange={setCompressed} testId="mag3d-compressed" />
         <div className="sl-btnrow">
           <button type="button" onClick={() => { dispatch({ type: 'setScale', mode: 'real' }); dispatch({ type: 'focus', bodyId: 'earth' }); }}>聚焦地球（真實尺度）</button>
         </div>
@@ -177,7 +179,7 @@ function MagnetosphereLayer({ scene }: { scene: LabScene }) {
         </p>
         <Notice kind="info">軌跡是逐步積分勞侖茲力得到的（迴旋＋南北彈跳＋經向漂移），不是裝飾動畫；場為靜態純偶極、無電場。電子迴旋太快，常在步數上限內走不完一圈，會如實標示。</Notice>
         <Notice kind="warn">請用<strong>真實尺度</strong>觀看：展示尺度會放大地球，磁層也會跟著被放大而不成比例。聚焦地球後把鏡頭拉遠到約 30–60 個地球半徑。</Notice>
-        <ModelCard level="concept" title="磁層 3D 概念圖層" sourceIds={['shue1998', 'farrisRussell1994']} limits={['磁力線是未受太陽風壓縮的純偶極場，只是把超出磁層頂的部分裁掉；真實磁層日側被壓縮、夜側拉成磁尾，這裡沒有計算。', '偶極軸取黃道北：未含地球自轉軸傾角（23.4°）與磁軸偏角（約 11°），因此沒有季節與日變化。', '磁層頂與弓形震波為繞日地連線的軸對稱經驗／概念曲面；尾向只畫到 40 R_E。', '太陽風參數是你設定的假設值，不是即時觀測。']} />
+        <ModelCard level="concept" title="磁層 3D 概念圖層" sourceIds={['shue1998', 'farrisRussell1994', 'chapmanFerraro1931', 'boris1970']} limits={['磁力線預設是未受太陽風壓縮的純偶極場，只是把超出磁層頂的部分裁掉；真實磁層日側被壓縮、夜側拉成磁尾，這裡沒有計算。', '「日側壓縮」選項用平面鏡像偶極（把磁層頂當成垂直日地連線的無限大導體平面）：只定性呈現日側壓縮，仍然沒有磁尾，平面假設與所畫的彎曲 Shue 磁層頂並不自洽；粒子軌跡仍以純偶極積分。', '偶極軸取黃道北：未含地球自轉軸傾角（23.4°）與磁軸偏角（約 11°），因此沒有季節與日變化。', '磁層頂與弓形震波為繞日地連線的軸對稱經驗／概念曲面；尾向只畫到 40 R_E。', '太陽風參數是你設定的假設值，不是即時觀測。']} />
       </div>
     </Card>
   );
