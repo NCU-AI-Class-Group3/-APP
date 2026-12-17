@@ -51,8 +51,12 @@ export async function openSun(ctx, quality, { expectAtmosphere = quality !== 'lo
     s.command({ type: 'showLabels', visible: false });
     s.command({ type: 'showOrbits', visible: false });
   });
+  // P1C.1：大氣模組改為動態載入，等待載入並套用畫質後再檢查（逾時→INVALID 原因 atmosphere-disabled）
+  if (expectAtmosphere) await page.waitForFunction(() => window.__ASTRO_SCENE__.getRenderStats().sunAtmosphere?.enabled === true, null, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(400);
   const validity = await checkValidity(page, quality, expectAtmosphere, reasons);
+  // P1C.1：shader 編譯錯誤或其他 console error → INVALID（P1C 版只記錄、不判定）
+  if (errs.length) { validity.valid = false; validity.reasons.push(`console-error:${errs[0].slice(0, 120)}`); }
   return { page, errs, validity };
 }
 

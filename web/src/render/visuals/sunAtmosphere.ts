@@ -35,6 +35,7 @@ export class SunAtmosphere {
   private readonly arcs: readonly AtmosphereArc[];
   private readonly tmpV = new THREE.Vector3();
   private readonly tmpM = new THREE.Matrix4();
+  private readonly tmpS = new THREE.Vector3();
   private readonly prevClear = new THREE.Color();
   /** 使用者／除錯可整體關閉（前後對照）。 */
   visible = true;
@@ -75,7 +76,7 @@ export class SunAtmosphere {
     this.compositeMaterial = new THREE.ShaderMaterial({
       vertexShader: ATMO_VERTEX,
       fragmentShader: ATMO_COMPOSITE_FRAGMENT,
-      side: THREE.FrontSide,
+      side: THREE.BackSide,
       transparent: true,
       depthWrite: false,
       depthTest: true,
@@ -89,6 +90,9 @@ export class SunAtmosphere {
         uAtmo: { value: null },
         uAtmoSize: { value: new THREE.Vector2(1, 1) },
         uInvViewport: { value: new THREE.Vector2(1, 1) },
+        uCamFwdObj: { value: new THREE.Vector3(0, 0, -1) },
+        uObjScale: { value: 1 },
+        uOuter: { value: CORONA_OUTER_RADII },
       },
     });
     this.marchMesh = new THREE.Mesh(this.geometry, this.marchMaterial);
@@ -160,10 +164,10 @@ export class SunAtmosphere {
     cu['uAtmo']!.value = this.target.texture;
     (cu['uAtmoSize']!.value as THREE.Vector2).set(w, h);
     (cu['uInvViewport']!.value as THREE.Vector2).set(1 / Math.max(1, internalW), 1 / Math.max(1, internalH));
-    // 相機在外殼內：改畫背面且不做深度測試（否則正面在相機後方而整片消失）
-    const inside = camObj.length() < CORONA_OUTER_RADII * 1.001;
-    this.compositeMaterial.side = inside ? THREE.BackSide : THREE.FrontSide;
-    this.compositeMaterial.depthTest = !inside;
+    // 深度：合成片段自行寫入大氣代表深度（log depth），背面＋深度測試在相機內外皆成立（P1C.1）
+    // tmpM 此時仍為 sunMesh.matrixWorld 的反矩陣（上方 camObj 計算時設定）；不在每幀配置新物件（避免 GC 停頓）
+    (cu['uCamFwdObj']!.value as THREE.Vector3).set(0, 0, -1).transformDirection(camera.matrixWorld).transformDirection(this.tmpM);
+    cu['uObjScale']!.value = this.tmpS.setFromMatrixScale(sunMesh.matrixWorld).x;
 
     const prevTarget = renderer.getRenderTarget();
     const prevAlpha = renderer.getClearAlpha();

@@ -235,7 +235,9 @@ vec3 neutralTone(vec3 c) {
 void main() {
   #include <logdepthbuf_fragment>
   vec3 dir = normalize(vDir);
-  float fw = max(length(fwidth(dir)), 1e-7);
+  // 像素足跡（P1C.1）：length(fwidth) 在臨邊受透視壓縮方向主導，使米粒在近臨邊大面積提早淡成平滑區；
+  // 改用兩軸足跡的幾何平均（日面中央等方向時與原值相同：×√2）
+  float fw = max(sqrt(length(dFdx(dir)) * length(dFdy(dir))) * 1.4142, 1e-7);
   vec3 N = normalize(vViewNormal);
   float mu = clamp(dot(N, normalize(-vViewPos)), 0.0, 1.0);
 

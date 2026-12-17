@@ -90,30 +90,48 @@ const vec3 COL_LOOP = vec3(1.0, 0.74, 0.42);    // 日冕環：藝術化暖金�
 const vec3 COL_HALPHA = vec3(1.0, 0.26, 0.36);  // 色球：Hα 656 nm 為主的粉紅（示意）
 const vec3 COL_PROM = vec3(1.0, 0.30, 0.27);    // 日珥：Hα 紅（略偏橘，示意）
 
-// 日冕發光率：內冕（陡降）＋盔狀冕流（閉合場）＋冕流柄（源面外電流片，緩降）＋冕洞極羽，乘以沿場線細絲
-float coronaEmit(vec3 p, float r, float lod) {
+// 日冕形態（P1C.1）：內冕陡降層改為解析線積分（見 main），此處只回傳「步進部分」（盔狀冕流、冕流柄、極羽），
+// 並以 out 參數回傳該點的角度／細絲調制（供內冕解析積分使用）。
+float belt(vec3 foot) {
+  vec3 drift = 0.35 * vec3(cos(TAU * uPhase.z), sin(TAU * uPhase.z), 0.0);
+  // 冕流帶只在少數經度明顯：門檻提高並取次方，其餘經度明顯變暗（方向性冕流）
+  return pow(smoothstep(-0.25, 0.85, gnoise(foot * 1.3 + drift + 3.0)), 1.6);
+}
+vec3 footOf(vec3 p, float r, out float q) {
   vec3 d = p / r;
   float ct = dot(d, uDipole);
   float s2 = max(1.0 - ct * ct, 1e-5);
-  float q = s2 / min(r, RS);                       // 沿場線守恆量（偶極內、源面外為徑向）
+  q = s2 / min(r, RS);                              // 沿場線守恆量（偶極內、源面外為徑向）
   vec3 perp = (d - ct * uDipole) * inversesqrt(s2);
-  vec3 foot = perp * sqrt(min(q, 1.0)) + uDipole * sqrt(max(1.0 - q, 0.0)); // 場線足點（南北對稱）
-  float closed = smoothstep(0.37, 0.47, q);        // q > 1/Rs：閉合場線
-  float sheet = exp(-pow((0.4 - min(q, 0.4)) / 0.05, 2.0)) * smoothstep(1.25, 2.3, r); // 冕流柄
-  // 經度變化：冕流帶在少數經度特別亮（低頻，緩慢演化）
-  vec3 drift = 0.35 * vec3(cos(TAU * uPhase.z), sin(TAU * uPhase.z), 0.0);
-  float belt = smoothstep(-0.55, 0.75, gnoise(foot * 1.3 + drift + 3.0));
-  float inner = 0.36 * exp(-(r - 1.0) / 0.065) * mix(0.3, 1.0, closed) * (0.35 + 1.0 * belt);
-  float helmet = closed * 0.09 * exp(-(r - 1.0) / 0.36) * (0.2 + 1.5 * belt);
-  float stalk = sheet * 0.075 * pow(r, -2.2) * (0.15 + 1.9 * belt);
-  float plume = (1.0 - closed) * 0.016 * exp(-(r - 1.0) / 0.45);
-  // 細絲：足點空間的脊狀噪聲（沿場線不變 → 沿磁力線的絲）；冕洞的極羽較細、對比較高
+  return perp * sqrt(min(q, 1.0)) + uDipole * sqrt(max(1.0 - q, 0.0)); // 場線足點（南北對稱）
+}
+float strandsAt(vec3 foot, float r, float lod) {
   vec3 fp = foot * 14.0 + vec3(0.0, 0.0, r * 0.5) + 0.12 * vec3(sin(TAU * uPhase.y), cos(TAU * uPhase.y), 0.0);
-  float sC = 0.35 + 1.1 * ridge(fp, 3.0);
-  if (uOctaves >= 2) sC *= mix(1.0, 0.5 + 1.0 * ridge(fp * 2.7 + 7.0, 4.0), lod);
+  // 細絲密度本身不均勻：低頻遮罩讓部分區域細絲密集、部分稀疏
+  float density = smoothstep(-0.45, 0.55, gnoise(foot * 4.5 + 21.0));
+  float sC = 0.18 + (0.5 + 1.1 * density) * ridge(fp, 3.0);
+  if (uOctaves >= 2) sC *= mix(1.0, 0.45 + 1.1 * ridge(fp * 2.7 + 7.0, 4.0), lod);
   if (uOctaves >= 3) sC *= mix(1.0, 0.65 + 0.7 * ridge(fp * 7.1 + 2.0, 4.0), lod * lod);
-  float sH = 0.15 + 1.7 * ridge(fp * 2.2 + 11.0, 6.0);
-  return (inner + helmet + stalk) * sC + plume * sH + 0.004 / (r * r * r);
+  return sC;
+}
+float coronaEmit(vec3 p, float r, float lod) {
+  float q;
+  vec3 foot = footOf(p, r, q);
+  float closed = smoothstep(0.37, 0.47, q);
+  float sheet = exp(-pow((0.4 - min(q, 0.4)) / 0.045, 2.0)) * smoothstep(1.25, 2.3, r); // 冕流柄
+  float bl = belt(foot);
+  float helmet = closed * 0.075 * exp(-(r - 1.0) / 0.34) * (0.08 + 1.8 * bl);
+  float stalk = sheet * 0.08 * pow(r, -2.2) * (0.05 + 2.2 * bl);
+  float plume = (1.0 - closed) * 0.009 * exp(-(r - 1.0) / 0.45);
+  float sH = 0.1 + 1.8 * ridge(foot * 30.8 + vec3(11.0, 0.0, r * 0.4), 6.0);
+  return (helmet + stalk) * strandsAt(foot, r, lod) + plume * sH;
+}
+// 內冕（陡降層）在某點的角度×細絲調制（乘上解析線積分）
+float innerShape(vec3 p, float r, float lod) {
+  float q;
+  vec3 foot = footOf(p, r, q);
+  float closed = smoothstep(0.37, 0.47, q);
+  return mix(0.14, 1.0, closed) * (0.3 + 1.1 * belt(foot)) * strandsAt(foot, r, lod);
 }
 
 // 一條圓弧（日冕環／日珥）在點 p 的密度；kind 0＝環、1＝薄片日珥、2＝扭轉拱
@@ -143,11 +161,15 @@ float arcDensity(int i, vec3 p, float r, float kind, float lod) {
     if (abs(cr) > 3.2) return 0.0;
     float env = exp(-cr * cr * 0.22) * smoothstep(1.25, 0.6, abs(cl));
     // 細股：徑向×側向的脊狀噪聲，沿弧方向只緩慢變化 → 細長的股
-    float warp = 0.9 * gnoise(vec3(s01 * 2.2, cl * 1.3, seed));
-    vec3 sc = vec3(cr * 1.9 + cl * 0.9 + warp + seed, cl * 2.3 - cr * 0.4, s01 * 0.9);
+    // 不對稱曲率：每股的半徑偏移沿長度線性＋低頻變化（股與股交錯，不再是同心圓）
+    float sid = gnoise(vec3(cl * 2.1, cr * 0.45 + seed, 0.0));
+    float warp = 3.2 * (s01 - 0.5) * sid + 1.1 * gnoise(vec3(s01 * 2.6, cl * 1.3, seed)) + 0.5 * gnoise(vec3(s01 * 7.0, cr, seed + 3.0));
+    vec3 sc = vec3(cr * (1.3 + 0.6 * sid) + cl * 0.9 + warp + seed, cl * 2.3 - cr * 0.4, s01 * 0.9);
     float strands = ridge(sc, mix(3.0, 9.0, lod));
     // 每股的亮度沿長度變化（加熱不均），並有沿環流動的亮點
-    float along = 0.35 + 0.9 * smoothstep(-0.5, 0.7, gnoise(vec3(cr * 1.5 + seed, cl * 1.5, s01 * 5.0)));
+    float along = 0.15 + 1.1 * smoothstep(-0.35, 0.75, gnoise(vec3(cr * 1.5 + seed, cl * 1.5, s01 * 4.0)));
+    // 局部寬度：部分股段變細變暗
+    env *= 0.55 + 0.45 * smoothstep(-0.6, 0.3, gnoise(vec3(s01 * 3.0, seed, 5.0)));
     float pulse = 0.75 + 0.6 * flowRidge(vec3(s01 * 5.0, cr * 1.2 + cl, seed), vec3(1.4, 0.0, 0.0), uPhase.x * 2.0, 3.0);
     float foot = 1.0 + 1.2 * (1.0 - smoothstep(0.0, 0.16, min(abs(s01), abs(1.0 - s01))));
     return env * strands * along * pulse * foot * smoothstep(1.0, 1.004, r) * 1.6;
@@ -157,12 +179,13 @@ float arcDensity(int i, vec3 p, float r, float kind, float lod) {
     float wl = A3.x;
     float sway = 0.6 * wl * sin(TAU * (uPhase.y + seed * 0.01));
     float zw = z - 1.6 * wl * gnoise(vec3(x * 9.0, y * 6.0, seed)) - sway;
-    float lat = exp(-pow(zw / wl, 2.0) * 1.5);
-    if (lat < 0.01) return 0.0;
     float hApex = length(A0.xyz + A2.xyz * A0.w) - 1.0;
     float h = (r - 1.0) / max(hApex, 1e-3);
+    float lat = exp(-pow(zw / wl, 2.0) * 1.2);
+    if (lat < 0.01) return 0.0;
+    lat *= 0.45 + 0.9 * smoothstep(-0.4, 0.6, gnoise(vec3(x * 40.0, h * 3.0, z * 90.0 + seed))); // 側向厚度內的團塊
     float top = smoothstep(0.0, 0.22, (A0.w - rho) / max(hApex, 1e-3) - 0.1 + 0.32 * gnoise(vec3(x * 14.0, seed, 1.0)) + 0.12 * gnoise(vec3(x * 60.0, seed, 2.0)));
-    float threads = flowRidge(vec3(x * 130.0 + seed, h * 2.2, zw * 60.0), vec3(0.0, 0.9, 0.0), uPhase.x, mix(2.5, 6.0, lod));
+    float threads = flowRidge(vec3(x * 130.0 + seed, h * 2.2, zw * 45.0), vec3(0.0, 0.9, 0.0), uPhase.x, mix(2.5, 7.0, lod));
     float knots = 0.15 + 1.3 * smoothstep(-0.2, 0.8, gnoise(vec3(x * 22.0, h * 4.0 + seed, z * 20.0)));
     float barbs = 1.0 + 0.6 * smoothstep(0.5, 0.0, h);
     return lat * top * edge * threads * knots * barbs * 2.8;
@@ -172,13 +195,14 @@ float arcDensity(int i, vec3 p, float r, float kind, float lod) {
   float dR = rho - A0.w;
   float d = length(vec2(dR, z)) / w;
   if (d > 1.7) return 0.0;
-  float prof = exp(-d * d * 1.4);
+  float prof = exp(-d * d * 2.0);
   float psi = atan(z, dR) + s01 * TAU * 1.6 + 0.4 * sin(TAU * uPhase.y);
   float drain = abs(s01 - 0.5) * 7.0;
-  float threads = flowRidge(vec3(cos(psi) * 2.6 + d * 0.8, sin(psi) * 2.6, drain + seed), vec3(0.0, 0.0, 1.0), uPhase.x, mix(2.5, 7.0, lod));
+  float threads = flowRidge(vec3(cos(psi) * 2.6 + d * 0.8, sin(psi) * 2.6, drain + seed), vec3(0.0, 0.0, 1.0), uPhase.x, mix(3.5, 9.0, lod));
   float clumps = smoothstep(-0.55, 0.65, gnoise(vec3(s01 * 14.0, d * 1.5, seed))) * 1.5;
   float gaps = smoothstep(-0.65, -0.2, gnoise(vec3(s01 * 5.0 + seed, 1.7, 0.0)));
-  return prof * (0.15 + threads) * clumps * gaps * edge * 2.4;
+  float knots = 0.6 + 0.9 * smoothstep(0.1, 0.8, gnoise(vec3(s01 * 30.0, psi, seed + 9.0)));
+  return prof * (0.04 + threads * knots) * clumps * gaps * edge * 2.8;
 }
 
 void main() {
@@ -190,10 +214,11 @@ void main() {
   float t0 = max(tOut.x, 0.0);
   float t1 = hit ? max(tSun.x, 0.0) : tOut.y;
   if (t1 <= t0) { gl_FragColor = vec4(0.0, 0.0, 0.0, hit ? 2.0 : 0.0); return; }
-  // 每像素固定的抖動（interleaved gradient noise）以隱藏步進條紋；不隨時間變化，避免閃爍
-  float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  // 每像素固定的抖動：P1C 用 interleaved gradient noise，上採樣後呈規律斜向網格（P1C.1 審查），改為雜湊白噪聲；不隨時間變化，避免閃爍
+  float jit = hash33(vec3(gl_FragCoord.xy, 7.0)).x;
   float tc = clamp(-dot(ro, rd), t0, t1);
   float b = length(ro + rd * (-dot(ro, rd)));        // 衝擊參數（最近點半徑）
+  vec3 tangentDir = normalize(ro + rd * (-dot(ro, rd)));
 
   // ── 日冕：兩半段，取樣點以平方律集中在最近點（臨邊／光球表面）附近 ──
   vec3 E = vec3(0.0);
@@ -225,7 +250,7 @@ void main() {
   float veil = 1.0;
   if (hit) {
     float muHit = clamp(-dot(normalize(ro + rd * tSun.x), rd), 0.0, 1.0);
-    veil = mix(1.0, 0.22, smoothstep(0.0, 0.3, muHit));
+    veil = mix(1.0, 0.06, smoothstep(0.0, 0.3, muHit));
   }
   vec3 Ea = vec3(0.0);
   float T = 1.0;
@@ -252,6 +277,7 @@ void main() {
     float ds = (a1 - a0) / float(uArcSteps);
     float lod = clamp(1.6 - uPixelAngle * a0 * 300.0, 0.0, 1.0);
     float intensity = uArcs[k * 5 + 3].z;
+    float loopSum = 0.0;
     for (int i = 0; i < 64; i++) {
       if (i >= uArcSteps) break;
       vec3 p = ro + rd * (a0 + (float(i) + jit) * ds);
@@ -259,7 +285,7 @@ void main() {
       float dens = arcDensity(k, p, r, kind, lod);
       if (dens <= 0.0) continue;
       if (kind < 0.5) {
-        Ea += T * COL_LOOP * dens * intensity * ds * 26.0 * veil;
+        loopSum += dens * intensity * ds * 26.0;
       } else {
         float tau = dens * ds * 70.0;
         // 低處較亮較熱（底部與日冕的過渡層）
@@ -269,25 +295,45 @@ void main() {
         T *= exp(-tau);
       }
     }
+    // 光學薄但側視路徑長時亮度軟飽和（P1C：側視像實心發光棒）
+    if (loopSum > 0.0) Ea += T * COL_LOOP * veil * 0.55 * (1.0 - exp(-loopSum / 0.55));
   }
 
   // ── 色球層：指數大氣的解析線積分 × 針狀物紋理 ──
   const float HC = 0.0042;      // 發光標高（太陽半徑）≈ 3 Mm（示意）
   float chromo = 0.0;
-  vec3 tangentDir = normalize(ro + rd * (-dot(ro, rd)));
   float spLod = clamp(1.4 - uPixelAngle * max(tc, 0.1) * 500.0, 0.0, 1.0);
   if (!hit) {
     float hgt = b - 1.0;
     if (hgt < 12.0 * HC) {
-      float spicTop = HC * (2.2 + 2.6 * (0.5 + 0.5 * gnoise(tangentDir * 520.0 + vec3(0.0, 0.0, uPhase.x * 4.0))));
+      // 高度兩尺度變化：大尺度（網絡邊界處較高）＋單根針狀物
+      float rim = 0.5 + 0.5 * gnoise(tangentDir * 45.0 + 4.0);
+      float spicTop = HC * (1.6 + 2.6 * rim + 2.2 * (0.5 + 0.5 * gnoise(tangentDir * 520.0 + vec3(0.0, 0.0, uPhase.x * 4.0))));
+      float bright = 0.45 + 1.0 * smoothstep(0.2, 0.8, 0.5 + 0.5 * gnoise(tangentDir * 70.0 + 9.0));
       float spic = mix(0.6, (0.12 + 1.5 * ridge(tangentDir * 900.0 + vec3(hgt * 120.0, 0.0, 0.0), 4.0)) * smoothstep(spicTop, spicTop * 0.5, hgt), spLod);
-      chromo = sqrt(TAU * HC) * exp(-hgt / HC) * spic;
+      chromo = sqrt(TAU * HC) * exp(-hgt / (HC * (0.8 + 0.7 * rim))) * spic * bright;
     }
   } else {
     float mu = clamp(-dot(normalize(ro + rd * tSun.x), rd), 0.02, 1.0);
     chromo = HC / mu * 0.5 * smoothstep(0.35, 0.0, mu); // 只在臨邊附近（日面上的色球在白光中不可見）
   }
 
+  // 內冕陡降層（標高 HI）解析線積分：日面外 ≈ sqrt(2π HI b)·exp(−(b−1)/HI)；日面上取前半段並封頂，臨邊連續
+  const float HI = 0.065;
+  float innerLos;
+  vec3 pRep;
+  if (!hit) { innerLos = sqrt(TAU * HI * b) * exp(-(b - 1.0) / HI); pRep = tangentDir * max(b, 1.0); }
+  else {
+    vec3 ps = ro + rd * tSun.x;
+    float muS = clamp(-dot(normalize(ps), rd), 0.0, 1.0);
+    innerLos = min(HI / max(muS, 1e-3), 0.5 * sqrt(TAU * HI)); pRep = ps * 1.001;
+  }
+  float lodRep = clamp(1.6 - uPixelAngle * max(tc, 0.05) * 60.0, 0.0, 1.0);
+  // 細絲調制沿視線取 3 點平均（單點取樣會在畫面上形成蠕蟲狀紋理；沿視線積分應使細絲呈放射／拱狀條紋）
+  // 日面外：細絲只依位置角取樣（固定在 1.08 R☉ 的足點），隨衝擊參數不變 → 放射狀條紋（日全食內冕的外觀），
+  // 不再出現單點取樣的煙霧／蠕蟲紋理（P1C.1 第二輪）
+  float shp = hit ? innerShape(pRep, length(pRep), lodRep) : innerShape(tangentDir * 1.08, 1.08, lodRep);
+  corona += 0.34 * innerLos * shp * (b < uOuter ? 1.0 : 0.0);
   vec3 Ec = COL_CORONA * corona;
   vec3 Eh = COL_HALPHA * chromo * 3.2;
   // 合成：日珥在前方遮住後方日冕（近似：日冕約一半位於日珥之後）
@@ -306,15 +352,27 @@ uniform vec3 uCamObj;
 uniform sampler2D uAtmo;
 uniform vec2 uAtmoSize;      // RT 像素數
 uniform vec2 uInvViewport;   // 1／主 RT 像素數
-bool hitSun(vec3 ro, vec3 rd) {
+uniform vec3 uCamFwdObj;     // 相機前方（物件座標，單位向量）
+uniform float uObjScale;     // 物件座標 1 單位＝多少場景單位（太陽半徑）
+uniform float uOuter;
+vec2 rs(vec3 ro, vec3 rd, float R) {
   float b = dot(ro, rd);
-  float c = dot(ro, ro) - 1.0;
-  float h = b * b - c;
-  return h >= 0.0 && (-b + sqrt(h)) > 0.0;
+  float h = b * b - (dot(ro, ro) - R * R);
+  if (h < 0.0) return vec2(1e9, -1e9);
+  h = sqrt(h);
+  return vec2(-b - h, -b + h);
 }
 void main() {
-  #include <logdepthbuf_fragment>
-  bool hit = hitSun(uCamObj, normalize(vObj - uCamObj));
+  vec3 rd = normalize(vObj - uCamObj);
+  vec2 tS = rs(uCamObj, rd, 1.0);
+  bool hit = tS.x < tS.y && tS.y > 0.0;
+  // 深度（P1C.1）：合成片段的深度＝大氣的代表深度（命中光球→光球表面；否則→外殼出口），
+  // 一律做深度測試：任何比它近的不透明天體（行星）會遮住大氣；相機在外殼內也成立（P1C 為關閉深度測試）。
+  #if defined( USE_LOGARITHMIC_DEPTH_BUFFER )
+    float tRep = hit ? max(tS.x, 0.0) * 0.999 : rs(uCamObj, rd, uOuter).y;
+    float wv = max(tRep * dot(rd, uCamFwdObj) * uObjScale, 1e-6);
+    gl_FragDepth = log2(1.0 + wv) * logDepthBufFC * 0.5;
+  #endif
   vec2 st = gl_FragCoord.xy * uInvViewport * uAtmoSize - 0.5;
   ivec2 i0 = ivec2(floor(st));
   vec2 f = fract(st);

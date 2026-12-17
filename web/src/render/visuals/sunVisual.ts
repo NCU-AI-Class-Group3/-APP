@@ -4,7 +4,8 @@ import type { BodyVisual, VisualFrame } from './bodyVisual';
 import { sunPhases, VisualClock } from './sunTime';
 import { SUN_FRAGMENT, SUN_VERTEX } from './sunShaders';
 import { generateSunSpotLayout, MAX_REGIONS, MAX_SPOTS, type SunSpotLayout } from './sunSpots';
-import { SunAtmosphere } from './sunAtmosphere';
+import type { SunAtmosphere } from './sunAtmosphere';
+import type { AtmospherePreset } from '../quality';
 import { arcPoint, generateAtmosphereLayout, type SunAtmosphereLayout } from './sunAtmosphereLayout';
 
 /** 米粒格點頻率（每單位太陽半徑）：540 ≈ 米粒間距 1.3 Mm／太陽半徑 696 Mm（`approx`，示意）。 */
@@ -33,8 +34,17 @@ export class SunVisual implements BodyVisual {
   readonly spotLayout: SunSpotLayout = generateSunSpotLayout();
   /** 日冕環／日珥的示意佈局（P1C，`concept`，決定性；日冕環以黑子佈局為足點）。 */
   readonly atmosphereLayout: SunAtmosphereLayout = generateAtmosphereLayout(this.spotLayout);
-  /** 太陽大氣（P1C）；attach 後建立，dispose 時一併釋放。 */
+  /**
+   * 太陽大氣（P1C）；attach 後以動態 import() 載入（A10：不進首屏 chunk），載入完成前為 null。
+   * dispose 時一併釋放；載入完成前已 dispose 則不建立。
+   */
   atmosphere: SunAtmosphere | null = null;
+  /** 大氣模組載入完成（或失敗）時 resolve；測試與截圖腳本用。 */
+  atmosphereReady: Promise<void> = Promise.resolve();
+  /** 載入失敗時的訊息（不影響光球；大氣不顯示）。 */
+  atmosphereLoadError: string | null = null;
+  /** 載入完成前收到的畫質設定（undefined＝尚未設定）。 */
+  private pendingAtmospherePreset: AtmospherePreset | null | undefined = undefined;
 
   constructor(bodyId: string) {
     this.bodyId = bodyId;
@@ -67,8 +77,18 @@ export class SunVisual implements BodyVisual {
     this.mesh = new THREE.Mesh(this.geometry, this.material);
     this.mesh.name = this.bodyId;
     parent.add(this.mesh);
-    this.atmosphere = new SunAtmosphere(this.atmosphereLayout);
-    this.mesh.add(this.atmosphere.compositeMesh);
+    this.atmosphereReady = import('./sunAtmosphere').then(
+      ({ SunAtmosphere: Ctor }) => {
+        if (this.disposed || !this.mesh) return;
+        const atmo = new Ctor(this.atmosphereLayout);
+        this.mesh.add(atmo.compositeMesh);
+        if (this.pendingAtmospherePreset !== undefined) atmo.setPreset(this.pendingAtmospherePreset);
+        this.atmosphere = atmo;
+      },
+      (e: unknown) => {
+        this.atmosphereLoadError = e instanceof Error ? e.message : String(e);
+      },
+    );
   }
 
   setQuality(_level: QualityLevel, p: QualityPreset): void {
@@ -79,7 +99,8 @@ export class SunVisual implements BodyVisual {
     u['uInternalTone']!.value = p.post ? 0 : 1;
     u['uGain']!.value = p.post ? 1.95 : 1.25; // 無後處理時用轊低增益避免軍裁發白
     // 大氣需要 HDR 管線（浮點 RT 與預乘合成）；無後處理的 Low 檔關閉
-    this.atmosphere?.setPreset(p.post ? p.atmosphere : null);
+    this.pendingAtmospherePreset = p.post ? p.atmosphere : null;
+    this.atmosphere?.setPreset(this.pendingAtmospherePreset);
   }
 
   /** 主場景渲染前：太陽大氣的離屏 ray march。 */

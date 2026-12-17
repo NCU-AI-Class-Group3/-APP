@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { QUALITY_LEVELS, QUALITY_PRESETS } from './quality';
 import { boundingSphere, CORONA_OUTER_RADII, MIN_SUN_RADIUS_PX, SunAtmosphere } from './visuals/sunAtmosphere';
@@ -183,18 +185,26 @@ describe('SpaceLab P1C: GPU resource lifecycle', () => {
     atmo.dispose();
   });
 
-  it('composite switches to back faces without depth test when the camera is inside the corona shell', () => {
+  it('composite always uses back faces with depth test and writes the atmosphere depth (foreground bodies occlude it, inside or outside the shell)', () => {
     const atmo = new SunAtmosphere(generateAtmosphereLayout(spots));
     atmo.setPreset(QUALITY_PRESETS.high.atmosphere);
     atmo.update([0, 0, 0], 1, 500);
     const { r } = fakeRenderer();
     const mat = atmo.compositeMesh.material as THREE.ShaderMaterial;
-    atmo.render(r, camera([0, 0, 5 * (CORONA_OUTER_RADII + 1)]), sunMesh(), 100, 100);
-    expect(mat.side).toBe(THREE.FrontSide);
-    expect(mat.depthTest).toBe(true);
-    atmo.render(r, camera([0, 0, 5 * 1.3]), sunMesh(), 100, 100);
-    expect(mat.side).toBe(THREE.BackSide);
-    expect(mat.depthTest).toBe(false);
+    for (const d of [5 * (CORONA_OUTER_RADII + 1), 5 * 1.3]) {
+      atmo.render(r, camera([0, 0, d]), sunMesh(), 100, 100);
+      expect(mat.side).toBe(THREE.BackSide);
+      expect(mat.depthTest).toBe(true);
+      expect(mat.depthWrite).toBe(false);
+      expect(mat.uniforms['uObjScale']!.value).toBeCloseTo(5, 6);
+      const fwd = mat.uniforms['uCamFwdObj']!.value as THREE.Vector3;
+      expect(fwd.z).toBeCloseTo(-1, 6); // 相機在 +z 看向原點
+    }
+    expect(ATMO_COMPOSITE_FRAGMENT).toContain('gl_FragDepth = log2(1.0 + wv) * logDepthBufFC * 0.5;');
+    // 回歸（P1C.1 第一輪）：巨集名稱必須與目前 three.js 的 log depth chunk 一致，否則深度不寫入、日面上的大氣全被遮掉
+    const chunk = readFileSync(join(__dirname, '../../node_modules/three/src/renderers/shaders/ShaderChunk/logdepthbuf_fragment.glsl.js'), 'utf8');
+    const macro = /#if defined\( (\w+) \)/.exec(chunk)![1]!;
+    expect(ATMO_COMPOSITE_FRAGMENT).toContain(`#if defined( ${macro} )`);
     atmo.dispose();
   });
 
@@ -251,11 +261,15 @@ describe('SpaceLab P1C: GPU resource lifecycle', () => {
     expect(f.calls).toHaveLength(0);
   });
 
-  it('SunVisual owns the atmosphere: attached under the sun mesh, Low disables it, dispose releases it', () => {
+  it('SunVisual owns the atmosphere: attached under the sun mesh, Low disables it, dispose releases it', async () => {
     const v = new SunVisual('sun');
     const g = new THREE.Group();
     v.attach(g);
+    v.setQuality('high', QUALITY_PRESETS.high); // 載入完成前的畫質設定須在載入後套用
+    await v.atmosphereReady;
+    expect(v.atmosphereLoadError).toBeNull();
     expect(v.atmosphere).not.toBeNull();
+    expect(v.atmosphere!.stats().enabled).toBe(true);
     expect(v.atmosphere!.compositeMesh.parent).toBe(v.mesh);
     v.setQuality('low', QUALITY_PRESETS.low);
     expect(v.atmosphere!.stats().enabled).toBe(false);
@@ -268,5 +282,26 @@ describe('SpaceLab P1C: GPU resource lifecycle', () => {
     v.dispose();
     expect(disposed).toBe(1);
     expect(v.atmosphere).toBeNull();
+  });
+
+  it('dispose before the lazy module resolves never creates the atmosphere (no leak)', async () => {
+    const v = new SunVisual('sun');
+    v.attach(new THREE.Group());
+    v.dispose();
+    await v.atmosphereReady;
+    expect(v.atmosphere).toBeNull();
+  });
+});
+
+describe('SpaceLab P1C.1: A10 lazy loading', () => {
+  it('sunVisual / sceneController only import the atmosphere renderer lazily (type-only static imports)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    for (const f of ['visuals/sunVisual.ts', 'sceneController.ts', 'SceneCanvas.tsx']) {
+      const src = readFileSync(join(__dirname, f), 'utf8');
+      const staticImports = [...src.matchAll(/^import\s+(?!type\b)[^;]*from\s+['"]([^'"]+)['"]/gm)].map((m) => m[1]);
+      expect(staticImports.some((x) => /sunAtmosphere(Shaders)?$/.test(x ?? ''))).toBe(false);
+    }
+    expect(readFileSync(join(__dirname, 'visuals/sunVisual.ts'), 'utf8')).toContain("import('./sunAtmosphere')");
   });
 });

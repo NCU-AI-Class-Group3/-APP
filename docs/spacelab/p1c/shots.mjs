@@ -42,7 +42,7 @@ for (const [name, v] of Object.entries(views)) {
   await page.waitForTimeout(150);
   const cam = await cameraCheck(page);
   const expect = Math.hypot(...(v.pan ?? [0, 0, 0]).map((x, i) => x + v.d * [Math.cos(v.pitch) * Math.sin(v.yaw), Math.sin(v.pitch), Math.cos(v.pitch) * Math.cos(v.yaw)][i]));
-  const ok = validity.valid && Math.abs(cam.distR - expect) / expect < 0.02;
+  const ok = validity.valid && errs.length === 0 && Math.abs(cam.distR - expect) / expect < 0.02;
   const file = `${OUT}/${TAG}-${name}${ok ? '' : '-INVALID'}.png`;
   await page.screenshot({ path: file, clip: { x: 280, y: 57, width: 1300, height: 960 } });
   log.push({ name, file, ok, camDistR: +cam.distR.toFixed(4), expectDistR: +expect.toFixed(4) });

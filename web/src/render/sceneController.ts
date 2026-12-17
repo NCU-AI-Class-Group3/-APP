@@ -100,6 +100,7 @@ export class RenderSceneController implements SceneController {
     this.buildScene();
     this.integratedGpu = looksLikeIntegratedGpu(String(this.renderer.getContext().getParameter(this.renderer.getContext().getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? this.renderer.getContext().RENDERER)));
     this.applyQuality(this.integratedGpu ? 'medium' : 'high');
+    this.warmUp();
     this.input = new SceneInput(canvas, window, document, {
       controller: this.logic.camera,
       pick: (x, y, w, h) => pickScreen(this.projectBodies(w, h), x, y),
@@ -283,6 +284,36 @@ export class RenderSceneController implements SceneController {
     return [...this.visuals.values()][0]?.spotWorldDirs() ?? [];
   }
 
+  /**
+   * 診斷（P1C.1）：本幀相機、科學時間、整幀 draw calls／triangles，以及在視錐內且可見的可繪物件清單
+   * （類型、名稱、UUID、geometry／material 類型、父物件名稱）。只供效能調查，非渲染路徑。
+   */
+  getSceneDiagnostics() {
+    const cam = this.camera;
+    cam.updateMatrixWorld();
+    const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    const objects: Array<{ type: string; name: string; uuid: string; geometry: string; material: string; parent: string; distUnits: number }> = [];
+    this.scene.traverseVisible((o) => {
+      const r = o as THREE.Mesh;
+      if (!(r.isMesh || (o as THREE.Points).isPoints || (o as THREE.Line).isLine || (o as THREE.Sprite).isSprite)) return;
+      const inView = o.frustumCulled === false || (r.geometry ? (r.geometry.boundingSphere ?? (r.geometry.computeBoundingSphere(), r.geometry.boundingSphere)) && frustum.intersectsObject(o) : true);
+      if (!inView) return;
+      const m = r.material as THREE.Material | THREE.Material[] | undefined;
+      const wp = new THREE.Vector3();
+      o.getWorldPosition(wp);
+      objects.push({ type: o.type, name: o.name, uuid: o.uuid, geometry: r.geometry?.type ?? '', material: Array.isArray(m) ? m.map((x) => x.type).join('+') : m?.type ?? '', parent: o.parent?.name || o.parent?.type || '', distUnits: +wp.distanceTo(cam.position).toPrecision(4) });
+    });
+    const info = this.renderer?.info;
+    return {
+      jdTdb: this.jdTdbNow,
+      camera: { position: cam.position.toArray(), quaternion: cam.quaternion.toArray(), distanceUnits: this.logic.camera.orbit.distanceUnits, yawRad: this.logic.camera.orbit.yawRad, pitchRad: this.logic.camera.orbit.pitchRad, mode: this.logic.camera.mode },
+      calls: info?.render.calls ?? 0,
+      triangles: info?.render.triangles ?? 0,
+      memory: { geometries: info?.memory.geometries ?? 0, textures: info?.memory.textures ?? 0, programs: info?.programs?.length ?? 0 },
+      objects,
+    };
+  }
+
   /** 日冕環／日珥頂點方向（截圖腳本對準視角用；非渲染路徑）。 */
   getSunArcDirs(): ReturnType<SunVisual['arcWorldDirs']> {
     return [...this.visuals.values()][0]?.arcWorldDirs() ?? [];
@@ -299,6 +330,22 @@ export class RenderSceneController implements SceneController {
   }
 
   // ── 內部 ────────────────────────────────────────────────────────────
+
+  /**
+   * 暖機（P1C.1）：預先編譯場景中所有材質（含目前在視錐外的行星）並上傳貼圖，避免天體第一次進入畫面時
+   * 同步編譯 shader／上傳貼圖造成單幀停頓（跨尺度錄影約 12 s 的 60–67 ms 停頓即發生在環繞、行星首次入鏡時）。
+   * 大氣模組為動態載入，其 shader 於首次繪製時編譯。
+   */
+  private warmUp(): void {
+    const r = this.renderer;
+    if (!r) return;
+    try {
+      r.compile(this.scene, this.camera);
+      for (const d of this.disposables) if (d instanceof THREE.Texture) r.initTexture(d);
+    } catch {
+      /* 暖機失敗不影響正常繪製（首次繪製時仍會編譯） */
+    }
+  }
 
   private applyQuality(level: QualityLevel): void {
     const r = this.renderer;
