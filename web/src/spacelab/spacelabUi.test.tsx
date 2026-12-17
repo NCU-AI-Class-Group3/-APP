@@ -209,6 +209,12 @@ describe('殼層與各頁（jsdom 煙霧測試；無 3D 控制器）', () => {
     act(() => (host.querySelector('[data-testid=mag3d-visible]') as HTMLInputElement).click());
     expect(host.querySelector('[data-testid=sl-page-error]')).toBeNull();
     expect([...card.querySelectorAll('.sl-readout')].some((e) => /磁層頂日下點10\.9/.test(e.textContent ?? ''))).toBe(true);
+    // Parker 3D 圖層：無控制器時不拋錯、讀數顯示「—」而不是假數值
+    const parkerCard = host.querySelector('#exp-parker-3d')!;
+    act(() => (host.querySelector('[data-testid=parker3d-visible]') as HTMLInputElement).click());
+    expect(host.querySelector('[data-testid=sl-page-error]')).toBeNull();
+    expect([...parkerCard.querySelectorAll('.sl-readout')].some((e) => /地球處螺旋角—/.test(e.textContent ?? ''))).toBe(true);
+    expect(parkerCard.textContent).toMatch(/只在真實尺度下繪製/);
     act(() => useRouteStore.getState().open('magnetosphere'));
     render(<SpaceLabShell scene={{ controller: null }} />);
     act(() => (host.querySelector('[data-testid=goto-mag3d]') as HTMLButtonElement).click());

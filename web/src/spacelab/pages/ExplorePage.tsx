@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppStore } from '../../app/store';
 import type { SunwardOverlay } from '../../render/visuals/sunwardOverlay';
+import type { BodyId } from '../../core/types';
 import { buildMagnetosphereScene } from '../earthField';
+import { buildParkerScene } from '../heliosphereField';
 import type { LabScene } from '../scene';
 import { Card, ModelCard, Notice, Readout, Readouts, Slider, Toggle } from '../ui';
 
@@ -25,30 +27,31 @@ export function ExplorePage({ scene }: { scene: LabScene }) {
         <p className="sl-dim">行星位置來自 astronomy-engine 星曆；展示尺度會放大天體以便觀察（非真實比例）。</p>
       </Card>
       <MagnetosphereLayer scene={scene} />
+      <ParkerLayer scene={scene} />
     </div>
   );
 }
 
-function MagnetosphereLayer({ scene }: { scene: LabScene }) {
-  const dispatch = useAppStore((s) => s.dispatch);
-  const [on, setOn] = useState(false);
-  const [density, setDensity] = useState(5);
-  const [speed, setSpeed] = useState(400);
-  const [bz, setBz] = useState(0);
+type Controller = NonNullable<LabScene['controller']>;
+
+/**
+ * 向日疊加圖層的生命週期：開啟時動態載入並掛到場景（以 `anchor` 為中心、+X 指向 `target`）；
+ * 關閉、換控制器或離開頁面時釋放。`data` 變動只更新線段。
+ */
+function useOverlay(c: Controller | null, on: boolean, anchor: BodyId, target: BodyId, name: string, data: { positions: Float32Array; colors: Float32Array } | null): { segments: number; failed: boolean } {
   const [segments, setSegments] = useState(0);
   const [failed, setFailed] = useState(false);
   const layer = useRef<SunwardOverlay | null>(null);
-  const c = scene.controller;
-  const data = useMemo(() => buildMagnetosphereScene({ densityCm3: density, speedKmS: speed, bzNt: bz, mach: 8 }), [density, speed, bz]);
+  const latest = useRef(data);
+  latest.current = data;
 
-  // 圖層物件：開啟時動態載入並掛到場景；關閉、換控制器或離開頁面時釋放
   useEffect(() => {
     if (!on || !c) return undefined;
     let cancelled = false;
-    const earth = c.getBodyGroup('earth');
-    const sun = c.getBodyGroup('sun');
-    const mesh = earth?.getObjectByName('earth');
-    if (!earth || !sun || !mesh) {
+    const a = c.getBodyGroup(anchor);
+    const t = c.getBodyGroup(target);
+    const mesh = a?.getObjectByName(anchor);
+    if (!a || !t || !mesh) {
       setFailed(true);
       return undefined;
     }
@@ -56,8 +59,8 @@ function MagnetosphereLayer({ scene }: { scene: LabScene }) {
     import('../../render/visuals/sunwardOverlay').then(
       (m) => {
         if (cancelled) return;
-        layer.current = new m.SunwardOverlay(earth, mesh, sun, 'earth-magnetosphere');
-        setSegments(layer.current.setSegments(data));
+        layer.current = new m.SunwardOverlay(a, mesh, t, name);
+        setSegments(layer.current.setSegments(latest.current));
       },
       () => {
         if (!cancelled) setFailed(true);
@@ -69,12 +72,25 @@ function MagnetosphereLayer({ scene }: { scene: LabScene }) {
       layer.current = null;
       setSegments(0);
     };
-    // data 的更新由下一個 effect 處理，這裡只管圖層物件的生命週期
-  }, [on, c]);
+  }, [on, c, anchor, target, name]);
 
   useEffect(() => {
     if (layer.current) setSegments(layer.current.setSegments(data));
   }, [data]);
+
+  return { segments, failed };
+}
+
+function MagnetosphereLayer({ scene }: { scene: LabScene }) {
+  const dispatch = useAppStore((s) => s.dispatch);
+  const [on, setOn] = useState(false);
+  const [density, setDensity] = useState(5);
+  const [speed, setSpeed] = useState(400);
+  const [bz, setBz] = useState(0);
+  const c = scene.controller;
+  const data = useMemo(() => buildMagnetosphereScene({ densityCm3: density, speedKmS: speed, bzNt: bz, mach: 8 }), [density, speed, bz]);
+
+  const { segments, failed } = useOverlay(c, on, 'earth', 'sun', 'earth-magnetosphere', data);
 
   const s = data.stats;
   return (
@@ -103,6 +119,68 @@ function MagnetosphereLayer({ scene }: { scene: LabScene }) {
         </p>
         <Notice kind="warn">請用<strong>真實尺度</strong>觀看：展示尺度會放大地球，磁層也會跟著被放大而不成比例。聚焦地球後把鏡頭拉遠到約 30–60 個地球半徑。</Notice>
         <ModelCard level="concept" title="磁層 3D 概念圖層" sourceIds={['shue1998', 'farrisRussell1994']} limits={['磁力線是未受太陽風壓縮的純偶極場，只是把超出磁層頂的部分裁掉；真實磁層日側被壓縮、夜側拉成磁尾，這裡沒有計算。', '偶極軸取黃道北：未含地球自轉軸傾角（23.4°）與磁軸偏角（約 11°），因此沒有季節與日變化。', '磁層頂與弓形震波為繞日地連線的軸對稱經驗／概念曲面；尾向只畫到 40 R_E。', '太陽風參數是你設定的假設值，不是即時觀測。']} />
+      </div>
+    </Card>
+  );
+}
+
+/** Parker 螺旋 3D 圖層：以太陽為中心，其中一條磁力線通過地球。只在真實尺度下有物理意義。 */
+function ParkerLayer({ scene }: { scene: LabScene }) {
+  const dispatch = useAppStore((st) => st.dispatch);
+  const scaleMode = useAppStore((st) => st.scaleMode);
+  const [on, setOn] = useState(false);
+  const [speed, setSpeed] = useState(400);
+  const [maxAu, setMaxAu] = useState(3);
+  const c = scene.controller;
+  const real = scaleMode === 'real';
+  // 日地距離（R☉）取自場景：真實尺度下距離與半徑同一比例。尺度切換與日期變動要等場景下一幀才反映，
+  // 因此定期重讀（變化超過 0.05% 才更新，避免無謂重建）
+  const [earthDistanceRsun, setEarthDistanceRsun] = useState<number | null>(null);
+  useEffect(() => {
+    if (!c || !real || !on) {
+      setEarthDistanceRsun(null);
+      return undefined;
+    }
+    const read = (): void => {
+      const sun = c.getBodyGroup('sun');
+      const earth = c.getBodyGroup('earth');
+      const r = sun?.getObjectByName('sun')?.scale.x ?? 0;
+      const d = sun && earth && r > 0 ? sun.position.distanceTo(earth.position) / r : Number.NaN;
+      // 合理範圍（0.9–1.1 AU）外視為場景尚未就緒（例如尺度切換中）
+      const ok = Number.isFinite(d) && d > 190 && d < 240;
+      setEarthDistanceRsun((prev) => (!ok ? null : prev !== null && Math.abs(d / prev - 1) < 5e-4 ? prev : d));
+    };
+    read();
+    const id = window.setInterval(read, 500);
+    return () => window.clearInterval(id);
+  }, [c, real, on]);
+  const data = useMemo(() => (earthDistanceRsun === null ? null : buildParkerScene({ speedKmS: speed, siderealPeriodDays: 25.38, earthDistanceRsun, arms: 12, maxAu })), [earthDistanceRsun, speed, maxAu]);
+  const { segments, failed } = useOverlay(c, on && real, 'sun', 'earth', 'parker-spiral', data);
+  return (
+    <Card title="Parker 螺旋圖層（3D）">
+      <div id="exp-parker-3d">
+        {!c && <Notice kind="warn">3D 場景尚未就緒（或 WebGL 不可用）：無法顯示圖層。</Notice>}
+        {failed && <Notice kind="warn">找不到場景中的太陽或地球，圖層未建立。</Notice>}
+        <Toggle label="顯示行星際磁力線" hint="黃道面上 12 條；金色那條通過地球" checked={on} onChange={setOn} testId="parker3d-visible" />
+        {on && !real && (
+          <Notice kind="warn">
+            展示尺度下距離與天體大小不成比例，螺旋沒有物理意義，圖層已暫停。
+            <button type="button" onClick={() => dispatch({ type: 'setScale', mode: 'real' })}>切換到真實尺度</button>
+          </Notice>
+        )}
+        <div className="sl-btnrow">
+          <button type="button" onClick={() => { dispatch({ type: 'setScale', mode: 'real' }); dispatch({ type: 'focus', bodyId: 'sun' }); }}>聚焦太陽（真實尺度）</button>
+        </div>
+        <Slider label="太陽風速率" unit="km/s" value={speed} min={250} max={900} step={10} onChange={setSpeed} testId="parker3d-speed" />
+        <Slider label="繪製範圍" unit="AU" value={maxAu} min={1.5} max={32} step={0.5} onChange={setMaxAu} format={(v) => v.toFixed(1)} />
+        <Readouts>
+          <Readout label="日地距離（場景）" value={earthDistanceRsun === null ? '—' : (earthDistanceRsun / 215.032).toFixed(4)} unit="AU" />
+          <Readout label="地球處螺旋角" value={data ? data.stats.spiralAngleDeg.toFixed(1) : '—'} unit="°" />
+          <Readout label="通過地球的磁力線足點" value={data ? `W ${data.stats.connectionLongitudeDeg.toFixed(0)}` : '—'} unit="°" />
+          <Readout label="沿磁力線到地球" value={data ? data.stats.pathLengthAu.toFixed(3) : '—'} unit="AU" />
+          <Readout label="繪製線段" value={on && real ? String(segments) : '—'} />
+        </Readouts>
+        <ModelCard level="approx" title="Parker 螺旋 3D 圖層" sourceIds={['parker1958']} limits={['定速徑向外流、磁場凍結；以黃道面代替太陽赤道面（忽略 7.25° 傾角）。', '不含磁扇形結構、日球層電流片的起伏、高低速流交互作用與 CME 擾動。', '風速是你設定的假設值，不是即時觀測；通過地球的那條線只表示「此風速下的理想連接」。', '只在真實尺度下繪製。']} />
       </div>
     </Card>
   );
