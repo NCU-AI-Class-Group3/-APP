@@ -334,6 +334,11 @@ export class RenderSceneController implements SceneController {
     return sun ? sun.setFieldLines(batch) : { linesDrawn: 0, linesSkipped: 0, segments: 0 };
   }
 
+  /** 天體的場景節點（供動態載入的疊加圖層定位；找不到回傳 null）。 */
+  getBodyGroup(id: BodyId): THREE.Group | null {
+    return this.bodyObjects.get(id)?.group ?? null;
+  }
+
   /** 活動區（示意佈局）的日面座標：供科學層在同一位置建立雙極磁場（緯度／經度，度；SUN_BODY）。 */
   getSunActiveRegions(): { id: number; latitudeDeg: number; longitudeDeg: number }[] {
     const sun = [...this.visuals.values()][0];

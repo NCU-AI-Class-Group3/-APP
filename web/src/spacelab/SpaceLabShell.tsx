@@ -1,8 +1,8 @@
 import { Component, useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
-import { useAppStore } from '../app/store';
 import { PAGES, type PageId } from './education/registry';
 import { useRouteStore } from './routeStore';
 import { AuroraIonospherePage } from './pages/AuroraIonospherePage';
+import { ExplorePage } from './pages/ExplorePage';
 import { InteriorPage } from './pages/InteriorPage';
 import { AssistantPage, CoursesPage, HomePage, SettingsPage, SourcesPage } from './pages/LearningPages';
 import { MagnetospherePage } from './pages/MagnetospherePage';
@@ -33,28 +33,6 @@ class PageBoundary extends Component<{ page: PageId; children: ReactNode }, { er
       </div>
     );
   }
-}
-
-function ExplorePanel() {
-  const dispatch = useAppStore((s) => s.dispatch);
-  const scaleMode = useAppStore((s) => s.scaleMode);
-  const bodies: [string, string][] = [['sun', '太陽'], ['mercury', '水星'], ['venus', '金星'], ['earth', '地球'], ['moon', '月球'], ['mars', '火星'], ['jupiter', '木星'], ['saturn', '土星'], ['uranus', '天王星'], ['neptune', '海王星']];
-  return (
-    <div className="sl-page sl-page-docked">
-      <section className="sl-card">
-        <header><h3>太陽系探索</h3></header>
-        <p>原 AstroMap 的高精度星曆 3D 場景。拖曳旋轉、滾輪縮放、點選天體；完整的搜尋、時間控制、天體資訊與 AI 助手在主畫面（按「回到場景」）。</p>
-        <div className="sl-btnrow" role="group" aria-label="飛往天體">
-          {bodies.map(([id, name]) => <button key={id} type="button" onClick={() => dispatch({ type: 'focus', bodyId: id })}>{name}</button>)}
-        </div>
-        <div className="sl-btnrow" role="group" aria-label="尺度模式">
-          <button type="button" aria-pressed={scaleMode === 'display'} onClick={() => dispatch({ type: 'setScale', mode: 'display' })}>展示尺度</button>
-          <button type="button" aria-pressed={scaleMode === 'real'} onClick={() => dispatch({ type: 'setScale', mode: 'real' })}>真實尺度</button>
-        </div>
-        <p className="sl-dim">行星位置來自 astronomy-engine 星曆；展示尺度會放大天體以便觀察（非真實比例）。</p>
-      </section>
-    </div>
-  );
 }
 
 /** Esc 關閉 SpaceLab；對話框與下拉選單內的 Esc 留給元件本身。 */
@@ -138,7 +116,7 @@ export default function SpaceLabShell({ scene }: { scene: LabScene }) {
       <main className="sl-main" ref={mainRef} tabIndex={-1} aria-label={meta.title}>
         <PageBoundary page={page}>
           {page === 'home' && <HomePage />}
-          {page === 'solar-system' && <ExplorePanel />}
+          {page === 'solar-system' && <ExplorePage scene={scene} />}
           {page === 'solar-lab' && <SolarLabPage scene={scene} />}
           {page === 'interior' && <InteriorPage />}
           {page === 'sunspots' && <SunspotsPage scene={scene} />}

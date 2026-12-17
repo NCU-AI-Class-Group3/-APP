@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { boris, earthDipole, magnetopause, mirror, parker, physics } from '../../science';
 import { Card, Formula, LineChart, ModelCard, Notice, Readout, Readouts, Segmented, Slider, Toggle, fmt } from '../ui';
+import { useRouteStore } from '../routeStore';
 
 const DEG = Math.PI / 180;
 const RE = physics.PHYSICS.rEarthM;
@@ -13,6 +14,9 @@ function polyline(pts: readonly (readonly [number, number])[], sx: (x: number) =
 export function MagnetospherePage() {
   return (
     <div className="sl-page">
+      <p className="sl-btnrow">
+        <button type="button" onClick={() => { useRouteStore.getState().open('solar-system'); setTimeout(() => document.getElementById('exp-magnetosphere-3d')?.scrollIntoView({ block: 'start' }), 60); }} data-testid="goto-mag3d">在 3D 場景中觀看磁層（太陽系探索頁）</button>
+      </p>
       <BoundaryLab />
       <LShellLab />
       <ParticleLab />

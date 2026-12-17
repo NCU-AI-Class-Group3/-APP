@@ -200,6 +200,21 @@ describe('殼層與各頁（jsdom 煙霧測試；無 3D 控制器）', () => {
     }
   });
 
+  it('探索頁：無控制器時磁層圖層降級為讀數；磁層頁可跳轉到 3D 圖層', () => {
+    act(() => useRouteStore.getState().open('solar-system'));
+    render(<SpaceLabShell scene={{ controller: null }} />);
+    const card = host.querySelector('#exp-magnetosphere-3d')!;
+    expect(card.textContent).toMatch(/3D 場景尚未就緒/);
+    expect(card.textContent).toMatch(/未受太陽風壓縮的純偶極場/);
+    act(() => (host.querySelector('[data-testid=mag3d-visible]') as HTMLInputElement).click());
+    expect(host.querySelector('[data-testid=sl-page-error]')).toBeNull();
+    expect([...card.querySelectorAll('.sl-readout')].some((e) => /磁層頂日下點10\.9/.test(e.textContent ?? ''))).toBe(true);
+    act(() => useRouteStore.getState().open('magnetosphere'));
+    render(<SpaceLabShell scene={{ controller: null }} />);
+    act(() => (host.querySelector('[data-testid=goto-mag3d]') as HTMLButtonElement).click());
+    expect(useRouteStore.getState().page).toBe('solar-system');
+  });
+
   it('太空天氣：缺資料顯示「無資料」、卡林頓事件不出現 G 等級數值', () => {
     act(() => useRouteStore.getState().open('space-weather'));
     render(<SpaceLabShell scene={{ controller: null }} />);
