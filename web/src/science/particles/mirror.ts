@@ -55,6 +55,31 @@ export function bouncePeriodApproxS(l: number, speedMS: number, equatorialPitchR
 }
 
 /**
+ * 梯度—曲率漂移繞地球一周的週期（s，`approx`）：
+ *   T_d ≈ 2π|q| B_E R_E² / (3 L γ m v²) · 1/(0.35 + 0.15 sin α_eq)
+ * α_eq = 90° 時括號為 0.5，化為偶極赤道面純梯度漂移的解析解 T_d = 4π|q| B_E R_E² / (3 L γ m v²)
+ * （由 v_∇B = γ m v_⊥² / (2 q B) · |∇B|/B 與 |∇B|/B = 3/r 直接可得；有數值積分測試驗證）。
+ * 其他投擲角的係數 0.35 + 0.15 sin α 為常用的彈跳平均近似（Hamlin 等；本輪未讀原文）。
+ * 不含電場（共轉、對流）漂移；低能粒子實際漂移由電場主導，本式不適用。
+ */
+export function driftPeriodApproxS(l: number, speedMS: number, gamma: number, equatorialPitchRad: number, species: Species, bEqT: number = PHYSICS.bEqEarthT): number {
+  requireFinite(l, 'L', 1, 1e3);
+  requireFinite(speedMS, 'speedMS', 1, PHYSICS.c);
+  requireFinite(gamma, 'gamma', 1);
+  requireFinite(equatorialPitchRad, 'equatorialPitchRad', 0, Math.PI);
+  const base = (2 * Math.PI * Math.abs(species.chargeC) * bEqT * PHYSICS.rEarthM ** 2) / (3 * l * gamma * species.massKg * speedMS ** 2);
+  return base / (0.35 + 0.15 * Math.sin(equatorialPitchRad));
+}
+
+/**
+ * 漂移方向（由北極上方俯視，磁矩朝南的地球偶極）：正電荷向西（順時針，−1）、負電荷向東（逆時針，+1）。
+ * 回傳方位角 φ 變化率的符號。
+ */
+export function driftSense(species: Species): 1 | -1 {
+  return species.chargeC > 0 ? -1 : 1;
+}
+
+/**
  * 在偶極赤道面 (L, 0, 0)·R_E 建立初始狀態：動能 `energyEv`、赤道投擲角 α_eq。
  * 位置單位 m；磁軸無傾斜（+Z）。垂直分量沿 +Y。
  */

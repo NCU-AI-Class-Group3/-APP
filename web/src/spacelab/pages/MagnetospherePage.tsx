@@ -181,7 +181,7 @@ function ParticleLab() {
       top.push([x, y]);
       maxLat = Math.max(maxLat, Math.abs(Math.atan2(z, Math.hypot(x, y))));
     }
-    return { species, energyEv, speedMS, gamma, bEq, gyroT, bounce, traj, meridian, top, maxLat, truncated: wanted > maxSteps, gyroR: boris.gyroRadiusM(species, speedMS * Math.sin(alpha), bEq, gamma), simT: traj.steps * dt };
+    return { species, energyEv, speedMS, gamma, bEq, gyroT, bounce, drift: mirror.driftPeriodApproxS(params.l, speedMS, gamma, alpha, species), traj, meridian, top, maxLat, truncated: wanted > maxSteps, gyroR: boris.gyroRadiusM(species, speedMS * Math.sin(alpha), bEq, gamma), simT: traj.steps * dt };
   }, [params]);
   const lossCone = mirror.dipoleLossConeRad(l) / DEG;
   const mirrorLat = mirror.mirrorLatitudeRad(pitch * DEG) / DEG;
@@ -211,6 +211,7 @@ function ParticleLab() {
         <Readout label="迴旋半徑（赤道）" value={fmt(result.gyroR / 1e3, 3)} unit="km" />
         <Readout label="迴旋週期（赤道）" value={fmt(result.gyroT, 3)} unit="s" />
         <Readout label="彈跳週期（近似式）" value={fmt(result.bounce, 3)} unit="s" />
+        <Readout label="漂移週期（繞地球一周，近似式）" value={fmt(result.drift, 3)} unit="s" note={`${mirror.driftSense(result.species) < 0 ? '向西' : '向東'}漂移；不含電場漂移`} />
         <Readout label="積分步數／模擬時間" value={`${result.traj.steps}`} note={`${fmt(result.simT, 3)} s`} />
         <Readout label="|u| 相對漂移" value={fmt(result.traj.maxSpeedDrift, 2)} note={integ === 'boris' ? 'Boris：應在機器精度' : 'RK4：隨步數累積'} />
       </Readouts>
