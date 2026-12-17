@@ -1,0 +1,149 @@
+{
+ "schema": "task-journal/1",
+ "updated_local": "2026-12-18T05:40:36+08:00",
+ "started_local": "2026-12-18T03:57:00+08:00",
+ "deadline_local": "2026-12-18T08:00:00+08:00",
+ "commits": [
+  {
+   "short": "0eab7d7",
+   "subject": "perf(spacelab): SpaceLab 不再隨 App 每幀重繪；新增電漿基本量與馬赫數估算"
+  },
+  {
+   "short": "202333d",
+   "subject": "test(e2e): 磁層與 CME 3D 圖層、Dst 北向／南向對照"
+  },
+  {
+   "short": "99a2e5b",
+   "subject": "feat(spacelab): CME 前緣 3D 圖層（Drag-Based Model，隨模擬時間推進）"
+  },
+  {
+   "short": "3a889b1",
+   "subject": "feat(spacelab): Parker 螺旋 3D 圖層（以太陽為中心、其中一條磁力線通過地球）"
+  },
+  {
+   "short": "6c57b54",
+   "subject": "feat(spacelab): 地球磁層 3D 概念圖層（偶極磁力線、Shue 磁層頂、弓形震波）"
+  },
+  {
+   "short": "f45b587",
+   "subject": "docs(spacelab): 自主開發檢查點——決策、缺陷、需求狀態、使用指南、模型限制、整合說明"
+  },
+  {
+   "short": "8d1cf99",
+   "subject": "feat(spacelab): Parker 螺旋連接經度與高能粒子到達下限、黑子亮度對比"
+  },
+  {
+   "short": "b594f05",
+   "subject": "feat(spacelab): 南向 IMF → Dst 環電流注入—衰減模型與互動實驗"
+  },
+  {
+   "short": "dd8a6c6",
+   "subject": "feat(science): 梯度—曲率漂移週期與方向，並以 Boris 積分驗證"
+  },
+  {
+   "short": "8836bf4",
+   "subject": "feat(spacelab): 光球輻射模組（Planck、Wien、Stefan–Boltzmann、灰大氣臨邊昏暗）"
+  },
+  {
+   "short": "9c135c6",
+   "subject": "fix(spacelab): 焦點在殼層內時 Esc 無法關閉；新增 SpaceLab E2E"
+  },
+  {
+   "short": "24d6342",
+   "subject": "test(spacelab): 殼層、13 頁、教材公開安全性、實驗對照與離線助手測試"
+  },
+  {
+   "short": "fe989a2",
+   "subject": "feat(spacelab): 統一產品殼層與 13 頁實驗介面、太陽磁力線 3D 圖層、教材整合與離線課程助手"
+  },
+  {
+   "short": "9258ad5",
+   "subject": "feat(spacelab): 科學層擴充——太陽內部 Model S、Parker 太陽風、地球偶極／Shue 磁層頂、Boris 粒子、電離層、極光、太空天氣"
+  },
+  {
+   "short": "32b8da7",
+   "subject": "merge: 整合 P1D 科學層（56cdd7d）至 P1C.1 渲染基準（87e2026）建立 SpaceLab 統一候選"
+  },
+  {
+   "short": "56cdd7d",
+   "subject": "fix(spacelab): 整合 P1D 獨立科學審查 Patch——積分器邊界、Joy 球面幾何、參考系與數值回歸測試"
+  },
+  {
+   "short": "bd5beb4",
+   "subject": "feat(spacelab): P1D-1／P1D-2 科學層——差動自轉、Hale／Joy、週期、磁偶極＋雙極與 RK4 磁力線"
+  }
+ ],
+ "events": [
+  {
+   "t": "03:57",
+   "e": "開始；預檢兩個來源工作樹（皆乾淨）、SHA、合併基準、檔案重疊（0）"
+  },
+  {
+   "t": "04:0x",
+   "e": "建立候選工作樹與分支；--no-ff 合併 P1D；基準閘門：typecheck／Vitest 457／build 通過"
+  },
+  {
+   "t": "04:1x",
+   "e": "科學層擴充（Model S、Parker、偶極、Shue、Boris、電離層、極光、等級、DBM、事件）；首次 4 項測試失敗 → 2 項實作缺陷修正、2 項新測試條件修正"
+  },
+  {
+   "t": "04:2x",
+   "e": "SpaceLab 殼層、13 頁、磁力線 3D 圖層、教材匯出、離線助手；首屏 chunk 拆分以守住 A10"
+  },
+  {
+   "t": "04:26",
+   "e": "瀏覽器實測：renderer 為 AMD 內顯且 rAF 被節流 → GPU 效能證據標 INVALID／NOT_RUN，不據此調效能"
+  },
+  {
+   "t": "04:3x",
+   "e": "UI 測試、後端 pytest 366 通過、QA 工具自測 101 通過（6 略過）"
+  },
+  {
+   "t": "04:4x",
+   "e": "Playwright 發現殼層內 Esc 無法關閉（真缺陷）→ 修正＋回歸測試"
+  },
+  {
+   "t": "04:4x",
+   "e": "第一次完整 E2E 因執行中改檔而作廢（INVALID）；ui.spec:224 於基準版以相同訊息失敗（既有缺陷）"
+  },
+  {
+   "t": "04:5x",
+   "e": "光球輻射、漂移週期（數值驗證）、Dst 模型（係數經二手來源核對）、Parker 路徑與足點、黑子對比"
+  },
+  {
+   "t": "05:0x",
+   "e": "向日疊加圖層；3D 磁層、Parker 螺旋、CME 前緣；發現並修正日地距離讀取時機與非階梯流速標示問題"
+  },
+  {
+   "t": "05:2x",
+   "e": "完整 E2E 86 通過／2 失敗；phase1:222 偶發，探測顯示兩版啟動停頓相同"
+  },
+  {
+   "t": "05:3x",
+   "e": "修正 SpaceLab 隨 App 每幀重繪；電漿基本量與馬赫數估算；真實前後端煙霧 9/9"
+  }
+ ],
+ "retries": [
+  {
+   "task": "科學測試初次失敗",
+   "attempts": 2,
+   "outcome": "通過"
+  },
+  {
+   "task": "Esc 關閉",
+   "attempts": 1,
+   "outcome": "通過"
+  },
+  {
+   "task": "phase1.spec:222 偶發",
+   "attempts": 1,
+   "outcome": "改善但未消除（3/5 → 7/8），依重試上限停止"
+  },
+  {
+   "task": "Bahcall BS05 表格下載 403",
+   "attempts": 1,
+   "outcome": "改用 Model S"
+  }
+ ],
+ "api_cost": "unknown（無法觀測；未呼叫任何付費 API、未啟動子代理）"
+}

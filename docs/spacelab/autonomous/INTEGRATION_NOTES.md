@@ -13,6 +13,7 @@ App.tsx ── SpaceLabHost（首屏；routeStore、pageIds）
              └─ lazy: SpaceLabShell ── pages/* ── science/*（純函式）
                                    └─ education/*（教材 JSON、registry、tutor）
                                    └─ scene.controller（既有 RenderSceneController）
+pages/ExplorePage ── lazy: sunwardOverlay（磁層／Parker／CME 線框，掛場景根節點）
 SunVisual ── lazy: sunAtmosphere（P1C.1）
           └─ lazy: sunFieldLines（本輪；由 controller.setSunFieldLines 驅動）
 ```
@@ -26,7 +27,7 @@ SunVisual ── lazy: sunAtmosphere（P1C.1）
 | `web/src/science/sources.ts` | 追加來源條目 |
 | `web/src/science/index.ts` | 追加命名空間匯出 |
 | `web/src/render/visuals/sunVisual.ts` | 磁力線子圖層（動態載入、過期請求防護、釋放） |
-| `web/src/render/sceneController.ts` | `setSunFieldLines`、`getSunActiveRegions` |
+| `web/src/render/sceneController.ts` | `setSunFieldLines`、`getSunActiveRegions`、`getBodyGroup` |
 | `web/src/App.tsx` | 掛載 `SpaceLabHost` |
 | `web/src/styles.css` | 入口按鈕與側欄模式樣式 |
 | `web/e2e/.gitignore` | 忽略新的結果檔 |
@@ -49,4 +50,5 @@ $py  = 'C:\Users\user\Desktop\SpaceLab-Resources\qa-run\qa-venv\Scripts\python.e
 - 回到整合前：`git switch feature/spacelab-p1a-sun`（或 P1D 分支）；候選分支可整支捨棄，不影響其他分支。
 - 只移除 SpaceLab UI：還原 `App.tsx` 的 `SpaceLabHost` 掛載即可（其餘為未被引用的 lazy chunk）。
 - 只移除磁力線圖層：還原 `sunVisual.ts`、`sceneController.ts` 兩處追加。
+- 只移除 3D 概念圖層：刪除 `ExplorePage` 的三張圖層卡片即可（`sunwardOverlay` 不再被載入）。
 - 從中斷續作：讀 `CHECKPOINT.json` → `git status` 確認乾淨 → 重跑 `VALIDATION_REPORT.md` 列的指令。

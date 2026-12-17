@@ -103,7 +103,7 @@
    "implementation": "IMPLEMENTED",
    "verification": "MANUAL_REVIEW_REQUIRED",
    "evidence": "Vitest spacelabUi.test.tsx＋Playwright spacelab.spec.mjs（SwiftShader）",
-   "note": "部分：無閃焰／CME 3D 動畫（G-02）"
+   "note": "部分：CME 有 3D 前緣線框圖層（DBM）；無閃焰動畫（G-02）"
   },
   {
    "id": "B-1",
@@ -111,8 +111,8 @@
    "title": "Parker 太陽風與螺旋",
    "implementation": "IMPLEMENTED",
    "verification": "PASS",
-   "evidence": "Vitest（web/src/science）；Vitest spacelabUi.test.tsx＋Playwright spacelab.spec.mjs（SwiftShader）",
-   "note": "僅 2D"
+   "evidence": "Vitest（web/src/science）；Vitest spacelabUi.test.tsx＋Playwright spacelab.spec.mjs（SwiftShader）；heliosphereField.test.ts；瀏覽器實測日地距離 0.984 AU、螺旋角 46.5°",
+   "note": "2D 實驗＋3D 螺旋線框圖層（僅真實尺度）"
   },
   {
    "id": "B-2",
@@ -120,8 +120,8 @@
    "title": "地球磁層（偶極、L-shell、Shue 1998、弓形震波）",
    "implementation": "IMPLEMENTED",
    "verification": "PASS",
-   "evidence": "Vitest（web/src/science）；E2E 磁層頂內縮",
-   "note": "僅 2D（G-03）"
+   "evidence": "Vitest（web/src/science）；E2E 磁層頂內縮；earthField.test.ts；瀏覽器實測 +X 對準太陽",
+   "note": "2D 實驗＋3D 線框圖層（未壓縮偶極，概念；G-03）"
   },
   {
    "id": "B-3",
@@ -129,7 +129,7 @@
    "title": "帶電粒子實驗（Boris＋RK4、磁鏡、損失錐）",
    "implementation": "IMPLEMENTED",
    "verification": "PASS",
-   "evidence": "Vitest（web/src/science）；瀏覽器實測 1 MeV 質子鏡點 22.80° 對解析 23.13°",
+   "evidence": "Vitest（web/src/science）；瀏覽器實測 1 MeV 質子鏡點 22.80° 對解析 23.13°；drift.test.ts（漂移週期數值對解析 1%）",
    "note": ""
   },
   {
@@ -156,7 +156,7 @@
    "title": "閃焰／CME 因果鏈與 DBM",
    "implementation": "IMPLEMENTED",
    "verification": "PASS",
-   "evidence": "Vitest（web/src/science）；Vitest spacelabUi.test.tsx＋Playwright spacelab.spec.mjs（SwiftShader）",
+   "evidence": "Vitest（web/src/science）；Vitest spacelabUi.test.tsx＋Playwright spacelab.spec.mjs（SwiftShader）；cmeField.test.ts；E2E CME 圖層",
    "note": "DBM 非預報"
   },
   {
@@ -165,8 +165,8 @@
    "title": "Kp／Dst／AE 與 NOAA G／S／R",
    "implementation": "IMPLEMENTED",
    "verification": "MANUAL_REVIEW_REQUIRED",
-   "evidence": "Vitest（web/src/science）",
-   "note": "部分：無觀測時間序列、AE 無資料（G-06）"
+   "evidence": "Vitest（web/src/science）；dst.test.ts；E2E",
+   "note": "部分：Dst 有經驗反應模型（假設輸入、非預報）；無觀測時間序列、Kp 無動態模型、AE 無資料（G-06）"
   },
   {
    "id": "C-3",

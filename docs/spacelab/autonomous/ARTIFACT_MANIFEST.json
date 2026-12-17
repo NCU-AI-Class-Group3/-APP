@@ -1,0 +1,238 @@
+{
+ "schema": "artifact-manifest/1",
+ "updated_local": "2026-12-18T05:40:36+08:00",
+ "repository_remote": "NCU-AI-Class-Group6/-APP（本機工作樹；未 push）",
+ "branch": "feature/spacelab-autonomous-full",
+ "code_sha": "0eab7d754053f4ed950f53865b809e4bc8b15a87",
+ "in_repo": {
+  "docs": [
+   "AUTONOMOUS_STATUS.md",
+   "CHECKPOINT.json",
+   "DECISIONS.md",
+   "DEFECT_REGISTER.md",
+   "INTEGRATION_NOTES.md",
+   "MODEL_LIMITS.md",
+   "REQUIREMENTS_STATUS.json",
+   "TASK_JOURNAL.json",
+   "USER_GUIDE.md",
+   "VALIDATION_REPORT.md"
+  ],
+  "science": [
+   "web/src/science/**"
+  ],
+  "spacelab": [
+   "web/src/spacelab/**"
+  ],
+  "render": [
+   "web/src/render/visuals/sunFieldLines.ts",
+   "web/src/render/visuals/sunwardOverlay.ts"
+  ],
+  "e2e": [
+   "web/e2e/spacelab.spec.mjs",
+   "web/e2e/playwright.spacelab.config.mjs"
+  ]
+ },
+ "outside_repo": {
+  "root": "C:\\Users\\user\\Desktop\\SpaceLab-Resources",
+  "evidence_dir": "handoff/integrated-evidence",
+  "evidence": [
+   {
+    "file": "b0-build.log",
+    "bytes": 590,
+    "sha256": "348c4285efb47c1170202c3782063fbb71dfed3a2eedb639edef593640f821d6"
+   },
+   {
+    "file": "b0-typecheck.log",
+    "bytes": 71,
+    "sha256": "7358bddade03617a214340be1c0b5db7357810ec28b29834fcb8fef31c0cbf0d"
+   },
+   {
+    "file": "b0-vitest.log",
+    "bytes": 23827,
+    "sha256": "8626c16b96e982ed46b75a100a1caac8b5fd2b2fd18a01ccf92bd6bf7e31d70a"
+   },
+   {
+    "file": "baseline-87e2026-ipad-run2.log",
+    "bytes": 3952,
+    "sha256": "28015a25f8def98382a8408fade0ff28adce7ae387b664e3425c67f43cce2a6a"
+   },
+   {
+    "file": "baseline-87e2026-ipad-run3.log",
+    "bytes": 1558,
+    "sha256": "3d4fbc7f92e50155a40abc62f59581cb7e08d3dd8eed9d0e2352e20cd2be0c1d"
+   },
+   {
+    "file": "baseline-87e2026-ipad.log",
+    "bytes": 3952,
+    "sha256": "ce65a54283c549d9e407f852413d99ef83d6d6feec156fddfdb98a2b05753bc5"
+   },
+   {
+    "file": "baseline-npm-ci.log",
+    "bytes": 52,
+    "sha256": "be3928694ca823cad97e573b2c9d8107e5f51fcbaae7a0c94bf34ff0310ec36f"
+   },
+   {
+    "file": "build-8836bf4.log",
+    "bytes": 1097,
+    "sha256": "aa24487b6feb0de0f8741e7404130d316d7930c0c391be03419a4e45a242675e"
+   },
+   {
+    "file": "e2e-full-0eab7d7.log",
+    "bytes": 1394,
+    "sha256": "8bceb9ff55ae63ac876be34492dc97fa74f3abb1be87050254dd7bebc14cbd40"
+   },
+   {
+    "file": "e2e-full-0eab7d7.sha",
+    "bytes": 41,
+    "sha256": "6e5735c1f1cb37a6eb4b04548b9592d20023f1f2bdc8bd30b78a04a3a07f88db"
+   },
+   {
+    "file": "e2e-full-run1-contaminated.log",
+    "bytes": 22953,
+    "sha256": "57b96e3321d494597cced91802b222f4ab74d08f06290cf275a8849d6bbd29e8"
+   },
+   {
+    "file": "e2e-full-run2.log",
+    "bytes": 16101,
+    "sha256": "fe51bc4d71dd33dbeb43fcee70b1b3b9364b0531a295ce93bef627b7ab4173f8"
+   },
+   {
+    "file": "e2e-full-run2.sha",
+    "bytes": 41,
+    "sha256": "e1f2f1ea16583d993713fa0b26b9d1664425c384ec71b7f3e479cb607f87c063"
+   },
+   {
+    "file": "e2e-full.log",
+    "bytes": 22953,
+    "sha256": "57b96e3321d494597cced91802b222f4ab74d08f06290cf275a8849d6bbd29e8"
+   },
+   {
+    "file": "e2e-new3.log",
+    "bytes": 526,
+    "sha256": "f6227d3e8938990b35f96fc94aa86bfca903344b593b80308555e080cff91408"
+   },
+   {
+    "file": "e2e-npm-ci.log",
+    "bytes": 76,
+    "sha256": "77e8493191efc7250bd91656422e24f5a70e7c1bd13634c2735f4ad5e3d9ae52"
+   },
+   {
+    "file": "e2e-phase1-222-baseline-x5.log",
+    "bytes": 792,
+    "sha256": "aa8454c7ad6f122adef440d6f751d10cbfcb32d12962ce09c4a31fc1bfe5a50f"
+   },
+   {
+    "file": "e2e-phase1-222-candidate-x5.log",
+    "bytes": 3257,
+    "sha256": "517a4c87275b564d42a7b84da5ed342f55220ca06ee41309b4575e26f8b67e6c"
+   },
+   {
+    "file": "e2e-phase1-222-candidate-x8-after-memo.log",
+    "bytes": 2478,
+    "sha256": "241081c18efd681bc6e220ff0e0a65dc5b3ecbfc7e8572df2e1eaf6f9f8cadd2"
+   },
+   {
+    "file": "e2e-phase1-222-frame-gap-probe.txt",
+    "bytes": 3611,
+    "sha256": "3e31b750bbb16406aa91c2467a7f9736e9f78518510a22fb9ba2b851e3c7e00c"
+   },
+   {
+    "file": "e2e-rerun-4.log",
+    "bytes": 2008,
+    "sha256": "38d4ba00d24ff6838c8d6e763272a1f05fef6ac27fc57c351dad712b30d99e2f"
+   },
+   {
+    "file": "e2e-spacelab-shell-rerun.log",
+    "bytes": 2036,
+    "sha256": "47fa8150ef9f1e6a8d5bccb8f7929ced14ac5bbc8410aae8e483cd0a6a020527"
+   },
+   {
+    "file": "e2e-spacelab.log",
+    "bytes": 5274,
+    "sha256": "b12966a78948aa49685f473cbf79bcc460720cad213c7965437d312b9df73f38"
+   },
+   {
+    "file": "npm-audit.log",
+    "bytes": 24,
+    "sha256": "6d8c5c8f3d7684adb070417bd608d01ae90aa3dc26a65af03ffda4955f38d9a3"
+   },
+   {
+    "file": "qa-toolkit-unittest.log",
+    "bytes": 11288,
+    "sha256": "3fc8a49768cdad54706bad75f3ae6737869a805bc2bf9a350686eee696e32c56"
+   },
+   {
+    "file": "qa-venv.log",
+    "bytes": 194,
+    "sha256": "f1f3341e259cd3f975238e35bbce314f10b9269703251a9962aa39f3470a95d8"
+   },
+   {
+    "file": "reg-0eab7d7-build.log",
+    "bytes": 1168,
+    "sha256": "5e46509c28aefaa8b19213187dc9a31f9f211413628cfa8ebab37b55789a9441"
+   },
+   {
+    "file": "reg-0eab7d7-diffcheck.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "file": "reg-0eab7d7-pytest.log",
+    "bytes": 1016,
+    "sha256": "3db076f86e110db3a602dc188991e23b384c7396e054647f095632b622c94b57"
+   },
+   {
+    "file": "reg-0eab7d7-typecheck.log",
+    "bytes": 71,
+    "sha256": "7358bddade03617a214340be1c0b5db7357810ec28b29834fcb8fef31c0cbf0d"
+   },
+   {
+    "file": "reg-0eab7d7-vitest.log",
+    "bytes": 428,
+    "sha256": "684e449b2c4d0d65c9ccec0be50f7445e5b8cbf3bae1a63c77bbdc2c89d3540a"
+   },
+   {
+    "file": "regression-0eab7d7.json",
+    "bytes": 1147,
+    "sha256": "ab24ed9c023bd207b0e97884b437592ba55c482301e0887ac6b5b2abf6484e6b"
+   },
+   {
+    "file": "regression-latest.json",
+    "bytes": 1147,
+    "sha256": "ab24ed9c023bd207b0e97884b437592ba55c482301e0887ac6b5b2abf6484e6b"
+   },
+   {
+    "file": "server-pytest.log",
+    "bytes": 1016,
+    "sha256": "6b378d586bb1c2ae4b0f2b98a7de198646cd0db998df8bb782d477a3afeb2d6c"
+   },
+   {
+    "file": "server-venv.log",
+    "bytes": 213,
+    "sha256": "4fc0e0674a0ecb59eb5ec8f4cd1fc500a815bbb931df29413556f4a4cdb7c3e4"
+   },
+   {
+    "file": "smoke-npm-ci.log",
+    "bytes": 27,
+    "sha256": "1b4b76f61523691c1fecaf53199001b609f65f17d10cfe1145d58e8c98be1bd9"
+   },
+   {
+    "file": "smoke-real-backend.log",
+    "bytes": 1989,
+    "sha256": "57509fd059c86579f18a6fe2e55ec8c817fb95d91a9a932907e741dd2a84c179"
+   }
+  ],
+  "others": [
+   "data-models-s/cptrho.l5bi.d.15c（Model S 原始檔，sha256 65ecb920ed81b6b41f733cb8ab6f8c30941f7c743b0b6fec831de30e9a7322cc）",
+   "scripts/export_edu.py、peek_edu.py、run_regression.sh、write_state.py",
+   "qa-run/（QA 工具解壓、venv、執行結果）",
+   "baseline-check/（P1C.1 基準匯出，僅供 E2E 對照）"
+  ]
+ },
+ "not_in_repo_by_design": [
+  "原始講義 PDF／圖片／影片",
+  "原型 ZIP",
+  "QA 工具",
+  "教師答案、評分規準、AI 評估集（dev／test）"
+ ]
+}

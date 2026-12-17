@@ -19,18 +19,25 @@ npm run dev
 | 路徑 | 內容 | 與 3D 連動 |
 |---|---|---|
 | `home` | 總覽、8 個學習模組入口 | — |
-| `solar-system` | 回到太陽系探索（側欄模式） | 是 |
+| `solar-system` | 太陽系探索（側欄模式）＋三個 3D 圖層：地球磁層、Parker 螺旋、CME 前緣（DBM） | 是 |
 | `solar-lab` | 差動自轉、活動週期／Hale／蝴蝶圖、光球輻射與臨邊昏暗、SDO 波段表 | 是（聚焦太陽、教學放大、圖層開關） |
 | `interior` | 標準太陽模型（Model S）剖面、pp 鏈能量、大氣分層概念 | — |
-| `sunspots` | 磁偶極＋雙極磁力線（RK4 追蹤）疊加到 3D 太陽 | 是 |
-| `solar-wind` | Parker 等溫太陽風、Parker 螺旋 | — |
-| `magnetosphere` | Shue 1998 磁層頂、弓形震波、L-shell、帶電粒子（Boris／RK4）磁鏡與損失錐 | — |
+| `sunspots` | 磁偶極＋雙極磁力線（RK4 追蹤）疊加到 3D 太陽；黑子亮度對比 | 是 |
+| `solar-wind` | Parker 等溫太陽風、Parker 螺旋、磁力線足點經度與高能粒子到達下限 | —（3D 螺旋在 `solar-system`） |
+| `magnetosphere` | Shue 1998 磁層頂、弓形震波、L-shell、帶電粒子（Boris／RK4）磁鏡、損失錐、迴旋／彈跳／漂移週期 | —（3D 磁層在 `solar-system`） |
 | `aurora-ionosphere` | 極光概念橢圓與發射線、Chapman 層、電漿頻率與電波反射、赤道噴泉示意 | — |
-| `space-weather` | 閃焰分級、NOAA G／S／R、Dst 分級、Drag-Based Model、歷史事件摘要 | — |
+| `space-weather` | 閃焰分級、NOAA G／S／R、Drag-Based Model、南向 IMF→Dst 反應模型、歷史事件摘要 | —（3D CME 在 `solar-system`） |
 | `courses` | 8 模組 × 3 層級課堂、15 實驗入口、96 題題幹（自我檢核） | — |
 | `sources` | 資料來源與查證狀態 | — |
 | `assistant` | 離線課程助手（規則式檢索，非 LLM） | — |
 | `settings` | 低耗能、清除進度 | 是 |
+
+## 3D 圖層（太陽系探索頁）
+- **地球磁層**：按「聚焦地球（真實尺度）」，開啟圖層，把鏡頭拉遠到 30–60 個地球半徑。調整太陽風密度、速率、B_z 看磁層頂內縮。
+- **Parker 螺旋**：按「聚焦太陽（真實尺度）」，開啟圖層，拉遠到數個天文單位。金色磁力線通過地球。
+- **CME 前緣**：按「在目前模擬時間發射」，時間流速會設為 1 小時／秒；前緣依 Drag-Based Model 推進。「清除」移除圖層。
+- Parker 與 CME 圖層只在真實尺度下繪製；展示尺度會提示切換。
+- 三個圖層都是線框概念示意，讀數才是模型輸出。
 
 ## 讀數怎麼看
 - **層級徽章**：概念（示意）、近似（解析／經驗公式）、觀測（來源表列數據）、模擬（數值積分）。

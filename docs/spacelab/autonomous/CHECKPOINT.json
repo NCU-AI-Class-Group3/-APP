@@ -1,0 +1,102 @@
+{
+ "schema": "checkpoint/1",
+ "updated_local": "2026-12-18T05:40:36+08:00",
+ "phase": "檢查點",
+ "branch": "feature/spacelab-autonomous-full",
+ "worktree": "C:\\Users\\user\\Desktop\\AstroMap-SpaceLab-Integrated",
+ "head_when_written": "0eab7d754053f4ed950f53865b809e4bc8b15a87",
+ "code_sha": "0eab7d754053f4ed950f53865b809e4bc8b15a87",
+ "sources": {
+  "p1c1": "87e202672d7b191272a650360708c05994f3f666",
+  "p1d": "56cdd7de5ef326bb86d232112d2391d295749006",
+  "merge_base": "76a6b26b8af6d43a8fe18317fe003df40c21c98f",
+  "merge_commit": "32b8da74e0e943c7377fbfcf88738beebeb0b57d"
+ },
+ "implementation": "CANDIDATE_READY",
+ "release": "RELEASE_BLOCKED",
+ "regression": {
+  "sha": "0eab7d754053f4ed950f53865b809e4bc8b15a87",
+  "started": "2026-12-18T05:36:47+08:00",
+  "finished": "2026-12-18T05:37:47+08:00",
+  "dirty_tracked_files": 0,
+  "typecheck": {
+   "exit": 0
+  },
+  "vitest": {
+   "exit": 0,
+   "files_passed": 53,
+   "files_total": 53,
+   "tests_failed": 0,
+   "tests_passed": 582,
+   "tests_total": 582
+  },
+  "build": {
+   "exit": 0,
+   "chunks": {
+    "sunwardOverlay": {
+     "kB": 1.5,
+     "gzip_kB": 0.71
+    },
+    "sunFieldLines": {
+     "kB": 1.91,
+     "gzip_kB": 0.89
+    },
+    "assessmentStems": {
+     "kB": 17.47,
+     "gzip_kB": 3.4
+    },
+    "sunAtmosphere": {
+     "kB": 23.15,
+     "gzip_kB": 9.85
+    },
+    "content": {
+     "kB": 87.9,
+     "gzip_kB": 19.67
+    },
+    "SpaceLabShell": {
+     "kB": 165.43,
+     "gzip_kB": 62.92
+    },
+    "index": {
+     "kB": 974.44,
+     "gzip_kB": 276.46
+    }
+   },
+   "main_gzip_kB": 276.46,
+   "baseline_gzip_kB": 256.9,
+   "increase_kB": 19.56,
+   "limit_kB": 20
+  },
+  "release_checks": {
+   "exit": 0
+  },
+  "dist_answer_key_files": 0,
+  "diff_check": {
+   "exit": 0
+  },
+  "pytest": {
+   "exit": 0,
+   "passed": 366,
+   "failed": 0
+  }
+ },
+ "e2e": {
+  "passed": 86,
+  "failed": 2,
+  "failures": [
+   "phase1.spec.mjs:222 正式場景整合（SceneController） › 真實／展示尺度切換後場景持續繪製",
+   "ui.spec.mjs:224 Phase 2A AI 對話（Mock API） › iPad 橫向尺寸下 AI 輸入可直接操作，詳細來源可在獨立頁捲動"
+  ],
+  "sha": "202333dec4609936b5824dc8bd52a1f10289ba27",
+  "log": "e2e-full-run2.log"
+ },
+ "qa_toolkit": "NOT_RUN",
+ "pushed": false,
+ "resume": [
+  "git -C <worktree> status --short  # 應為乾淨",
+  "cd web && npm ci && npm run typecheck && npx vitest run && npm run build",
+  "cd server && .venv\\Scripts\\python.exe -m pytest -q",
+  "cd web/e2e && npm ci && npx playwright test --config playwright.spacelab.config.mjs --workers=1"
+ ],
+ "note": "本檔隨文件提交；提交後的 HEAD 會比 head_when_written 新一個（或數個）只含文件的提交。最終 HEAD 以 git log 與儲存庫外的 FINAL_SHA.txt 為準。"
+}
