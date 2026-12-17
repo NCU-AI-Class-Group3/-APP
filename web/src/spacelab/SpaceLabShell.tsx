@@ -85,7 +85,7 @@ export default function SpaceLabShell({ scene }: { scene: LabScene }) {
   // 換頁時把捲動位置與焦點移到內容開頭（鍵盤與螢幕報讀器）
   useEffect(() => {
     if (!page) return;
-    mainRef.current?.scrollTo({ top: 0 });
+    if (mainRef.current) mainRef.current.scrollTop = 0;
     mainRef.current?.focus({ preventScroll: true });
   }, [page]);
 
