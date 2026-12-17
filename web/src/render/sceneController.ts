@@ -9,6 +9,7 @@ import './sceneDebug';
 import type { SceneDebugInfo } from './sceneDebug';
 import { PostPipeline } from './post/postPipeline';
 import { QUALITY_PRESETS, ResolutionGovernor, looksLikeIntegratedGpu, type QualityLevel } from './quality';
+import { GpuTimer } from './gpuTimer';
 import { SunVisual } from './visuals/sunVisual';
 import { drawSunFallback2d } from './sunFallback2d';
 import { makeBodyTexture, makeGlowTexture, makeHighlightTexture, makeRingTexture, makeStarField } from './visualTextures';
@@ -67,6 +68,7 @@ export class RenderSceneController implements SceneController {
   private governor = new ResolutionGovernor(QUALITY_PRESETS.high.budgetMs);
   private readonly visuals = new Map<BodyId, SunVisual>();
   private integratedGpu = false;
+  private gpuTimer: GpuTimer | null = null;
   private autoResolution = true;
   private fallback2d = false;
   private clockS = 0;
@@ -152,6 +154,8 @@ export class RenderSceneController implements SceneController {
     this.canvas?.removeEventListener('webglcontextlost', this.onContextLost);
     this.logic.dispose();
     this.post?.dispose();
+    this.gpuTimer?.dispose();
+    this.gpuTimer = null;
     this.post = null;
     for (const v of this.visuals.values()) v.dispose();
     this.visuals.clear();
@@ -251,6 +255,30 @@ export class RenderSceneController implements SceneController {
     let applied = 1;
     for (const v of this.visuals.values()) applied = v.setTeachingMagnification(k);
     return applied;
+  }
+
+  /** 效能驗收用：啟用 GPU pass 計時（EXT_disjoint_timer_query_webgl2；不可用則回報 supported=false）。 */
+  enableGpuTimer(on: boolean): { supported: boolean } {
+    const gl = this.renderer?.getContext() as WebGL2RenderingContext | undefined;
+    if (!gl) return { supported: false };
+    this.gpuTimer ??= new GpuTimer(gl);
+    this.gpuTimer.enabled = on;
+    this.gpuTimer.reset();
+    return { supported: this.gpuTimer.supported };
+  }
+
+  getGpuTimerSummary(): ReturnType<GpuTimer['summary']> | null {
+    return this.gpuTimer?.summary() ?? null;
+  }
+
+  /** 顯示／隱藏黑子與光斑（前後對照用）。 */
+  setSunActiveRegionsVisible(on: boolean): void {
+    for (const v of this.visuals.values()) v.setActiveRegionsVisible(on);
+  }
+
+  /** 黑子的世界座標方向（截圖腳本對準視角用；非渲染路徑）。 */
+  getSunSpotDirs(): ReturnType<SunVisual['spotWorldDirs']> {
+    return [...this.visuals.values()][0]?.spotWorldDirs() ?? [];
   }
 
   /** 測試：固定太陽視覺時間（重現截圖）。 */
@@ -382,8 +410,10 @@ export class RenderSceneController implements SceneController {
     this.apply(model);
     this.updateVisuals(model, dt);
     this.renderer.info.reset();
+    this.gpuTimer?.begin();
     if (this.post) this.post.render(dt);
     else this.renderer.render(this.scene, this.camera);
+    if (this.gpuTimer) { this.gpuTimer.end(); this.gpuTimer.poll(); }
     this.frames += 1;
     this.clockS += Math.max(0, Math.min(dt, 0.25));
     const next = this.autoResolution ? this.governor.push(dt * 1000, this.clockS) : null;

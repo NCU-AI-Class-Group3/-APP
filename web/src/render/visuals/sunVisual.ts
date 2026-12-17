@@ -3,11 +3,15 @@ import type { QualityLevel, QualityPreset } from '../quality';
 import type { BodyVisual, VisualFrame } from './bodyVisual';
 import { sunPhases, VisualClock } from './sunTime';
 import { SUN_FRAGMENT, SUN_VERTEX } from './sunShaders';
+import { generateSunSpotLayout, MAX_REGIONS, MAX_SPOTS, type SunSpotLayout } from './sunSpots';
 
 /** 米粒格點頻率（每單位太陽半徑）：540 ≈ 米粒間距 1.3 Mm／太陽半徑 696 Mm（`approx`，示意）。 */
 export const GRANULE_FREQ_PER_RADIUS = 540;
 /** 教學放大倍率上限（放大米粒以便辨識；> 1 時 UI 必須標示「教學放大」）。 */
 export const MAX_TEACHING_MAGNIFICATION = 50;
+
+/** 黑子／光斑的教學放大上限（米粒可到 50×，黑子放大過多會失真）。 */
+export const MAX_SPOT_MAGNIFICATION = 4;
 
 export function clampTeachingMagnification(k: number): number {
   return Number.isFinite(k) ? Math.min(MAX_TEACHING_MAGNIFICATION, Math.max(1, k)) : 1;
@@ -23,6 +27,8 @@ export class SunVisual implements BodyVisual {
   private disposed = false;
   /** 1＝接近真實米粒尺度；> 1 為教學放大（UI 須標示）。 */
   teachingMagnification = 1;
+  /** 黑子／活動區的示意佈局（`concept`，決定性）。 */
+  readonly spotLayout: SunSpotLayout = generateSunSpotLayout();
 
   constructor(bodyId: string) {
     this.bodyId = bodyId;
@@ -44,6 +50,12 @@ export class SunVisual implements BodyVisual {
         uDimming: { value: 0 },
         uGranuleFreq: { value: GRANULE_FREQ_PER_RADIUS },
         uTeachScale: { value: this.teachingMagnification },
+        uSpotScale: { value: 1 },
+        uSpotCount: { value: Math.min(MAX_SPOTS, this.spotLayout.spots.length) },
+        uSpotA: { value: padVec4(this.spotLayout.spots.map((s) => new THREE.Vector4(s.dir[0], s.dir[1], s.dir[2], s.penumbraRadius)), MAX_SPOTS) },
+        uSpotB: { value: padVec4(this.spotLayout.spots.map((s) => new THREE.Vector4(s.umbraRatio, s.seed, 0, 0)), MAX_SPOTS) },
+        uRegionCount: { value: Math.min(MAX_REGIONS, this.spotLayout.regions.length) },
+        uRegion: { value: padVec4(this.spotLayout.regions.map((r) => new THREE.Vector4(r.dir[0], r.dir[1], r.dir[2], r.faculaRadius)), MAX_REGIONS) },
       },
     });
     this.mesh = new THREE.Mesh(this.geometry, this.material);
@@ -64,8 +76,29 @@ export class SunVisual implements BodyVisual {
   setTeachingMagnification(k: number): number {
     this.teachingMagnification = clampTeachingMagnification(k);
     const u = this.material?.uniforms;
-    if (u) u['uTeachScale']!.value = this.teachingMagnification;
+    if (u) {
+      u['uTeachScale']!.value = this.teachingMagnification;
+      u['uSpotScale']!.value = Math.min(MAX_SPOT_MAGNIFICATION, this.teachingMagnification);
+    }
     return this.teachingMagnification;
+  }
+
+  /** 顯示／隱藏黑子與光斑（前後對照、除錯用）。 */
+  setActiveRegionsVisible(on: boolean): void {
+    const u = this.material?.uniforms;
+    if (!u) return;
+    u['uSpotCount']!.value = on ? Math.min(MAX_SPOTS, this.spotLayout.spots.length) : 0;
+    u['uRegionCount']!.value = on ? Math.min(MAX_REGIONS, this.spotLayout.regions.length) : 0;
+  }
+
+  /** 黑子在世界座標的方向（含網格父層的自轉），供截圖腳本對準視角；非渲染路徑。 */
+  spotWorldDirs(): { regionId: number; role: string; dir: [number, number, number]; penumbraRadius: number }[] {
+    const rotY = this.mesh?.parent?.rotation.y ?? 0;
+    const c = Math.cos(rotY), s = Math.sin(rotY);
+    return this.spotLayout.spots.map((sp) => ({
+      regionId: sp.regionId, role: sp.role, penumbraRadius: sp.penumbraRadius,
+      dir: [sp.dir[0] * c + sp.dir[2] * s, sp.dir[1], -sp.dir[0] * s + sp.dir[2] * c] as [number, number, number],
+    }));
   }
 
   update(f: VisualFrame): void {
@@ -89,4 +122,10 @@ export class SunVisual implements BodyVisual {
     this.geometry = null;
     this.material = null;
   }
+}
+
+function padVec4(list: THREE.Vector4[], n: number): THREE.Vector4[] {
+  const out = list.slice(0, n);
+  while (out.length < n) out.push(new THREE.Vector4());
+  return out;
 }
