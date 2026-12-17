@@ -75,6 +75,13 @@ test.describe('SpaceLab 實驗', () => {
     await page.getByTestId('mag3d-speed').focus();
     for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowRight');
     expect(await r0()).toBeLessThan(before);
+    // 捕獲粒子軌跡：積分後線段數增加並顯示漂移方向；清除後回復
+    const n0 = Number(await drawn.innerText());
+    await page.getByTestId('mag3d-p-launch').click();
+    await expect(card.locator('.sl-readout', { hasText: '掃過經度' })).toContainText('向西');
+    await expect.poll(async () => Number(await drawn.innerText())).toBeGreaterThan(n0);
+    await page.getByTestId('mag3d-p-clear').click();
+    await expect.poll(async () => Number(await drawn.innerText())).toBe(n0);
     await page.getByTestId('mag3d-visible').uncheck();
     await expect(drawn).toHaveText('—');
     expect(errors.filter(backendNoise)).toEqual([]);

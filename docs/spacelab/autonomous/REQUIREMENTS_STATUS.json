@@ -129,8 +129,8 @@
    "title": "帶電粒子實驗（Boris＋RK4、磁鏡、損失錐）",
    "implementation": "IMPLEMENTED",
    "verification": "PASS",
-   "evidence": "Vitest（web/src/science）；瀏覽器實測 1 MeV 質子鏡點 22.80° 對解析 23.13°；drift.test.ts（漂移週期數值對解析 1%）",
-   "note": ""
+   "evidence": "Vitest（web/src/science）；瀏覽器實測 1 MeV 質子鏡點 22.80° 對解析 23.13°；drift.test.ts（漂移週期數值對解析 1%）；earthField.test.ts 與 E2E（3D 軌跡向西漂移、沉降、截斷標示）",
+   "note": "3D 軌跡畫入磁層圖層（靜態純偶極、無電場；D-28）"
   },
   {
    "id": "B-4",
