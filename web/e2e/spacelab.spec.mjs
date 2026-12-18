@@ -293,3 +293,57 @@ test.describe('SpaceLab 無障礙（axe，僅限 SpaceLab 殼層）', () => {
     });
   }
 });
+
+test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極光', () => {
+  test('日地事件：CME 依 DBM 抵達後磁層才響應；分段重播；北向 B_z 時極光活動度低', async ({ page }) => {
+    const errors = await open(page, { qs: '#/lab/space-weather' });
+    const lab = page.getByTestId('lab-event');
+    await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20000 });
+    await expect(lab).toContainText('設定條件下的教學情境');
+    await expect(page.getByTestId('sl-caption')).toContainText('教學情境，非預報');
+    const r0 = async () => Number(await labReadout(page, '#lab-event', '磁層頂日下點').innerText());
+    const act = async () => Number(await labReadout(page, '#lab-event', '概念活動度').innerText());
+    // 傳播段：CME 粒子雲在畫、磁層尚未變化
+    await page.getByTestId('sl-seek').fill('16');
+    await expect(lab).toHaveAttribute('data-stage', 'transit');
+    await expect(page.getByTestId('sl-timenote')).toContainText('小時');
+    await expect.poll(async () => (await stageInfo(page))?.['event-cme-points']?.count ?? 0, { timeout: 20000 }).toBeGreaterThan(1000);
+    await expect.poll(r0, { timeout: 20000 }).toBeGreaterThan(10);
+    // 抵達並響應後：磁層頂內縮、南向 B_z 活動度高
+    await page.getByTestId('sl-seek').fill('52');
+    await expect(lab).toHaveAttribute('data-stage', 'aurora');
+    await expect.poll(r0, { timeout: 20000 }).toBeLessThan(8.5);
+    await expect.poll(act).toBeGreaterThan(0.6);
+    await expect(labReadout(page, '#lab-event', 'CME 前緣距離')).toHaveText('已通過地球');
+    // 分段重播：跳回 CME 傳播段並開始播放
+    await page.getByTestId('lab-event-stage-transit').click();
+    await expect(page.getByTestId('sl-transport')).toHaveAttribute('data-playing', 'true');
+    await expect(lab).toHaveAttribute('data-stage', 'transit');
+    // 北向 B_z：同樣抵達，但活動度低，字幕說明不必然有極光
+    await page.getByTestId('lab-event-bz').focus();
+    for (let i = 0; i < 22; i++) await page.keyboard.press('ArrowRight');
+    await page.getByTestId('sl-seek').fill('52');
+    await expect.poll(r0, { timeout: 20000 }).toBeLessThan(9.5);
+    await expect.poll(act).toBeLessThan(0.4);
+    await expect(page.getByTestId('lab-event-caption')).toContainText('不等於一定有磁暴或極光');
+    await page.evaluate(() => (location.hash = '#/lab/home'));
+    await expect.poll(async () => Object.keys(await stageInfo(page)).length).toBe(0);
+    expect(errors.filter(backendNoise)).toEqual([]);
+  });
+
+  test('極光：3D 舞台顯示極光與沉降粒子；活動度改變沉降量；圖表仍在', async ({ page }) => {
+    const errors = await open(page, { qs: '#/lab/aurora-ionosphere' });
+    await expect(page.getByTestId('lab-aurora')).toHaveAttribute('data-ready', 'true', { timeout: 20000 });
+    await expect.poll(async () => (await stageInfo(page))?.['mag-aurora']?.count ?? 0, { timeout: 20000 }).toBeGreaterThan(100);
+    const rain = async () => (await stageInfo(page))?.['mag-precipitation-points']?.count ?? 0;
+    await expect.poll(rain, { timeout: 20000 }).toBeGreaterThan(0);
+    const mid = await rain();
+    await page.getByTestId('lab-aurora-activity').focus();
+    await page.keyboard.press('End');
+    await expect.poll(rain).toBeGreaterThan(mid);
+    await expect(page.getByTestId('sl-fold')).toBeVisible();
+    await page.getByTestId('sl-close').click();
+    await expect.poll(async () => Object.keys(await stageInfo(page)).length).toBe(0);
+    expect(errors.filter(backendNoise)).toEqual([]);
+  });
+});

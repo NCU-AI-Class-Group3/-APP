@@ -14,8 +14,10 @@ export function Transport() {
   const hidden = useStageUi((s) => s.panelHidden);
   const setHidden = useStageUi((s) => s.setPanelHidden);
   const note = useStageUi((s) => s.timeNote);
+  const caption = useStageUi((s) => s.caption);
   return (
     <div className={`sl-stagebar${hidden ? ' sl-stagebar-wide' : ''}`} role="group" aria-label="實驗播放控制" data-testid="sl-transport" data-playing={playing} onKeyDown={stop} onKeyUp={stop} onPointerDown={stop} onWheel={stop}>
+      {caption && <p className="sl-stagebar-caption" role="status" data-testid="sl-caption">{caption}</p>}
       <button type="button" className="sl-primary" onClick={clock.toggle} data-testid="sl-play" aria-pressed={playing}>{playing ? '暫停' : '播放'}</button>
       <button type="button" onClick={clock.replay} data-testid="sl-replay">重播</button>
       <label className="sl-stagebar-field">

@@ -180,10 +180,10 @@ export class CmeCloud {
       out.tail[w + 1] = dy * r * 0.955;
       out.tail[w + 2] = dz * r * 0.955;
       const lead = (f - 0.5) / 0.5;
-      out.color[w] = 1.5;
+      out.color[w] = 2.0;
       out.color[w + 1] = 0.45 + 0.75 * lead;
       out.color[w + 2] = 0.2 + 0.5 * lead * lead;
-      out.size[i] = 0.02 * frontRsun + 0.04;
+      out.size[i] = 0.034 * frontRsun + 0.07;
       // 膨脹後變稀薄：亮度隨距離下降但保留可見下限
       out.alpha[i] = (0.35 + 0.65 * lead) * clamp(26 / frontRsun, 0.3, 1);
     }

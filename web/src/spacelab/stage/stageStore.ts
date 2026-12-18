@@ -10,18 +10,22 @@ interface StageUiState {
   readonly flat: boolean;
   /** 目前實驗宣告的教學時間壓縮說明（顯示在播放列）。 */
   readonly timeNote: string;
+  readonly caption: string;
   setPanelHidden: (v: boolean) => void;
   setFlat: (v: boolean) => void;
   setTimeNote: (s: string) => void;
+  setCaption: (s: string) => void;
 }
 
 export const useStageUi = create<StageUiState>()((set) => ({
   panelHidden: false,
   flat: false,
   timeNote: '',
+  caption: '',
   setPanelHidden: (panelHidden) => set({ panelHidden }),
   setFlat: (flat) => set({ flat, panelHidden: false }),
   setTimeNote: (timeNote) => set({ timeNote }),
+  setCaption: (caption) => set({ caption }),
 }));
 
 export interface WindTracked {
