@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useAppStore } from '../app/store';
 import type { CelestialBody } from '../core/types';
 import type { WorldApi } from './install';
+import { explainScene, sceneFacts } from './sceneExplain';
 import { TOURS } from './tours';
 import type { DisplayMode } from './visuals/worldVisuals';
 import { findWorldBody } from './worldCatalog';
@@ -34,6 +35,7 @@ const CSS = `
 .wh-list{list-style:none;margin:6px 0 0;padding:0;max-height:180px;overflow:auto}
 .wh-list li{display:flex;gap:6px;margin-bottom:4px}
 .wh-list li button{flex:1;text-align:left}
+.wh-explain{margin:6px 0 0;padding-left:18px;color:#d5deee;font-size:12px;line-height:1.55}
 .wh-note{color:#aebbd0;font-size:12px;line-height:1.5;margin:6px 0 0}
 .wh-tag{display:inline-block;padding:1px 6px;border-radius:4px;background:#22304d;color:#dfe8f6;font-size:11px;margin-right:4px}
 .wh-caption{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:min(760px,calc(100vw - 32px));background:rgba(5,8,14,.82);border:1px solid #2a3550;border-radius:10px;padding:10px 14px;color:#f2f5fa;font-size:15px;line-height:1.6;text-align:center}
@@ -55,6 +57,7 @@ export function WorldHud({ api }: { api: WorldApi }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [, force] = useState(0);
+  const [explained, setExplained] = useState<{ id: string; lines: string[] } | null>(null);
   const focusId = useAppStore((s) => s.focusId);
   const scaleMode = useAppStore((s) => s.scaleMode);
   const paused = useAppStore((s) => s.paused);
@@ -138,6 +141,14 @@ export function WorldHud({ api }: { api: WorldApi }) {
                 {desc?.note}
                 {wb && <><br />半長軸 {(wb.elements.semiMajorAxisKm).toExponential(3)} km・離心率 {wb.elements.eccentricity.toFixed(4)}・週期 {wb.elements.periodDays.toFixed(3)} 日（曆元 JD {wb.elements.epochJdTdb} TDB）</>}
               </p>
+              <button type="button" data-testid="world-explain" onClick={() => {
+                const st = useAppStore.getState();
+                const parent = focus.parentId ? bodies.find((b) => b.id === focus.parentId) : undefined;
+                setExplained({ id: focus.id, lines: explainScene({ body: focus, parentName: parent && parent.id !== 'sun' ? parent.name.zhTW : undefined, facts: sceneFacts(api.provider, focus, st.simTimeJdTdb), scaleMode: st.scaleMode, timeRateDaysPerSecond: st.timeRateDaysPerSecond, paused: st.paused }) });
+              }}>解說目前場景（離線計算）</button>
+              {explained?.id === focus.id && (
+                <ul className="wh-explain" data-testid="world-explain-out" aria-live="polite">{explained.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+              )}
             </>
           )}
 
