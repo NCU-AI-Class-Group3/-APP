@@ -33,8 +33,8 @@ export const TOURS: readonly Tour[] = [
   {
     id: 'overview', title: '太陽系全景',
     shots: [
-      { bodyId: 'sun', seconds: 14, scale: 'display', distRadii: [900, 260], yawDeg: [20, 80], pitchDeg: [55, 28], daysPerSecond: 20, caption: '太陽系全景（展示尺度：距離與大小經過壓縮）。小行星帶、特洛伊群與古柏帶的點為統計生成族群。' },
-      { bodyId: 'sun', seconds: 10, scale: 'display', distRadii: [260, 70], yawDeg: [80, 130], pitchDeg: [28, 14], daysPerSecond: 8, caption: '內太陽系：水星、金星、地球、火星，以及 2.1–3.3 AU 的主小行星帶。' },
+      { bodyId: 'sun', seconds: 14, scale: 'display', distRadii: [520, 200], yawDeg: [20, 80], pitchDeg: [55, 28], daysPerSecond: 20, caption: '太陽系全景（展示尺度：距離與大小經過壓縮）。小行星帶、特洛伊群與古柏帶的點為統計生成族群。' },
+      { bodyId: 'sun', seconds: 10, scale: 'display', distRadii: [200, 60], yawDeg: [80, 130], pitchDeg: [28, 14], daysPerSecond: 8, caption: '內太陽系：水星、金星、地球、火星，以及 2.1–3.3 AU 的主小行星帶。' },
     ],
   },
   {
