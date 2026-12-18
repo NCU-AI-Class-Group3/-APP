@@ -42,6 +42,21 @@
         "--bypass-lock"
       ],
       "port": 5193
+    },
+    {
+      "name": "web-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "run",
+        "preview",
+        "--",
+        "--port",
+        "4183",
+        "--strictPort"
+      ],
+      "port": 4183
     }
   ]
 }
