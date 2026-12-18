@@ -1,4 +1,5 @@
 import { Component, useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { useAppStore } from '../app/store';
 import { PAGES, type PageId } from './education/registry';
 import { useRouteStore } from './routeStore';
 import { AuroraIonospherePage } from './pages/AuroraIonospherePage';
@@ -65,6 +66,16 @@ export default function SpaceLabShell({ scene }: { scene: LabScene }) {
   const stageable = page !== null && STAGED.has(page) && scene.controller !== null;
   const staged = stageable && !flat;
   const docked = (meta?.docked ?? false) || staged;
+
+  // 實驗會把主畫面切到真實尺度；離開舞台（關閉、改 2D 或換到非實驗頁）時還原成進入前的尺度模式
+  useEffect(() => {
+    if (!staged) return undefined;
+    const before = useAppStore.getState().scaleMode;
+    return () => {
+      const app = useAppStore.getState();
+      if (app.scaleMode !== before) app.dispatch({ type: 'setScale', mode: before });
+    };
+  }, [staged]);
 
   useEffect(() => {
     if (!page) return undefined;
