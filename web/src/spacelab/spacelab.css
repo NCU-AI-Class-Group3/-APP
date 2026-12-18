@@ -173,3 +173,4 @@ html[data-sl-stage] .ui-root { display: none; }
   .sl-stagebar { left: 8px; right: 8px; bottom: calc(58vh + 8px); }
   .sl-stagebar-wide { bottom: 8px; }
 }
+.sl-phase { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--sl-accent); background: var(--sl-panel-2); }

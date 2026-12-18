@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { DEFAULT_MAGNETO, type MagnetoPhase, type WindState } from '../sim/magnetoSim';
 import type { WindView } from '../sim/windSim';
 
 /** 舞台介面狀態與各實驗的共用參數：3D 動畫、圖表與讀數讀同一份（改一處，三者同步）。 */
@@ -49,5 +50,42 @@ export const useWindLab = create<WindLabState>()((set) => ({
   showSpiral: true,
   showCritical: true,
   tracked: null,
+  set: (p) => set(p),
+}));
+
+export interface MagnetoLive {
+  readonly phase: MagnetoPhase;
+  readonly standoffRe: number;
+  readonly bowShockRe: number;
+  readonly pressureNPa: number;
+  readonly bzNt: number;
+  readonly activity: number;
+  readonly arrivalS: number | null;
+  readonly particles: number;
+}
+
+export type MagnetoShot = 'overview' | 'dayside' | 'inner' | 'aurora';
+
+interface MagnetoLabState {
+  readonly storm: WindState;
+  readonly showWind: boolean;
+  readonly showField: boolean;
+  readonly showBoundaries: boolean;
+  readonly showTrapped: boolean;
+  readonly showAurora: boolean;
+  readonly shot: MagnetoShot;
+  readonly live: MagnetoLive | null;
+  set: (p: Partial<Pick<MagnetoLabState, 'storm' | 'showWind' | 'showField' | 'showBoundaries' | 'showTrapped' | 'showAurora' | 'shot' | 'live'>>) => void;
+}
+
+export const useMagnetoLab = create<MagnetoLabState>()((set) => ({
+  storm: DEFAULT_MAGNETO.storm,
+  showWind: true,
+  showField: true,
+  showBoundaries: true,
+  showTrapped: true,
+  showAurora: true,
+  shot: 'overview',
+  live: null,
   set: (p) => set(p),
 }));

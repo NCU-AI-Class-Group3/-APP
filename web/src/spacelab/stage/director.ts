@@ -69,3 +69,23 @@ export class CameraDirector {
     return this.shot !== null;
   }
 }
+
+/**
+ * 由側面觀看「body → toward」連線所需的水平方位角：0° 時視線垂直於連線，`towardDeg` 為正則往 toward 那一側偏轉。
+ * 兩天體重合等退化情形回傳 0。
+ */
+export function sideYaw(c: Controller, body: BodyId, toward: BodyId, towardDeg: number): number {
+  const b = c.getBodyGroup(body);
+  const t = c.getBodyGroup(toward);
+  if (!b || !t) return 0;
+  const hx = t.position.x - b.position.x;
+  const hz = t.position.z - b.position.z;
+  const n = Math.hypot(hx, hz);
+  if (!(n > 0) || !Number.isFinite(n)) return 0;
+  const beta = (towardDeg * Math.PI) / 180;
+  const px = -hz / n;
+  const pz = hx / n;
+  const dx = px * Math.cos(beta) + (hx / n) * Math.sin(beta);
+  const dz = pz * Math.cos(beta) + (hz / n) * Math.sin(beta);
+  return Math.atan2(dx, dz);
+}
