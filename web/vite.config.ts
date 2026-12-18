@@ -51,12 +51,32 @@ function thirdPartyNotices(): Plugin {
   };
 }
 
+/**
+ * 建置時移除首屏太陽 shader 字串裡的 GLSL 行註解與空行（Batch M，A10）。
+ * 樣板字串的內容不會被 minifier 處理，說明性註解會原樣進入首屏主 chunk；原始碼保留註解，產物不帶。
+ * 只處理 `render/visuals/sunShaders.ts`（該檔的 `//` 只出現在 GLSL 內），不改變 shader 行為。
+ */
+export function stripGlslComments(code: string): string {
+  return code.replace(/[ \t]*\/\/[^\n]*/g, '').replace(/\n\s*\n/g, '\n');
+}
+function glslCommentStrip(): Plugin {
+  return {
+    name: 'astro-glsl-comment-strip',
+    apply: 'build',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!id.replace(/\\/g, '/').endsWith('/render/visuals/sunShaders.ts')) return null;
+      return { code: stripGlslComments(code), map: null };
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const apiTarget = env.VITE_DEV_API_PROXY ?? 'http://127.0.0.1:8000';
 
   return {
-    plugins: [react(), thirdPartyNotices()],
+    plugins: [react(), thirdPartyNotices(), glslCommentStrip()],
     server: {
       port: 5173,
       strictPort: true,
