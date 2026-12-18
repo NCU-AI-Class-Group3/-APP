@@ -1,3 +1,24 @@
+# 接手提示（Batch E–L 09:00 輪，進行中檢查點 2026-12-19 01:50 +08:00）
+
+> 本輪開工 2026-12-19 00:49:50 +08:00，**絕對截止 2026-12-19 09:00 +08:00（不順延）**；08:20 後只做可驗證的必要修正，08:45 起只寫報告與收尾。
+> 任務書重點：E（統一世界、六自由度）與 K（場景感知助教、評量、進度）最高且要在同一流程運作；F/G/H/L 為 P0；I/J 為 P1；N–R 為缺陷修正。全部只在本機，不 push、不開 PR。
+
+本輪已提交（由舊到新）：`59899b8` 後端助教 → `49c42eb` 六自由度＋世界層事件物件＋M-13 → `9d50f86` 世界狀態快照／飛行面板／收藏 → `f3aae5b` 助教面板（web/src/assistant）＋對照確定性回答＋pytest。
+
+目前可用的實測路徑：
+- 後端（接本機 Ollama qwen3.5:4b，不用雲端）：`.claude/launch.json` 的 `api-ai`（:8000，`server/scripts/run_local_ai.py`）。
+- 前端 dev：`web-k`（:5194，`--bypass-lock`＋依埠號隔離的 Vite 快取；:5183 是外部程序，不要動）。**這個 dev server 的檔案監看偶爾不會更新，改完程式若畫面沒變就重啟 `web-k`。**
+- 真實 Chrome（RTX 4050）情境腳本（在 `web/e2e` 執行）：
+  `node C:/Users/user/Desktop/SpaceLab-Resources/scripts/el-flight.mjs http://localhost:5194 <outDir>`（情境 A：六自由度）
+  `node C:/Users/user/Desktop/SpaceLab-Resources/scripts/el-tutor.mjs http://localhost:5194 <outDir> [--video]`（情境 B／C／F：助教、對照、出題、進度；最近一次 24/24，證據 `SpaceLab-Resources/handoff/el-20261219-0900/0210-dev-tutor/`）
+- 已跑：pytest 412 通過（含新 `tests/test_tutor.py` 26 項）；`src/assistant` Vitest 16 通過；typecheck 通過。**尚未跑**：完整 Vitest、production build（A10）、完整 E2E 兩輪、效能、K3 評估集。
+
+尚未做（詳見 REMAINING_WORK.md，收尾時更新）：事件物件在主世界的可見前緣與跟隨、M-09 太陽波段開關、V-02…V-05、N2、N3 更正註記、H/J/G/I/F/L 其餘項目。
+
+---
+
+（以下為 Batch M 之後的舊版接手提示，仍然適用於擷取與效能腳本）
+
 # 接手提示（Batch M 之後）
 
 把下面這段交給接手的開發者或 Agent。
