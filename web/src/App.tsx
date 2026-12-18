@@ -6,6 +6,7 @@ import { useSimulationClock } from './app/useSimulationClock';
 import type { EphemerisProvider, JdTdbRange } from './contracts/ephemeris';
 import type { SceneCommand, SceneEvent } from './contracts/scene';
 import { createEphemerisProvider } from './ephemeris';
+import { ExtensibleProvider } from './ephemeris/extensible';
 import { SceneCanvas } from './render/SceneCanvas';
 import type { RenderSceneController } from './render/sceneController';
 import { toContractEvent } from './render/sceneLogic';
@@ -38,7 +39,7 @@ export function timeRangeOf(provider: EphemerisProvider): JdTdbRange | null {
 }
 
 export function App() {
-  const [provider] = useState(createEphemerisProvider);
+  const [provider] = useState(() => new ExtensibleProvider(createEphemerisProvider()));
   const [webgl] = useState(() => detectWebGL());
   const [hub] = useState(createSceneHub);
   const [backend, setBackend] = useState<BackendStatus>({ state: 'checking' });
@@ -59,6 +60,17 @@ export function App() {
   const runner = useMemo(() => createCommandRunner({ provider, dispatch, scene: hub }), [provider, dispatch, hub]);
 
   useEffect(() => setTimeRange(timeRangeOf(provider)), [provider, setTimeRange]);
+  // Batch E–G：統一世界（擴充目錄、行星外觀、探索介面）動態載入，不進首屏 chunk；載入失敗時維持原本的 10 個天體
+  useEffect(() => {
+    if (!controller) return;
+    let off: (() => void) | undefined;
+    let dead = false;
+    import('./world/install').then((m) => (dead ? undefined : (off = m.installWorld(provider, controller))), () => undefined);
+    return () => {
+      dead = true;
+      off?.();
+    };
+  }, [provider, controller]);
   useEffect(() => installTestInterface(hub, runner), [hub, runner]);
 
   useEffect(() => {

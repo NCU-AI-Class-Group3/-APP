@@ -1,0 +1,541 @@
+/**
+ * 行星／衛星／環／大氣的 GLSL（Batch F/G/I）。全部在世界座標（相機相對、場景單位）計算光照。
+ * 視覺層級：貼圖天體＝以實測影像為底的外觀（Solar System Scope，CC BY 4.0，見 DATA_SOURCES）；
+ * 程序化天體＝示意（concept），不代表真實地表。雲的流動、帶狀風、極光皆為教學示意。
+ */
+
+const NOISE = /* glsl */ `
+float hash13(vec3 p){ p=fract(p*0.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+vec3 hash33(vec3 p){ p=fract(p*vec3(0.1031,0.1030,0.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
+float vnoise(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(hash13(i),hash13(i+vec3(1,0,0)),f.x),mix(hash13(i+vec3(0,1,0)),hash13(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(hash13(i+vec3(0,0,1)),hash13(i+vec3(1,0,1)),f.x),mix(hash13(i+vec3(0,1,1)),hash13(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float fbm(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<5;i++){ s+=a*vnoise(p); p=p*2.03+vec3(7.1,3.3,5.7); a*=0.5; } return s; }
+float fbm3(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<3;i++){ s+=a*vnoise(p); p=p*2.03+vec3(7.1,3.3,5.7); a*=0.5; } return s; }
+`;
+
+export const BODY_VERT = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_vertex>
+uniform vec3 uShape;
+uniform float uLumpy;
+uniform float uSeed;
+varying vec3 vPosL;
+varying vec3 vPosW;
+varying vec3 vNrmW;
+varying vec2 vUv;
+${NOISE}
+vec3 shapeAt(vec3 d){
+#ifdef LUMPY
+  float n = fbm3(d*1.6+uSeed) + 0.5*fbm3(d*4.3+uSeed*1.7);
+  return d*(1.0+uLumpy*(n-0.75)*1.6)*uShape;
+#else
+  return d;
+#endif
+}
+void main(){
+  vec3 d0 = normalize(position);
+  vec3 p0 = shapeAt(d0);
+  vec3 nL = d0;
+#ifdef LUMPY
+  vec3 t = normalize(cross(d0, vec3(0.013,1.0,0.021)));
+  vec3 b = cross(d0,t);
+  vec3 p1 = shapeAt(normalize(d0+t*0.03));
+  vec3 p2 = shapeAt(normalize(d0+b*0.03));
+  nL = normalize(cross(p1-p0,p2-p0));
+  if(dot(nL,d0)<0.0) nL=-nL;
+#endif
+  vPosL = d0;
+  vUv = uv;
+  vec4 w = modelMatrix*vec4(p0,1.0);
+  vPosW = w.xyz;
+  vNrmW = normalize(mat3(modelMatrix)*nL);
+  gl_Position = projectionMatrix*viewMatrix*w;
+  #include <logdepthbuf_vertex>
+}`;
+
+const FRAG_HEAD = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform vec3 uSunDir;      // 天體 → 太陽（世界座標單位向量）
+uniform vec3 uCenter;      // 天體中心（相機相對）
+uniform float uRadius;     // 場景半徑
+uniform float uSunAng;     // 太陽角半徑（rad），半影寬度用
+uniform vec4 uOcc[4];      // 遮擋球（相對天體中心 xyz、半徑 w；w=0 表示沒有）
+uniform float uTime;
+uniform float uSeed;
+uniform float uAmbient;
+varying vec3 vPosL;
+varying vec3 vPosW;
+varying vec3 vNrmW;
+varying vec2 vUv;
+${NOISE}
+/** 其他天體投下的影子（日食、月食、衛星影）：1＝全亮，0＝本影。 */
+float eclipse(vec3 pRel){
+  float s = 1.0;
+  for(int i=0;i<4;i++){
+    float r = uOcc[i].w; if(r<=0.0) continue;
+    vec3 o = uOcc[i].xyz - pRel;
+    float t = dot(o,uSunDir); if(t<=0.0) continue;
+    float d = length(o - uSunDir*t);
+    float pen = max(t*uSunAng, r*0.02);
+    s *= smoothstep(r-pen, r+pen, d);
+  }
+  return s;
+}
+vec3 bumpNormal(vec3 N, vec3 P, float h, float amp){
+  vec3 dpx=dFdx(P), dpy=dFdy(P);
+  float dhx=dFdx(h), dhy=dFdy(h);
+  vec3 r1=cross(dpy,N), r2=cross(N,dpx);
+  float det=dot(dpx,r1);
+  vec3 g=sign(det)*(dhx*r1+dhy*r2);
+  return normalize(abs(det)*N - amp*g);
+}
+/** 撞擊坑場（細胞雜訊）：回傳高度（坑底負、坑緣正）。 */
+float craterField(vec3 p, float density){
+  vec3 ip=floor(p), fp=fract(p); float h=0.0;
+  for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) for(int k=-1;k<=1;k++){
+    vec3 g=vec3(float(i),float(j),float(k));
+    vec3 o=hash33(ip+g);
+    if(o.z>density) continue;
+    float r=0.16+0.30*o.x*o.y;
+    float d=length(g+o-fp)/r;
+    if(d<1.5){ h += (d<1.0 ? (d*d-1.0)*0.55 : 0.0) + exp(-(d-1.0)*(d-1.0)*22.0)*0.32; }
+  }
+  return h;
+}
+float limbTerm(float ndl){ return smoothstep(-0.04,0.10,ndl); }
+`;
+
+const FRAG_TAIL = /* glsl */ `
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/** 岩質貼圖天體（水星、月球、火星、金星地表）。 */
+export const ROCKY_FRAG = /* glsl */ `
+${FRAG_HEAD}
+uniform sampler2D uMap;
+uniform float uBump;
+uniform float uDetail;     // 近距程序化微細節強度
+uniform vec3 uHaze;        // 稀薄大氣的邊緣色（火星）；無大氣為 0
+uniform float uRegolith;   // 1＝無大氣表土（圓盤亮度較平）
+void main(){
+  #include <logdepthbuf_fragment>
+  vec3 alb = texture2D(uMap, vUv).rgb;
+  float h = dot(alb, vec3(0.333));
+  // 近距微細節：像素涵蓋範圍小於貼圖解析度時，淡入程序化坑洞與岩屑（示意，非實測地形）
+  float foot = length(fwidth(vPosL));
+  float near = uDetail*(1.0-smoothstep(0.0008,0.004,foot));
+  float micro = 0.0;
+  if(near>0.01){
+    micro = craterField(vPosL*90.0+uSeed,0.55)*0.6 + craterField(vPosL*300.0+uSeed*2.0,0.5)*0.35 + (fbm3(vPosL*900.0)-0.5)*0.3;
+    alb *= 1.0 + near*micro*0.35;
+  }
+  vec3 N = bumpNormal(normalize(vNrmW), vPosW, (h*uBump + near*micro*0.012)*uRadius, 1.0);
+  vec3 V = normalize(-vPosW);
+  float ndl = dot(N,uSunDir);
+  float ndv = max(dot(N,V),0.0);
+  float lam = max(ndl,0.0);
+  float diff = mix(lam, 2.0*lam/(lam+ndv+0.05)*0.62, uRegolith) * limbTerm(dot(normalize(vNrmW),uSunDir));
+  float sh = eclipse(vPosW-uCenter);
+  vec3 col = alb*(diff*sh + uAmbient);
+  float rim = pow(1.0-max(dot(normalize(vNrmW),V),0.0), 3.0);
+  col += uHaze*rim*(0.25+0.75*limbTerm(dot(normalize(vNrmW),uSunDir)))*sh;
+${FRAG_TAIL}`;
+
+/** 地球：日夜貼圖、海洋鏡面、動態雲與雲影、夜側燈光、極光橢圓（示意）。 */
+export const EARTH_FRAG = /* glsl */ `
+${FRAG_HEAD}
+uniform sampler2D uMap;
+uniform sampler2D uNight;
+uniform sampler2D uClouds;
+uniform vec3 uPole;        // 自轉軸（世界座標）
+uniform float uCloudShift; // 雲相對地表的經向漂移（uv）
+uniform float uAurora;
+float cloudAt(vec2 uv){
+  vec2 w = vec2(fbm3(vec3(uv*14.0,uTime*0.012)), fbm3(vec3(uv*14.0+7.7,uTime*0.012)))-0.5;
+  return texture2D(uClouds, uv + vec2(uCloudShift,0.0) + w*0.006).r;
+}
+void main(){
+  #include <logdepthbuf_fragment>
+  vec3 Ng = normalize(vNrmW);
+  vec3 V = normalize(-vPosW);
+  vec3 day = texture2D(uMap, vUv).rgb;
+  float luma = dot(day, vec3(0.3,0.5,0.2));
+  float water = smoothstep(0.015,0.07, day.b-day.r)*(1.0-smoothstep(0.35,0.6,luma));
+  vec3 east = normalize(cross(uPole, Ng));
+  vec3 north = cross(Ng, east);
+  float cosLat = max(0.08, length(cross(uPole,Ng)));
+  vec2 sunUv = vec2(dot(uSunDir,east)/(6.2832*cosLat), dot(uSunDir,north)/3.1416);
+  float cloud = cloudAt(vUv);
+  float cloudShadow = cloudAt(vUv + sunUv*0.012);
+  vec3 N = bumpNormal(Ng, vPosW, luma*(1.0-water)*0.006*uRadius, 1.0);
+  float ndlG = dot(Ng,uSunDir);
+  float dayF = limbTerm(ndlG);
+  float diff = max(dot(N,uSunDir),0.0)*dayF;
+  float sh = eclipse(vPosW-uCenter);
+  vec3 H = normalize(uSunDir+V);
+  float spec = pow(max(dot(Ng,H),0.0), 90.0)*1.6 + pow(max(dot(Ng,H),0.0), 12.0)*0.12;
+  float fres = pow(1.0-max(dot(Ng,V),0.0), 5.0);
+  vec3 ground = day*(diff*(1.0-0.55*cloudShadow*smoothstep(0.2,0.7,cloudShadow)) + uAmbient);
+  ground += water*(spec*vec3(1.0,0.95,0.85) + fres*vec3(0.25,0.4,0.6)*0.35)*dayF*(1.0-cloud);
+  // 晨昏線：低角度陽光偏暖
+  vec3 twilight = mix(vec3(1.0,0.55,0.3), vec3(1.0), smoothstep(0.0,0.35,ndlG));
+  vec3 cloudCol = vec3(0.95)*(max(ndlG,0.0)*0.95+0.02)*twilight*dayF + vec3(uAmbient*0.6);
+  vec3 col = mix(ground*sh, cloudCol*sh, clamp(cloud*1.25,0.0,1.0));
+  // 夜側城市燈光（被雲遮蔽）
+  vec3 lights = texture2D(uNight, vUv).rgb;
+  col += lights*vec3(1.0,0.82,0.55)*1.4*(1.0-smoothstep(-0.12,0.06,ndlG))*(1.0-0.8*cloud);
+  // 極光橢圓（概念示意）：以地磁極為中心、餘緯約 23° 的環，只在夜側明顯
+  vec3 pl = normalize(vPosL);
+  for(int hemi=0; hemi<2; hemi++){
+    vec3 mp = normalize(vec3(0.0478, 0.9868, 0.1543)) * (hemi==0 ? 1.0 : -1.0); // IGRF-13 2020 偶極軸約 80.7°N、72.7°W
+    float colat = acos(clamp(dot(pl,mp),-1.0,1.0));
+    float ring = exp(-pow((colat-0.40)/0.045,2.0));
+    float curtains = 0.45+0.55*fbm3(vec3(pl.xz*22.0, uTime*0.08+float(hemi)*9.0));
+    float streak = 0.6+0.4*sin(atan(pl.z,pl.x)*60.0+uTime*0.3+fbm3(pl*9.0)*12.0);
+    col += vec3(0.15,1.0,0.45)*ring*curtains*streak*uAurora*(1.0-smoothstep(-0.25,0.15,ndlG))*0.9;
+  }
+${FRAG_TAIL}`;
+
+/** 氣體／冰巨行星與金星雲頂：貼圖＋依緯度的帶狀流動（雙相位混合，無接縫）。風速分布為示意。 */
+export const GAS_FRAG = /* glsl */ `
+${FRAG_HEAD}
+uniform sampler2D uMap;
+uniform sampler2D uRingMap;
+uniform float uFlow;       // 帶狀剪切幅度（uv）
+uniform float uBands;      // 噴流數
+uniform float uTurb;
+uniform float uHex;        // 土星北極六角形強度
+uniform vec3 uPole;
+uniform vec3 uRing;        // 內徑、外徑（天體半徑倍數）、強度
+uniform vec3 uTint;        // 邊緣大氣色
+uniform float uStorm;      // 程序化風暴（海王星暗斑、金星 Y 形）強度
+vec3 flowTex(vec2 uv, float lat){
+  float jet = sin(lat*uBands) + 0.35*sin(lat*uBands*2.3+1.3);
+  float rate = 0.02;
+  float ph = fract(uTime*rate), ph2 = fract(uTime*rate+0.5);
+  vec2 turb = (vec2(fbm3(vec3(uv*vec2(28.0,14.0),uTime*0.02)), fbm3(vec3(uv*vec2(28.0,14.0)+3.1,uTime*0.02)))-0.5)*uTurb;
+  vec3 c1 = texture2D(uMap, uv + vec2(jet*uFlow*(ph-0.5),0.0) + turb*ph).rgb;
+  vec3 c2 = texture2D(uMap, uv + vec2(jet*uFlow*(ph2-0.5),0.0) + turb*ph2).rgb;
+  return mix(c1,c2,abs(2.0*ph-1.0));
+}
+void main(){
+  #include <logdepthbuf_fragment>
+  vec3 N = normalize(vNrmW);
+  vec3 V = normalize(-vPosW);
+  vec3 pl = normalize(vPosL);
+  float lat = asin(clamp(pl.y,-1.0,1.0));
+  vec3 alb = flowTex(vUv, lat);
+  if(uHex>0.0){
+    float r = 1.5708-lat; float th = atan(pl.z,pl.x)+uTime*0.01;
+    float hexR = r*cos(0.5236)/cos(mod(th,1.0472)-0.5236);
+    float edge = exp(-pow((hexR-0.21)/0.018,2.0));
+    float inner = smoothstep(0.26,0.05,hexR);
+    alb = mix(alb, alb*vec3(0.72,0.78,0.95), inner*0.55*uHex);
+    alb *= 1.0 + edge*0.35*uHex;
+    alb *= 1.0 - 0.5*uHex*exp(-pow(r/0.03,2.0));
+  }
+  if(uStorm>0.0){
+    vec3 sc = normalize(vec3(cos(uTime*0.004)*0.93, -0.36, sin(uTime*0.004)*0.93));
+    float d = acos(clamp(dot(pl,sc),-1.0,1.0));
+    alb *= 1.0 - uStorm*0.45*exp(-pow(d/0.11,2.0));
+    alb += uStorm*0.25*exp(-pow((d-0.14)/0.03,2.0))*step(pl.y,sc.y);
+  }
+  float ndl = dot(N,uSunDir);
+  float ndv = max(dot(N,V),0.0);
+  // 厚大氣：柔和的晨昏線與臨邊昏暗
+  float diff = smoothstep(-0.08,0.25,ndl)*pow(max(ndl,0.0),0.75)*(0.55+0.45*pow(ndv,0.35));
+  vec3 pRel = vPosW-uCenter;
+  float sh = eclipse(pRel);
+  if(uRing.z>0.0){
+    float dn = dot(uSunDir,uPole);
+    float t = -dot(pRel,uPole)/(abs(dn)<1e-4 ? 1e-4 : dn);
+    if(t>0.0){
+      float rr = length(pRel+uSunDir*t)/uRadius;
+      if(rr>uRing.x && rr<uRing.y){
+        float a = texture2D(uRingMap, vec2((rr-uRing.x)/(uRing.y-uRing.x),0.5)).a;
+        sh *= 1.0-0.82*a*uRing.z;
+      }
+    }
+  }
+  vec3 col = alb*(diff*sh + uAmbient);
+  col += uTint*pow(1.0-ndv,3.5)*smoothstep(-0.1,0.3,ndl)*sh*0.6;
+${FRAG_TAIL}`;
+
+/**
+ * 程序化衛星／小天體（示意）：兩色地表＋撞擊坑＋線狀構造＋斑點＋雙色半球。
+ * 參數只表現各天體「可辨識的特徵」，不是實測地圖。
+ */
+export const PROC_FRAG = /* glsl */ `
+${FRAG_HEAD}
+uniform vec3 uColA;
+uniform vec3 uColB;
+uniform vec3 uColC;        // 線狀構造／斑點色
+uniform vec4 uFeat;        // x 撞擊坑、y 線狀構造、z 斑點（Io 火山）、w 雙色半球
+uniform vec4 uFeat2;       // x 極冠、y 亮盆地（冥王星）、z 熱點發光、w 表面粗糙度尺度
+uniform vec3 uHaze;
+void main(){
+  #include <logdepthbuf_fragment>
+  vec3 p = normalize(vPosL);
+  vec3 Ng = normalize(vNrmW);
+  vec3 V = normalize(-vPosW);
+  float s = uFeat2.w;
+  float n1 = fbm(p*2.2*s+uSeed);
+  float n2 = fbm(p*7.0*s+uSeed*3.0);
+  vec3 alb = mix(uColA, uColB, smoothstep(0.35,0.65,n1*0.7+n2*0.3));
+  float h = n1*0.5+n2*0.2;
+  if(uFeat.x>0.0){
+    float c = craterField(p*5.0*s+uSeed,0.45)*1.0 + craterField(p*13.0*s+uSeed*2.0,0.5)*0.55 + craterField(p*34.0*s+uSeed*5.0,0.55)*0.3;
+    float foot = length(fwidth(p));
+    if(foot<0.003) c += craterField(p*110.0*s,0.55)*0.2*(1.0-smoothstep(0.001,0.003,foot));
+    h += c*uFeat.x*0.5;
+    alb *= 1.0 + c*uFeat.x*0.22;
+  }
+  if(uFeat.y>0.0){
+    vec3 q = p*3.0*s + (vec3(fbm3(p*2.0+3.0),fbm3(p*2.0+9.0),fbm3(p*2.0+17.0))-0.5)*1.6;
+    float l1 = 1.0-abs(vnoise(q*2.0+uSeed)-0.5)*2.0;
+    float l2 = 1.0-abs(vnoise(q*4.7+uSeed*2.0)-0.5)*2.0;
+    float lines = pow(l1,14.0)+0.6*pow(l2,18.0);
+    alb = mix(alb, uColC, clamp(lines*uFeat.y,0.0,0.85));
+    h -= lines*0.15*uFeat.y;
+  }
+  vec3 emis = vec3(0.0);
+  if(uFeat.z>0.0){
+    vec3 ip=floor(p*4.0), fp=fract(p*4.0);
+    for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) for(int k=-1;k<=1;k++){
+      vec3 g=vec3(float(i),float(j),float(k)); vec3 o=hash33(ip+g+uSeed);
+      if(o.z>0.4) continue;
+      float d=length(g+o-fp);
+      float ring=exp(-pow((d-0.16-0.1*o.x)/0.05,2.0));
+      float core=smoothstep(0.07,0.02,d);
+      alb = mix(alb, mix(uColC, vec3(0.9,0.25,0.08), o.y), ring*0.7*uFeat.z);
+      alb = mix(alb, vec3(0.05,0.04,0.03), core*uFeat.z);
+      emis += vec3(1.6,0.45,0.08)*smoothstep(0.03,0.0,d)*uFeat2.z*(0.6+0.4*sin(uTime*0.7+o.x*40.0));
+    }
+  }
+  if(uFeat.w>0.0){
+    float lead = smoothstep(-0.25,0.35, p.x + (n1-0.5)*0.6);
+    alb = mix(alb, uColC, lead*uFeat.w);
+  }
+  if(uFeat2.x!=0.0){
+    float cap = smoothstep(0.55,0.8, p.y*sign(uFeat2.x) + (n2-0.5)*0.25);
+    alb = mix(alb, uColC, cap*abs(uFeat2.x));
+  }
+  if(uFeat2.y>0.0){
+    vec3 c0 = normalize(vec3(-0.85,0.32,0.42));
+    float basin = smoothstep(0.52,0.36, acos(clamp(dot(p,c0),-1.0,1.0)) + (n2-0.5)*0.18);
+    alb = mix(alb, vec3(0.93,0.9,0.84), basin*uFeat2.y);
+    h = mix(h, 0.3, basin*uFeat2.y);
+  }
+  vec3 N = bumpNormal(Ng, vPosW, h*0.03*uRadius, 1.0);
+  float ndl = dot(N,uSunDir);
+  float ndv = max(dot(N,V),0.0);
+  float lam = max(ndl,0.0);
+  float diff = 2.0*lam/(lam+ndv+0.05)*0.62*limbTerm(dot(Ng,uSunDir));
+  float sh = eclipse(vPosW-uCenter);
+  vec3 col = alb*(diff*sh + uAmbient) + emis;
+  col += uHaze*pow(1.0-max(dot(Ng,V),0.0),2.5)*(0.2+0.8*limbTerm(dot(Ng,uSunDir)))*sh;
+${FRAG_TAIL}`;
+
+/** 大氣殼層（加法混合）：臨邊散射的解析近似（非完整 Rayleigh／Mie 積分；高度為視覺放大）。 */
+export const ATMO_VERT = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec3 vPosW;
+void main(){
+  vec4 w = modelMatrix*vec4(position,1.0);
+  vPosW = w.xyz;
+  gl_Position = projectionMatrix*viewMatrix*w;
+  #include <logdepthbuf_vertex>
+}`;
+
+export const ATMO_FRAG = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform vec3 uSunDir;
+uniform vec3 uCenter;
+uniform float uRadius;     // 行星半徑
+uniform float uTop;        // 大氣頂半徑
+uniform vec3 uRayleigh;    // 日間散射色
+uniform vec3 uSunset;      // 晨昏色
+uniform float uDensity;
+varying vec3 vPosW;
+void main(){
+  #include <logdepthbuf_fragment>
+  vec3 rd = normalize(vPosW);
+  float tc = dot(uCenter, rd);
+  vec3 closest = rd*tc - uCenter;          // 視線上最接近行星中心的點（相對中心）
+  float b = length(closest);
+  float tau; vec3 S;
+  if(b < uRadius && tc > 0.0){
+    float cosv = sqrt(max(0.0, 1.0-(b*b)/(uRadius*uRadius)));
+    tau = 0.10/(cosv+0.12);
+    S = normalize(closest - rd*sqrt(max(0.0,uRadius*uRadius-b*b)));
+  } else {
+    float hN = clamp((b-uRadius)/(uTop-uRadius), 0.0, 1.0);
+    tau = exp(-hN*4.2)*(1.0-hN)*1.25;
+    S = normalize(closest);
+  }
+  float mu = dot(S, uSunDir);
+  float lit = smoothstep(-0.28, 0.25, mu);
+  float cosT = dot(rd, uSunDir);
+  float phase = 0.75*(1.0+cosT*cosT);
+  float mie = pow(max(cosT,0.0), 24.0)*0.9;  // 朝太陽方向的前向散射
+  vec3 tint = mix(uSunset, uRayleigh, smoothstep(-0.05, 0.45, mu));
+  vec3 col = tint*tau*lit*(phase*0.75 + mie)*uDensity;
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/** 行星環：貼圖的徑向透明度、行星的影子、正面散射與背光透射、近距顆粒感（示意）。 */
+export const RING_FRAG = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform sampler2D uRingMap;
+uniform vec3 uSunDir;
+uniform vec3 uCenter;
+uniform float uRadius;
+uniform vec3 uPole;
+uniform vec3 uRing;        // 內徑、外徑、強度
+uniform float uSunAng;
+uniform float uProc;       // >0：無貼圖的程序化細環（天王星、海王星）
+uniform float uTime;
+varying vec3 vPosW;
+varying vec3 vPosL;
+${NOISE}
+void main(){
+  #include <logdepthbuf_fragment>
+  vec3 pRel = vPosW-uCenter;
+  float rr = length(pRel)/uRadius;
+  float x = (rr-uRing.x)/(uRing.y-uRing.x);
+  if(x<0.0||x>1.0) discard;
+  vec4 tex;
+  if(uProc>0.0){
+    float a = 0.0;
+    for(int i=0;i<9;i++){ float c = hash13(vec3(float(i),uProc,3.0)); a += exp(-pow((x-c)/(0.004+0.01*hash13(vec3(float(i),uProc,7.0))),2.0))*(0.35+0.65*hash13(vec3(float(i),9.0,uProc))); }
+    tex = vec4(vec3(0.55,0.6,0.65), clamp(a,0.0,1.0)*uRing.z);
+  } else {
+    tex = texture2D(uRingMap, vec2(x,0.5));
+    tex.a *= uRing.z;
+  }
+  // 近距顆粒感：像素涵蓋範圍很小時淡入（環由冰粒組成；顆粒為示意，非個別真實粒子）
+  float foot = length(fwidth(vPosL));
+  float grain = mix(1.0, 0.55+0.9*vnoise(vPosL*vec3(9000.0)), 1.0-smoothstep(0.00002,0.0006,foot));
+  float fine = 0.85+0.3*vnoise(vec3(rr*900.0,0.0,0.0));
+  float alpha = clamp(tex.a*grain*fine,0.0,1.0);
+  // 行星本影
+  float t = dot(-pRel,uSunDir);
+  float sh = 1.0;
+  if(t>0.0){ float d = length(pRel+uSunDir*t); float pen = max(t*uSunAng, uRadius*0.01); sh = smoothstep(uRadius-pen,uRadius+pen,d); }
+  vec3 V = normalize(-vPosW);
+  float sunSide = dot(uSunDir,uPole), viewSide = dot(V,uPole);
+  float mu0 = abs(sunSide);
+  float lit;
+  if(sunSide*viewSide>0.0) lit = 0.35+0.65*smoothstep(0.0,0.5,mu0);
+  else lit = (0.15+1.6*alpha*(1.0-alpha))*smoothstep(0.0,0.4,mu0); // 背光：中等光學厚度處最亮
+  float fwd = pow(max(dot(-V,uSunDir),0.0),8.0)*0.6;
+  vec3 col = tex.rgb*(lit+fwd)*sh + tex.rgb*0.015;
+  gl_FragColor = vec4(col, alpha);
+  #include <colorspace_fragment>
+}`;
+
+export const RING_VERT = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec3 vPosW;
+varying vec3 vPosL;
+void main(){
+  vPosL = position;
+  vec4 w = modelMatrix*vec4(position,1.0);
+  vPosW = w.xyz;
+  gl_Position = projectionMatrix*viewMatrix*w;
+  #include <logdepthbuf_vertex>
+}`;
+
+/**
+ * 小天體族群（主帶、特洛伊、古柏帶）：每個點帶軌道要素，於頂點著色器解 Kepler 方程式，
+ * 因此每顆都以各自的平均運動繞日（統計生成族群，非真實目錄）。
+ */
+export const BELT_VERT = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute vec4 aOrbit;   // a（AU）、e、i（rad）、Ω（rad）
+attribute vec3 aPhase;   // ω（rad）、M0（rad）、大小
+uniform float uDays;     // 距 J2000 的日數
+uniform float uUnitsPerAu;
+uniform vec3 uSunPos;    // 太陽（相機相對、場景單位）
+uniform float uPx;       // 點大小基準（像素）
+uniform float uBoost;
+varying float vFade;
+varying float vTone;
+void main(){
+  float a=aOrbit.x, e=aOrbit.y;
+  float n = 0.01720209895/pow(a,1.5);            // 高斯重力常數 k（rad/day），n = k·a^-1.5
+  float M = aPhase.y + n*uDays;
+  float E = M + e*sin(M);
+  for(int i=0;i<4;i++) E -= (E-e*sin(E)-M)/(1.0-e*cos(E));
+  float xo = a*(cos(E)-e), yo = a*sqrt(1.0-e*e)*sin(E);
+  float cw=cos(aPhase.x), sw=sin(aPhase.x), cO=cos(aOrbit.w), sO=sin(aOrbit.w), ci=cos(aOrbit.z), si=sin(aOrbit.z);
+  // 黃道座標（X,Y 在黃道面）→ three 軸向（Y 朝上）：(x, z, -y)
+  float xe = (cO*cw-sO*sw*ci)*xo + (-cO*sw-sO*cw*ci)*yo;
+  float ye = (sO*cw+cO*sw*ci)*xo + (-sO*sw+cO*cw*ci)*yo;
+  float ze = (sw*si)*xo + (cw*si)*yo;
+  vec3 p = uSunPos + vec3(xe, ze, -ye)*uUnitsPerAu;
+  vec4 mv = viewMatrix*vec4(p,1.0);
+  gl_Position = projectionMatrix*mv;
+  float d = length(p);
+  gl_PointSize = clamp(uPx*aPhase.z*uBoost, 1.0, 6.0);
+  vFade = smoothstep(0.0, uUnitsPerAu*0.002, d);
+  vTone = fract(aPhase.z*7.31);
+  #include <logdepthbuf_vertex>
+}`;
+
+export const BELT_FRAG = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform vec3 uColor;
+uniform float uOpacity;
+varying float vFade;
+varying float vTone;
+void main(){
+  #include <logdepthbuf_fragment>
+  vec2 c = gl_PointCoord-0.5;
+  float a = smoothstep(0.5,0.15,length(c));
+  gl_FragColor = vec4(uColor*(0.6+0.6*vTone), a*uOpacity*vFade);
+  #include <colorspace_fragment>
+}`;
+
+/** 彗髮與彗尾（公告板）：沿軸向的指數衰減亮度；離子尾細直、塵埃尾寬而彎（示意）。 */
+export const TAIL_FRAG = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform vec3 uColor;
+uniform float uGain;
+uniform float uWidth;      // 尾端相對寬度
+uniform float uTime;
+uniform float uStreak;
+varying vec2 vUv;
+${NOISE}
+void main(){
+  #include <logdepthbuf_fragment>
+  float t = vUv.y;                         // 0＝彗核，1＝尾端
+  float w = mix(0.06, uWidth, pow(t,0.7));
+  float x = (vUv.x-0.5)/w;
+  float body = exp(-x*x*2.2)*exp(-t*2.6)*(1.0-smoothstep(0.85,1.0,t));
+  float streak = 1.0 + uStreak*(fbm3(vec3(vUv.x*40.0, t*3.0-uTime*0.15, 1.7))-0.5)*1.6;
+  float a = body*streak*uGain;
+  gl_FragColor = vec4(uColor*a, a);
+  #include <colorspace_fragment>
+}`;
+
+export const TAIL_VERT = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec2 vUv;
+void main(){
+  vUv = uv;
+  gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);
+  #include <logdepthbuf_vertex>
+}`;

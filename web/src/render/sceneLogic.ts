@@ -116,7 +116,10 @@ export class SceneLogic {
 
   private input: SceneFrameInput | null = null;
   private focusId: BodyId;
-  private readonly bodies: readonly CelestialBody[];
+  /** 即時讀取：擴充目錄（Batch G）載入後天體會增加。 */
+  private get bodies(): readonly CelestialBody[] {
+    return this.provider.listBodies();
+  }
   private readonly orbitCache: OrbitSampleCache;
   private listeners = new Set<(e: RenderSceneEvent) => void>();
   /** flightId → requestId（A 整合：v1 契約要求 flight 事件帶回 focus 的 requestId）。 */
@@ -126,7 +129,6 @@ export class SceneLogic {
   private cameraEventElapsedS = Number.POSITIVE_INFINITY;
 
   constructor(private readonly provider: EphemerisProvider) {
-    this.bodies = provider.listBodies();
     this.focusId = this.bodies[0]?.id ?? 'sun';
     this.orbitCache = new OrbitSampleCache(provider);
   }

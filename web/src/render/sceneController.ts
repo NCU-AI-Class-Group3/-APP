@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { CreateSceneController, SceneController, SceneControllerOptions, SceneEvent, SceneFrameInput } from '../contracts/scene';
-import type { BodyId } from '../core/types';
+import type { BodyId, CelestialBody } from '../core/types';
 import { isBehindCamera, pickScreen, type PickItem } from './pick';
 import { layoutLabels, type LabelCandidate } from './labels';
 import { SceneInput } from './sceneInput';
@@ -334,6 +334,14 @@ export class RenderSceneController implements SceneController {
     return sun ? sun.setFieldLines(batch) : { linesDrawn: 0, linesSkipped: 0, segments: 0 };
   }
 
+  /** 每幀掛鉤（Batch E：動態載入的 world 圖層在 apply 之後、繪製之前更新自己的物件）。 */
+  frameHook: ((model: FrameModel, dtS: number) => void) | null = null;
+
+  /** world 圖層需要的內部物件（同一個場景與相機，不另建）。 */
+  getInternals() {
+    return { scene: this.scene, camera: this.camera, renderer: this.renderer, bodies: this.bodyObjects, highlight: this.highlight, orbitLines: this.orbitLines, sizeCss: this.sizeCss, quality: this.quality };
+  }
+
   /** 既有相機控制器（供實驗室自動取景；不另建相機）。 */
   getCameraRig() {
     return this.logic.camera;
@@ -445,7 +453,25 @@ export class RenderSceneController implements SceneController {
     const hlTex = makeHighlightTexture();
     this.disposables.push(glowTex, ringTex, hlTex);
 
-    this.options.provider.listBodies().forEach((body, i) => {
+    this.glowTex = glowTex;
+    this.ringTex = ringTex;
+    this.options.provider.listBodies().forEach((body, i) => this.addBody(body, i));
+
+    this.highlight = new THREE.Sprite(new THREE.SpriteMaterial({ map: hlTex, transparent: true, depthTest: false, depthWrite: false }));
+    this.highlight.renderOrder = 10;
+    this.highlight.visible = false;
+    scene.add(this.highlight);
+  }
+
+  private glowTex: THREE.Texture | null = null;
+  private ringTex: THREE.Texture | null = null;
+
+  /** 建立一個天體的場景節點（擴充目錄載入後的新天體也走這裡）。 */
+  private addBody(body: CelestialBody, i: number): BodyObjects {
+    const scene = this.scene;
+    const glowTex = this.glowTex as THREE.Texture;
+    const ringTex = this.ringTex as THREE.Texture;
+    {
       const group = new THREE.Group();
       const map = makeBodyTexture(body.color, i);
       this.disposables.push(map);
@@ -474,13 +500,10 @@ export class RenderSceneController implements SceneController {
         group.add(ring);
       }
       scene.add(group);
-      this.bodyObjects.set(body.id, { group, mesh, glow, ring });
-    });
-
-    this.highlight = new THREE.Sprite(new THREE.SpriteMaterial({ map: hlTex, transparent: true, depthTest: false, depthWrite: false }));
-    this.highlight.renderOrder = 10;
-    this.highlight.visible = false;
-    scene.add(this.highlight);
+      const o: BodyObjects = { group, mesh, glow, ring };
+      this.bodyObjects.set(body.id, o);
+      return o;
+    }
   }
 
   private readonly tick = (now: number): void => {
@@ -493,6 +516,7 @@ export class RenderSceneController implements SceneController {
     if (!model) return;
     this.lastFrame = model;
     this.apply(model);
+    this.frameHook?.(model, dt);
     this.updateVisuals(model, dt);
     this.renderer.info.reset();
     this.gpuTimer?.begin();
@@ -528,8 +552,7 @@ export class RenderSceneController implements SceneController {
     const fovRad = THREE.MathUtils.degToRad(FOV_DEG);
     const heightPx = this.sizeCss.h || 1;
     for (const fb of model.bodies) {
-      const o = this.bodyObjects.get(fb.body.id);
-      if (!o) continue;
+      const o = this.bodyObjects.get(fb.body.id) ?? this.addBody(fb.body, this.bodyObjects.size);
       const p = fb.renderPosition;
       o.group.position.set(p.x, p.y, p.z);
       o.group.rotation.y = fb.rotationRad;
