@@ -75,7 +75,7 @@ export function InteriorPage() {
 
       <Card title="太陽大氣分層（概念）">
         <div id="exp-atmosphere">
-          <table className="sl-table">
+          <table className="sl-table" tabIndex={0}>
             <caption>大氣分層定性比較（概念示意；溫度與厚度為教科書量級，本輪未收錄具來源的數值剖面）</caption>
             <thead>
               <tr><th>層</th><th>主要觀測方式</th><th>特徵</th><th>代表結構</th></tr>

@@ -183,3 +183,4 @@ html[data-sl-stage] .ui-root { display: none; }
 .sl-stagelist button:hover { border-color: var(--sl-accent); }
 .sl-stagelist button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.6); }
 .sl-stagebar-caption { flex: 1 1 100%; margin: 0 0 2px; font-size: 16px; line-height: 1.45; color: #f4f7ff; }
+.sl-table:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.6); }

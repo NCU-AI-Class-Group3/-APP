@@ -63,7 +63,7 @@ function AuroraLab() {
         </div>
       </div>
       <Notice kind="warn">此極光橢圓是<strong>概念模型</strong>（Kp 每升 1 級邊界南移約 2° 的線性示意），不是 Feldstein–Starkov、OVATION 等經驗模型，數值不可當作預報或觀測；經驗模型尚未實作。</Notice>
-      <table className="sl-table">
+      <table className="sl-table" tabIndex={0}>
         <caption>主要極光譜線 <StatusBadge status={aurora.AURORAL_EMISSIONS.status} /></caption>
         <thead><tr><th>顏色</th><th>發光物種</th><th>波長（nm）</th><th>典型高度（km）</th><th>說明</th></tr></thead>
         <tbody>
@@ -117,7 +117,7 @@ function RadioLab() {
         </div>
       </div>
       <Formula caption="α-Chapman 層與電漿頻率（n：m⁻³、f：Hz）">n = n_m0 · exp[½(1 − y − sec χ · e^(−y))]，y = (z − z_m0)/H　　f_p = (1/2π)√(n e²/ε₀m_e) ≈ 8.98 √n</Formula>
-      <table className="sl-table">
+      <table className="sl-table" tabIndex={0}>
         <caption>教學用層參數（概念典型值，非 IRI 或觀測）</caption>
         <thead><tr><th>層</th><th>峰高（km）</th><th>峰值密度（m⁻³）</th><th>標高 H（km）</th><th>夜間殘留比例</th></tr></thead>
         <tbody>{layers.map((l) => <tr key={l.id}><th>{l.id}</th><td>{l.peakHeightKm}</td><td>{fmt(l.peakDensityM3, 2)}</td><td>{l.scaleHeightKm}</td><td>{l.nightFraction}</td></tr>)}</tbody>

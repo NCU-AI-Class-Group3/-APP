@@ -124,7 +124,7 @@ export function CoursesPage() {
         {eqs.length > 0 && (
           <>
             <h4>公式</h4>
-            <table className="sl-table">
+            <table className="sl-table" tabIndex={0}>
               <thead><tr><th>公式</th><th>變數與單位</th><th>推導與假設</th></tr></thead>
               <tbody>
                 {eqs.map((e) => (
@@ -200,13 +200,13 @@ export function SourcesPage() {
     <div className="sl-page">
       <Card title="科學模型來源">
         <p className="sl-dim">查證狀態定義——已查證：本專案直接讀到一手來源並核對；二手來源：未讀一手原文；待查證：不得當作事實。</p>
-        <table className="sl-table">
+        <table className="sl-table" tabIndex={0}>
           <thead><tr><th>來源</th><th>查閱日</th><th>核對說明</th></tr></thead>
           <tbody>{sciSources.map((s) => <tr key={s.id}><th>{s.url ? <a href={s.url} target="_blank" rel="noreferrer noopener">{s.title}</a> : s.title}</th><td className="sl-mono">{s.accessedOn}</td><td>{s.note}</td></tr>)}</tbody>
         </table>
       </Card>
       <Card title="科學常數與查證狀態">
-        <table className="sl-table">
+        <table className="sl-table" tabIndex={0}>
           <thead><tr><th>名稱</th><th>數值</th><th>單位</th><th>狀態</th><th>說明</th></tr></thead>
           <tbody>
             {constants.map(({ k, v }) => (
@@ -218,7 +218,7 @@ export function SourcesPage() {
       <Card title="教材來源與授權狀態">
         <Notice>教材內容為專案新撰文字（Education Pack 白名單匯出），其開源／出版授權<strong>尚待專案所有人指定</strong>。課程講義原檔、圖片與外部機構影像皆未收錄；外部來源僅提供連結與事實轉述。</Notice>
         {!content ? <p className="sl-dim" role="status">載入中…</p> : (
-          <table className="sl-table">
+          <table className="sl-table" tabIndex={0}>
             <thead><tr><th>識別碼</th><th>來源</th><th>類型</th><th>查閱日</th><th>授權處置</th></tr></thead>
             <tbody>{content.sources.map((s) => <tr key={s.id}><th className="sl-mono">{s.id}</th><td>{s.url ? <a href={s.url} target="_blank" rel="noreferrer noopener">{s.title}</a> : s.title}</td><td>{s.kind}</td><td className="sl-mono">{s.accessed}</td><td>{s.license}</td></tr>)}</tbody>
           </table>

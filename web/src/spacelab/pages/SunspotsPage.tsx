@@ -97,7 +97,7 @@ export function SunspotsPage({ scene }: { scene: LabScene }) {
         {field.regions.length === 0 ? (
           <p className="sl-dim">沒有活動區資料（圖層關閉或場景未就緒）。</p>
         ) : (
-          <table className="sl-table">
+          <table className="sl-table" tabIndex={0}>
             <caption>活動區極性（位置取自 3D 示意佈局；極性與傾角由科學模型計算）</caption>
             <thead><tr><th>區</th><th>緯度</th><th>經度</th><th>領先極性</th><th>跟隨極性</th><th>Joy 傾角</th></tr></thead>
             <tbody>

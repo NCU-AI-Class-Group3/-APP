@@ -68,7 +68,7 @@ function ChainLab() {
         <Readout label="太陽輻射風暴" value={s === 0 ? '未達 S1' : `S${s}`} />
         <Readout label="地磁暴" value={g === 0 ? '未達 G1' : `G${g}`} note="只由 Kp 決定" />
       </Readouts>
-      <table className="sl-table">
+      <table className="sl-table" tabIndex={0}>
         <caption>各領域的定性影響（依目前三個等級；NOAA 等級說明的摘述）</caption>
         <thead><tr><th>領域</th><th>驅動</th><th>目前等級</th><th>可能影響</th></tr></thead>
         <tbody>

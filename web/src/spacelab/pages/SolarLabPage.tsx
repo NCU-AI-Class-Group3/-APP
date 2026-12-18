@@ -117,7 +117,7 @@ export function SolarLabPage({ scene }: { scene: LabScene }) {
 
       <Card title="觀測波段（SDO）">
         <div id="exp-bands">
-          <table className="sl-table">
+          <table className="sl-table" tabIndex={0}>
             <caption>NASA SDO AIA／HMI 波段 <StatusBadge status="verified" /></caption>
             <thead><tr><th>波長（Å）</th><th>主要離子／譜線</th><th>大氣區域（原文）</th><th>log T（K）</th></tr></thead>
             <tbody>
