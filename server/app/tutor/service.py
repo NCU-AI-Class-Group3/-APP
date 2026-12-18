@@ -136,7 +136,7 @@ PRONOUN = re.compile(r"它|牠|祂|這顆|這個天體|這個星球|這裡|這�
 PREVIOUS = re.compile(r"剛才|剛剛|上一個|前一個|之前那|原本那|先前")
 PARENT_Q = re.compile(r"繞(著)?(誰|什麼|哪)|母(行星|體|星)|屬於(誰|哪)|誰的衛星|哪顆行星的")
 EVENT_Q = re.compile(r"cme|日冕物質|拋射|事件|前緣|磁層|磁暴|極光|抵達|到達|到了嗎|影響|壓縮|bz|太陽風|閃焰|多久.{0,4}到", re.IGNORECASE)
-COMPARE_Q = re.compile(r"差別|差異|不同|不一樣|比較|對照|剛才那次|上一次|這次和|跟剛才|兩次|哪些數據|哪些資料支持")
+COMPARE_Q = re.compile(r"差別|差異|不同|不一樣|比較|對照|差在|兩個情境|兩種情境|兩組|情境\s*[ab]\b|剛才那次|上一次|這次和|跟剛才|兩次|哪些數據|哪些資料支持")
 WHERE_Q = re.compile(r"(現在|目前).{0,6}(在哪|看的是|看什麼|是什麼時間|幾點|時間)|我(現在)?在(哪|看)|這是哪")
 
 SYSTEM = (
@@ -245,11 +245,16 @@ class TutorService:
         topic = "concept"
         if s.comparison is not None and COMPARE_Q.search(q):
             facts += comparison_facts(s.comparison)
-            lead = ["C1", "C4", "C5", "C2", "C3"]
+            lead = [i for i in ("C5", "C2", "C3", "C4", "C6") if any(f.id == i for f in facts)]
             topic = "comparison"
         if s.event is not None and (EVENT_Q.search(q) or (topic == "concept" and s.page == "space-weather" and not bodies)):
             ef, m = event_facts(s.event)
             facts += ef
+            if s.comparison is not None:
+                # 對照進行中：明講畫面套用的是哪一組，避免把 B 的數值說成原情境
+                on_b = s.event.params == s.comparison.b.params
+                cur, other = (s.comparison.b, s.comparison.a) if on_b else (s.comparison.a, s.comparison.b)
+                facts.append(Fact("E0", "目前套用的情境", f"對照進行中，畫面與以下事件數值是情境 {'B' if on_b else 'A'}「{cur.label}」（IMF Bz {cur.params.bz_nt:+.0f} nT）；另一組是情境 {'A' if on_b else 'B'}「{other.label}」（IMF Bz {other.params.bz_nt:+.0f} nT），其數值不在這則回答內", "state"))
             if topic != "comparison":
                 topic = "event"
                 if re.search(r"極光", q):
@@ -380,6 +385,9 @@ class TutorService:
         if req.use_model and self._chain is not None and self._model_state in ("cold", "warming", "failed"):
             self.warm()
             model = ModelOut(provider="rules", model=RULES_MODEL.model, fallback=True, fallback_reason="unavailable")
+        elif ctx.topic == "comparison" or (ctx.topic == "event" and s.comparison is not None):
+            # 兩組情境的數值必須一一對應：用確定性組句，不經語言模型改寫
+            model = ModelOut(provider="rules", model=RULES_MODEL.model, fallback=True, fallback_reason="deterministic-comparison")
         elif req.use_model and self._chain is not None:
             llm = self._try_llm(req, ctx)
             if llm is not None:
@@ -398,7 +406,12 @@ class TutorService:
         parts: list[str] = []
         used: list[str] = []
         level = req.scene.learning_level
-        lead = ctx.lead[: 2 if level == "basic" else 3]
+        lead = ctx.lead[:5] if ctx.topic == "comparison" else ctx.lead[: 2 if level == "basic" else 3]
+        lead = [i for i in lead if i in by_id]
+        if ctx.topic == "event" and "E0" in by_id:
+            lead = ["E0", *lead]
+        if ctx.topic == "event" and "E10" in by_id and "E7" in lead:
+            lead = [*lead, "E10"]
         for i, fid in enumerate(lead):
             f = by_id[fid]
             parts.append(f"{f.text}。" if i == 0 and ctx.topic in ("event", "comparison") and fid in ("E7", "E8", "C5") else f"{f.label}：{f.text}。")

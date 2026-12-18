@@ -287,6 +287,12 @@ def event_facts(e: EventSnapshot, prefix: str = "E") -> tuple[list[Fact], EventM
         f.append(Fact(f"{prefix}9", "同步狀態", f"畫面階段（{STAGE_LABEL.get(e.client_stage, e.client_stage)}）與時間軸重算的階段不同，畫面可能還在快轉追上；以上以時間軸重算為準", "limit"))
     elif e.synced is False:
         f.append(Fact(f"{prefix}9", "同步狀態", "畫面的磁層模擬還在追上時間軸（拖曳後快轉中）；以上以時間軸重算為準", "limit"))
+    if e.client_standoff_re is not None and e.client_stage == m.stage and e.synced is not False:
+        target = m.storm_standoff_re if m.stage in ("response", "aurora") else m.quiet_standoff_re
+        if abs(e.client_standoff_re - target) >= 0.3:
+            f.append(Fact(f"{prefix}10", "畫面上的即時模擬讀值", f"畫面中的磁層模擬此刻讀到磁層頂約 {_n(e.client_standoff_re, 1)} R_E，與公式的穩定值 {_n(target)} R_E 不同：畫面是隨時間逐步響應的模擬（太陽風參數漸變），公式值是條件穩定後的結果", "state", None, e.client_standoff_re, "R_E"))
+        else:
+            f.append(Fact(f"{prefix}10", "畫面上的即時模擬讀值", f"畫面中的磁層模擬此刻讀到磁層頂約 {_n(e.client_standoff_re, 1)} R_E，與公式值一致", "state", None, e.client_standoff_re, "R_E"))
     f.append(Fact(f"{prefix}L", "模型限制", "這是設定條件下的教學情境，不是預報：DBM 為一維常數阻力模型（到達時間誤差實務上常達 ±10 小時）；磁層頂用 Shue 1998 經驗式；極光與活動度是概念示意", "limit"))
     return f, m
 
@@ -304,6 +310,10 @@ def comparison_facts(c: Comparison) -> list[Fact]:
         Fact("C3", "B 的條件與結果", f"Bz = {_n(pb.bz_nt, 0)} nT（{bz_word(pb.bz_nt)}）、密度 {_n(pb.density_cm3, 0)} cm⁻³、初速 {_n(pb.v0_km_s, 0)} km/s → DBM 傳播 {_n(mb.transit_h, 1)} h；抵達後磁層頂 {_n(mb.storm_standoff_re)} R_E、動壓 {_n(mb.storm_dp_npa)} nPa", "model", "shue1998"),
         Fact("C4", "差值（B − A）", f"傳播時間差 {_n(mb.transit_h - ma.transit_h, 1)} h；動壓差 {_n(mb.storm_dp_npa - ma.storm_dp_npa)} nPa；磁層頂日下點差 {_n(mb.storm_standoff_re - ma.storm_standoff_re)} R_E", "model", "shue1998", mb.storm_standoff_re - ma.storm_standoff_re, "R_E"),
     ]
+    if not ma.arrived and not mb.arrived:
+        facts.append(Fact("C6", "此刻的狀態", f"比較時刻（動畫時間 {_n(c.t_s, 1)} s）兩個情境的 CME 都還沒抵達地球，磁層頂都還在平靜值約 {_n(ma.quiet_standoff_re)} R_E；上面的差別是「抵達後」的模型結果，把時間移到抵達之後才會在畫面上看到", "model", "shue1998"))
+    elif ma.stage in ("response", "aurora") and mb.stage in ("response", "aurora"):
+        facts.append(Fact("C6", "此刻的狀態", f"比較時刻（動畫時間 {_n(c.t_s, 1)} s）兩個情境的 CME 都已抵達，磁層正在響應：A 的磁層頂穩定值 {_n(ma.storm_standoff_re)} R_E、B 的 {_n(mb.storm_standoff_re)} R_E", "model", "shue1998"))
     if "bz_nt" in changed and len(changed) == 1:
         south, north = (c.a, c.b) if pa.bz_nt < pb.bz_nt else (c.b, c.a)
         facts.append(Fact("C5", "為什麼不同", f"兩次的 CME 速度、密度都一樣，所以到達時間與動壓相同；差別只在 Bz。「{south.label}」Bz 較偏南，日側磁重聯較有效，能量較易進入磁層、極光較強；「{north.label}」Bz 較偏北，耦合弱、極光變化小。Shue 模型中 Bz 也讓磁層頂位置差 {_n(abs(mb.storm_standoff_re - ma.storm_standoff_re))} R_E（南向時較靠近地球）", "concept", "edu:M6"))

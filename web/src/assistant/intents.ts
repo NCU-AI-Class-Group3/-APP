@@ -1,0 +1,137 @@
+/**
+ * 自然語言 → 允許清單動作（Batch K4；純函式、可離線、不經語言模型）。
+ *
+ * 只辨認明確的操作語句；一般提問不會被當成指令。辨認結果仍要經 `actions.parseAction` 驗證範圍與存在性。
+ * `alsoAsk`：句子同時帶有提問（例如「只把 Bz 改成北向…有什麼差別？」）——動作完成後要把問題交給助教回答。
+ */
+export interface BodyName {
+  readonly id: string;
+  readonly names: readonly string[];
+}
+
+export interface IntentContext {
+  readonly bodies: readonly BodyName[];
+  readonly hasEvent: boolean;
+  readonly hasComparison: boolean;
+  readonly bzNt: number;
+}
+
+export interface Intent {
+  /** 尚未驗證的動作資料（交給 parseAction）。 */
+  readonly action: Record<string, unknown>;
+  readonly alsoAsk: boolean;
+}
+
+const QUESTION = /[?？]|什麼|為什麼|為何|怎麼|如何|差別|差異|不同|會怎樣|嗎|多少|哪/;
+const GO = /(飛到|飛去|飛往|前往|帶我去|帶我到|去看看|去看|移到|切到|切換到|跳到|go to|fly to)\s*/i;
+const NUM = /([+\-−]?\d+(?:\.\d+)?)/;
+
+const PAGES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/太空天氣|日地事件|cme\s*實驗/i, 'space-weather'],
+  [/磁層/, 'magnetosphere'],
+  [/極光|電離層/, 'aurora-ionosphere'],
+  [/太陽風/, 'solar-wind'],
+  [/太陽內部|內部結構/, 'interior'],
+  [/黑子/, 'sunspots'],
+  [/太陽(物理)?實驗室|波段/, 'solar-lab'],
+  [/課程|正式評量/, 'courses'],
+  [/來源|參考資料/, 'sources'],
+];
+
+const PARAMS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/bz|南北向|行星際磁場|imf/i, 'bzNt'],
+  [/(cme)?\s*(初速|初始速度)/i, 'v0KmS'],
+  [/(太陽)?風速|背景.{0,4}速/, 'windKmS'],
+  [/密度/, 'densityCm3'],
+  [/半張角|張角|寬度/, 'halfWidthDeg'],
+  [/阻力|γ|gamma/i, 'gammaE7'],
+];
+
+const STAGES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/抵達(地球)?(之)?前|到達(之)?前|快要?抵達/, 'before-arrival'],
+  [/極光|沉降/, 'aurora'],
+  [/磁層響應|響應|抵達(之)?後|到達(之)?後/, 'response'],
+  [/抵達|到達/, 'arrival'],
+  [/傳播|行星際|途中/, 'transit'],
+  [/閃焰|起始|開頭|一開始/, 'flare'],
+];
+
+function findBody(text: string, bodies: readonly BodyName[]): string | null {
+  const low = text.toLowerCase();
+  let best: { id: string; len: number } | null = null;
+  for (const b of bodies) for (const n of b.names) if (n.length >= 2 && low.includes(n.toLowerCase()) && (!best || n.length > best.len)) best = { id: b.id, len: n.length };
+  return best?.id ?? null;
+}
+
+export function parseIntent(raw: string, ctx: IntentContext): Intent | null {
+  const text = raw.trim();
+  if (!text || text.length > 200) return null;
+  const alsoAsk = QUESTION.test(text);
+  const mk = (action: Record<string, unknown>, ask = alsoAsk): Intent => ({ action, alsoAsk: ask });
+
+  // 練習與進度
+  if (/出.{0,3}題|考考我|考我|練習題|測驗我|再來一題|quiz/i.test(text)) return mk({ type: 'quiz' }, false);
+  if (/錯題本|我的進度|學習進度|掌握度/.test(text)) return mk({ type: 'review' }, false);
+
+  // 對照還原
+  if (/還原|復原|回到原(本|來)的?(情境|設定|參數)|取消對照/.test(text)) return mk({ type: 'restore' });
+  if (/(顯示|切到|看)\s*(情境)?\s*([ab])\b/i.test(text) && ctx.hasComparison) return mk({ type: 'showRun', which: /a\b/i.test(text.replace(/.*(顯示|切到|看)/, '')) ? 'a' : 'b' }, false);
+
+  // 事件參數：改成／設為／調到
+  const change = /(改成|改為|設成|設為|調成|調到|變成|換成|改到)/.exec(text);
+  if (change) {
+    const p = PARAMS.find(([re]) => re.test(text));
+    if (p) {
+      const key = p[1];
+      const tail = text.slice(change.index + change[0].length);
+      let value: number | null = null;
+      const m = NUM.exec(tail);
+      if (m?.[1]) value = Number(m[1].replace('−', '-'));
+      if (key === 'bzNt') {
+        if (/北向/.test(tail)) value = value === null ? 8 : Math.abs(value);
+        else if (/南向/.test(tail)) value = value === null ? -12 : -Math.abs(value);
+      }
+      if (value !== null && Number.isFinite(value)) {
+        // 「只…其他不變／對照／比較／差別」→ 保留原情境的對照實驗；否則是直接改參數
+        const wantsCompare = /只|其他.{0,6}(一樣|不變|相同)|對照|比較|差別|差異|跟剛才/.test(text);
+        return mk({ type: wantsCompare ? 'compare' : 'eventParam', key, value });
+      }
+    }
+  }
+
+  // 事件時間
+  if (/(快轉|倒帶|跳到|移到|回到|拉到).{0,12}(抵達|到達|極光|沉降|響應|傳播|閃焰|起始|開頭|一開始)/.test(text)) {
+    const s = STAGES.find(([re]) => re.test(text));
+    if (s) return mk({ type: 'eventSeek', stage: s[1] });
+  }
+
+  // 時間控制
+  if (/^(請)?(先)?(暫停|停一下|停住)/.test(text) || /暫停(時間|播放|一下)/.test(text)) return mk({ type: 'setPaused', paused: true });
+  if (/^(請)?(繼續|播放|恢復播放)/.test(text) || /繼續播放/.test(text)) return mk({ type: 'setPaused', paused: false });
+
+  // 相機／尺度／顯示模式
+  if (/自由飛行|自己飛|六自由度/.test(text) && !alsoAsk) return mk({ type: 'setCameraMode', mode: 'free' });
+  if (/環繞視角|退出(自由)?飛行/.test(text)) return mk({ type: 'setCameraMode', mode: 'orbit' });
+  if (/真實(比例|尺度)/.test(text) && /(切|改|換|用|開)/.test(text)) return mk({ type: 'setScale', mode: 'real' });
+  if (/展示(比例|尺度)/.test(text) && /(切|改|換|用|開)/.test(text)) return mk({ type: 'setScale', mode: 'display' });
+  const dm = /(沉浸|電影|科學|教學)模式/.exec(text);
+  if (dm && /(切|改|換|用|開)/.test(text)) return mk({ type: 'setDisplayMode', mode: { 沉浸: 'immersive', 電影: 'cinematic', 科學: 'science', 教學: 'teaching' }[dm[1] as '沉浸'] });
+
+  // 回到上一個觀察對象
+  if (/回到?(剛才|剛剛|上一個|之前)的?(地方|視角|天體|位置|活動區)?$/.test(text.replace(/[。.!！]$/, ''))) return mk({ type: 'returnView' });
+
+  // 開啟頁面
+  if (/(打開|開啟|進入|到)/.test(text) && /(頁|實驗|實驗室|動手)/.test(text)) {
+    const p = PAGES.find(([re]) => re.test(text));
+    if (p) return mk({ type: 'openPage', page: p[1] });
+  }
+  if (/回到?(主畫面|太陽系|世界)/.test(text)) return mk({ type: 'closePage' });
+
+  // 飛往天體
+  const go = GO.exec(text);
+  if (go) {
+    const id = findBody(text.slice(go.index + go[0].length), ctx.bodies);
+    if (id) return mk({ type: 'focus', bodyId: id });
+  }
+  return null;
+}

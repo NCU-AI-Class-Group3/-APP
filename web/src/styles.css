@@ -213,3 +213,8 @@ html[data-reduce-motion] * { transition: none !important; animation: none !impor
 .sl-launcher:focus-visible { outline: none; box-shadow: var(--focus); }
 .sl-loading { position: fixed; z-index: 20; right: 16px; top: 72px; background: var(--c-bg-1); color: var(--c-text); border: 1px solid var(--c-line); border-radius: 8px; padding: 8px 14px; }
 html[data-spacelab='docked'] .ui-right, html[data-spacelab='docked'] .ui-hint { display: none; }
+
+/* 學習助教啟動鈕（面板本身在 assistant/assistant.css，動態載入） */
+.as-launch { position: fixed; z-index: 61; right: 12px; bottom: 12px; min-height: 40px; padding: 8px 16px; border-radius: 99px; border: 1px solid #4cc9f0; background: #0b1826; color: #e6f6ff; font: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
+.as-launch:focus-visible { outline: none; box-shadow: var(--focus); }
+.as-launch[aria-expanded='true'] { background: #4cc9f0; color: #04121a; }

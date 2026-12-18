@@ -21,6 +21,9 @@ export const SpaceLabHost = memo(function SpaceLabHost({ scene }: { scene: LabSc
   const sel = useAppStore((s) => s.selectedId);
   const [Shell, setShell] = useState<ShellType | null>(null);
   const [failed, setFailed] = useState(false);
+  // 學習助教（Batch K）：整個面板是獨立 chunk，按下才載入；之後保持掛載以保留對話
+  const [Dock, setDock] = useState<ComponentType<{ open: boolean; onClose: () => void }> | null>(null);
+  const [dockOpen, setDockOpen] = useState(false);
   const wanted = page !== null;
 
   useEffect(() => {
@@ -50,6 +53,19 @@ export const SpaceLabHost = memo(function SpaceLabHost({ scene }: { scene: LabSc
           {sel === 'earth' ? '觀察磁層' : '太陽風實驗'}
         </button>
       )}
+      <button
+        type="button"
+        className="as-launch"
+        aria-expanded={dockOpen}
+        onClick={() => {
+          setDockOpen(!dockOpen);
+          if (!Dock) import('../assistant/AssistantDock').then((m) => setDock(() => m.default), () => setDockOpen(false));
+        }}
+        data-testid="assistant-launcher"
+      >
+        助教
+      </button>
+      {Dock && <Dock open={dockOpen} onClose={() => setDockOpen(false)} />}
       {page !== null && (Shell ? <Shell scene={scene} /> : <div className="sl-loading" role="status">{failed ? 'SpaceLab 載入失敗，請重新整理' : '載入 SpaceLab…'}</div>)}
     </>
   );
