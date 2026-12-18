@@ -7,6 +7,8 @@ import { SCALE_CONFIGS } from '../render/renderSpace';
 import { ease, shotAt, TOURS, GRAND_TOUR_ORDER, type Shot } from './tours';
 import { WorldVisuals, type DisplayMode } from './visuals/worldVisuals';
 import { findWorldBody, makeWorldProvider } from './worldCatalog';
+import { useWorldEvent, type WorldEventParams } from './worldEvent';
+import { registerWorldRuntime, WORLD_STATE_SCHEMA } from './worldState';
 import { WorldHud } from './WorldHud';
 
 /**
@@ -22,7 +24,15 @@ export interface Bookmark {
   readonly pitchRad: number;
   readonly distRadii: number;
   readonly jdTdb: number;
+  /** 以下為 v2 新增（舊收藏沒有這些欄位，仍可恢復觀察位置）。 */
+  readonly schema?: number;
+  readonly savedAtIso?: string;
+  /** 收藏當時進行中的日地事件（參數與時間軸位置）；沒有事件則省略。 */
+  readonly event?: { readonly id: string; readonly tS: number; readonly params: WorldEventParams; readonly startJdTdb: number | null };
 }
+
+/** 恢復收藏的方式：`now`＝只回到觀察位置、保留現在的世界時間；`then`＝連同當時的時間與日地事件一起恢復。 */
+export type BookmarkRestore = 'now' | 'then';
 
 export interface WorldApi {
   readonly visuals: WorldVisuals;
@@ -35,7 +45,11 @@ export interface WorldApi {
   flyTo(bodyId: string): void;
   saveBookmark(name: string): Bookmark;
   bookmarks(): Bookmark[];
-  gotoBookmark(b: Bookmark): void;
+  gotoBookmark(b: Bookmark, how?: BookmarkRestore): void;
+  /** 相機模式（orbit／free）；切換自由飛行。 */
+  cameraMode(): 'orbit' | 'free';
+  setCameraMode(m: 'orbit' | 'free'): void;
+  readonly controller: RenderSceneController;
   removeBookmark(name: string): void;
   subscribe(fn: () => void): () => void;
 }
@@ -91,6 +105,13 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
   const api: WorldApi = {
     visuals,
     provider,
+    controller,
+    cameraMode: () => controller.getState().mode,
+    setCameraMode(m) {
+      api.stopTour();
+      controller.command({ type: 'setCameraMode', mode: m });
+      notify();
+    },
     mode: () => visuals.settings.mode,
     setMode(m) {
       if (m !== 'cinematic') api.stopTour();
@@ -132,7 +153,12 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     },
     saveBookmark(name) {
       const st = store();
-      const b: Bookmark = { name, focusId: st.focusId, scale: st.scaleMode, yawRad: rig.orbit.yawRad, pitchRad: rig.orbit.pitchRad, distRadii: rig.orbit.distanceUnits / radiusUnits(st.focusId, st.scaleMode), jdTdb: st.simTimeJdTdb };
+      const ev = useWorldEvent.getState();
+      const b: Bookmark = {
+        name, focusId: st.focusId, scale: st.scaleMode, yawRad: rig.orbit.yawRad, pitchRad: rig.orbit.pitchRad, distRadii: rig.orbit.distanceUnits / radiusUnits(st.focusId, st.scaleMode), jdTdb: st.simTimeJdTdb,
+        schema: WORLD_STATE_SCHEMA, savedAtIso: new Date().toISOString(),
+        ...(ev.startJdTdb !== null ? { event: { id: ev.id, tS: ev.tS, params: ev.params, startJdTdb: ev.startJdTdb } } : {}),
+      };
       const all = [...api.bookmarks().filter((x) => x.name !== name), b].slice(-20);
       try {
         localStorage.setItem(BOOKMARK_KEY, JSON.stringify(all));
@@ -142,10 +168,23 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
       notify();
       return b;
     },
-    gotoBookmark(b) {
+    gotoBookmark(b, how = 'now') {
       api.stopTour();
       const st = store();
+      // 舊收藏或資產缺失：天體不在目前目錄時不動作（安全恢復）
       if (!provider.listBodies().some((x) => x.id === b.focusId)) return;
+      if (rig.mode === 'free') controller.command({ type: 'setCameraMode', mode: 'orbit' });
+      if (how === 'then') {
+        if (Number.isFinite(b.jdTdb)) {
+          st.dispatch({ type: 'setPaused', paused: true });
+          st.dispatch({ type: 'setTime', jdTdb: b.jdTdb });
+        }
+        if (b.event) {
+          const ev = useWorldEvent.getState();
+          ev.setParams(b.event.params);
+          ev.sync({ tS: b.event.tS, startJdTdb: b.event.startJdTdb ?? b.jdTdb, playing: false });
+        }
+      }
       if (st.scaleMode !== b.scale) st.dispatch({ type: 'setScale', mode: b.scale });
       st.dispatch({ type: 'focus', bodyId: b.focusId });
       pendingPose = { yaw: b.yawRad, pitch: b.pitchRad, distRadii: b.distRadii, scale: b.scale, id: b.focusId, frames: 3 };
@@ -238,11 +277,19 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
   root.render(createElement(WorldHud, { api }));
   applyMode(visuals.settings.mode);
   window.__ASTRO_WORLD__ = api;
+  const offRuntime = registerWorldRuntime({
+    provider,
+    controller,
+    mode: () => visuals.settings.mode,
+    layers: () => [visuals.settings.beltMode === 'teaching' ? 'belts-teaching' : 'belts-real', ...(visuals.settings.moonOrbits ? ['moon-orbits'] : []), ...(controller.getState().orbitsVisible ? ['orbits'] : []), ...(controller.getState().labelsVisible ? ['labels'] : [])],
+    sunBand: () => visuals.settings.sunBand ?? null,
+  });
 
   return () => {
     canvas?.removeEventListener('pointerdown', cancel);
     canvas?.removeEventListener('wheel', cancel);
     window.removeEventListener('keydown', onKey);
+    offRuntime();
     root.unmount();
     host.remove();
     visuals.dispose();

@@ -74,8 +74,14 @@ function glslCommentStrip(): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const apiTarget = env.VITE_DEV_API_PROXY ?? 'http://127.0.0.1:8000';
+  // 同一個工作樹同時開第二個 dev server（`--port N --bypass-lock`）時，改用以埠號區分的相依套件快取目錄，
+  // 兩個程序不會互相覆寫 node_modules/.vite（Vite 的專案鎖要防的就是這件事）。預設埠維持原本的快取位置。
+  const portArg = process.argv.indexOf('--port');
+  const devPort = portArg >= 0 ? Number(process.argv[portArg + 1]) : Number.NaN;
+  const cacheDir = Number.isInteger(devPort) && devPort !== 5173 ? `node_modules/.vite-${devPort}` : undefined;
 
   return {
+    ...(cacheDir ? { cacheDir } : {}),
     plugins: [react(), thirdPartyNotices(), glslCommentStrip()],
     server: {
       port: 5173,

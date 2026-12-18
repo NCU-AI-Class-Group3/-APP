@@ -30,6 +30,8 @@ export interface WorldSettings {
   auroraLevel: number;
   populations: boolean;
   moonOrbits: boolean;
+  /** 主世界的太陽觀測模式（M-09）：白光／Hα／EUV 合成外觀；未設定＝白光。 */
+  sunBand?: 'white' | 'halpha' | 'euv';
 }
 
 interface Upgraded {

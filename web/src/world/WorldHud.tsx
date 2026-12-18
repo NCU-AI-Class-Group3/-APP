@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useAppStore } from '../app/store';
 import type { CelestialBody } from '../core/types';
+import { FLIGHT_CSS, FlightPad } from './FlightPad';
 import type { WorldApi } from './install';
 import { explainScene, sceneFacts } from './sceneExplain';
 import { TOURS } from './tours';
@@ -64,6 +65,14 @@ export function WorldHud({ api }: { api: WorldApi }) {
   const rate = useAppStore((s) => s.timeRateDaysPerSecond);
   const dispatch = useAppStore((s) => s.dispatch);
   const mode = api.mode();
+  // 相機模式（F 鍵或其他面板切換）：每 300 ms 檢查一次，變了才重繪
+  useSyncExternalStore(
+    (cb) => {
+      const t = window.setInterval(cb, 300);
+      return () => window.clearInterval(t);
+    },
+    () => api.cameraMode(),
+  );
   const tour = api.tourState();
   // 運鏡進度：播放時每 0.5 秒更新一次（不訂閱每幀）
   const tick = useSyncExternalStore(
@@ -91,10 +100,11 @@ export function WorldHud({ api }: { api: WorldApi }) {
     force((x) => x + 1);
   };
   const clean = mode === 'immersive' || mode === 'cinematic';
+  const free = api.cameraMode() === 'free';
 
   return (
     <>
-      <style>{CSS}</style>
+      <style>{CSS}{FLIGHT_CSS}</style>
       {tour && (
         <div className="wh-caption" role="status" aria-live="polite" data-testid="world-caption">
           {tour.caption}
@@ -102,6 +112,7 @@ export function WorldHud({ api }: { api: WorldApi }) {
           <div className="wh-bar" aria-hidden="true"><i style={{ width: `${Math.round(tour.progress * 100)}%` }} /></div>
         </div>
       )}
+      {free && <FlightPad api={api} />}
       {open && (
         <section className="wh-panel" aria-label="世界探索" data-testid="world-panel">
           <h2>顯示模式</h2>
@@ -127,6 +138,7 @@ export function WorldHud({ api }: { api: WorldApi }) {
             <button type="button" onClick={() => dispatch({ type: 'setTimeRate', daysPerSecond: -Math.abs(rate) })} aria-pressed={rate < 0}>⏪ 倒轉</button>
             <button type="button" onClick={() => dispatch({ type: 'setTimeRate', daysPerSecond: Math.abs(rate) * 4 * Math.sign(rate || 1) })}>×4</button>
             <button type="button" onClick={() => dispatch({ type: 'setTimeRate', daysPerSecond: 1 / 86400 })}>即時</button>
+            <button type="button" aria-pressed={free} data-testid="world-free-flight" onClick={() => api.setCameraMode(free ? 'orbit' : 'free')}>{free ? '退出自由飛行' : '✈ 自由飛行'}</button>
           </div>
 
           {focus && (mode === 'science' || mode === 'teaching') && (
@@ -176,7 +188,8 @@ export function WorldHud({ api }: { api: WorldApi }) {
           <ul className="wh-list" data-testid="world-bookmarks">
             {api.bookmarks().map((b) => (
               <li key={b.name}>
-                <button type="button" onClick={() => api.gotoBookmark(b)}>{b.name}</button>
+                <button type="button" onClick={() => api.gotoBookmark(b, 'now')} title="回到這個觀察位置，保留現在的世界時間" data-testid="world-bookmark-now">{b.name}</button>
+                <button type="button" style={{ flex: '0 0 auto' }} onClick={() => api.gotoBookmark(b, 'then')} title={`連同當時的時間${b.event ? '與日地事件' : ''}一起恢復（JD ${b.jdTdb.toFixed(2)}）`} aria-label={`恢復 ${b.name} 當時的時間${b.event ? '與實驗' : ''}`} data-testid="world-bookmark-then">⟲ 當時</button>
                 <button type="button" aria-label={`刪除收藏 ${b.name}`} style={{ flex: '0 0 auto' }} onClick={() => api.removeBookmark(b.name)}>✕</button>
               </li>
             ))}
