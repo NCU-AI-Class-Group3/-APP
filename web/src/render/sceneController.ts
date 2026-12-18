@@ -111,6 +111,8 @@ export class RenderSceneController implements SceneController {
       },
       onToggleOrbits: () => this.logic.toggleOrbits(),
       onToggleFree: () => this.logic.toggleFreeFlight(),
+      onExitFree: () => this.logic.command({ type: 'setCameraMode', mode: 'orbit' }),
+      onFlySpeed: (factor) => this.logic.command({ type: 'setFlySpeedScale', scale: this.logic.flySpeedScale * factor }),
     });
     canvas.addEventListener('webglcontextlost', this.onContextLost);
     this.publishDebugHandles();
@@ -340,6 +342,25 @@ export class RenderSceneController implements SceneController {
   /** world 圖層需要的內部物件（同一個場景與相機，不另建）。 */
   getInternals() {
     return { scene: this.scene, camera: this.camera, renderer: this.renderer, bodies: this.bodyObjects, highlight: this.highlight, orbitLines: this.orbitLines, sizeCss: this.sizeCss, quality: this.quality };
+  }
+
+  /**
+   * 螢幕飛行控制（觸控／滑鼠按鈕）：與鍵盤共用同一組按鍵狀態。`key` 為 w/a/s/d/q/e/z/c/shift；
+   * `stopFlight()` 放開所有按鍵（煞停）。
+   */
+  setFlyKey(key: string, down: boolean): void {
+    this.input?.setKey(key, down);
+  }
+
+  stopFlight(): void {
+    this.input?.releaseAll();
+  }
+
+  /** 自由飛行的姿態讀值（介面與世界狀態快照用；環繞模式回傳 null）。 */
+  getFlightState(): { rollDeg: number; leveled: boolean; speedScale: number } | null {
+    const cam = this.logic.camera;
+    if (cam.mode !== 'free') return null;
+    return { rollDeg: (cam.fly.rollRad * 180) / Math.PI, leveled: cam.fly.leveled, speedScale: this.logic.flySpeedScale };
   }
 
   /** 既有相機控制器（供實驗室自動取景；不另建相機）。 */
@@ -612,6 +633,7 @@ export class RenderSceneController implements SceneController {
     // 相機（永遠在渲染原點）
     this.camera.position.set(0, 0, 0);
     const l = model.lookAt;
+    this.camera.up.set(model.up.x, model.up.y, model.up.z);
     if (Math.hypot(l.x, l.y, l.z) > 1e-12) this.camera.lookAt(l.x, l.y, l.z);
   }
 

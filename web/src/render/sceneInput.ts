@@ -3,7 +3,8 @@ import type { FlyInput } from './camera/flyCamera';
 import { sceneShouldHandleKey } from './inputGuards';
 
 /**
- * 場景輸入控制（B）：滑鼠（旋轉／平移／縮放／點選）與鍵盤（F、WASD／QE／Shift、O）。
+ * 場景輸入控制（B）：滑鼠（旋轉／平移／縮放／點選）與鍵盤（F、WASD／QE／Shift、O；
+ * 自由飛行另有 Z／C 滾轉、R 水平復位、T 對準目標、X 煞停、-／= 調速、Esc 退出）。
  * 與 React 無關：`new SceneInput(...)` 綁定、`dispose()` 解除；同一個實例的所有監聽器都在 dispose 時移除，
  * 因此 React Strict Mode 的「掛載→卸載→再掛載」只會留下一組監聽器。
  * 失效保護：Pointer capture（拖曳出視窗仍收得到 up）、pointercancel／lostpointercapture 結束拖曳、
@@ -37,6 +38,10 @@ export interface SceneInputHooks {
   readonly onToggleOrbits?: () => void;
   /** F 鍵：省略時直接呼叫 controller.toggleFree()；提供時改由呼叫端處理（例如發出事件）。 */
   readonly onToggleFree?: () => void;
+  /** Esc（自由飛行中）：離開自由飛行、回到進入前的環繞視角。省略時直接切回 orbit。 */
+  readonly onExitFree?: () => void;
+  /** `-`／`=`：自由飛行速度倍率乘上 factor。 */
+  readonly onFlySpeed?: (factor: number) => void;
 }
 
 /** 點擊與拖曳的判定距離（像素）：小於此值視為點擊。 */
@@ -46,6 +51,7 @@ const ROTATE_YAW_PER_PX = 0.005;
 const ROTATE_PITCH_PER_PX = 0.005;
 const LOOK_PER_PX = 0.003;
 const ZOOM_PER_WHEEL_UNIT = 0.001;
+const FLY_KEYS: ReadonlySet<string> = new Set(['w', 'a', 's', 'd', 'q', 'e', 'z', 'c', 'shift']);
 
 export class SceneInput {
   private keys: Record<string, boolean> = {};
@@ -103,11 +109,21 @@ export class SceneInput {
   /** 目前按下的飛行方向鍵（供每幀讀取）。 */
   flyInput(): FlyInput {
     const k = this.keys;
-    return { fwd: k['w'], back: k['s'], left: k['a'], right: k['d'], up: k['e'], down: k['q'] };
+    return { fwd: k['w'], back: k['s'], left: k['a'], right: k['d'], up: k['e'], down: k['q'], rollLeft: k['z'], rollRight: k['c'] };
   }
 
   get boost(): boolean {
     return this.keys['shift'] === true;
+  }
+
+  /** 螢幕按鈕（觸控）按下／放開一個飛行鍵；與鍵盤共用同一組狀態。 */
+  setKey(key: string, down: boolean): void {
+    if (FLY_KEYS.has(key)) this.keys[key] = down;
+  }
+
+  /** 放開所有按鍵（煞停）。 */
+  releaseAll(): void {
+    this.clearKeys();
   }
 
   /** 解除所有監聽器並釋放 pointer capture；可重複呼叫。 */
@@ -170,7 +186,20 @@ export class SceneInput {
     if (!sceneShouldHandleKey({ key: e.key, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, target: e.target as HTMLElement | null })) return;
     const k = e.key.toLowerCase();
     this.keys[k] = true;
-    if (k === 'f') (this.hooks.onToggleFree ?? (() => this.hooks.controller.toggleFree()))();
+    const c = this.hooks.controller;
+    if (k === 'f') (this.hooks.onToggleFree ?? (() => c.toggleFree()))();
     else if (k === 'o') this.hooks.onToggleOrbits?.();
+    else if (c.mode === 'free') {
+      // 自由飛行專用鍵：R 水平復位、T 對準目標、X 煞停、-／= 調速、Esc 退出並回到進入前的視角
+      if (k === 'r') c.level();
+      else if (k === 't') c.aimAtFocus();
+      else if (k === 'x') this.clearKeys();
+      else if (k === '-' || k === '_') this.hooks.onFlySpeed?.(1 / 1.5);
+      else if (k === '=' || k === '+') this.hooks.onFlySpeed?.(1.5);
+      else if (k === 'escape') {
+        this.clearKeys();
+        (this.hooks.onExitFree ?? (() => c.setMode('orbit')))();
+      }
+    }
   }
 }

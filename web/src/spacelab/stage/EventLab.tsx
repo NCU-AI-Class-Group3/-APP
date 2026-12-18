@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppStore } from '../../app/store';
+import { useWorldEvent } from '../../world/worldEvent';
 import type { LabScene } from '../scene';
-import { CME_CLOUD_CAPACITY, CmeCloud, DEFAULT_EVENT, EVENT_DURATION_S, planEvent, type EventParams, type EventStageId } from '../sim/eventSim';
+import { CME_CLOUD_CAPACITY, CmeCloud, EVENT_DURATION_S, planEvent, type EventParams, type EventStageId } from '../sim/eventSim';
 import { useLabClock } from '../sim/labClock';
 import { MagnetoSim, PrecipitationSim, type MagnetoPhase } from '../sim/magnetoSim';
 import { Card, ModelCard, Notice, Readout, Readouts, Slider } from '../ui';
@@ -43,7 +44,10 @@ export function EventLab({ scene }: { scene: LabScene }) {
   const seed = useLabClock((s) => s.seed);
   const tUi = useLabClock((s) => s.tUi);
   const { handle, failed } = useStage(c, true);
-  const [params, setParams] = useState<EventParams>(DEFAULT_EVENT);
+  // 事件參數與時間軸位置存在世界層（world/worldEvent）：離開頁面後回來是同一個事件、同一刻；助手與書籤讀同一份
+  const params: EventParams = useWorldEvent((s) => s.params);
+  const eventId = useWorldEvent((s) => s.id);
+  const comparison = useWorldEvent((s) => s.comparison);
   const [earthR, setEarthR] = useState(AU_RSUN);
   const [live, setLive] = useState<Live | null>(null);
   const director = useRef<CameraDirector | null>(null);
@@ -57,16 +61,30 @@ export function EventLab({ scene }: { scene: LabScene }) {
   const stage = live?.stage ?? 'flare';
   const info = plan.stages.find((s) => s.id === stage)!;
 
+  const firstEvent = useRef(true);
   useEffect(() => {
-    useLabClock.getState().configure({ duration: EVENT_DURATION_S, loop: false });
+    const ev = useWorldEvent.getState();
+    // 回到同一個事件：從離開時的位置接續（離開時是暫停就維持暫停）；第一次開啟則從頭播放
+    const resume = ev.startJdTdb !== null && ev.tS > 0;
+    useLabClock.getState().configure({ duration: EVENT_DURATION_S, loop: false, playing: resume ? false : true });
+    if (resume) useLabClock.getState().seek(ev.tS);
+    ev.sync({ active: true, startJdTdb: ev.startJdTdb ?? useAppStore.getState().simTimeJdTdb });
     return () => {
+      const c = useLabClock.getState();
+      useWorldEvent.getState().sync({ active: false, playing: false, tS: c.t, live: null });
       useStageUi.getState().setTimeNote('');
       useStageUi.getState().setCaption('');
     };
   }, []);
   useEffect(() => {
+    if (firstEvent.current) {
+      firstEvent.current = false;
+      return;
+    }
+    // 對照實驗（A/B 切換、還原）保留同一個時間點，兩組才能在同一刻比較；手動改參數則從頭重播
+    if (useWorldEvent.getState().timePolicy === 'keep') return;
     useLabClock.getState().replay();
-  }, [params]);
+  }, [eventId]);
   useEffect(() => {
     useStageUi.getState().setTimeNote(`${info.label}｜${info.timeNote}`);
     useStageUi.getState().setCaption(`${info.caption}（教學情境，非預報）`);
@@ -98,6 +116,7 @@ export function EventLab({ scene }: { scene: LabScene }) {
         if (Number.isFinite(r) && r > 150 && r < 300) {
           measured = true;
           setEarthR(Math.round(r * 100) / 100);
+          useWorldEvent.getState().sync({ earthDistanceRsun: Math.round(r * 100) / 100 });
         }
       }
       const fr = s.plan.frontRsun(t);
@@ -120,7 +139,10 @@ export function EventLab({ scene }: { scene: LabScene }) {
       uiClock += dt;
       if (uiClock > 0.2) {
         uiClock = 0;
-        setLive({ stage: s.plan.stageAt(t).id, frontRsun: fr, speedKmS: s.plan.frontSpeedKmS(t), standoffRe: s.sim.magnetopause.standoffRe, activity: act, phase: s.sim.phase, simT: s.sim.time });
+        const stageId = s.plan.stageAt(t).id;
+        const speed = s.plan.frontSpeedKmS(t);
+        setLive({ stage: stageId, frontRsun: fr, speedKmS: speed, standoffRe: s.sim.magnetopause.standoffRe, activity: act, phase: s.sim.phase, simT: s.sim.time });
+        useWorldEvent.getState().sync({ tS: t, playing: useLabClock.getState().playing, live: { stage: stageId, frontRsun: fr, speedKmS: speed, standoffRe: s.sim.magnetopause.standoffRe, activity: act, synced: Math.abs(s.sim.time - Math.min(t, EVENT_DURATION_S)) < 0.6 } });
       }
     };
     return () => {
@@ -153,15 +175,25 @@ export function EventLab({ scene }: { scene: LabScene }) {
     clock.seek(startS + 0.01);
     clock.play();
   };
-  const set = (p: Partial<EventParams>): void => setParams({ ...params, ...p });
+  const set = (p: Partial<EventParams>): void => useWorldEvent.getState().setParams(p);
   return (
     <Card title="日地事件情境（3D，跨尺度）">
-      <div id="lab-event" data-testid="lab-event" data-ready={handle ? 'true' : 'false'} data-stage={stage} data-synced={synced ? 'true' : 'false'}>
+      <div id="lab-event" data-testid="lab-event" data-ready={handle ? 'true' : 'false'} data-stage={stage} data-synced={synced ? 'true' : 'false'} data-event-id={eventId}>
         {failed && <Notice kind="warn">3D 舞台無法建立，請使用下方的圖表（2D）。</Notice>}
         <Notice kind="warn">這是<strong>設定條件下的教學情境</strong>：閃焰不一定伴隨 CME；CME 不一定朝向地球；抵達也不一定引發磁暴或極光（取決於 B_z 等條件）。密度與 B_z 是你設定的假設值，不是模型預測。</Notice>
         <div className="sl-btnrow">
           <button type="button" className="sl-primary" onClick={() => useLabClock.getState().replay()} data-testid="lab-event-replay">從頭播放整個事件</button>
         </div>
+        {comparison && (
+          <div className="sl-compare" role="group" aria-label="對照實驗" data-testid="lab-event-compare">
+            <strong>對照實驗</strong>：只改了「{comparison.changedKey === 'bzNt' ? 'IMF B_z' : comparison.changedKey}」，其餘條件、時間點與亂數種子相同。
+            <div className="sl-btnrow">
+              <button type="button" aria-pressed={comparison.active === 'a'} onClick={() => useWorldEvent.getState().showRun('a')} data-testid="lab-event-run-a">A：{comparison.a.label}</button>
+              <button type="button" aria-pressed={comparison.active === 'b'} onClick={() => useWorldEvent.getState().showRun('b')} data-testid="lab-event-run-b">B：{comparison.b.label}</button>
+              <button type="button" onClick={() => useWorldEvent.getState().restore()} data-testid="lab-event-restore">還原成原情境</button>
+            </div>
+          </div>
+        )}
         <ol className="sl-stagelist" aria-label="事件階段（點選可分段重播）">
           {plan.stages.map((s) => (
             <li key={s.id}>

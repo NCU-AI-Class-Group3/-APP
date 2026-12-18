@@ -87,6 +87,8 @@ export class MagnetoView {
   }
 
   /** 把模擬推進到動畫時間 t 並更新所有圖層。`activityOverride`：不由情境決定、改由使用者直接設定的概念活動度（極光頁）。 */
+  private lastUpdateMs = -1;
+
   update(t: number, dt: number, s: MagnetoViewState, activityOverride: number | null = null): number {
     if (this.simRef !== s.sim) {
       this.simRef = s.sim;
@@ -96,8 +98,12 @@ export class MagnetoView {
     }
     // 正常播放每幀只需 1–8 步。拖曳時間軸或改參數後要快轉：分散到多幀，每幀的預算與上一幀的長度成正比
     // （幀越慢、每幀補越多，否則在慢的機器上永遠追不上）；預算只影響追上的快慢，不影響結果（固定步長）。
-    const budgetMs = Math.max(4, Math.min(120, dt * 400));
+    // M-13：舞台傳入的 dt 上限是 0.1 s，慢機器（軟體渲染每幀 1–3 秒）上原本每幀只補 40 ms，快轉 50 動畫秒要數十幀；
+    // 改以「上一幀實際的牆鐘長度」計算預算（上限 500 ms），慢的機器幾幀內就能追上。
     const started = performance.now();
+    const wallMs = this.lastUpdateMs < 0 ? dt * 1000 : started - this.lastUpdateMs;
+    this.lastUpdateMs = started;
+    const budgetMs = Math.max(4, Math.min(500, Math.max(dt * 1000, wallMs) * 0.4));
     while (!s.sim.advanceTo(t, 16) && performance.now() - started < budgetMs) {
       // 繼續補步
     }

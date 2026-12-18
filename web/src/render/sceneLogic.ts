@@ -103,6 +103,8 @@ export interface FrameModel {
   readonly orbits: readonly FrameOrbit[];
   /** 相機注視點（相機相對座標）。 */
   readonly lookAt: Vec3;
+  /** 相機上方（單位向量，Three.js 軸向）；自由飛行滾轉後不再是 +Y。 */
+  readonly up: Vec3;
   readonly cameraDistanceUnits: number;
 }
 
@@ -255,6 +257,7 @@ export class SceneLogic {
       flyInput,
       boost,
       speedScale: this.flySpeedScale,
+      surfaces: surface,
     });
     const camEcl = threeAxesToEcliptic(pose.positionUnits);
 
@@ -294,6 +297,7 @@ export class SceneLogic {
       bodies,
       orbits,
       lookAt: toRenderPosition(threeAxesToEcliptic(pose.lookAtUnits), camEcl),
+      up: pose.upUnits,
       cameraDistanceUnits: this.camera.mode === 'orbit' ? this.camera.orbit.distanceUnits : 0,
     };
   }
