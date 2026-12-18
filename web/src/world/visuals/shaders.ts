@@ -138,7 +138,8 @@ void main(){
   }
 
 #endif
-  vec3 N = bumpNormal(normalize(vNrmW), vPosW, (h*uBump + near*micro*0.012)*uRadius, 1.0);
+  vec3 Ng0 = normalize(vNrmW);
+  vec3 N = normalize(mix(Ng0, bumpNormal(Ng0, vPosW, (h*uBump + near*micro*0.012)*uRadius, 1.0), smoothstep(0.0,0.22,dot(Ng0,uSunDir))));
   vec3 V = normalize(-vPosW);
   float ndl = dot(N,uSunDir);
   float ndv = max(dot(N,V),0.0);
@@ -322,10 +323,23 @@ void main(){
 #endif
 #ifndef WORLD_LOW
   if(uFeat.y>0.0){
-    vec3 q = p*3.0*s + (vec3(fbm3(p*2.0+3.0),fbm3(p*2.0+9.0),fbm3(p*2.0+17.0))-0.5)*1.6;
-    float l1 = 1.0-abs(vnoise(q*2.0+uSeed)-0.5)*2.0;
-    float l2 = 1.0-abs(vnoise(q*4.7+uSeed*2.0)-0.5)*2.0;
-    float lines = pow(clamp(l1,0.0,1.0),14.0)+0.6*pow(clamp(l2,0.0,1.0),18.0);
+    // 線狀裂紋：多組大圓／小圓弧（法向由種子決定）加上輕微彎曲，並以低頻遮罩截成線段；不是等值線圈
+    vec3 wv = (vec3(fbm3(p*1.7+3.0),fbm3(p*1.7+9.0),fbm3(p*1.7+17.0))-0.5)*0.22;
+    vec3 pw = normalize(p+wv);
+    float lines = 0.0, halo = 0.0;
+    for(int k=0;k<14;k++){
+      float fk = float(k);
+      vec3 nk = normalize(vec3(sin(uSeed*1.3+fk*2.39), cos(uSeed*0.7+fk*4.11), sin(uSeed*2.1+fk*1.73)));
+      float off = 0.75*sin(uSeed+fk*3.7);
+      float d = abs(dot(pw,nk)-off);
+      float wdt = max(0.005+0.009*fract(sin(fk*12.9898+uSeed)*43758.5453), 1.5*fwidth(d));
+      float seg = smoothstep(0.38,0.6, vnoise(pw*2.3+fk*7.1+uSeed));
+      lines += (1.0-smoothstep(wdt*0.35,wdt,d))*seg*(0.55+0.45*fract(fk*0.618));
+      halo += (1.0-smoothstep(wdt,wdt*5.0,d))*seg*0.6;
+    }
+    lines = clamp(lines,0.0,1.0);
+    // 裂紋兩側的淡色暈染（紅褐色物質沿裂縫擴散）
+    alb = mix(alb, mix(alb,uColC,0.35), clamp(halo,0.0,1.0)*uFeat.y*(0.5+0.5*fbm3(p*6.0+uSeed)));
     alb = mix(alb, uColC, clamp(lines*uFeat.y,0.0,0.85));
     h -= lines*0.15*uFeat.y;
   }
@@ -362,7 +376,8 @@ void main(){
     alb = mix(alb, vec3(0.93,0.9,0.84), basin*uFeat2.y);
     h = mix(h, 0.3, basin*uFeat2.y);
   }
-  vec3 N = bumpNormal(Ng, vPosW, h*0.03*uRadius, 1.0);
+  // 晨昏線附近把擾動法線收回幾何法線：避免螢幕空間導數的 2×2 區塊在掠射光下被放大成鋸齒
+  vec3 N = normalize(mix(Ng, bumpNormal(Ng, vPosW, h*0.03*uRadius, 1.0), smoothstep(0.0,0.22,dot(Ng,uSunDir))));
   float ndl = dot(N,uSunDir);
   float ndv = max(dot(N,V),0.0);
   float lam = max(ndl,0.0);
