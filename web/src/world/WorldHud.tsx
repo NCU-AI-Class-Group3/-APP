@@ -101,6 +101,7 @@ export function WorldHud({ api }: { api: WorldApi }) {
   };
   const clean = mode === 'immersive' || mode === 'cinematic';
   const free = api.cameraMode() === 'free';
+  const ev = api.event.info();
 
   return (
     <>
@@ -140,6 +141,31 @@ export function WorldHud({ api }: { api: WorldApi }) {
             <button type="button" onClick={() => dispatch({ type: 'setTimeRate', daysPerSecond: 1 / 86400 })}>即時</button>
             <button type="button" aria-pressed={free} data-testid="world-free-flight" onClick={() => api.setCameraMode(free ? 'orbit' : 'free')}>{free ? '退出自由飛行' : '✈ 自由飛行'}</button>
           </div>
+
+          <h2>日地事件（教學情境）</h2>
+          {ev ? (
+            <div data-testid="world-event" data-event-id={ev.id} data-stage={ev.stageId} data-ts={ev.tS.toFixed(2)} data-following={ev.following}>
+              <p className="wh-note" data-testid="world-event-readout">
+                <span className="wh-tag">{ev.stageLabel}</span>
+                {ev.frontRsun === null ? 'CME 尚未噴發。' : `CME 前緣距太陽 ${ev.frontRsun.toFixed(1)} R☉（${(ev.frontAu ?? 0).toFixed(3)} AU）${ev.frontIsModel ? '' : '〔20 R☉ 以內為示意〕'}`}
+                {ev.speedKmS !== null && `，速度 ${Math.round(ev.speedKmS)} km/s`}
+                {ev.etaHours > 0 ? `；依 DBM 約 ${ev.etaHours.toFixed(1)} 小時後抵達地球。` : `；已抵達地球 ${(-ev.etaHours).toFixed(1)} 小時。`}
+                <br />
+                事件開始後 {ev.hours.toFixed(1)} 小時・假設：初速 {ev.params.v0KmS} km/s、Bz {ev.params.bzNt > 0 ? '+' : ''}{ev.params.bzNt} nT、密度 {ev.params.densityCm3} cm⁻³・固定朝向地球・{scaleMode === 'real' ? '真實比例' : '展示比例（距離已壓縮，殼層位置依日地距離比例示意）'}
+              </p>
+              <div className="wh-row" style={{ marginTop: 6 }}>
+                <button type="button" aria-pressed={ev.following} onClick={() => api.event.follow(!ev.following)} data-testid="world-event-follow">{ev.following ? '停止跟隨' : '跟隨 CME 前緣'}</button>
+                <button type="button" onClick={() => api.event.seek(26)} data-testid="world-event-before">移到抵達前並暫停</button>
+                <button type="button" onClick={() => dispatch({ type: 'setTimeRate', daysPerSecond: 1 / 24 })} data-testid="world-event-rate">1 秒＝1 小時</button>
+                <button type="button" onClick={() => api.event.clear()} data-testid="world-event-clear">結束事件</button>
+              </div>
+              <p className="wh-note">不是預報：DBM 一維阻力模型＋使用者假設的密度與 Bz。磁層與極光的響應請到 SpaceLab「太空天氣」頁觀察，事件會從同一刻接續。</p>
+            </div>
+          ) : (
+            <div className="wh-row">
+              <button type="button" onClick={() => api.event.start()} data-testid="world-event-start">從太陽啟動朝向地球的教學 CME</button>
+            </div>
+          )}
 
           {focus && (mode === 'science' || mode === 'teaching') && (
             <>

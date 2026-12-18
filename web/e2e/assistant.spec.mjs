@@ -282,3 +282,63 @@ test.describe('六自由度自由飛行（Batch E2）', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('日地事件在主世界（Batch E1）', () => {
+  const info = (page) => page.evaluate(() => window.__ASTRO_WORLD__.event.info());
+  const app = (page) => page.evaluate(() => { const s = window.__ASTRO_TEST__.state(); return { jd: s.simTimeJdTdb, paused: s.paused, focus: s.focusId }; });
+
+  test('事件由世界時間驅動：啟動、暫停、倒轉、移到抵達前；進出實驗頁從同一刻接續', async ({ page }) => {
+    test.setTimeout(120000);
+    const errors = await open(page);
+    await world(page);
+    await page.getByTestId('world-toggle').click();
+    expect(await info(page)).toBeNull();
+    const a0 = await app(page);
+    await page.getByTestId('world-event-start').click();
+    await expect(page.getByTestId('world-event')).toBeVisible();
+    const i0 = await info(page);
+    expect(i0.driver).toBe('world');
+
+    // 世界時間往前 10 小時 → 事件跟著前進；往回 → 事件跟著倒退（同一個事件）
+    await page.evaluate((jd) => window.__ASTRO_TEST__.run({ type: 'setPaused', paused: true }) && window.__ASTRO_TEST__.run({ type: 'setTime', jdTdb: jd + 10 / 24 }), a0.jd);
+    await expect.poll(async () => (await info(page)).hours).toBeGreaterThan(9.9);
+    const i1 = await info(page);
+    expect(i1.id).toBe(i0.id);
+    expect(i1.frontRsun).toBeGreaterThan(20);
+    expect(i1.etaHours).toBeGreaterThan(40);
+    await page.evaluate((jd) => window.__ASTRO_TEST__.run({ type: 'setTime', jdTdb: jd + 4 / 24 }), a0.jd);
+    await expect.poll(async () => (await info(page)).hours).toBeLessThan(4.1);
+    expect((await info(page)).frontRsun).toBeLessThan(i1.frontRsun);
+
+    // 移到抵達前並暫停：世界時間移動、事件與焦點不變
+    await page.getByTestId('world-event-before').click();
+    await expect.poll(async () => (await info(page)).tS).toBeCloseTo(26, 1);
+    const a1 = await app(page);
+    expect(a1.paused).toBe(true);
+    expect(a1.focus).toBe(a0.focus);
+    expect(a1.jd).toBeGreaterThan(a0.jd + 1.5);
+    await expect(page.getByTestId('world-event-readout')).toContainText('後抵達地球');
+
+    // 進實驗頁：從 t≈26 接續；在實驗頁移到 40；回主世界仍是 40，世界時間沒有被改動
+    await page.evaluate(() => (location.hash = '#/lab/space-weather'));
+    await page.getByTestId('lab-event-replay').waitFor({ timeout: 60000 });
+    const lab = () => page.evaluate(async () => { const m = await import('/src/world/worldEvent.ts'); const c = await import('/src/spacelab/sim/labClock.ts'); return { active: m.useWorldEvent.getState().active, t: c.useLabClock.getState().t, id: m.useWorldEvent.getState().id }; });
+    await expect.poll(async () => (await lab()).active).toBe(true);
+    const l0 = await lab();
+    expect(l0.t).toBeCloseTo(26, 0);
+    expect(l0.id).toBe(i0.id);
+    await page.evaluate(async () => { const c = await import('/src/spacelab/sim/labClock.ts'); c.useLabClock.getState().pause(); c.useLabClock.getState().seek(40); });
+    await page.waitForTimeout(600);
+    await page.evaluate(() => (location.hash = ''));
+    await expect.poll(async () => (await info(page))?.driver).toBe('world');
+    await page.waitForTimeout(400);
+    const i2 = await info(page);
+    expect(i2.tS).toBeCloseTo(40, 0);
+    expect(i2.etaHours).toBeLessThan(0);
+    expect((await app(page)).jd).toBeCloseTo(a1.jd, 6);
+
+    await page.getByTestId('world-event-clear').click();
+    expect(await info(page)).toBeNull();
+    expect(errors).toEqual([]);
+  });
+});

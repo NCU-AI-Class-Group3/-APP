@@ -435,6 +435,7 @@ class TutorService:
         passages_text = "\n".join(f"[{p.id}] {p.title}：{p.text}" for p in ctx.passages)
         grounded = f"{facts_text}\n{passages_text}\n{req.question}"
         valid_ids = {f.id for f in ctx.facts} | {p.id for p in ctx.passages}
+        allowed_bodies = set(bodies_in(grounded))
         holder: dict[str, Any] = {}
 
         def validate(result: LlmResult) -> None:
@@ -454,10 +455,16 @@ class TutorService:
                 raise bad
             if re.search(r"我(已經|已|幫你)(暫停|切換|飛|執行|調整|設定)|我看到|從畫面(上)?看", answer):
                 raise bad
+            # 實體查核：回答提到的天體必須出現在事實、段落或問題裡（防止把上一輪對話的天體搬過來）
+            if set(bodies_in(answer)) - allowed_bodies:
+                raise bad
             holder["answer"], holder["used"] = answer.strip()[:1500], ids
 
-        messages = [{"role": t.role, "content": t.content[:600]} for t in req.history[-4:]]
-        messages.append({"role": "user", "content": req.question})
+        # 觀察對象換了之後，先前的對話談的是別的天體：不交給模型，避免沿用舊答案
+        history = [t for t in req.history[-4:] if ctx.resolved_body is None or t.focus_id in (None, ctx.resolved_body)]
+        messages = [{"role": t.role, "content": t.content[:600]} for t in history]
+        note = f"\n（這個問題談的對象是：{body_name(ctx.resolved_body)}）" if ctx.resolved_body else ""
+        messages.append({"role": "user", "content": req.question + note})
         request = LlmRequest(
             system=f"{SYSTEM.format(depth=DEPTH[req.scene.learning_level])}\n\nFACTS:\n{facts_text}\n\nPASSAGES:\n{passages_text or '（無）'}",
             messages=messages,  # type: ignore[arg-type]

@@ -1,3 +1,4 @@
+import { installEventRuntime, type WorldEventApi } from './eventRuntime';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useAppStore } from '../app/store';
@@ -50,6 +51,8 @@ export interface WorldApi {
   cameraMode(): 'orbit' | 'free';
   setCameraMode(m: 'orbit' | 'free'): void;
   readonly controller: RenderSceneController;
+  /** 日地事件在主世界的操作（啟動、移動時間、跟隨前緣、讀值）。 */
+  readonly event: WorldEventApi;
   removeBookmark(name: string): void;
   subscribe(fn: () => void): () => void;
 }
@@ -102,10 +105,12 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     st.dispatch({ type: 'focus', bodyId: s.bodyId });
   };
 
+  const eventRt = installEventRuntime(provider, controller, { minimal: visuals.minimal, enterFree: () => api.setCameraMode('free'), notify });
   const api: WorldApi = {
     visuals,
     provider,
     controller,
+    event: eventRt.api,
     cameraMode: () => controller.getState().mode,
     setCameraMode(m) {
       api.stopTour();
@@ -257,6 +262,7 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
         }
       }
     }
+    eventRt.frame(model, dt);
     visualHook?.(model, dt);
   };
 
@@ -292,6 +298,7 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     offRuntime();
     root.unmount();
     host.remove();
+    eventRt.dispose();
     visuals.dispose();
     controller.frameHook = null;
     provider.impl = provider.base;

@@ -106,6 +106,11 @@ export function parseIntent(raw: string, ctx: IntentContext): Intent | null {
     }
   }
 
+  // 在主世界啟動／跟隨日地事件
+  if (/(啟動|開始|發動|來一[次個]|觸發|選).{0,10}(cme|日冕物質拋射|日地事件|教學事件|事件)/i.test(text) && !/(什麼|為什麼|如何)/.test(text)) return mk({ type: 'eventStart' });
+  if (/(停止|不要|取消)跟(隨|著)/.test(text)) return mk({ type: 'eventFollow', on: false });
+  if (/(跟隨|跟著|追上|追著|跟上).{0,6}(cme|前緣|它|日冕物質拋射|事件)/i.test(text)) return mk({ type: 'eventFollow', on: true });
+
   // 事件時間
   if (/(快轉|倒帶|跳到|移到|回到|拉到).{0,12}(抵達|到達|極光|沉降|響應|傳播|閃焰|起始|開頭|一開始)/.test(text)) {
     const s = STAGES.find(([re]) => re.test(text));

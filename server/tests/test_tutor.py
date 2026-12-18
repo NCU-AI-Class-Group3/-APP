@@ -264,3 +264,62 @@ def test_tutor_modules_do_not_read_private_keys(tmp_path, monkeypatch):
     for mod in (materials, service, quiz):
         src = open(mod.__file__, encoding="utf-8").read()
         assert "assessment_keys_dir" not in src and "ASSESSMENT_KEYS" not in src
+
+
+class _FakeChain:
+    """回傳固定文字的假模型鏈：用來驗證「模型回答的查核」，不呼叫任何真模型。"""
+
+    def __init__(self, text: str):
+        self.text = text
+
+    def generate(self, request, allow_cloud, validate):
+        from types import SimpleNamespace
+
+        from app.ai.llm import LlmError, LlmResult
+
+        assert allow_cloud is False
+        self.request = request
+        result = LlmResult(text=self.text, provider="fake", model="fake-1")
+        try:
+            validate(result)
+        except LlmError as e:
+            return SimpleNamespace(result=None, attempts=[SimpleNamespace(skipped=False, reason="invalid-response")])
+        return SimpleNamespace(result=result, attempts=[SimpleNamespace(skipped=False, reason=None)])
+
+
+def _service(text: str):
+    from app.config import get_settings
+    from app.tutor.service import AskRequest, TutorService
+
+    chain = _FakeChain(text)
+    svc = TutorService(None, chain, get_settings())
+    svc._model_state = "ready"
+    return svc, chain, AskRequest
+
+
+def test_llm_answer_about_another_body_is_rejected():
+    """觀察對象換成哈雷彗星後，模型若沿用上一輪的木衛二答案，必須被擋下並改用規則式。"""
+    svc, chain, AskRequest = _service(json.dumps({"sufficient": True, "answer": "歐羅巴（木衛二）是繞著木星轉的。", "used": ["B1"]}, ensure_ascii=False))
+    req = AskRequest.model_validate({
+        "question": "它繞著誰轉？", "scene": scene(page="world", focusId="halley", previousFocusIds=["europa"]),
+        "history": [{"role": "user", "content": "它繞著誰轉？", "focusId": "europa"}, {"role": "assistant", "content": "歐羅巴（木衛二）是繞著木星轉的。", "focusId": "europa"}],
+    })
+    r = svc.ask(req)
+    assert r.mode == "rules" and r.resolved_body_id == "halley"
+    assert "哈雷" in r.reply and "木衛二" not in r.reply and "歐羅巴" not in r.reply
+    # 先前談別的天體的對話不會交給模型；問題附上解析後的對象
+    assert all("歐羅巴" not in m["content"] for m in chain.request.messages)
+    assert "哈雷彗星" in chain.request.messages[-1]["content"]
+
+
+def test_llm_answer_with_ungrounded_number_or_action_claim_is_rejected():
+    for bad in ("磁層頂被壓到 3.21 R_E。", "我已經暫停時間了，磁層還沒受影響。"):
+        svc, _, AskRequest = _service(json.dumps({"sufficient": True, "answer": bad, "used": ["E7"]}, ensure_ascii=False))
+        r = svc.ask(AskRequest.model_validate({"question": "磁層受影響了嗎？", "scene": scene(event=event(26))}))
+        assert r.mode == "rules" and "3.21" not in r.reply and "我已經" not in r.reply
+
+
+def test_grounded_llm_answer_is_accepted():
+    svc, _, AskRequest = _service(json.dumps({"sufficient": True, "answer": "還沒有，CME 前緣尚未抵達地球。", "used": ["E7"]}, ensure_ascii=False))
+    r = svc.ask(AskRequest.model_validate({"question": "磁層受影響了嗎？", "scene": scene(event=event(26))}))
+    assert r.mode == "llm" and r.model.provider == "fake" and r.used_ids == ["E7"]

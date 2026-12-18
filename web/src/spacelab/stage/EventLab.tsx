@@ -61,7 +61,9 @@ export function EventLab({ scene }: { scene: LabScene }) {
   const stage = live?.stage ?? 'flare';
   const info = plan.stages.find((s) => s.id === stage)!;
 
-  const firstEvent = useRef(true);
+  // 只在事件真的換了（eventId 改變）時才重播；不能用「第一次執行」旗標——開發模式 StrictMode 會重跑 effect，
+  // 第二次會被誤判成換事件而把剛接續的時間歸零。
+  const seenEventId = useRef(eventId);
   useEffect(() => {
     const ev = useWorldEvent.getState();
     // 回到同一個事件：從離開時的位置接續（離開時是暫停就維持暫停）；第一次開啟則從頭播放
@@ -77,10 +79,8 @@ export function EventLab({ scene }: { scene: LabScene }) {
     };
   }, []);
   useEffect(() => {
-    if (firstEvent.current) {
-      firstEvent.current = false;
-      return;
-    }
+    if (seenEventId.current === eventId) return;
+    seenEventId.current = eventId;
     // 對照實驗（A/B 切換、還原）保留同一個時間點，兩組才能在同一刻比較；手動改參數則從頭重播
     if (useWorldEvent.getState().timePolicy === 'keep') return;
     useLabClock.getState().replay();

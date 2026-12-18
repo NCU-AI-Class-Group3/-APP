@@ -42,9 +42,12 @@ describe('意圖解析（自然語言 → 允許清單動作）', () => {
     expect(parseIntent('出一題考考我', ctx)).toEqual({ action: { type: 'quiz' }, alsoAsk: false });
     expect(parseIntent('回到剛才的地方', ctx)?.action).toEqual({ type: 'returnView' });
     expect(parseIntent('還原成原本的情境', ctx)?.action).toEqual({ type: 'restore' });
+    expect(parseIntent('啟動一個朝向地球的教學 CME', ctx)?.action).toEqual({ type: 'eventStart' });
+    expect(parseIntent('跟著 CME 前進', ctx)?.action).toEqual({ type: 'eventFollow', on: true });
+    expect(parseIntent('停止跟隨', ctx)?.action).toEqual({ type: 'eventFollow', on: false });
   });
   it('一般提問不會被當成指令', () => {
-    for (const q of ['月球離地球多遠？', '為什麼 Bz 南向時極光比較強？', '地球磁層現在受到這次事件影響了嗎？', '它繞著誰轉？', '現在的 Kp 指數是多少？', '什麼是自由飛行？']) expect(parseIntent(q, ctx)).toBeNull();
+    for (const q of ['CME 事件是什麼？', '月球離地球多遠？', '為什麼 Bz 南向時極光比較強？', '地球磁層現在受到這次事件影響了嗎？', '它繞著誰轉？', '現在的 Kp 指數是多少？', '什麼是自由飛行？']) expect(parseIntent(q, ctx)).toBeNull();
   });
   it('過長或空白輸入不處理', () => {
     expect(parseIntent('   ', ctx)).toBeNull();

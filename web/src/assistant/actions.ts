@@ -23,6 +23,8 @@ export type Action =
   | { readonly type: 'setScale'; readonly mode: 'real' | 'display' }
   | { readonly type: 'setCameraMode'; readonly mode: 'orbit' | 'free' }
   | { readonly type: 'setDisplayMode'; readonly mode: 'immersive' | 'cinematic' | 'science' | 'teaching' }
+  | { readonly type: 'eventStart' }
+  | { readonly type: 'eventFollow'; readonly on: boolean }
   | { readonly type: 'eventSeek'; readonly stage: EventStageId }
   | { readonly type: 'eventParam'; readonly key: EventParamKey; readonly value: number }
   | { readonly type: 'compare'; readonly key: EventParamKey; readonly value: number }
@@ -76,6 +78,10 @@ export function parseAction(raw: unknown, env: ActionEnv): Action | string {
       return raw.mode === 'orbit' || raw.mode === 'free' ? { type: 'setCameraMode', mode: raw.mode } : '相機模式只有環繞與自由飛行';
     case 'setDisplayMode':
       return raw.mode === 'immersive' || raw.mode === 'cinematic' || raw.mode === 'science' || raw.mode === 'teaching' ? { type: 'setDisplayMode', mode: raw.mode } : '沒有這個顯示模式';
+    case 'eventStart':
+      return { type: 'eventStart' };
+    case 'eventFollow':
+      return typeof raw.on === 'boolean' ? { type: 'eventFollow', on: raw.on } : { type: 'eventFollow', on: true };
     case 'eventSeek': {
       const s = EVENT_STAGE_IDS.find((x) => x === raw.stage);
       return s ? { type: 'eventSeek', stage: s } : '沒有這個事件階段';
@@ -129,6 +135,10 @@ export function describeAction(a: Action, env: ActionEnv): string {
       return a.mode === 'free' ? '進入自由飛行' : '回到環繞視角';
     case 'setDisplayMode':
       return `切換成${MODE_LABEL[a.mode]}模式`;
+    case 'eventStart':
+      return '在主世界啟動朝向地球的教學 CME';
+    case 'eventFollow':
+      return a.on ? '跟隨 CME 前緣飛行' : '停止跟隨 CME';
     case 'eventSeek':
       return `把事件時間移到「${STAGE_LABEL[a.stage]}」`;
     case 'eventParam':
@@ -175,6 +185,7 @@ interface WorldLike {
   setMode(m: 'immersive' | 'cinematic' | 'science' | 'teaching'): void;
   cameraMode(): 'orbit' | 'free';
   setCameraMode(m: 'orbit' | 'free'): void;
+  readonly event: { start(): void; seek(tS: number, pause?: boolean): void; follow(on: boolean): void; info(): { tS: number; stageLabel: string; frontRsun: number | null; etaHours: number; following: boolean } | null };
 }
 const world = (): WorldLike | undefined => (typeof window === 'undefined' ? undefined : (window as unknown as { __ASTRO_WORLD__?: WorldLike }).__ASTRO_WORLD__);
 
@@ -267,9 +278,40 @@ export function execute(a: Action, env: ActionEnv): ActionResult {
       const now = w.mode();
       return { ok: now === a.mode, message: `顯示模式現在是「${MODE_LABEL[a.mode]}」。`, undo: { label: '改回原本的模式', run: () => world()?.setMode(before as 'immersive') } };
     }
+    case 'eventStart': {
+      const w = world();
+      if (!w) return { ok: false, message: '世界層尚未載入，無法啟動事件。' };
+      if (route.page !== null) route.close();
+      const had = ev.startJdTdb !== null;
+      w.event.start();
+      const now = useWorldEvent.getState();
+      return { ok: now.startJdTdb !== null, message: `${had ? '已重新' : '已'}在主世界啟動教學 CME（事件 ${now.id}），起點是目前的世界時間；前緣固定朝向地球，依 DBM 前進。這是教學情境，不是預報。` };
+    }
+    case 'eventFollow': {
+      const w = world();
+      if (!w) return { ok: false, message: '世界層尚未載入，無法跟隨。' };
+      if (ev.startJdTdb === null) return { ok: false, message: '目前沒有進行中的日地事件；先啟動教學 CME。' };
+      if (route.page !== null) route.close();
+      w.event.follow(a.on);
+      const info = w.event.info();
+      return { ok: info?.following === a.on, message: a.on ? `已進入自由飛行並跟隨 CME 前緣${info?.frontRsun != null ? `（目前距太陽 ${info.frontRsun.toFixed(0)} R☉）` : ''}；仍可自由轉向與推進，Esc 退出。` : '已停止跟隨 CME。', undo: { label: a.on ? '停止跟隨' : '恢復跟隨', run: () => world()?.event.follow(!a.on) } };
+    }
     case 'eventSeek': {
       const beforeT = ev.active ? useLabClock.getState().t : ev.tS;
       const t = EVENT_STAGE_T[a.stage];
+      const w = world();
+      if (route.page !== 'space-weather' && w) {
+        // 主世界（或其他頁面）：事件由世界時間驅動，移動世界時間到對應時刻；不重設、不換事件
+        const beforeJd = app.simTimeJdTdb;
+        const beforePaused = app.paused;
+        w.event.seek(t);
+        const info = w.event.info();
+        return {
+          ok: info !== null && Math.abs(info.tS - t) < 0.1,
+          message: `世界時間已移到事件的「${STAGE_LABEL[a.stage]}」（事件時間軸 t＝${t} 動畫秒）並暫停${info ? `；${info.frontRsun === null ? 'CME 尚未噴發' : `CME 前緣距太陽 ${info.frontRsun.toFixed(0)} R☉`}，${info.etaHours > 0 ? `約 ${info.etaHours.toFixed(1)} 小時後抵達地球` : '已抵達地球'}` : ''}。`,
+          undo: { label: '回到剛才的世界時間', run: () => { useAppStore.getState().dispatch({ type: 'setTime', jdTdb: beforeJd }); useAppStore.getState().dispatch({ type: 'setPaused', paused: beforePaused }); } },
+        };
+      }
       if (route.page !== 'space-weather') route.open('space-weather');
       if (ev.startJdTdb === null) useWorldEvent.getState().sync({ startJdTdb: app.simTimeJdTdb });
       seekEvent(t);

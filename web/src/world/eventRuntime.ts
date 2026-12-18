@@ -1,0 +1,235 @@
+import { useAppStore } from '../app/store';
+import type { EphemerisProvider } from '../contracts/ephemeris';
+import type { RenderSceneController } from '../render/sceneController';
+import type { FrameModel } from '../render/sceneLogic';
+import { EVENT_DURATION_S, planEvent, type EventPlan } from '../spacelab/sim/eventSim';
+import { arrivalHours, eventHours, eventTs } from './eventTime';
+import { EventVisual } from './visuals/eventVisual';
+import { useWorldEvent, type WorldEventParams } from './worldEvent';
+
+/**
+ * 日地事件在主世界的執行期（Batch E1／H）：讓事件成為世界的一部分，而不是只存在實驗頁。
+ *
+ * - **時間**：事件以 `startJdTdb` 錨定在世界時間上；主世界中事件時間軸位置＝f(世界時間 − 起點)（world/eventTime.ts）。
+ *   因此世界的暫停、倒轉、倍率與跳日期都會一致地作用在事件上。實驗頁開啟時改由實驗時鐘驅動（各階段壓縮不同）；
+ *   離開實驗頁時把錨點移到「目前世界時間對應目前的事件位置」，事件從同一刻接續（世界時間本身不會被改動）。
+ * - **畫面**：前緣球冠由 visuals/eventVisual.ts 繪製，位置用該幀的相機相對座標（不寫入絕對座標）。
+ *   事件固定朝向地球（教學情境的簡化）；軟體渲染的最小路徑不畫殼層，但時間與讀值照常運作。
+ * - **跟隨**：自由飛行時可跟著前緣移動（每幀把前緣的位移加到相機位置），使用者仍可自由轉向與推進。
+ */
+const RSUN_KM = 695_700; // IAU 2015 Resolution B3 標稱太陽半徑
+const AU_KM = 149_597_870.7; // IAU 2012 Resolution B2
+
+export interface WorldEventInfo {
+  readonly id: string;
+  readonly tS: number;
+  readonly stageId: string;
+  readonly stageLabel: string;
+  /** 事件起點至今的物理時間（小時）。 */
+  readonly hours: number;
+  /** 前緣日心距離（R☉／AU）；尚未噴發為 null。20 R☉ 以內是示意動畫。 */
+  readonly frontRsun: number | null;
+  readonly frontAu: number | null;
+  readonly frontIsModel: boolean;
+  readonly speedKmS: number | null;
+  readonly earthDistanceRsun: number;
+  /** 距離抵達地球還有幾小時（已抵達為負值）。 */
+  readonly etaHours: number;
+  readonly params: WorldEventParams;
+  readonly following: boolean;
+  readonly driver: 'world' | 'lab';
+}
+
+export interface WorldEventApi {
+  /** 以目前世界時間為起點，啟動朝向地球的教學事件（保留目前參數）。 */
+  start(): void;
+  clear(): void;
+  /** 把世界時間移到事件時間軸的 tS（動畫秒）；預設同時暫停。 */
+  seek(tS: number, pause?: boolean): void;
+  follow(on: boolean): void;
+  info(): WorldEventInfo | null;
+}
+
+
+export function installEventRuntime(provider: EphemerisProvider, controller: RenderSceneController, opts: { minimal: boolean; enterFree: () => void; notify: () => void }) {
+  const visual = opts.minimal ? null : new EventVisual(controller.getInternals().scene);
+  const rig = controller.getCameraRig();
+  let planKey: { params: WorldEventParams; dist: number } | null = null;
+  let plan: EventPlan | null = null;
+  let prevActive = false;
+  let following = false;
+  let placePending = false;
+  let prevFront: { x: number; y: number; z: number } | null = null;
+  let prevFocus: { id: string; p: { x: number; y: number; z: number } } | null = null;
+  let timeS = 0;
+  let distCheck = 0;
+  let lastNotify = '';
+
+  const earthDistanceRsun = (jd: number): number => {
+    try {
+      const e = provider.getState('earth', jd).positionKm;
+      const s = provider.getState('sun', jd).positionKm;
+      return Math.hypot(e.x - s.x, e.y - s.y, e.z - s.z) / RSUN_KM;
+    } catch {
+      return AU_KM / RSUN_KM;
+    }
+  };
+
+  const currentPlan = (): EventPlan => {
+    const ev = useWorldEvent.getState();
+    const dist = Math.min(299, Math.max(151, ev.earthDistanceRsun ?? AU_KM / RSUN_KM));
+    if (!plan || !planKey || planKey.params !== ev.params || planKey.dist !== dist) {
+      plan = planEvent(ev.params, dist);
+      planKey = { params: ev.params, dist };
+    }
+    return plan;
+  };
+
+  const info = (): WorldEventInfo | null => {
+    const ev = useWorldEvent.getState();
+    if (ev.startJdTdb === null) return null;
+    const p = currentPlan();
+    const stage = p.stageAt(ev.tS);
+    const fr = p.frontRsun(ev.tS);
+    const hours = eventHours(ev.tS, p);
+    return {
+      id: ev.id, tS: ev.tS, stageId: stage.id, stageLabel: stage.label, hours,
+      frontRsun: fr, frontAu: fr === null ? null : (fr * RSUN_KM) / AU_KM, frontIsModel: fr !== null && fr >= 20,
+      speedKmS: p.frontSpeedKmS(ev.tS), earthDistanceRsun: planKey?.dist ?? AU_KM / RSUN_KM, etaHours: arrivalHours(p) - hours,
+      params: ev.params, following, driver: ev.active ? 'lab' : 'world',
+    };
+  };
+
+  const api: WorldEventApi = {
+    start() {
+      const app = useAppStore.getState();
+      const ev = useWorldEvent.getState();
+      ev.sync({ startJdTdb: app.simTimeJdTdb, tS: 0, playing: !app.paused, live: null, earthDistanceRsun: Math.round(earthDistanceRsun(app.simTimeJdTdb) * 100) / 100 });
+      opts.notify();
+    },
+    clear() {
+      following = false;
+      useWorldEvent.getState().sync({ startJdTdb: null, tS: 0, playing: false, live: null });
+      visual?.hide();
+      opts.notify();
+    },
+    seek(tS, pause = true) {
+      const app = useAppStore.getState();
+      const ev = useWorldEvent.getState();
+      if (ev.startJdTdb === null) ev.sync({ startJdTdb: app.simTimeJdTdb, earthDistanceRsun: Math.round(earthDistanceRsun(app.simTimeJdTdb) * 100) / 100 });
+      const start = useWorldEvent.getState().startJdTdb ?? app.simTimeJdTdb;
+      const t = Math.min(EVENT_DURATION_S, Math.max(0, tS));
+      app.dispatch({ type: 'setTime', jdTdb: start + eventHours(t, currentPlan()) / 24 });
+      if (pause) app.dispatch({ type: 'setPaused', paused: true });
+      useWorldEvent.getState().sync({ tS: t, playing: !pause });
+      opts.notify();
+    },
+    follow(on) {
+      if (on && useWorldEvent.getState().startJdTdb === null) return;
+      following = on;
+      prevFront = null;
+      prevFocus = null;
+      if (on) {
+        if (controller.getState().mode !== 'free') opts.enterFree();
+        placePending = true;
+      }
+      opts.notify();
+    },
+    info,
+  };
+
+  const frame = (model: FrameModel, dtS: number): void => {
+    const ev = useWorldEvent.getState();
+    const app = useAppStore.getState();
+    // 離開實驗頁：把錨點移到「現在的世界時間＝目前的事件位置」，事件從同一刻接續
+    if (prevActive && !ev.active && ev.startJdTdb !== null) ev.sync({ startJdTdb: app.simTimeJdTdb - eventHours(ev.tS, currentPlan()) / 24 });
+    prevActive = ev.active;
+    if (ev.startJdTdb === null) {
+      visual?.hide();
+      if (following) {
+        following = false;
+        opts.notify();
+      }
+      return;
+    }
+    timeS += Math.min(dtS, 0.1);
+    if (!ev.active) {
+      // 日地距離隨地球公轉緩慢變化：約每 2 秒更新一次
+      distCheck -= dtS;
+      if (distCheck <= 0) {
+        distCheck = 2;
+        const d = Math.round(earthDistanceRsun(app.simTimeJdTdb) * 100) / 100;
+        if (ev.earthDistanceRsun === null || Math.abs(d - ev.earthDistanceRsun) > 0.05) ev.sync({ earthDistanceRsun: d });
+      }
+      const p = currentPlan();
+      const t = eventTs((app.simTimeJdTdb - ev.startJdTdb) * 24, p);
+      const playing = !app.paused && t > 0 && t < EVENT_DURATION_S;
+      if (Math.abs(t - ev.tS) > 0.02 || playing !== ev.playing) ev.sync({ tS: t, playing });
+    }
+    const st = useWorldEvent.getState();
+    const p = currentPlan();
+    const fr = p.frontRsun(st.tS);
+    const dist = planKey?.dist ?? AU_KM / RSUN_KM;
+    const sun = model.bodies.find((b) => b.body.id === 'sun');
+    const earth = model.bodies.find((b) => b.body.id === 'earth');
+    if (!sun || !earth) return;
+    const fraction = (fr ?? 0) / dist;
+    // 實驗頁開啟時主世界被舞台蓋住，不必畫
+    if (visual) {
+      if (st.active || fr === null) visual.hide();
+      else visual.update(sun.renderPosition, earth.renderPosition, fraction, st.params.halfWidthDeg, timeS);
+    }
+
+    if (following) {
+      if (model.mode !== 'free') {
+        if (!placePending) {
+          following = false;
+          opts.notify();
+        }
+      } else {
+        const f = Math.max(fraction, 0.02);
+        const s = sun.renderPosition;
+        const e = earth.renderPosition;
+        const frontR = { x: s.x + (e.x - s.x) * f, y: s.y + (e.y - s.y) * f, z: s.z + (e.z - s.z) * f };
+        const cam = rig.fly.positionUnits;
+        // 相機姿態與渲染位置同為 Three.js 軸向的場景單位；渲染位置＝世界位置−相機位置，所以世界位置＝相機＋渲染位置
+        const frontW = { x: cam.x + frontR.x, y: cam.y + frontR.y, z: cam.z + frontR.z };
+        const focusBody = model.bodies.find((b) => b.body.id === model.focusId);
+        const fo = focusBody ? focusBody.renderPosition : null;
+        const focusW = fo ? { x: cam.x + fo.x, y: cam.y + fo.y, z: cam.z + fo.z } : null;
+        if (placePending) {
+          // 從殼層外側（側前方、略高於黃道面）看向前緣頂點：看得到殼層的曲面，太陽在一側、地球在另一側。
+          // 不放在殼層內側，否則整個視野都隔著殼層。
+          placePending = false;
+          const d = { x: e.x - s.x, y: e.y - s.y, z: e.z - s.z };
+          const D = Math.hypot(d.x, d.y, d.z) || 1;
+          const u = { x: d.x / D, y: d.y / D, z: d.z / D };
+          // 黃道面內垂直於日地連線的方向（Three.js 軸向的 +Y 是黃北）：side = u × Y
+          const sl = Math.hypot(u.z, u.x) || 1;
+          const side = { x: -u.z / sl, y: 0, z: u.x / sl };
+          const reach = Math.max(0.12 * D, 0.55 * f * D);
+          rig.fly.positionUnits = { x: frontW.x + side.x * reach + u.x * 0.25 * reach, y: frontW.y + 0.28 * reach, z: frontW.z + side.z * reach + u.z * 0.25 * reach };
+          rig.fly.lookToward(frontW);
+        } else if (prevFront) {
+          // 控制器已經讓相機跟著焦點天體平移；這裡補上「前緣相對於焦點」的位移
+          const df = prevFocus && focusW && prevFocus.id === model.focusId ? { x: focusW.x - prevFocus.p.x, y: focusW.y - prevFocus.p.y, z: focusW.z - prevFocus.p.z } : { x: 0, y: 0, z: 0 };
+          const dx = frontW.x - prevFront.x - df.x;
+          const dy = frontW.y - prevFront.y - df.y;
+          const dz = frontW.z - prevFront.z - df.z;
+          if (Number.isFinite(dx + dy + dz)) rig.fly.positionUnits = { x: cam.x + dx, y: cam.y + dy, z: cam.z + dz };
+        }
+        // frontW／focusW 是世界座標（與相機位置無關）：留給下一幀取位移
+        prevFront = frontW;
+        prevFocus = focusW ? { id: model.focusId, p: focusW } : null;
+      }
+    }
+    // 介面讀值：階段或跟隨狀態改變、或每 0.25 動畫秒通知一次
+    const key = `${st.id}|${p.stageAt(st.tS).id}|${following}|${Math.round(st.tS * 4)}`;
+    if (key !== lastNotify) {
+      lastNotify = key;
+      opts.notify();
+    }
+  };
+
+  return { api, frame, dispose: () => visual?.dispose() };
+}
