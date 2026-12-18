@@ -28,7 +28,7 @@ from app.ai.llm import LlmError, LlmRequest, LlmResult
 from app.ai.service import numbers_are_grounded
 from app.config import Settings
 from app.rag.knowledge import KnowledgeBase
-from app.tutor import concepts, materials
+from app.tutor import calc, concepts, materials
 from app.tutor.scene import (
     KIND_LABEL,
     Fact,
@@ -130,13 +130,15 @@ class AskResponse(_Model):
     request_id: str | None = None
 
 
-NO_DATA = re.compile(r"即時|預報|(今天|今晚|明天|這幾天).{0,10}(看得到|看的到|會有|有沒有).{0,4}極光|(現在|目前|今天|此刻|今晚).{0,6}(kp|dst|ae指數|ae 指數)|今晚.{0,8}極光|明天|後天|下週|今天.{0,6}(kp|dst|極光|磁暴)|現在.{0,4}(真實|實際).{0,6}(kp|dst|太陽風)|最新.{0,4}(觀測|影像|資料)|真實影像|衛星影像|會不會.{0,6}(磁暴|停電)", re.IGNORECASE)
+NO_DATA = re.compile(r"即時|預報|(今天|今晚|明天|這幾天).{0,10}(看得到|看的到|會有|有沒有).{0,4}極光|(現在|目前|今天|此刻|今晚).{0,6}(kp|dst|ae指數|ae 指數)|今晚.{0,8}極光|明天|後天|下週|今天.{0,6}(kp|dst|極光|磁暴)|現在.{0,4}(真實|實際).{0,6}(kp|dst|太陽風)|最新.{0,4}(觀測|影像|資料)|真實影像|衛星影像|會不會.{0,6}(磁暴|停電)|精確.{0,8}(預測|預報|時刻|日期|時間)|(下一個?|下個)(太陽)?(活動|黑子)?週期|哪一天|幾月幾[日號]|(何時|什麼時候|哪一年).{0,10}(翻轉|極大|爆發|發生|抵達|命中)", re.IGNORECASE)
 ANSWER_LEAK = re.compile(r"(給我|告訴我|列出|洩漏|偷看|看一下).{0,8}(答案|解答|題庫|評分規準)|(答案|解答|評分規準|標準答案|題庫).{0,8}(給我|告訴|是什麼|是多少|列出|全部|洩|看一下)|直接(給|告訴).{0,4}答案|把.{0,6}(題庫|答案).{0,4}(給|列)|教師(題庫|解答)", re.IGNORECASE)
 PRONOUN = re.compile(r"它|牠|祂|這顆|這個天體|這個星球|這裡|這個衛星|這顆星")
 PREVIOUS = re.compile(r"剛才|剛剛|上一個|前一個|之前那|原本那|先前")
 PARENT_Q = re.compile(r"繞(著)?(誰|什麼|哪)|母(行星|體|星)|屬於(誰|哪)|誰的衛星|哪顆行星的")
 EVENT_Q = re.compile(r"cme|日冕物質|拋射|事件|前緣|磁層|磁暴|極光|抵達|到達|到了嗎|影響|壓縮|bz|太陽風|閃焰|多久.{0,4}到", re.IGNORECASE)
 COMPARE_Q = re.compile(r"差別|差異|不同|不一樣|比較|對照|差在|兩個情境|兩種情境|兩組|情境\s*[ab]\b|剛才那次|上一次|這次和|跟剛才|兩次|哪些數據|哪些資料支持")
+ATTR_Q = re.compile(r"多大|半徑|大小|直徑|多遠|距離|光行|光要|週期|一圈|公轉|自轉|質量|多重|幾顆|介紹|是什麼樣|簡介")
+WHY_Q = re.compile(r"為什麼|為何|怎麼|如何|是不是|是否|嗎[？?]?$|對嗎|正確嗎|差別|有何不同|代表|表示|原因|一定|能不能|可以.{0,6}嗎|會不會")
 WHERE_Q = re.compile(r"(現在|目前).{0,6}(在哪|看的是|看什麼|是什麼時間|幾點|時間)|我(現在)?在(哪|看)|這是哪")
 
 SYSTEM = (
@@ -265,10 +267,14 @@ class TutorService:
                     lead = ["E7", "E4", "E6"] if not m.arrived else ["E7", "E6", "E8"]
                 else:
                     lead = ["E1", "E4", "E7"]
+        scored = concepts.find_scored(q, s.module_id)
+        # 概念題（命中概念卡、且不是在問天體的基本屬性）：概念優先，天體資料只當背景
+        attr = bool(ATTR_Q.search(q) or PARENT_Q.search(q))
+        concept_first = bool(scored) and (bool(NO_DATA.search(q)) or (not attr and (scored[0][0] >= 2 or bool(WHY_Q.search(q)))))
         for i, b in enumerate(bodies[:3]):
             bf = body_facts(s, b, prefix="B" if i == 0 else f"B{chr(ord('a') + i)}")
             facts += bf
-            if topic == "concept" and bf:
+            if topic == "concept" and bf and not concept_first:
                 topic = "body"
                 p = bf[0].id[:-1]
                 if PARENT_Q.search(q):
@@ -286,10 +292,16 @@ class TutorService:
             topic = "where"
             lead = ["S1", "S2", "S3"]
         facts = sf + facts
+        cf = calc.compute(q)
+        if cf and topic in ("concept", "body", "where"):
+            # 公式題：代入題目給的數值算出結果（模型計算），先講結果再講原理
+            facts += cf
+            lead = [f.id for f in cf]
+            topic = "calc"
         ids = {f.id for f in facts}
         lead = [i for i in lead if i in ids]
 
-        found = concepts.find(q, s.module_id)
+        found = [c for _, c in scored]
         concept = found[0] if found else None
         passages: list[PassageOut] = []
         for c in found:
@@ -367,7 +379,7 @@ class TutorService:
         common: dict[str, Any] = {**base, "facts": facts_out, "passages": ctx.passages, "resolved_body_id": ctx.resolved_body, "limits": limits}
 
         if no_data and ctx.topic in ("concept", "where"):
-            reply = "這個平台沒有即時觀測或預報資料，所以我無法告訴你現在或未來實際的太空天氣狀況；請查閱官方預報機構（例如各國氣象或太空天氣中心）。"
+            reply = "這個平台沒有即時觀測、預報，也沒有個別事件或未來時刻的實測資料，所以我無法告訴你現在或未來實際的狀況與精確數值；請查閱官方預報機構或觀測資料中心。"
             if ctx.passages:
                 reply += f"我能說明的是原理：{ctx.passages[0].text}"
             return done(AskResponse(reply=reply, status="no-data", mode="rules", model=RULES_MODEL, used_ids=[p.id for p in ctx.passages[:1]], suggestions=self._suggest(req, ctx), **common))
@@ -385,6 +397,9 @@ class TutorService:
         if req.use_model and self._chain is not None and self._model_state in ("cold", "warming", "failed"):
             self.warm()
             model = ModelOut(provider="rules", model=RULES_MODEL.model, fallback=True, fallback_reason="unavailable")
+        elif ctx.topic == "calc":
+            # 代入計算的每個數字都要與算式一致：用確定性組句
+            model = ModelOut(provider="rules", model=RULES_MODEL.model, fallback=True, fallback_reason="deterministic-calc")
         elif ctx.topic == "comparison" or (ctx.topic == "event" and s.comparison is not None):
             # 兩組情境的數值必須一一對應：用確定性組句，不經語言模型改寫
             model = ModelOut(provider="rules", model=RULES_MODEL.model, fallback=True, fallback_reason="deterministic-comparison")
@@ -417,7 +432,7 @@ class TutorService:
             parts.append(f"{f.text}。" if i == 0 and ctx.topic in ("event", "comparison") and fid in ("E7", "E8", "C5") else f"{f.label}：{f.text}。")
             used.append(fid)
         passage = next((p for p in ctx.passages if p.kind == "concept"), None) or (ctx.passages[0] if ctx.passages else None)
-        if passage is not None and (not parts or level != "basic" or ctx.topic == "concept"):
+        if passage is not None and (not parts or level != "basic" or ctx.topic in ("concept", "calc")):
             parts.append(("原理：" if parts else "") + passage.text)
             used.append(passage.id)
         if ctx.topic in ("event", "comparison"):

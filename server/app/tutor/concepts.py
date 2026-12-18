@@ -7,23 +7,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from app.tutor.concepts_base import Concept
+from app.tutor.concepts_more import MORE
 
-
-@dataclass(frozen=True)
-class Concept:
-    id: str
-    module_id: str
-    title: str
-    keys: tuple[str, ...]
-    basic: str
-    advanced: str
-    derivation: str
-    source_ids: tuple[str, ...]
-    page: str | None = None
-
-
-CONCEPTS: tuple[Concept, ...] = (
+_BASE: tuple[Concept, ...] = (
     Concept(
         "K-bz", "M6", "IMF Bz 方向與磁層耦合", ("bz", "南向", "北向", "行星際磁場", "磁重聯", "重聯", "imf", "耦合"),
         "行星際磁場的南北分量 Bz 決定太陽風的能量多容易進入磁層。Bz 南向時與地球日側磁場方向相反，兩者可以「重聯」，能量較易進入，極光變強；Bz 北向時耦合弱，即使太陽風很強，極光也不一定明顯。",
@@ -132,7 +119,10 @@ CONCEPTS: tuple[Concept, ...] = (
 )
 
 
-def find(question: str, module_id: str | None = None) -> list[Concept]:
+CONCEPTS: tuple[Concept, ...] = _BASE + MORE
+
+
+def find_scored(question: str, module_id: str | None = None) -> list[tuple[int, Concept]]:
     q = question.lower().replace(" ", "")
     scored: list[tuple[int, Concept]] = []
     for c in CONCEPTS:
@@ -142,7 +132,11 @@ def find(question: str, module_id: str | None = None) -> list[Concept]:
         if s:
             scored.append((s, c))
     scored.sort(key=lambda x: -x[0])
-    return [c for _, c in scored[:2]]
+    return scored[:2]
+
+
+def find(question: str, module_id: str | None = None) -> list[Concept]:
+    return [c for _, c in find_scored(question, module_id)]
 
 
 def by_id(concept_id: str) -> Concept | None:

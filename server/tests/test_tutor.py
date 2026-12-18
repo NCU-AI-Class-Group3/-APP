@@ -323,3 +323,61 @@ def test_grounded_llm_answer_is_accepted():
     svc, _, AskRequest = _service(json.dumps({"sufficient": True, "answer": "還沒有，CME 前緣尚未抵達地球。", "used": ["E7"]}, ensure_ascii=False))
     r = svc.ask(AskRequest.model_validate({"question": "磁層受影響了嗎？", "scene": scene(event=event(26))}))
     assert r.mode == "llm" and r.model.provider == "fake" and r.used_ids == ["E7"]
+
+
+# ---- 概念優先、公式計算、無資料婉拒（Batch K1 續） ------------------------------------
+
+
+def test_concept_question_is_not_answered_with_body_facts():
+    """提到太陽的觀念題要回答觀念，不是回太陽半徑。"""
+    body = ask("太陽是不是像燒木頭一樣在燃燒？", scene(page="world", focusId="sun"))
+    assert body["status"] == "answered"
+    assert "核融合" in body["reply"] and "K-fusion" in body["usedIds"]
+    assert "半徑" not in body["reply"]
+    # 問屬性時仍然回天體資料
+    size = ask("太陽有多大？", scene(page="world", focusId="sun"))
+    assert "半徑" in size["reply"]
+
+
+@pytest.mark.parametrize(
+    ("q", "expect", "fid"),
+    [
+        ("若 Ωr = 430 km/s、v = 430 km/s，Parker 螺旋角是多少？", "45°", "X1"),
+        ("電子密度變成 4 倍，電漿頻率變成幾倍？", "2 倍", "X2"),
+        ("CME 距離 1.5×10^8 km、速度 1000 km/s，等速要多久？", "41.7 小時", "X3"),
+        ("AU=300、AL=-500 時 AE 是多少？", "800 nT", "X8"),
+    ],
+)
+def test_formula_questions_are_computed_deterministically(q, expect, fid):
+    body = ask(q, scene(page="world", focusId="sun"), use_model=True)
+    assert body["status"] == "answered" and body["mode"] == "rules"
+    assert expect in body["reply"] and fid in body["usedIds"]
+    assert body["model"]["fallbackReason"] in ("deterministic-calc", "unavailable")
+    fact = next(f for f in body["facts"] if f["id"] == fid)
+    assert fact["kind"] == "model"
+
+
+def test_calculator_does_not_guess_when_numbers_are_missing():
+    from app.tutor import calc
+
+    assert calc.compute("Parker 螺旋角是多少？") == []
+    assert calc.compute("電漿頻率和電子密度有什麼關係？") == []
+    x = calc.compute("r = 2 R_E 的偶極赤道場強是地表的幾分之幾？")
+    assert len(x) == 1 and x[0].value == pytest.approx(0.125)
+    e = calc.compute("171 Å 光子的能量是多少？")
+    assert e[0].value == pytest.approx(6.62607015e-34 * 2.99792458e8 / 171e-10, rel=1e-9)
+
+
+@pytest.mark.parametrize("q", ["下一個太陽週期的峰值會有多強？", "太陽磁極什麼時候會翻轉？"])
+def test_future_or_unmeasured_values_are_declined(q):
+    body = ask(q, scene(page="world", focusId="sun"))
+    assert body["status"] == "no-data"
+    assert "無法" in body["reply"]
+
+
+def test_concept_cards_are_unique_and_sourced():
+    from app.tutor import concepts
+
+    ids = [c.id for c in concepts.CONCEPTS]
+    assert len(ids) == len(set(ids)) and len(ids) >= 35
+    assert all(c.source_ids and c.basic and c.advanced for c in concepts.CONCEPTS)
