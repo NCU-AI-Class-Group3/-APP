@@ -74,6 +74,8 @@ export class WorldVisuals {
   private readonly lumpSphere: THREE.SphereGeometry;
   /** 低階路徑：軟體渲染（SwiftShader／llvmpipe）或 Low 畫質——關閉程序化坑洞、雲擾動與極光，降低網格與族群點數。 */
   readonly low: boolean;
+  /** 最小路徑：軟體渲染時完全不做視覺升級（見建構子說明）。 */
+  readonly minimal: boolean;
   private populations: Array<BeltPopulation & { points: THREE.Points; mat: THREE.ShaderMaterial }> = [];
   private sky: THREE.Mesh | null = null;
   private timeS = 0;
@@ -83,7 +85,7 @@ export class WorldVisuals {
   private readonly spin = new THREE.Quaternion();
   private readonly yAxis = new THREE.Vector3(0, 1, 0);
   /** 每幀統計（驗證與除錯用）。 */
-  stats = { low: false, upgraded: 0, texturesLoaded: 0, texturesFailed: 0, comets: 0, populationPoints: 0 };
+  stats = { low: false, minimal: false, upgraded: 0, texturesLoaded: 0, texturesFailed: 0, comets: 0, populationPoints: 0 };
 
   constructor(
     private readonly controller: RenderSceneController,
@@ -91,13 +93,22 @@ export class WorldVisuals {
     private readonly baseUrl: string,
   ) {
     const rendererName = String(window.__ASTRO_DEBUG__?.renderer ?? '');
-    this.low = /swiftshader|llvmpipe|software|basic render/i.test(rendererName) || controller.getInternals().quality === 'low' || new URLSearchParams(window.location.search).has('worldLow');
+    const software = /swiftshader|llvmpipe|software|basic render/i.test(rendererName);
+    const forcedLow = new URLSearchParams(window.location.search).has('worldLow');
+    this.low = software || controller.getInternals().quality === 'low' || forcedLow;
+    // 軟體渲染（沒有 GPU）：不載貼圖、不升級材質、不建立族群與天空——只保留擴充天體目錄與探索介面。
+    // 實測：SwiftShader 下完整世界層讓每個頁面啟動多 3–4 秒（13 張 4096 貼圖的解碼與 mipmap 都在 CPU）。
+    // `?worldLow` 可在軟體渲染下強制走低階視覺路徑（驗證 shader 能編譯）。
+    this.minimal = software && !forcedLow;
     this.sphere = new THREE.SphereGeometry(1, this.low ? 48 : 160, this.low ? 24 : 80);
     this.lumpSphere = new THREE.SphereGeometry(1, this.low ? 40 : 96, this.low ? 20 : 48);
     this.owned.push(this.sphere, this.lumpSphere);
     this.stats.low = this.low;
-    this.buildSky();
-    this.buildPopulations();
+    this.stats.minimal = this.minimal;
+    if (!this.minimal) {
+      this.buildSky();
+      this.buildPopulations();
+    }
     controller.frameHook = (m, dt) => this.frame(m, dt);
   }
 
@@ -406,7 +417,7 @@ export class WorldVisuals {
   // ── 每幀 ────────────────────────────────────────────────────────────
 
   private frame(model: FrameModel, dtS: number): void {
-    if (this.disposed) return;
+    if (this.disposed || this.minimal) return;
     const int = this.controller.getInternals();
     const reduced = this.controller.getState().reducedMotion;
     if (!reduced) this.timeS += Math.min(dtS, 0.1);

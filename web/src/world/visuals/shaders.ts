@@ -252,8 +252,8 @@ void main(){
     float hexR = r*cos(0.5236)/cos(mod(th,1.0472)-0.5236);
     float edge = exp(-sq((hexR-0.21)/0.018));
     float inner = smoothstep(0.26,0.05,hexR);
-    alb = mix(alb, alb*vec3(0.72,0.78,0.95), inner*0.55*uHex);
-    alb *= 1.0 + edge*0.6*uHex;
+    alb = mix(alb, alb*vec3(0.86,0.9,0.98), inner*0.3*uHex);
+    alb *= 1.0 + edge*0.28*uHex;
     alb *= 1.0 - 0.3*uHex*exp(-sq(r/0.03));
   }
   if(uStorm>0.0){

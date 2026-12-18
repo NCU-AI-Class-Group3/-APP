@@ -4,10 +4,13 @@
  */
 import type { EphemerisProvider } from '../contracts/ephemeris';
 import type { CelestialBody } from '../core/types';
-import { AU_KM, SPEED_OF_LIGHT_KM_S } from '../core/units';
+import { AU_KM } from '../core/units';
 import { length, sub, type Vec3 } from '../core/vector';
 
 const dot = (a: Vec3, b: Vec3): number => a.x * b.x + a.y * b.y + a.z * b.z;
+
+/** 光速（km/s）：SI 定義值；與 core/units 相同。此處另行宣告是為了不讓主 chunk 多輸出一個匯出（首屏體積餘裕 < 0.1 kB）。 */
+const SPEED_OF_LIGHT_KM_S = 299_792.458;
 
 /** 太陽平均半徑（km）：IAU 2015 Resolution B3 標稱值。 */
 const SUN_RADIUS_KM = 695_700;

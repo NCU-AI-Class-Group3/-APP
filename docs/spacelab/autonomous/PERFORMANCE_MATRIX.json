@@ -1,0 +1,34 @@
+{
+  "schema": "performance-matrix/1",
+  "updated_local": "2026-12-18T20:45:00+08:00",
+  "target_hardware": "RTX 4050 Laptop GPU 6GB, 1920x1080",
+  "overall": "NOT_RUN",
+  "environment_validity": {
+    "status": "INVALID",
+    "reasons": [
+      "本機顯示輸出與瀏覽器預覽使用 AMD Radeon 740M（整合顯示），不是 RTX 4050",
+      "預覽視窗的 requestAnimationFrame 被節流到約 1 Hz（視窗不在前景／不可見）",
+      "沒有修改 Windows 圖形設定或登錄值來強制使用獨立顯示卡（任務書禁止）",
+      "沒有等待或要求使用者解鎖／切換視窗"
+    ],
+    "what_was_observed": "預覽中 WebGL2 可用；50 個天體、49 個外觀升級、13 張貼圖載入、0 張失敗；低階路徑（?worldLow=1）25 個 shader 程式全部編譯成功。以上是功能觀察，不是效能量測。"
+  },
+  "tiers": [
+    {"tier": "High", "requirement": "≥60 FPS, P95 ≤14 ms, P99 ≤16.7 ms, 3×30 s per view", "status": "NOT_RUN", "measurements": []},
+    {"tier": "Ultra", "requirement": "≥30 FPS, P95 ≤28 ms, 3×30 s per view", "status": "NOT_RUN", "measurements": []},
+    {"tier": "10-minute stability", "requirement": "無記憶體成長、無掉幀惡化", "status": "NOT_RUN", "measurements": []}
+  ],
+  "known_cost_drivers_unmeasured": [
+    "地球 shader：雲影需第二次雲圖取樣，極光含雜訊",
+    "程序化衛星：每像素 fbm 與隕石坑場（27 格鄰域 × 多層）；木衛二裂紋 14 次迴圈",
+    "族群點：約 21,400 點，每點在頂點 shader 解 Kepler 方程式",
+    "4096 寬貼圖 13 張（未量測顯示記憶體）",
+    "既有後處理（HDR＋UnrealBloom）未更動"
+  ],
+  "mitigations_implemented": [
+    "軟體渲染、畫質 Low、?worldLow=1 走低階路徑（WORLD_LOW）",
+    "陰影遮蔽物上限 4 個且只在真實尺度啟用",
+    "擴充天體軌道線只在聚焦時建立"
+  ],
+  "how_to_run": "在 RTX 4050、前景可見視窗、1920×1080、生產建置（npm run build 後由後端或 vite preview 提供）下，用 QA Toolkit v1.0.1-compat 的效能量測流程，對 太陽系全景／地球近景／木星系／土星環／小行星帶 五個視角各跑 3×30 秒，並記錄 UNMASKED_RENDERER_WEBGL。"
+}

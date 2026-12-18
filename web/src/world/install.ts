@@ -119,6 +119,8 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     flyTo(bodyId) {
       api.stopTour();
       store().dispatch({ type: 'focus', bodyId });
+      // 抵達時從受光面看過去（相位角約 35°），避免剛好飛到夜側只看到一片黑
+      if (bodyId !== 'sun') pendingLit = { id: bodyId, frames: 2 };
     },
     bookmarks() {
       try {
@@ -166,7 +168,23 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
 
   // 運鏡與收藏的相機姿態：在 world 圖層的每幀掛鉤之前執行（包住原掛鉤）
   const visualHook = controller.frameHook;
+  let pendingLit: { id: string; frames: number } | null = null;
   controller.frameHook = (model, dt) => {
+    if (pendingLit && model.focusId === pendingLit.id && --pendingLit.frames <= 0) {
+      const body = model.bodies.find((x) => x.body.id === pendingLit!.id);
+      const sun = model.bodies.find((x) => x.body.id === 'sun');
+      if (body && sun) {
+        const dx = sun.renderPosition.x - body.renderPosition.x;
+        const dy = sun.renderPosition.y - body.renderPosition.y;
+        const dz = sun.renderPosition.z - body.renderPosition.z;
+        const d = Math.hypot(dx, dy, dz);
+        if (d > 0) {
+          rig.orbit.yawRad = Math.atan2(dx, dz) + 35 * DEG;
+          rig.orbit.pitchRad = Math.max(-1.2, Math.min(1.2, Math.asin(dy / d) + 12 * DEG));
+        }
+      }
+      pendingLit = null;
+    }
     if (pendingPose && --pendingPose.frames <= 0) {
       rig.zoom(1); // 取消飛行的距離補間，改用收藏的距離
       rig.orbit.yawRad = pendingPose.yaw;
