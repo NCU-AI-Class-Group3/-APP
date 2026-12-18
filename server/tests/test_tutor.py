@@ -381,3 +381,13 @@ def test_concept_cards_are_unique_and_sourced():
     ids = [c.id for c in concepts.CONCEPTS]
     assert len(ids) == len(set(ids)) and len(ids) >= 35
     assert all(c.source_ids and c.basic and c.advanced for c in concepts.CONCEPTS)
+
+
+def test_module_quiz_prefers_scene_based_template_while_event_is_running():
+    sc = scene(event=event(40.0))
+    ids = set()
+    for i in range(8):
+        body = make({"scene": sc, "moduleId": "M5", "seed": i})
+        ids.add(body["templateId"])
+        assert body["sceneBased"] is True
+    assert ids <= {"m5-pressure", "m5-standoff"}

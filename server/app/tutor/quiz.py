@@ -279,6 +279,10 @@ def choose(scene: SceneSnapshot | None, module_id: str | None, level: str, exclu
     if module_id and not concept_id:
         same = [t for t in pool if t.module_id == module_id]
         pool = same or pool
+        if scene is not None and scene.event is not None:
+            # 畫面上有進行中的事件：同一模組內先出取材自事件的題目（換一題時才輪到獨立題）
+            based = [t for t in pool if t.scene_based and t.id not in exclude]
+            pool = based or pool
     if scene is not None and not module_id and not concept_id:
         # 依場景：有事件 → 事件相關模組；否則依頁面
         page_module = {"interior": "M1", "solar-lab": "M2", "sunspots": "M3", "solar-wind": "M4", "magnetosphere": "M5", "space-weather": "M8", "aurora-ionosphere": "M7"}.get(scene.page)

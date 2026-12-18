@@ -22,7 +22,7 @@ const LONGITUDES = 8;
 const SEG = 44;
 const OVAL_SEG = 128;
 /** 超過這個距離（地球半徑）就不畫，避免遠看時一團線條。 */
-const FAR_RE = 150;
+const FAR_RE = 45;
 
 /** 地球自轉軸（北極方向）在 Three.js 軸向的單位向量。 */
 export const EARTH_POLE_THREE = ((): THREE.Vector3 => {
