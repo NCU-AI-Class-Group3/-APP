@@ -192,7 +192,7 @@ void main(){
   vec3 ground = day*(diff*(1.0-0.55*cloudShadow*smoothstep(0.2,0.7,cloudShadow)) + uAmbient);
   ground += water*(spec*vec3(1.0,0.95,0.85) + fres*vec3(0.25,0.4,0.6)*0.35)*dayF*(1.0-cloud);
   // 晨昏線：低角度陽光偏暖
-  vec3 twilight = mix(vec3(1.0,0.55,0.3), vec3(1.0), smoothstep(0.0,0.35,ndlG));
+  vec3 twilight = mix(vec3(1.0,0.55,0.3), vec3(1.0), smoothstep(0.0,0.18,ndlG));
   vec3 cloudCol = vec3(0.95)*(max(ndlG,0.0)*0.95+0.02)*twilight*dayF + vec3(uAmbient*0.6);
   vec3 col = mix(ground*sh, cloudCol*sh, clamp(cloud*1.25,0.0,1.0));
   // 夜側城市燈光（被雲遮蔽）
@@ -431,7 +431,8 @@ void main(){
   float cosT = dot(rd, uSunDir);
   float phase = 0.75*(1.0+cosT*cosT);
   float mie = pow(max(cosT,0.0), 24.0)*0.9;  // 朝太陽方向的前向散射
-  vec3 tint = mix(uSunset, uRayleigh, smoothstep(-0.05, 0.45, mu));
+  // 晨昏色只留在晨昏線兩側的窄帶；日照充足的臨邊應為日間散射色（先前範圍過寬，臨邊整圈偏橘）
+  vec3 tint = mix(uSunset, uRayleigh, smoothstep(-0.14, 0.12, mu));
   vec3 col = tint*tau*lit*(phase*0.75 + mie)*uDensity;
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
