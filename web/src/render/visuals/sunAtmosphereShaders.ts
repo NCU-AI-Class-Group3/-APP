@@ -161,7 +161,8 @@ float arcDensity(int i, vec3 p, float r, float kind, float lod) {
     // Batch M：環束不再是一片平面圓盤——沿弧長做側向擺動（S 形）與徑向起伏，
     // 側看不會是筆直光束，沿軸看不會是同心圓。
     float sw = sin(s01 * 4.3 + seed * 2.7) + 0.5 * sin(s01 * 9.1 + seed * 5.3);
-    float cl = (z + wl * 0.85 * sw) / wl;
+    // 只在 High 以上（uOctaves ≥ 2）啟用：擺動需要加厚裁切板，Medium（內顯／軟體渲染預設）維持原本的步進成本
+    float cl = (z + (uOctaves >= 2 ? wl * 0.85 * sw : 0.0)) / wl;
     if (abs(cl) > 1.25) return 0.0;
     float cr = (rho - A0.w + A2.w * 0.9 * sin(s01 * 5.7 + seed * 1.9 + cl * 1.4)) / A2.w;
     if (abs(cr) > 3.2) return 0.0;
@@ -272,7 +273,7 @@ void main() {
     if (a1 <= a0) continue;
     // 再以弧平面的厚度板（|z| < zMax）裁切區間：正面觀看時區間極短，步長足以解析薄片／細環
     vec3 nrm = cross(uArcs[k * 5 + 1].xyz, uArcs[k * 5 + 2].xyz);
-    float zMax = kind < 0.5 ? uArcs[k * 5 + 3].x * 2.9 : (kind < 1.5 ? uArcs[k * 5 + 3].x * 4.2 : uArcs[k * 5 + 2].w * 2.1);
+    float zMax = kind < 0.5 ? uArcs[k * 5 + 3].x * (uOctaves >= 2 ? 2.9 : 1.25) : (kind < 1.5 ? uArcs[k * 5 + 3].x * 4.2 : uArcs[k * 5 + 2].w * 2.1);
     float dz = dot(rd, nrm);
     float z0 = dot(ro - uArcs[k * 5].xyz, nrm);
     if (abs(dz) > 1e-5) {
