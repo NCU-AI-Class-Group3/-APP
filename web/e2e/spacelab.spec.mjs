@@ -134,7 +134,7 @@ const stageInfo = (page) =>
     if (!root) return null;
     const out = {};
     root.traverse((o) => {
-      if (!/^(wind|mag|event|interior)-|^sun-(winding|loop)|^spacelab-stage/.test(o.name) || !o.geometry) return;
+      if (!/^(wind|mag|event|interior|iono)-|^sun-(winding|loop)|^spacelab-stage/.test(o.name) || !o.geometry) return;
       const g = o.geometry;
       const count = Number.isFinite(g.drawRange.count) ? g.drawRange.count : (g.index?.count ?? g.attributes.position?.count ?? 0);
       out[o.name] = { visible: o.visible, count, x0: g.attributes.position?.array[0] ?? null };
@@ -419,6 +419,25 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極�
     await page.getByTestId('lab-aurora-activity').focus();
     await page.keyboard.press('End');
     await expect.poll(rain).toBeGreaterThan(mid);
+    // 電離層模式：點雲出現、極光隱藏；頻率升高時夜側先穿透、日側後穿透
+    await page.getByRole('button', { name: '電離層與電波' }).click();
+    await expect.poll(async () => (await stageInfo(page))?.['iono-cloud-points']?.count ?? 0, { timeout: 20000 }).toBeGreaterThan(2000);
+    expect((await stageInfo(page))['mag-aurora'].visible).toBe(false);
+    expect((await stageInfo(page))['iono-rays'].visible).toBe(true);
+    const refl = async (label) => Number((await labReadout(page, '#lab-aurora', label).innerText()).split('/')[0]);
+    await page.getByTestId('lab-iono-freq').focus();
+    await page.keyboard.press('Home');
+    expect(await refl('日側折返的射線')).toBe(10);
+    expect(await refl('夜側折返的射線')).toBe(10);
+    for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight');
+    expect(await refl('日側折返的射線')).toBeGreaterThan(await refl('夜側折返的射線'));
+    await page.keyboard.press('End');
+    expect(await refl('夜側折返的射線')).toBeLessThan(10);
+    // 噴泉強度歸零：示蹤點消失（點數下降）
+    const withFountain = (await stageInfo(page))['iono-cloud-points'].count;
+    await page.getByTestId('lab-iono-fountain').focus();
+    await page.keyboard.press('Home');
+    await expect.poll(async () => (await stageInfo(page))['iono-cloud-points'].count).not.toBe(withFountain);
     await expect(page.getByTestId('sl-fold')).toBeVisible();
     await page.getByTestId('sl-close').click();
     await expect.poll(async () => Object.keys(await stageInfo(page)).length).toBe(0);
