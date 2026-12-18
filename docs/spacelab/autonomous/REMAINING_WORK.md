@@ -23,6 +23,8 @@
 - 效能：只量了太陽／土星／月球近景（High vsync、High uncapped）與太陽近景（Ultra vsync）、太陽 High 10 分鐘。其餘場景與 Ultra 的其他場景 NOT_RUN。不能推論全套 A2–A4 通過。
 - 月球、土星、太陽的修正沒有畫面層級的自動化測試（只有 shader 原始碼結構的回歸防護 `shadersBatchM.test.ts`）。
 - SwiftShader 路徑（E2E）走最小路徑，不會編譯世界層的新 shader；新 shader 只在 RTX 4050 的實機擷取中驗證過。AMD 740M、Intel、行動裝置未驗。
+- E2E：完整一輪 102／106（`92c7fb5`）；「日地事件」本輪沒有通過紀錄（M-13），「太陽磁場」貼著 90 秒上限（M-14）。最終程式碼 `36a54d9` 沒有跑完整 E2E。需要在機器閒置時重跑兩輪。
+- 太陽 uncapped 長停頓（M-15）未查。
 - QA Toolkit 收據：BLOCKED。遠端 CI：NOT_RUN（沒有 push）。
 
 ---

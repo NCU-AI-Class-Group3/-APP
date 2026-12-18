@@ -1,50 +1,53 @@
 {
  "schema": "checkpoint/1",
- "updated_local": "2026-12-18T23:00:00+08:00",
- "phase": "Batch M（進行中）",
+ "updated_local": "2026-12-19T00:19:00+08:00",
+ "phase": "Batch M 收尾",
  "branch": "feature/spacelab-autonomous-full",
  "worktree": "C:\\Users\\user\\Desktop\\AstroMap-SpaceLab-Integrated",
  "start_head": "9a693b2",
  "started_local": "2026-12-18T22:38:07+08:00",
  "deadline_local": "2026-12-19T00:30:00+08:00",
- "commits": [
-  "9be91fd 月球/土星",
-  "ff01014 太陽",
-  "87724d7 build GLSL 註解移除"
- ],
+ "code_sha": "36a54d9",
+ "implementation": "PARTIAL",
+ "validation": "PARTIAL（E2E 102/106 單輪 @92c7fb5；效能子集；A4 見報告）",
+ "visual_quality": "BELOW_TARGET（自評 核心加權 3.69）",
+ "release": "RELEASE_BLOCKED",
  "changed_files": [
   "web/src/world/visuals/shaders.ts",
   "web/src/render/visuals/sunShaders.ts",
   "web/src/render/visuals/sunAtmosphereShaders.ts",
-  "web/vite.config.ts"
+  "web/src/render/visualTextures.ts",
+  "web/vite.config.ts",
+  ".claude/launch.json",
+  "web/src/world/visuals/shadersBatchM.test.ts"
  ],
- "gpu": "RTX 4050 Laptop（已安裝 Chrome 159，headed，channel=chrome；drawingBuffer 1920x1080，rAF 66 Hz）",
+ "gpu": "RTX 4050 Laptop（已安裝 Chrome 159，channel=chrome，headed；drawingBuffer 1920x1080）",
  "verification": {
-  "typecheck": "PASS @ff01014",
-  "vitest": "698/698 @ff01014",
-  "build": "PASS @87724d7 main gzip 274.29 kB",
-  "pytest": "NOT_RUN",
-  "smoke": "NOT_RUN",
-  "e2e": "NOT_RUN",
-  "performance": "NOT_RUN"
+  "typecheck": "PASS @36a54d9",
+  "vitest": "703/703 @36a54d9",
+  "build": "PASS @36a54d9 main gzip 274.44 kB（上限 276.9）",
+  "pytest": "386 passed（後端未改）",
+  "smoke": "9/9 @36a54d9",
+  "e2e_full": "102 passed / 4 failed @92c7fb5（單輪）；@36a54d9 NOT_RUN",
+  "e2e_isolated": "axe×2 通過；日地事件 失敗（修前版本同時段也失敗）；太陽磁場 @36a54d9 通過 1 次",
+  "performance": "vsync High 太陽/土星/月球近景、Ultra 太陽近景符合門檻（子集，@177fca1）；太陽 uncapped 有長停頓；A4 見 BATCH_M_FINAL_REPORT §5",
+  "a4_stability": "第二次 @36a54d9 太陽近景 High：有效，漂移 -8.28%（≤10%）；第 9 分鐘一次 1206 ms 停頓；textures 33→42 未確認收斂"
  },
- "evidence": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\handoff\\batch-m-evidence\\（before=20261218-2250-9a693b2-before；after=20261218-2330-ff01014-after）",
- "capture_script": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\scripts\\batch-m-capture.mjs",
- "open": [
-  "V-02 日冕環側視仍像套索/直束",
-  "太陽實驗室觀測模式回歸未驗",
-  "M3 星空",
-  "效能量測",
-  "E2E/smoke/pytest"
+ "evidence": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\handoff\\batch-m-evidence\\（索引 INDEX.md）",
+ "scripts": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\scripts\\batch-m-{capture,lab,perf,stability}.mjs",
+ "exports_outside_worktree": [
+  "SpaceLab-Resources/qa-run/batch-m-export-92c7fb5",
+  "SpaceLab-Resources/qa-run/batch-m-export-9a693b2-baseline",
+  "SpaceLab-Resources/qa-run/batch-m-export-36a54d9（node_modules／.venv 為指回工作樹的目錄連接；刪除時用 rmdir 移除連接，不要遞迴刪除連接目標）"
  ],
- "next_action": "太陽實驗室回歸檢查 → 30 秒影片 → M3 星空 → 23:35 凍結 → 效能 → E2E",
- "previous_checkpoint": {
-  "updated_local": "2026-12-18T22:02:58+08:00",
-  "phase": "Batch E–L 最終",
-  "code_sha": "99194d72eec0eabc87c15621905d1ced202ebcd0",
-  "implementation": "PARTIAL (CANDIDATE_READY)",
-  "validation": "AUTOMATED_PASS; performance/human/CI NOT_RUN",
-  "visual_quality": "BELOW_TARGET (self-assessed)",
-  "release": "RELEASE_BLOCKED"
- }
+ "open": [
+  "M-09 觀測模式開關",
+  "V-02 日冕環",
+  "V-03/V-04/V-05",
+  "M-13 日地事件 E2E",
+  "M-14 太陽磁場 E2E 時限",
+  "M-15 太陽 uncapped 停頓",
+  "M4–M9 未做"
+ ],
+ "next_action": "見 RESUME_PROMPT.md"
 }
