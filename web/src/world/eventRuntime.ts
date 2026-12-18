@@ -3,8 +3,10 @@ import type { EphemerisProvider } from '../contracts/ephemeris';
 import type { RenderSceneController } from '../render/sceneController';
 import type { FrameModel } from '../render/sceneLogic';
 import { EVENT_DURATION_S, planEvent, type EventPlan } from '../spacelab/sim/eventSim';
+import { boundaryTimeline } from '../spacelab/sim/magnetoSim';
 import { arrivalHours, eventHours, eventTs } from './eventTime';
 import { EventVisual } from './visuals/eventVisual';
+import { MagnetoVisual } from './visuals/magnetoVisual';
 import { useWorldEvent, type WorldEventParams } from './worldEvent';
 
 /**
@@ -15,6 +17,9 @@ import { useWorldEvent, type WorldEventParams } from './worldEvent';
  *   離開實驗頁時把錨點移到「目前世界時間對應目前的事件位置」，事件從同一刻接續（世界時間本身不會被改動）。
  * - **畫面**：前緣球冠由 visuals/eventVisual.ts 繪製，位置用該幀的相機相對座標（不寫入絕對座標）。
  *   事件固定朝向地球（教學情境的簡化）；軟體渲染的最小路徑不畫殼層，但時間與讀值照常運作。
+ * - **磁層**：地球附近畫出磁層頂、偶極磁力線與極光橢圓（visuals/magnetoVisual.ts）；日下點距離與活動度取自與實驗頁相同的
+ *   邊界計算（`boundaryTimeline`），沒有事件時是平靜太陽風的狀態。
+ * - **來源活動區**：事件存在時在日面標出噴發位置（朝向地球的日面中央，教學簡化），可一鍵回到該處。
  * - **跟隨**：自由飛行時可跟著前緣移動（每幀把前緣的位移加到相機位置），使用者仍可自由轉向與推進。
  */
 const RSUN_KM = 695_700; // IAU 2015 Resolution B3 標稱太陽半徑
@@ -35,6 +40,9 @@ export interface WorldEventInfo {
   readonly earthDistanceRsun: number;
   /** 距離抵達地球還有幾小時（已抵達為負值）。 */
   readonly etaHours: number;
+  /** 磁層頂日下點距離（R_E）與極光活動度（0–1）：與實驗頁同一套邊界計算在此刻的值。 */
+  readonly standoffRe: number;
+  readonly activity: number;
   readonly params: WorldEventParams;
   readonly following: boolean;
   readonly driver: 'world' | 'lab';
@@ -47,12 +55,17 @@ export interface WorldEventApi {
   /** 把世界時間移到事件時間軸的 tS（動畫秒）；預設同時暫停。 */
   seek(tS: number, pause?: boolean): void;
   follow(on: boolean): void;
+  /** 自由飛行到事件的來源活動區上空。 */
+  gotoSource(): void;
   info(): WorldEventInfo | null;
 }
 
 
 export function installEventRuntime(provider: EphemerisProvider, controller: RenderSceneController, opts: { minimal: boolean; enterFree: () => void; notify: () => void }) {
   const visual = opts.minimal ? null : new EventVisual(controller.getInternals().scene);
+  const magneto = opts.minimal ? null : new MagnetoVisual(controller.getInternals().scene);
+  let sourcePending = false;
+  let boundary: { plan: EventPlan; rows: ReturnType<typeof boundaryTimeline> } | null = null;
   const rig = controller.getCameraRig();
   let planKey: { params: WorldEventParams; dist: number } | null = null;
   let plan: EventPlan | null = null;
@@ -85,6 +98,17 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
     return plan;
   };
 
+  /** 磁層邊界在事件時間 tS 的狀態（線性內插；時間線每個事件只算一次）。 */
+  const boundaryAt = (p: EventPlan, tS: number): { standoffRe: number; activity: number } => {
+    if (!boundary || boundary.plan !== p) boundary = { plan: p, rows: boundaryTimeline(p.magneto) };
+    const rows = boundary.rows;
+    const x = Math.min(rows.length - 1, Math.max(0, tS / 0.5));
+    const a = rows[Math.floor(x)]!;
+    const b = rows[Math.min(rows.length - 1, Math.floor(x) + 1)]!;
+    const f = x - Math.floor(x);
+    return { standoffRe: a.standoffRe + (b.standoffRe - a.standoffRe) * f, activity: a.activity + (b.activity - a.activity) * f };
+  };
+
   const info = (): WorldEventInfo | null => {
     const ev = useWorldEvent.getState();
     if (ev.startJdTdb === null) return null;
@@ -96,6 +120,7 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
       id: ev.id, tS: ev.tS, stageId: stage.id, stageLabel: stage.label, hours,
       frontRsun: fr, frontAu: fr === null ? null : (fr * RSUN_KM) / AU_KM, frontIsModel: fr !== null && fr >= 20,
       speedKmS: p.frontSpeedKmS(ev.tS), earthDistanceRsun: planKey?.dist ?? AU_KM / RSUN_KM, etaHours: arrivalHours(p) - hours,
+      ...boundaryAt(p, ev.tS),
       params: ev.params, following, driver: ev.active ? 'lab' : 'world',
     };
   };
@@ -135,6 +160,13 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
       }
       opts.notify();
     },
+    gotoSource() {
+      if (useWorldEvent.getState().startJdTdb === null) return;
+      following = false;
+      if (controller.getState().mode !== 'free') opts.enterFree();
+      sourcePending = true;
+      opts.notify();
+    },
     info,
   };
 
@@ -144,6 +176,16 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
     // 離開實驗頁：把錨點移到「現在的世界時間＝目前的事件位置」，事件從同一刻接續
     if (prevActive && !ev.active && ev.startJdTdb !== null) ev.sync({ startJdTdb: app.simTimeJdTdb - eventHours(ev.tS, currentPlan()) / 24 });
     prevActive = ev.active;
+    const sunB = model.bodies.find((b) => b.body.id === 'sun');
+    const earthB = model.bodies.find((b) => b.body.id === 'earth');
+    if (magneto) {
+      // 沒有事件時是平靜太陽風（時間線起點）；實驗頁開啟時主世界被舞台蓋住，不必畫
+      if (!sunB || !earthB || ev.active) magneto.hide();
+      else {
+        const m = boundaryAt(currentPlan(), ev.startJdTdb === null ? 0 : ev.tS);
+        magneto.update(earthB.renderPosition, sunB.renderPosition, earthB.radiusUnits, m.standoffRe, m.activity, timeS);
+      }
+    }
     if (ev.startJdTdb === null) {
       visual?.hide();
       if (following) {
@@ -178,6 +220,22 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
     if (visual) {
       if (st.active || fr === null) visual.hide();
       else visual.update(sun.renderPosition, earth.renderPosition, fraction, st.params.halfWidthDeg, timeS);
+      if (!st.active) visual.updateSource(sun.renderPosition, earth.renderPosition, sun.radiusUnits, p.flare(st.tS));
+    }
+    if (sourcePending && model.mode === 'free') {
+      // 來源活動區上空：沿日地方向離日面約 1.6 個太陽半徑，略偏一側，看向活動區
+      sourcePending = false;
+      const s = sun.renderPosition;
+      const e = earth.renderPosition;
+      const D = Math.hypot(e.x - s.x, e.y - s.y, e.z - s.z) || 1;
+      const u = { x: (e.x - s.x) / D, y: (e.y - s.y) / D, z: (e.z - s.z) / D };
+      const sl = Math.hypot(u.z, u.x) || 1;
+      const side = { x: -u.z / sl, y: 0, z: u.x / sl };
+      const R = sun.radiusUnits;
+      const cam = rig.fly.positionUnits;
+      const srcW = { x: cam.x + s.x + u.x * R, y: cam.y + s.y + u.y * R, z: cam.z + s.z + u.z * R };
+      rig.fly.positionUnits = { x: srcW.x + u.x * 1.6 * R + side.x * 0.7 * R, y: srcW.y + u.y * 1.6 * R + 0.35 * R, z: srcW.z + u.z * 1.6 * R + side.z * 0.7 * R };
+      rig.fly.lookToward(srcW);
     }
 
     if (following) {
@@ -227,9 +285,11 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
     const key = `${st.id}|${p.stageAt(st.tS).id}|${following}|${Math.round(st.tS * 4)}`;
     if (key !== lastNotify) {
       lastNotify = key;
+      // 主世界的畫面讀值（助教的場景快照會帶上）：與 HUD 顯示的是同一組數字
+      if (!st.active) st.sync({ live: { stage: p.stageAt(st.tS).id, frontRsun: fr, speedKmS: p.frontSpeedKmS(st.tS), ...boundaryAt(p, st.tS), synced: true } });
       opts.notify();
     }
   };
 
-  return { api, frame, dispose: () => visual?.dispose() };
+  return { api, frame, dispose: () => { visual?.dispose(); magneto?.dispose(); } };
 }

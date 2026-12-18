@@ -49,6 +49,8 @@ export class EventVisual {
   private readonly group = new THREE.Group();
   private readonly front: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private readonly sheath: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  /** 來源活動區：日面上朝向地球的一小塊亮斑（示意；閃焰時增亮）。 */
+  private readonly source: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private geoHalfDeg = 0;
   private readonly yAxis = new THREE.Vector3(0, 1, 0);
   private readonly dir = new THREE.Vector3();
@@ -65,6 +67,12 @@ export class EventVisual {
       m.frustumCulled = false;
       m.renderOrder = 5;
     }
+    this.source = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 6, 0, Math.PI * 2, 0, (5 * Math.PI) / 180), new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.source.name = 'world-cme-source';
+    this.source.frustumCulled = false;
+    this.source.renderOrder = 5;
+    this.source.visible = false;
+    scene.add(this.source);
     this.group.name = 'world-cme-front';
     this.group.visible = false;
     this.group.add(this.front, this.sheath);
@@ -86,6 +94,22 @@ export class EventVisual {
 
   hide(): void {
     this.group.visible = false;
+    this.source.visible = false;
+  }
+
+  /** 來源活動區的位置與亮度（flare：0–1 的閃焰光變）；事件存在期間一直顯示，方便回到同一處。 */
+  updateSource(sun: { x: number; y: number; z: number }, earth: { x: number; y: number; z: number }, sunRadiusUnits: number, flare: number): void {
+    this.dir.set(earth.x - sun.x, earth.y - sun.y, earth.z - sun.z);
+    if (!(this.dir.lengthSq() > 0) || !(sunRadiusUnits > 0)) {
+      this.source.visible = false;
+      return;
+    }
+    this.dir.normalize();
+    this.source.visible = true;
+    this.source.position.set(sun.x, sun.y, sun.z);
+    this.source.quaternion.setFromUnitVectors(this.yAxis, this.dir);
+    this.source.scale.setScalar(sunRadiusUnits * 1.006);
+    this.source.material.opacity = 0.28 + 0.72 * Math.min(1, Math.max(0, flare));
   }
 
   /**
@@ -116,6 +140,9 @@ export class EventVisual {
 
   dispose(): void {
     this.scene.remove(this.group);
+    this.scene.remove(this.source);
+    this.source.geometry.dispose();
+    this.source.material.dispose();
     this.front.geometry.dispose();
     this.front.material.dispose();
     this.sheath.material.dispose();

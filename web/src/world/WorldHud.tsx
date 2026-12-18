@@ -156,10 +156,14 @@ export function WorldHud({ api }: { api: WorldApi }) {
               <div className="wh-row" style={{ marginTop: 6 }}>
                 <button type="button" aria-pressed={ev.following} onClick={() => api.event.follow(!ev.following)} data-testid="world-event-follow">{ev.following ? '停止跟隨' : '跟隨 CME 前緣'}</button>
                 <button type="button" onClick={() => api.event.seek(26)} data-testid="world-event-before">移到抵達前並暫停</button>
+                <button type="button" onClick={() => api.event.gotoSource()} data-testid="world-event-source">回到來源活動區</button>
                 <button type="button" onClick={() => dispatch({ type: 'setTimeRate', daysPerSecond: 1 / 24 })} data-testid="world-event-rate">1 秒＝1 小時</button>
                 <button type="button" onClick={() => api.event.clear()} data-testid="world-event-clear">結束事件</button>
               </div>
-              <p className="wh-note">不是預報：DBM 一維阻力模型＋使用者假設的密度與 Bz。磁層與極光的響應請到 SpaceLab「太空天氣」頁觀察，事件會從同一刻接續。</p>
+              <p className="wh-note" data-testid="world-event-magneto" data-standoff={ev.standoffRe.toFixed(2)} data-activity={ev.activity.toFixed(2)}>
+                地球磁層：磁層頂日下點 {ev.standoffRe.toFixed(2)} R_E、極光活動度 {ev.activity.toFixed(2)}（0–1）。飛近地球可看到磁層頂、磁力線與南北極光橢圓；沿磁力線飛向極區就是帶電粒子進入高層大氣的路徑。
+              </p>
+              <p className="wh-note">不是預報：DBM 一維阻力模型＋使用者假設的密度與 Bz；磁層頂形狀為 Shue (1998)、磁力線為偶極近似、極光橢圓為示意。粒子尺度的響應可到 SpaceLab「太空天氣」頁觀察，事件會從同一刻接續。</p>
             </div>
           ) : (
             <div className="wh-row">

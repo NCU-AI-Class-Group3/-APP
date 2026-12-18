@@ -318,6 +318,16 @@ test.describe('日地事件在主世界（Batch E1）', () => {
     expect(a1.focus).toBe(a0.focus);
     expect(a1.jd).toBeGreaterThan(a0.jd + 1.5);
     await expect(page.getByTestId('world-event-readout')).toContainText('後抵達地球');
+    // 抵達前磁層是平靜狀態；讀值與場景快照（助教看到的）一致
+    const quiet = await info(page);
+    expect(quiet.standoffRe).toBeGreaterThan(9.5);
+    expect(quiet.activity).toBeLessThan(0.3);
+    await expect(page.getByTestId('world-event-magneto')).toHaveAttribute('data-standoff', quiet.standoffRe.toFixed(2));
+    await expect.poll(async () => page.evaluate(async () => (await import('/src/world/worldEvent.ts')).useWorldEvent.getState().live?.standoffRe ?? null)).toBeCloseTo(quiet.standoffRe, 2);
+    // 回到來源活動區：切到自由飛行、事件不變
+    await page.getByTestId('world-event-source').click();
+    await expect.poll(async () => page.evaluate(() => window.__ASTRO_WORLD__.cameraMode())).toBe('free');
+    expect((await info(page)).id).toBe(i0.id);
 
     // 進實驗頁：從 t≈26 接續；在實驗頁移到 40；回主世界仍是 40，世界時間沒有被改動
     await page.evaluate(() => (location.hash = '#/lab/space-weather'));
@@ -335,6 +345,9 @@ test.describe('日地事件在主世界（Batch E1）', () => {
     const i2 = await info(page);
     expect(i2.tS).toBeCloseTo(40, 0);
     expect(i2.etaHours).toBeLessThan(0);
+    // 抵達後（南向 Bz）：磁層頂內縮、活動度上升
+    expect(i2.standoffRe).toBeLessThan(quiet.standoffRe - 1);
+    expect(i2.activity).toBeGreaterThan(quiet.activity + 0.3);
     expect((await app(page)).jd).toBeCloseTo(a1.jd, 6);
 
     await page.getByTestId('world-event-clear').click();

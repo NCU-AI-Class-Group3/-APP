@@ -25,6 +25,26 @@ export const SpaceLabHost = memo(function SpaceLabHost({ scene }: { scene: LabSc
   const [Dock, setDock] = useState<ComponentType<{ open: boolean; onClose: () => void }> | null>(null);
   const [dockOpen, setDockOpen] = useState(false);
   const wanted = page !== null;
+  // 實驗頁底部有播放列（寬度佔滿、面板收合時按鈕排到右下角）：啟動鈕改到播放列上方的左側（畫布區），不遮住任何控制項
+  const [aboveBarPx, setAboveBarPx] = useState<number | null>(null);
+  useEffect(() => {
+    if (page === null) {
+      setAboveBarPx(null);
+      return undefined;
+    }
+    const measure = (): void => {
+      const bar = document.querySelector('.sl-stagebar');
+      const top = bar ? bar.getBoundingClientRect().top : 0;
+      setAboveBarPx(bar && top > 0 ? Math.round(window.innerHeight - top + 8) : null);
+    };
+    measure();
+    const id = window.setInterval(measure, 400);
+    window.addEventListener('resize', measure);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener('resize', measure);
+    };
+  }, [page]);
 
   useEffect(() => {
     if (!wanted || Shell) return undefined;
@@ -57,6 +77,7 @@ export const SpaceLabHost = memo(function SpaceLabHost({ scene }: { scene: LabSc
         type="button"
         className="as-launch"
         aria-expanded={dockOpen}
+        style={aboveBarPx === null ? undefined : { left: 16, right: 'auto', bottom: aboveBarPx }}
         onClick={() => {
           setDockOpen(!dockOpen);
           if (!Dock) import('../assistant/AssistantDock').then((m) => setDock(() => m.default), () => setDockOpen(false));
