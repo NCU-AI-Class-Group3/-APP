@@ -6,6 +6,7 @@
 - app/astro/router.py /api/bodies、/api/ephemeris ... C
 - app/rag/router.py /api/knowledge/* ................ C
 - app/assessment/router.py /api/assessment/* ........ 教學評量批改（Batch K2）
+- app/tutor/router.py /api/tutor/* .................. 場景感知教學助手與練習題（Batch K）
 資料格式定義於 app/schemas.py（A）。互動式 API 文件：啟動後開 /docs。
 """
 
@@ -29,6 +30,7 @@ from app.astro.router import router as astro_router
 from app.config import get_settings
 from app.rag.router import router as rag_router
 from app.schemas import CHAT_MAX_REQUEST_BYTES, HealthResponse
+from app.tutor.router import router as tutor_router
 
 core_router = APIRouter(tags=["core"])
 WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
@@ -74,7 +76,7 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
-    for router in (core_router, ai_router, astro_router, rag_router, assessment_router):
+    for router in (core_router, ai_router, astro_router, rag_router, assessment_router, tutor_router):
         app.include_router(router, prefix="/api")
     if (WEB_DIST / "index.html").is_file():
         app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="frontend")
