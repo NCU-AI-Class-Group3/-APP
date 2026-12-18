@@ -1,8 +1,8 @@
 # 自主開發狀態（Batch D 最終）
 
-- 更新時間：2026-12-18T17:52:08+08:00
+- 更新時間：2026-12-18T17:52:20+08:00
 - 分支／工作樹：`feature/spacelab-autonomous-full`／`C:\Users\user\Desktop\AstroMap-SpaceLab-Integrated`
-- Base：`03089885ef1055122fb5fea216d8b575ad92d267`；受測程式碼版本：`acc0454bede354d83961dfbb4917ff05a009abca`；HEAD（產生本檔時）：`acc0454bede354d83961dfbb4917ff05a009abca`（最終 SHA 以 `SpaceLab-Resources/handoff/FINAL_SHA.txt` 為準）
+- Base：`03089885ef1055122fb5fea216d8b575ad92d267`；受測程式碼版本：`acc0454bede354d83961dfbb4917ff05a009abca`；HEAD（產生本檔時）：`d9653f30b4db8da1a77de64acca9e44c3a717218`（最終 SHA 以 `SpaceLab-Resources/handoff/FINAL_SHA.txt` 為準）
 - 實際工作時間：3 小時 33 分（14:19 → 17:52，Asia/Taipei；含等待測試的時間）
 - **E2E 不穩定（E-04）**：最終版本兩輪完整 E2E 的結果不同，詳見 `VALIDATION_REPORT.md`；功能斷言沒有失敗，失敗的是時限。
 - 候選判定：**CANDIDATE_READY**（Vitest 656/656、pytest 366、E2E 第 1 輪 92／5、第 2 輪 93／4（通過／失敗）、smoke 9/9）
