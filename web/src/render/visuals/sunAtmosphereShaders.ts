@@ -88,7 +88,8 @@ const float RS = 2.5;           // 源面半徑（太陽半徑；PFSS 慣用值 
 const vec3 COL_CORONA = vec3(1.0, 0.92, 0.80);  // 白光日冕：光球光的散射（偏暖白，示意）
 const vec3 COL_LOOP = vec3(1.0, 0.74, 0.42);    // 日冕環：藝術化暖金色（非單一波段的真實顏色）
 const vec3 COL_HALPHA = vec3(1.0, 0.26, 0.36);  // 色球：Hα 656 nm 為主的粉紅（示意）
-const vec3 COL_PROM = vec3(1.0, 0.30, 0.27);    // 日珥：Hα 紅（略偏橘，示意）
+const vec3 COL_PROM = vec3(1.0, 0.30, 0.27);
+const float FILAMENT_WHITE_LIGHT = 0.10; // 白光下暗條的吸收比例（示意；Hα 視圖應為 1）    // 日珥：Hα 紅（略偏橘，示意）
 
 // 日冕形態（P1C.1）：內冕陡降層改為解析線積分（見 main），此處只回傳「步進部分」（盔狀冕流、冕流柄、極羽），
 // 並以 out 參數回傳該點的角度／細絲調制（供內冕解析積分使用）。
@@ -124,7 +125,9 @@ float coronaEmit(vec3 p, float r, float lod) {
   float stalk = sheet * 0.08 * pow(r, -2.2) * (0.05 + 2.2 * bl);
   float plume = (1.0 - closed) * 0.009 * exp(-(r - 1.0) / 0.45);
   float sH = 0.1 + 1.8 * ridge(foot * 30.8 + vec3(11.0, 0.0, r * 0.4), 6.0);
-  return (helmet + stalk) * strandsAt(foot, r, lod) + plume * sH;
+  // Batch M（V-01）：步進部分的細絲對比降低——逐點取樣的脊狀噪聲在近距離呈蟲狀煙紋；
+  // 盔狀冕流改為以平滑密度為主、細絲只作輕微調制（放射狀細紋仍由內冕解析積分提供）。
+  return (helmet + stalk) * mix(0.75, strandsAt(foot, r, lod), 0.28) + plume * mix(0.6, sH, 0.5);
 }
 // 內冕（陡降層）在某點的角度×細絲調制（乘上解析線積分）
 float innerShape(vec3 p, float r, float lod) {
@@ -155,16 +158,19 @@ float arcDensity(int i, vec3 p, float r, float kind, float lod) {
   if (kind < 0.5) {
     // 日冕環：環束由多股高度不同的細環組成（徑向巢狀＋側向錯開），每股亮度沿長度起伏；足點較亮
     float wl = A3.x;
-    float cl = z / wl;
+    // Batch M：環束不再是一片平面圓盤——沿弧長做側向擺動（S 形）與徑向起伏，
+    // 側看不會是筆直光束，沿軸看不會是同心圓。
+    float sw = sin(s01 * 4.3 + seed * 2.7) + 0.5 * sin(s01 * 9.1 + seed * 5.3);
+    float cl = (z + wl * 0.85 * sw) / wl;
     if (abs(cl) > 1.25) return 0.0;
-    float cr = (rho - A0.w) / A2.w;
+    float cr = (rho - A0.w + A2.w * 0.9 * sin(s01 * 5.7 + seed * 1.9 + cl * 1.4)) / A2.w;
     if (abs(cr) > 3.2) return 0.0;
-    float env = exp(-cr * cr * 0.22) * smoothstep(1.25, 0.6, abs(cl));
+    float env = exp(-cr * cr * 0.5) * smoothstep(1.25, 0.6, abs(cl));
     // 細股：徑向×側向的脊狀噪聲，沿弧方向只緩慢變化 → 細長的股
     // 不對稱曲率：每股的半徑偏移沿長度線性＋低頻變化（股與股交錯，不再是同心圓）
     float sid = gnoise(vec3(cl * 2.1, cr * 0.45 + seed, 0.0));
     float warp = 3.2 * (s01 - 0.5) * sid + 1.1 * gnoise(vec3(s01 * 2.6, cl * 1.3, seed)) + 0.5 * gnoise(vec3(s01 * 7.0, cr, seed + 3.0));
-    vec3 sc = vec3(cr * (1.3 + 0.6 * sid) + cl * 0.9 + warp + seed, cl * 2.3 - cr * 0.4, s01 * 0.9);
+    vec3 sc = vec3(cr * (0.75 + 0.5 * sid) + cl * 1.5 + warp + seed, cl * 2.3 - cr * 0.9, s01 * 1.7);
     float strands = ridge(sc, mix(3.0, 9.0, lod));
     // 每股的亮度沿長度變化（加熱不均），並有沿環流動的亮點
     float along = 0.15 + 1.1 * smoothstep(-0.35, 0.75, gnoise(vec3(cr * 1.5 + seed, cl * 1.5, s01 * 4.0)));
@@ -172,7 +178,9 @@ float arcDensity(int i, vec3 p, float r, float kind, float lod) {
     env *= 0.55 + 0.45 * smoothstep(-0.6, 0.3, gnoise(vec3(s01 * 3.0, seed, 5.0)));
     float pulse = 0.75 + 0.6 * flowRidge(vec3(s01 * 5.0, cr * 1.2 + cl, seed), vec3(1.4, 0.0, 0.0), uPhase.x * 2.0, 3.0);
     float foot = 1.0 + 1.2 * (1.0 - smoothstep(0.0, 0.16, min(abs(s01), abs(1.0 - s01))));
-    return env * strands * along * pulse * foot * smoothstep(1.0, 1.004, r) * 1.6;
+    // 高處較稀薄：亮度由足點向弧頂遞減（足點最亮），弧頂不再是一圈等亮的環
+    float apexFade = mix(1.0, 0.16, smoothstep(0.08, 0.5, 0.5 - abs(s01 - 0.5)));
+    return env * strands * along * pulse * foot * apexFade * smoothstep(1.0, 1.004, r) * 1.6;
   }
   if (kind < 1.5) {
     // 靜態日珥（hedgerow）：直立、略彎曲的薄片，內部為垂直細絲，物質沿細絲下流
@@ -264,7 +272,7 @@ void main() {
     if (a1 <= a0) continue;
     // 再以弧平面的厚度板（|z| < zMax）裁切區間：正面觀看時區間極短，步長足以解析薄片／細環
     vec3 nrm = cross(uArcs[k * 5 + 1].xyz, uArcs[k * 5 + 2].xyz);
-    float zMax = kind < 0.5 ? uArcs[k * 5 + 3].x * 1.25 : (kind < 1.5 ? uArcs[k * 5 + 3].x * 4.2 : uArcs[k * 5 + 2].w * 2.1);
+    float zMax = kind < 0.5 ? uArcs[k * 5 + 3].x * 2.9 : (kind < 1.5 ? uArcs[k * 5 + 3].x * 4.2 : uArcs[k * 5 + 2].w * 2.1);
     float dz = dot(rd, nrm);
     float z0 = dot(ro - uArcs[k * 5].xyz, nrm);
     if (abs(dz) > 1e-5) {
@@ -287,7 +295,9 @@ void main() {
       if (kind < 0.5) {
         loopSum += dens * intensity * ds * 26.0;
       } else {
-        float tau = dens * ds * 70.0;
+        // Batch M：日面前方的日珥（暗條）在白光下幾乎看不見（它是 Hα 等譜線的吸收特徵）；
+        // 原本以全強度吸收 → 日面中央一條純黑橫痕。可見光視圖只保留很淡的暗影。
+        float tau = dens * ds * 70.0 * (hit ? FILAMENT_WHITE_LIGHT : 1.0);
         // 低處較亮較熱（底部與日冕的過渡層）
         // 高密度核心偏白熱（HDR，進入 Bloom）；低處（與色球相接）較亮
         vec3 c = mix(COL_PROM, vec3(1.0, 0.72, 0.6), smoothstep(0.9, 2.2, dens));
@@ -332,10 +342,16 @@ void main() {
   // 細絲調制沿視線取 3 點平均（單點取樣會在畫面上形成蠕蟲狀紋理；沿視線積分應使細絲呈放射／拱狀條紋）
   // 日面外：細絲只依位置角取樣（固定在 1.08 R☉ 的足點），隨衝擊參數不變 → 放射狀條紋（日全食內冕的外觀），
   // 不再出現單點取樣的煙霧／蠕蟲紋理（P1C.1 第二輪）
-  float shp = hit ? innerShape(pRep, length(pRep), lodRep) : innerShape(tangentDir * 1.08, 1.08, lodRep);
+  // Batch M（V-01 根因，隔離實驗 exp-sun-nostrands）：近距離時透視使 tangentDir 隨衝擊參數改變，
+  // 細絲圖樣成為二維的脊狀噪聲 → 蟲狀煙紋。改用「繞相機—日心軸的位置角」取樣：圖樣只隨位置角變化，
+  // 任何距離都是放射狀條紋。
+  vec3 axisC = normalize(-ro);
+  vec3 paDir = tangentDir - axisC * dot(tangentDir, axisC);
+  paDir = normalize(paDir + 1e-5 * tangentDir);
+  float shp = hit ? innerShape(pRep, length(pRep), lodRep) : innerShape(paDir * 1.08, 1.08, lodRep);
   corona += 0.34 * innerLos * shp * (b < uOuter ? 1.0 : 0.0);
   vec3 Ec = COL_CORONA * corona;
-  vec3 Eh = COL_HALPHA * chromo * 3.2;
+  vec3 Eh = COL_HALPHA * chromo * 1.5; // Batch M：白光視圖下色球只是很淡的粉紅邊（原 3.2 形成整圈洋紅描邊）
   // 合成：日珥在前方遮住後方日冕（近似：日冕約一半位於日珥之後）
   vec3 col = (Ea + (Ec * veil + Eh) * (0.5 + 0.5 * T)) * uExposure;
   float alpha = 1.0 - T;

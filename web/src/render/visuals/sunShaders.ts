@@ -243,13 +243,32 @@ void main() {
 
   // 大尺度（超米粒／中米粒）亮度起伏：連續光譜下對比僅數個百分點
   vec3 flow = 0.5 * vec3(sin(TAU * uPhase.x), cos(TAU * uPhase.x), sin(TAU * uPhase.y + 1.3));
-  float large = 0.055 * fbmLod(dir * 9.0 + flow * 0.05, 4, 9.0, fw) + 0.05 * fbmLod(dir * 70.0 + flow * 0.2, 3, 70.0, fw);
+  float large = 0.085 * fbmLod(dir * 6.0 + flow * 0.05, 4, 6.0, fw) + 0.06 * fbmLod(dir * 46.0 + flow * 0.2, 3, 46.0, fw);
 
   // 米粒（各候選方案只有這裡不同）
   float gf = uGranuleFreq / max(uTeachScale, 1.0);
   float c = 0.0;
-  float vis = lodW(gf * fw * 0.9); // 米粒小於約 2.5 像素時淡出到平均亮度（未解析時只剩平均值）
-  if (uCellLayers >= 1 && vis > 0.0) c = vis * granulation(dir * gf, gf, fw);
+  if (uCellLayers >= 2) {
+    // Batch M：尺度階梯。米粒未解析時不再淡成單一色塊，而是改畫「放大一到數個倍頻」的胞狀對流圖樣
+    // （相鄰兩階交叉淡化；胞格在畫面上維持約 6–12 像素），對比隨放大倍率遞減。
+    // 物理上對應中米粒／超米粒尺度的對流胞，但白光下的真實對比遠低於此處——屬 concept 示意，不是觀測影像。
+    float L = max(log2(max(gf * fw * 4.0, 1e-4)), 0.0);
+    float k0 = floor(L);
+    float f = L - k0;
+    float s0 = exp2(-k0);
+    c = granulation(dir * (gf * s0), gf * s0, fw) * (1.0 - f);
+    if (f > 0.002) c += granulation(ROT * dir * (gf * s0 * 0.5) + 13.7, gf * s0 * 0.5, fw) * f;
+    c /= sqrt(f * f + (1.0 - f) * (1.0 - f));
+    // 全日面（L≈4）時只留下細緻的橘皮質感，不出現放大的胞格圖案
+    c *= mix(1.0, 0.13, smoothstep(0.0, 3.2, L));
+    // 對比不均勻：大尺度調變（部分區域胞格清楚、部分較平），避免整面等強度的卵石紋
+    c *= 0.72 + 0.5 * fbmLod(dir * 5.0 + 17.0, 3, 5.0, fw);
+    // 臨邊：胞格被透視壓扁，對比降低（真實米粒在臨邊也因視線斜穿而對比下降）
+    c *= 0.35 + 0.65 * smoothstep(0.05, 0.45, mu);
+  } else {
+    float vis = lodW(gf * fw * 0.9); // 低畫質：米粒小於約 2.5 像素時淡出到平均亮度
+    if (uCellLayers >= 1 && vis > 0.0) c = vis * granulation(dir * gf, gf, fw);
+  }
 
   // 黑子與活動區（P1B）：黑子壓抑米粒；光斑在臨邊增亮
   vec2 sp = (uSpotCount > 0) ? sunspots(dir, fw) : vec2(1.0, 0.0);
@@ -260,11 +279,11 @@ void main() {
   float I = (1.0 + c) * (1.0 + large) * sp.x + 0.12 * net0 + 0.22 * fac;
 
   // 溫度色：暗處偏紅（各通道不同的響應），HDR
-  vec3 base = vec3(0.57, 0.315, 0.07); // 線性值；乘 uGain(1.95) 後日心約 (1.09, 0.56, 0.12)：日心落在色調映射的線性段，肢體昏暗才不被壓平；亮米粒（HDR）才進入 Bloom
+  vec3 base = vec3(0.57, 0.345, 0.095); // 線性值；乘 uGain(1.95) 後日心約 (1.09, 0.56, 0.12)：日心落在色調映射的線性段，肢體昏暗才不被壓平；亮米粒（HDR）才進入 Bloom
   vec3 col = base * vec3(pow(max(I, 0.0), 1.0), pow(max(I, 0.0), 1.5), pow(max(I, 0.0), 2.0));
   // 肢體昏暗（二次律，各通道係數為示意值 approx，待查證）
   float x = 1.0 - mu;
-  vec3 limb = 1.0 - vec3(0.55, 0.72, 0.88) * x - vec3(0.25, 0.18, 0.10) * x * x;
+  vec3 limb = 1.0 - vec3(0.50, 0.74, 0.90) * x - vec3(0.30, 0.20, 0.08) * x * x;
   col *= max(limb, 0.0);
   col *= uGain * (1.0 - 0.3 * uDimming);
   if (uInternalTone > 0.5) col = neutralTone(col);
