@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parker, physics } from '../../science';
 import { advanceClock, clampTime, seededRandom, useLabClock } from './labClock';
-import { WIND_CAPACITY, WIND_R_HELIO_RSUN, WindSim, buildWindProfile, type ParticleBuffers } from './windSim';
+import { PULSE_R0_RSUN, WIND_CAPACITY, WIND_R_HELIO_RSUN, WindSim, buildWindProfile, pulseArrival, pulseFront, sweptRadius, type ParticleBuffers } from './windSim';
 
 const buffers = (): ParticleBuffers => ({ position: new Float32Array(WIND_CAPACITY * 3), tail: new Float32Array(WIND_CAPACITY * 3), color: new Float32Array(WIND_CAPACITY * 3), size: new Float32Array(WIND_CAPACITY), alpha: new Float32Array(WIND_CAPACITY) });
 
@@ -201,5 +201,85 @@ describe('太陽風示蹤粒子（Parker v(r)）', () => {
   it('非法參數拋 RangeError', () => {
     expect(() => new WindSim({ temperatureMK: Number.NaN, densityCm3: 5, view: 'near' }, 1)).toThrow(RangeError);
     expect(() => new WindSim({ temperatureMK: 1, densityCm3: -1, view: 'near' }, 1)).toThrow(RangeError);
+  });
+});
+
+describe('CME 前緣掃過背景風（教學情境）', () => {
+  const pulse = { launchS: 1000, v0KmS: 1200, halfWidthDeg: 40 };
+  it('噴發前沒有前緣；20 R☉ 內等速（非 DBM）；之後依 DBM 減速趨近背景風速，距離單調增加且在 20 R☉ 連續', () => {
+    expect(pulseFront(pulse, 430, 999)).toBeNull();
+    const rsunKm = physics.PHYSICS.rSunM / 1e3;
+    const tIn = ((PULSE_R0_RSUN - 1) * rsunKm) / 1200;
+    const a = pulseFront(pulse, 430, 1000 + tIn * 0.5)!;
+    expect(a.dbm).toBe(false);
+    expect(a.speedKmS).toBe(1200);
+    expect(a.radiusRsun).toBeCloseTo(1 + 9.5, 6);
+    const just = pulseFront(pulse, 430, 1000 + tIn + 1)!;
+    expect(just.dbm).toBe(true);
+    expect(just.radiusRsun).toBeCloseTo(PULSE_R0_RSUN, 1);
+    let prev = just;
+    for (let h = 2; h <= 60; h += 2) {
+      const f = pulseFront(pulse, 430, 1000 + tIn + h * 3600)!;
+      expect(f.radiusRsun).toBeGreaterThan(prev.radiusRsun);
+      expect(f.speedKmS).toBeLessThan(prev.speedKmS);
+      expect(f.speedKmS).toBeGreaterThan(430);
+      prev = f;
+    }
+    // 抵達 1 AU 的時間與前緣函式一致
+    const arr = pulseArrival(pulse, 430);
+    const au = physics.PHYSICS.auM / physics.PHYSICS.rSunM;
+    expect(pulseFront(pulse, 430, 1000 + arr.transitS)!.radiusRsun).toBeCloseTo(au, 0);
+    expect(arr.arrivalSpeedKmS).toBeGreaterThan(430);
+    expect(arr.arrivalSpeedKmS).toBeLessThan(1200);
+    expect(() => pulseFront({ ...pulse, v0KmS: 9999 }, 430, 2000)).toThrow();
+  });
+  it('sweptRadius：連續、單調（粒子不互相穿越）、前緣外與遠後方不受影響、鞘層變薄', () => {
+    const front = 100;
+    expect(sweptRadius(101, front)).toEqual([101, 0]);
+    expect(sweptRadius(40, front)).toEqual([40, 0]);
+    let prev = -Infinity;
+    for (let r = 45; r <= 105; r += 0.05) {
+      const [r2] = sweptRadius(r, front);
+      expect(r2).toBeGreaterThanOrEqual(prev - 1e-9);
+      expect(r2 - prev < 1 || prev === -Infinity).toBe(true); // 沒有跳躍
+      prev = r2;
+    }
+    const [inner, k1] = sweptRadius(front - 23.9, front);
+    expect(k1).toBe(1);
+    expect(front - inner).toBeLessThan(23.9 * 0.31);
+    expect(sweptRadius(front - 30, front)[1]).toBe(2);
+  });
+  it('粒子：只有錐內、前緣後方的粒子被掃起並變色；錐外與未噴發時完全相同；同一時間結果可重現', () => {
+    const sim = new WindSim({ temperatureMK: 1, densityCm3: 5, view: 'helio' }, 7);
+    const a = buffers();
+    const b = buffers();
+    const tS = 3e5;
+    const p = { launchS: tS - 30 * 3600, v0KmS: 1200, halfWidthDeg: 40 };
+    const n = sim.evaluate(tS, a, 3600);
+    expect(sim.evaluate(tS, b, 3600, p)).toBe(n);
+    const front = pulseFront(p, sim.profile.speedAt1AuKmS, tS)!.radiusRsun;
+    let moved = 0;
+    let sheath = 0;
+    for (let i = 0; i < sim.ambientCount; i += 1) {
+      const ra = Math.hypot(a.position[i * 3]!, a.position[i * 3 + 1]!, a.position[i * 3 + 2]!);
+      const rb = Math.hypot(b.position[i * 3]!, b.position[i * 3 + 1]!, b.position[i * 3 + 2]!);
+      const cos = a.position[i * 3]! / ra;
+      if (Math.abs(rb - ra) > 1e-6) {
+        moved += 1;
+        expect(rb).toBeGreaterThan(ra); // 被往前推
+        expect(rb).toBeLessThanOrEqual(front + 1e-6);
+        expect(cos).toBeGreaterThan(Math.cos((50 * Math.PI) / 180));
+        if (b.color[i * 3]! > 1.6) sheath += 1;
+      } else if (cos < Math.cos((51 * Math.PI) / 180)) expect(b.color[i * 3]).toBe(a.color[i * 3]);
+    }
+    expect(moved).toBeGreaterThan(20);
+    expect(sheath).toBeGreaterThan(5);
+    const c = buffers();
+    sim.evaluate(tS, c, 3600, p);
+    expect(Array.from(c.position.subarray(0, 300))).toEqual(Array.from(b.position.subarray(0, 300)));
+    // 噴發前的時間：與沒有 CME 相同
+    sim.evaluate(p.launchS - 10, a, 3600);
+    sim.evaluate(p.launchS - 10, c, 3600, p);
+    expect(Array.from(c.position.subarray(0, 300))).toEqual(Array.from(a.position.subarray(0, 300)));
   });
 });

@@ -4,7 +4,7 @@ import { cycleState, shearLagDeg, siderealPeriodDays } from '../../science';
 import type { LabScene } from '../scene';
 import { useLabClock } from '../sim/labClock';
 import { CME_CLOUD_CAPACITY, CmeCloud } from '../sim/eventSim';
-import { EMERGE_END_DAY, EMERGE_START_DAY, LoopFlow, PROMINENCE_CAPACITY, Prominence, SUN_BUILD_S, SUN_DAYS_PER_S, SUN_DURATION_S, SUN_ERUPT_S, emergence, eruptionFlare, eruptionFront, rotateToAxis, windingSegments } from '../sim/sunSim';
+import { EMERGE_END_DAY, EMERGE_START_DAY, LoopFlow, PROMINENCE_CAPACITY, Prominence, SPOT_DECAY_START_DAY, SpotField, SUN_BUILD_S, SUN_DAYS_PER_S, SUN_DURATION_S, SUN_ERUPT_S, emergence, eruptionFlare, eruptionFront, rotateToAxis, windingSegments } from '../sim/sunSim';
 import { Card, ModelCard, Notice, Readout, Readouts, Slider, Toggle } from '../ui';
 import { CameraDirector, sideYaw } from './director';
 import { useStageUi } from './stageStore';
@@ -40,8 +40,9 @@ export function SunLab({ scene }: { scene: LabScene }) {
   const flow = useMemo(() => new LoopFlow(latitude, cycle, seed), [latitude, cycle, seed]);
   const prom = useMemo(() => ({ sim: new Prominence(flow, seed), axis: new Prominence(flow, seed).axis(SUN_BUILD_S * SUN_DAYS_PER_S) }), [flow, seed]);
   const cloud = useMemo(() => new CmeCloud(32, seed), [seed]);
-  const ref = useRef({ flow, showWinding, showLoops, prom, cloud, eruption, band });
-  ref.current = { flow, showWinding, showLoops, prom, cloud, eruption, band };
+  const spots = useMemo(() => new SpotField(flow, seed), [flow, seed]);
+  const ref = useRef({ flow, showWinding, showLoops, prom, cloud, spots, eruption, band });
+  ref.current = { flow, showWinding, showLoops, prom, cloud, spots, eruption, band };
   const director = useRef<CameraDirector | null>(null);
   const days = Math.min(tUi, SUN_BUILD_S) * SUN_DAYS_PER_S;
   const e = emergence(days);
@@ -69,6 +70,7 @@ export function SunLab({ scene }: { scene: LabScene }) {
     const veil = handle.stage.add(new L.RevolvedSurfaceLayer(a, 'sun-band-veil', 48, 64, [0, 0, 0], { opacity: 0, rim: 0, solid: true, order: 1 }));
     veil.setProfile(() => 1.004, Math.PI);
     veil.object.visible = false;
+    const spotLayer = handle.stage.add(new L.ParticleLayer(a, 16 * 2 * 24, 'sun-spots', { solid: true, minPx: 2, maxPx: 60 }));
     let wide = false;
     const dir = new CameraDirector(handle.controller);
     director.current = dir;
@@ -94,6 +96,8 @@ export function SunLab({ scene }: { scene: LabScene }) {
       winding.time = t;
       loops.time = t;
       plasma.commit(s.showLoops && s.flow.capacity <= plasma.capacity ? s.flow.write(t, d, plasma) : 0, b.plasma);
+      // 黑子：磁環足點處的暗斑（EUV 示意下不顯示：那是日冕的樣子）
+      spotLayer.commit(s.band !== 'euv' && s.spots.capacity <= spotLayer.capacity ? s.spots.write(d, spotLayer) : 0);
       // 日珥：懸在最高的磁環上；爆發時被拋出。CME 雲沿活動區磁環頂的方向噴出（與日地事件頁共用同一個粒子雲）。
       promLayer.commit(s.showLoops ? s.prom.sim.write(t, d, er, promLayer) : 0, 0.8);
       if (er > 0) {
@@ -123,7 +127,7 @@ export function SunLab({ scene }: { scene: LabScene }) {
     return () => handle.controller.command({ type: 'showOrbits', visible: true });
   }, [handle, dispatch]);
 
-  const stage = erupt > 0 ? (erupt < 0.12 ? '閃焰：磁場重新連接，能量在幾分鐘內釋放（示意）' : '日珥與日冕物質被拋出——CME 起始（示意）') : days < EMERGE_START_DAY ? '較差自轉正在把磁力線纏繞起來' : days < EMERGE_END_DAY ? '纏緊的磁束浮出表面，形成活動區雙極' : '活動區磁環成形，電漿沿磁環流動，日珥在環頂累積';
+  const stage = erupt > 0 ? (erupt < 0.12 ? '閃焰：磁場重新連接，能量在幾分鐘內釋放（示意）' : '日珥與日冕物質被拋出——CME 起始（示意）') : days < EMERGE_START_DAY ? '較差自轉正在把磁力線纏繞起來' : days < EMERGE_END_DAY ? '纏緊的磁束浮出表面，形成活動區雙極' : days < SPOT_DECAY_START_DAY ? '活動區磁環成形，電漿沿磁環流動，日珥在環頂累積' : '黑子開始衰減（後隨黑子先碎裂），日珥持續累積';
   return (
     <Card title="太陽磁場動態實驗（3D）">
       <div id="lab-sun" data-testid="lab-sun" data-ready={handle ? 'true' : 'false'} data-erupt={erupt.toFixed(2)} data-band={band}>
@@ -150,10 +154,11 @@ export function SunLab({ scene }: { scene: LabScene }) {
           <Readout label="緯度 30° 落後赤道" value={shearLagDeg(30, days).toFixed(0)} unit="°" />
           <Readout label="緯度 60° 落後赤道" value={(shearLagDeg(60, days) / 360).toFixed(2)} unit="圈" />
           <Readout label="磁環浮現程度" value={(e * 100).toFixed(0)} unit="%" note="概念敘事，非模型輸出" />
+          <Readout label="黑子面積（領先／後隨）" value={`${(SpotField.area(days, true) * 100).toFixed(0)}／${(SpotField.area(days, false) * 100).toFixed(0)}`} unit="%" note="概念敘事，非模型輸出" />
           <Readout label="日珥累積" value={(Prominence.mass(days) * 100).toFixed(0)} unit="%" note="概念敘事，非模型輸出" />
         </Readouts>
         <Notice kind="info">赤道轉得比高緯快，所以同一條經線上的點會被拉開。把活動區緯度調高再重播：磁環的傾角（Joy 定律）變大；南北半球的領先極性相反（Hale 定律）。</Notice>
-        <ModelCard level="concept" title="較差自轉纏繞與活動區浮現" sourceIds={['snodgrassUlrich1990', 'chenHale2025']} limits={['各緯度的轉速取自 Snodgrass & Ulrich (1990) 表面自轉剖面（verified）；「磁力線凍結在電漿上被剪切」是概念圖像，只呈現剪切這一項——真實太陽有擴散、對流、子午環流與磁浮現，纏繞不會無限累積。', '表面剖面被直接套用到畫在表面的磁力線；真正的剪切發生在對流層內部（差旋層），本實驗沒有內部自轉模型。', '「第 ' + EMERGE_START_DAY + '–' + EMERGE_END_DAY + ' 天浮現」是教學敘事的時間設定，不是模型算出的浮現時間。', '磁環由既有勢場模型（埋藏偶極，approx）追蹤；沿磁環流動的電漿是示意，流速、方向與亮度未建模。場強為無因次值，不換算特斯拉。', '座標隨赤道一起轉、自轉軸取黃道北（與真實太陽自轉軸相差約 7°）；與日面貼圖上的黑子位置無對應關係。', '日珥（環頂累積、沿磁環滑落的日冕雨）、閃焰光變與 CME 起始都是概念示意：累積速率、爆發時刻、拋出速度與形狀皆為教學設定，不是模型輸出；爆發段為慢動作，時間不按比例。多數活動區不會爆發，本實驗無法預測哪一個會。', 'Hα／EUV 是教學合成外觀（調整日面顏色、邊緣與磁環亮度），不是觀測影像，也不是輻射轉移計算；沒有呈現暗條、色球網絡、冕洞等真實特徵。', 'CME 粒子雲為示意粒子（與日地事件頁共用），不是 MHD 模擬；本頁不計算 CME 是否朝向地球。']} />
+        <ModelCard level="concept" title="較差自轉纏繞與活動區浮現" sourceIds={['snodgrassUlrich1990', 'chenHale2025']} limits={['各緯度的轉速取自 Snodgrass & Ulrich (1990) 表面自轉剖面（verified）；「磁力線凍結在電漿上被剪切」是概念圖像，只呈現剪切這一項——真實太陽有擴散、對流、子午環流與磁浮現，纏繞不會無限累積。', '表面剖面被直接套用到畫在表面的磁力線；真正的剪切發生在對流層內部（差旋層），本實驗沒有內部自轉模型。', '「第 ' + EMERGE_START_DAY + '–' + EMERGE_END_DAY + ' 天浮現」是教學敘事的時間設定，不是模型算出的浮現時間。', '磁環由既有勢場模型（埋藏偶極，approx）追蹤；沿磁環流動的電漿是示意，流速、方向與亮度未建模。場強為無因次值，不換算特斯拉。', '座標隨赤道一起轉、自轉軸取黃道北（與真實太陽自轉軸相差約 7°）；與日面貼圖上的黑子位置無對應關係。', '黑子畫在磁環足點：隨浮現成長、第 ' + SPOT_DECAY_START_DAY + ' 天起後隨黑子先衰減——成長與衰減的時間表是教學設定（真實黑子壽命為數天到數週，與此時間軸不成比例），不是通量傳輸模型。', '日珥（環頂累積、沿磁環滑落的日冕雨）、閃焰光變與 CME 起始都是概念示意：累積速率、爆發時刻、拋出速度與形狀皆為教學設定，不是模型輸出；爆發段為慢動作，時間不按比例。多數活動區不會爆發，本實驗無法預測哪一個會。', 'Hα／EUV 是教學合成外觀（調整日面顏色、邊緣與磁環亮度），不是觀測影像，也不是輻射轉移計算；沒有呈現暗條、色球網絡、冕洞等真實特徵。', 'CME 粒子雲為示意粒子（與日地事件頁共用），不是 MHD 模擬；本頁不計算 CME 是否朝向地球。']} />
       </div>
     </Card>
   );

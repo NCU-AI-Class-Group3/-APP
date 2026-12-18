@@ -94,8 +94,13 @@ export class MagnetoView {
       this.auroraAct = -1;
       this.job = null;
     }
-    // 每幀最多走 16 步：正常播放只需 1–8 步；拖曳時間軸後的快轉會分散到多幀
-    s.sim.advanceTo(t, 16);
+    // 正常播放每幀只需 1–8 步。拖曳時間軸或改參數後要快轉：分散到多幀，每幀的預算與上一幀的長度成正比
+    // （幀越慢、每幀補越多，否則在慢的機器上永遠追不上）；預算只影響追上的快慢，不影響結果（固定步長）。
+    const budgetMs = Math.max(4, Math.min(120, dt * 400));
+    const started = performance.now();
+    while (!s.sim.advanceTo(t, 16) && performance.now() - started < budgetMs) {
+      // 繼續補步
+    }
     this.wind.commit(s.showWind ? s.sim.write(this.wind) : 0, 0.5);
 
     this.shapeWait -= dt;

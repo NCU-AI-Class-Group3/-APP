@@ -72,7 +72,7 @@ export class ParticleLayer implements LabLayer {
   private readonly lineMat: THREE.ShaderMaterial | null;
   private count = 0;
 
-  constructor(anchor: LabAnchor, readonly capacity: number, name: string, opts: { trails?: boolean; minPx?: number; maxPx?: number } = {}) {
+  constructor(anchor: LabAnchor, readonly capacity: number, name: string, opts: { trails?: boolean; minPx?: number; maxPx?: number; solid?: boolean } = {}) {
     this.position = new Float32Array(capacity * 3);
     this.tail = new Float32Array(capacity * 3);
     this.color = new Float32Array(capacity * 3);
@@ -86,6 +86,9 @@ export class ParticleLayer implements LabLayer {
     g.setDrawRange(0, 0);
     this.pointMat = new THREE.ShaderMaterial({
       ...additive,
+      // solid：一般混色的暗色斑點（例如亮日面上的黑子；加色混合無法變暗）
+      ...(opts.solid ? { blending: THREE.NormalBlending } : {}),
+      defines: opts.solid ? { SOLID: 1 } : {},
       uniforms: { uPxPerUnit: { value: 500 }, uUnit: { value: 1 }, uMinPx: { value: opts.minPx ?? 1.6 }, uMaxPx: { value: opts.maxPx ?? 42 } },
       vertexShader: `${LOGDEPTH_V}
         attribute vec3 aColor; attribute float aSize; attribute float aAlpha;
@@ -108,7 +111,11 @@ export class ParticleLayer implements LabLayer {
           float d = length(gl_PointCoord - 0.5) * 2.0;
           if (d > 1.0) discard;
           float a = exp(-d * d * 3.2) * (1.0 - d * d) * vAlpha;
+          #ifdef SOLID
+          gl_FragColor = vec4(vColor, clamp(a * 1.6, 0.0, 1.0));
+          #else
           gl_FragColor = vec4(vColor * a, a);
+          #endif
         }`,
     });
     this.points = new THREE.Points(g, this.pointMat);

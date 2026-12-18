@@ -313,3 +313,94 @@ export function rotateToAxis(out: ParticleBuffers, count: number, axis: readonly
     }
   }
 }
+
+export const SPOT_POINTS_PER_FOOT = 16;
+export const SPOT_DECAY_START_DAY = 185;
+
+/**
+ * 黑子演化（概念示意）：磁環兩端的足點就是黑子所在。隨磁束浮現，黑子由小變大、兩極性分開；
+ * 之後「後隨」黑子先碎裂衰減、「領先」黑子維持較久（觀測上常見的不對稱）。
+ * 面積成長與衰減的時間表是教學設定，不是模型輸出；與日面貼圖上的黑子無對應關係。
+ */
+export class SpotField {
+  private readonly jitter: Float32Array;
+  private readonly feet: { loop: number; u: 0 | 1 }[] = [];
+  private readonly leading: boolean[] = [];
+  constructor(private readonly flow: LoopFlow, seed: number) {
+    const tmp = new Float32Array(6);
+    flow.loops.forEach((_, li) => {
+      flow.sample(li, 0, EMERGE_END_DAY, tmp, 0);
+      flow.sample(li, 1, EMERGE_END_DAY, tmp, 3);
+      // 自轉方向為 +經度：經度較大的一端是「領先」黑子
+      const cross = tmp[0]! * tmp[4]! - tmp[1]! * tmp[3]!;
+      this.feet.push({ loop: li, u: 0 }, { loop: li, u: 1 });
+      this.leading.push(cross < 0, cross >= 0);
+    });
+    const rand = seededRandom(seed ^ 0x7f4a7c15);
+    const n = this.feet.length * SPOT_POINTS_PER_FOOT;
+    this.jitter = new Float32Array(n * 3);
+    for (let i = 0; i < n; i += 1) {
+      const rr = Math.sqrt(rand());
+      const ph = rand() * Math.PI * 2;
+      this.jitter[i * 3] = rr * Math.cos(ph);
+      this.jitter[i * 3 + 1] = rr * Math.sin(ph);
+      this.jitter[i * 3 + 2] = rr;
+    }
+  }
+
+  get capacity(): number {
+    return Math.max(1, this.feet.length * SPOT_POINTS_PER_FOOT);
+  }
+
+  /** 相對面積（0–1）：隨浮現成長；衰減期後隨黑子降到 25%、領先黑子降到 80%。 */
+  static area(days: number, leading: boolean): number {
+    const u = Math.min(1, Math.max(0, (days - SPOT_DECAY_START_DAY) / 55));
+    const decay = u * u * (3 - 2 * u);
+    return emergence(days) * (1 - (leading ? 0.2 : 0.75) * decay);
+  }
+
+  write(days: number, out: ParticleBuffers): number {
+    let k = 0;
+    const p = new Float32Array(3);
+    this.feet.forEach((f, fi) => {
+      const area = SpotField.area(days, this.leading[fi]!);
+      if (area <= 0.01) return;
+      this.flow.sample(f.loop, f.u, days, p, 0);
+      const pn = Math.hypot(p[0]!, p[1]!, p[2]!);
+      const nx = p[0]! / pn;
+      const ny = p[1]! / pn;
+      const nz = p[2]! / pn;
+      // 切平面基底（東向、北向）
+      const en = Math.hypot(nx, ny) || 1;
+      const ex = -ny / en;
+      const ey = nx / en;
+      const qx = -nz * ey;
+      const qy = nz * ex;
+      const qz = nx * ey - ny * ex;
+      const radius = 0.05 * Math.sqrt(area);
+      for (let j = 0; j < SPOT_POINTS_PER_FOOT; j += 1) {
+        const ji = (fi * SPOT_POINTS_PER_FOOT + j) * 3;
+        const a = this.jitter[ji]! * radius;
+        const b = this.jitter[ji + 1]! * radius;
+        const w = k * 3;
+        const x = nx + ex * a + qx * b;
+        const y = ny + ey * a + qy * b;
+        const z = nz + qz * b;
+        const s = 1.0035 / Math.hypot(x, y, z);
+        out.position[w] = x * s;
+        out.position[w + 1] = y * s;
+        out.position[w + 2] = z * s;
+        out.tail.set(out.position.subarray(w, w + 3), w);
+        const umbra = this.jitter[ji + 2]! < 0.55;
+        out.color[w] = umbra ? 0.05 : 0.33;
+        out.color[w + 1] = umbra ? 0.025 : 0.15;
+        out.color[w + 2] = umbra ? 0.01 : 0.05;
+        out.size[k] = (umbra ? 0.042 : 0.05) * Math.sqrt(area);
+        out.alpha[k] = umbra ? 0.95 : 0.6;
+        k += 1;
+      }
+    });
+    return k;
+  }
+}
+

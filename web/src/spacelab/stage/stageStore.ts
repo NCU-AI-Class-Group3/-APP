@@ -43,7 +43,11 @@ interface WindLabState {
   readonly showCritical: boolean;
   /** 被追蹤電漿團的即時狀態（約 5 Hz）；舞台未啟用時為 null。 */
   readonly tracked: WindTracked | null;
-  set: (p: Partial<Pick<WindLabState, 'temperatureMK' | 'densityCm3' | 'view' | 'showParticles' | 'showSpiral' | 'showCritical' | 'tracked'>>) => void;
+  /** CME 初速（km/s）與噴發的動畫時刻（null＝尚未噴發）；前緣即時狀態約 5 Hz。 */
+  readonly cmeV0KmS: number;
+  readonly cmeLaunchT: number | null;
+  readonly cmeFront: { readonly radiusRsun: number; readonly speedKmS: number; readonly dbm: boolean } | null;
+  set: (p: Partial<Pick<WindLabState, 'temperatureMK' | 'densityCm3' | 'view' | 'showParticles' | 'showSpiral' | 'showCritical' | 'tracked' | 'cmeV0KmS' | 'cmeLaunchT' | 'cmeFront'>>) => void;
 }
 
 export const useWindLab = create<WindLabState>()((set) => ({
@@ -54,6 +58,9 @@ export const useWindLab = create<WindLabState>()((set) => ({
   showSpiral: true,
   showCritical: true,
   tracked: null,
+  cmeV0KmS: 1200,
+  cmeLaunchT: null,
+  cmeFront: null,
   set: (p) => set(p),
 }));
 

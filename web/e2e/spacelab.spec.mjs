@@ -134,7 +134,7 @@ const stageInfo = (page) =>
     if (!root) return null;
     const out = {};
     root.traverse((o) => {
-      if (!/^(wind|mag|event|interior|iono)-|^sun-(winding|loop|prominence|cme|band)|^spacelab-stage/.test(o.name) || !o.geometry) return;
+      if (!/^(wind|mag|event|interior|iono)-|^sun-(winding|loop|prominence|cme|band|spots)|^spacelab-stage/.test(o.name) || !o.geometry) return;
       const g = o.geometry;
       const count = Number.isFinite(g.drawRange.count) ? g.drawRange.count : (g.index?.count ?? g.attributes.position?.count ?? 0);
       out[o.name] = { visible: o.visible, count, x0: g.attributes.position?.array[0] ?? null };
@@ -360,6 +360,7 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極�
     await page.getByTestId('sl-seek').fill('2');
     await expect(page.getByTestId('lab-sun-phase')).toContainText('纏繞');
     await expect.poll(async () => (await stageInfo(page))['sun-loop-plasma-points'].count).toBe(0);
+    expect((await stageInfo(page))['sun-spots-points'].count).toBe(0);
     const early = (await stageInfo(page))['sun-winding'].x0;
     // 第 180 天：磁力線位置已改變，磁環浮現、電漿在流動
     await page.getByTestId('sl-seek').fill('30');
@@ -367,6 +368,8 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極�
     await expect.poll(async () => (await stageInfo(page))['sun-loop-plasma-points'].count, { timeout: 20000 }).toBeGreaterThan(100);
     expect((await stageInfo(page))['sun-winding'].x0).not.toBe(early);
     expect((await stageInfo(page))['sun-loops'].visible).toBe(true);
+    // 黑子：浮現後磁環足點出現暗斑（第 0 天附近沒有）
+    expect((await stageInfo(page))['sun-spots-points'].count).toBeGreaterThan(100);
     await expect(labReadout(page, '#lab-sun', '緯度 60° 落後赤道')).not.toHaveText('0.00');
     // 暫停中粒子不動；播放後才流動
     const p1 = (await stageInfo(page))['sun-loop-plasma-points'].x0;
@@ -469,6 +472,48 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極�
     await expect(page.getByTestId('sl-fold')).toBeVisible();
     await page.getByTestId('sl-close').click();
     await expect.poll(async () => Object.keys(await stageInfo(page)).length).toBe(0);
+    expect(errors.filter(backendNoise)).toEqual([]);
+  });
+
+  test('太陽風：按下才噴發的 CME 前緣向外傳播、依 DBM 減速；暫停不漂移；清除後消失', async ({ page }) => {
+    const errors = await open(page, { qs: '#/lab/solar-wind' });
+    await expect(page.getByTestId('lab-wind')).toHaveAttribute('data-ready', 'true', { timeout: 20000 });
+    await page.getByRole('button', { name: '日球層：Parker 螺旋' }).click();
+    await expect(page.getByTestId('sl-timenote')).toContainText('8 小時');
+    // 未噴發：沒有前緣，文案標示為假設情境
+    await expect(page.getByTestId('lab-wind-cme')).toContainText('假設的教學情境');
+    await expect(page.getByTestId('lab-wind-cme-status')).toContainText('尚未噴發');
+    await expect.poll(async () => (await stageInfo(page))?.['wind-cme-front']?.visible).toBe(false);
+    await expect(labReadout(page, '#lab-wind', 'CME 前緣距離')).toHaveText('—');
+    const transit = Number(await labReadout(page, '#lab-wind', '到 1 AU 的傳播時間').innerText());
+    // 噴發：前緣出現並向外移動，速度低於初速（DBM 減速）
+    await page.getByTestId('lab-wind-cme-launch').click();
+    await expect(page.getByTestId('lab-wind-cme')).toHaveAttribute('data-launched', 'true');
+    await expect.poll(async () => (await stageInfo(page))['wind-cme-front'].visible, { timeout: 20000 }).toBe(true);
+    const dist = async () => Number(await labReadout(page, '#lab-wind', 'CME 前緣距離').innerText());
+    await expect.poll(dist, { timeout: 30000 }).toBeGreaterThan(40);
+    await expect(page.getByTestId('lab-wind-cme-status')).toContainText('DBM');
+    const speed = Number(await labReadout(page, '#lab-wind', 'CME 前緣速度').innerText());
+    expect(speed).toBeLessThan(1200);
+    expect(speed).toBeGreaterThan(300);
+    // 暫停：前緣不動
+    await page.getByTestId('sl-play').click();
+    await expect(page.getByTestId('sl-transport')).toHaveAttribute('data-playing', 'false');
+    await page.waitForTimeout(500);
+    const d1 = await dist();
+    const x1 = (await stageInfo(page))['wind-cme-front'].x0;
+    await page.waitForTimeout(900);
+    expect(await dist()).toBe(d1);
+    expect((await stageInfo(page))['wind-cme-front'].x0).toBe(x1);
+    // 初速調高：DBM 傳播時間變短
+    await page.getByTestId('lab-wind-cme-v0').focus();
+    for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight');
+    expect(Number(await labReadout(page, '#lab-wind', '到 1 AU 的傳播時間').innerText())).toBeLessThan(transit);
+    // 清除
+    await page.getByTestId('lab-wind-cme-clear').click();
+    await expect(page.getByTestId('lab-wind-cme-status')).toContainText('尚未噴發');
+    await page.getByTestId('sl-play').click();
+    await expect.poll(async () => (await stageInfo(page))['wind-cme-front'].visible).toBe(false);
     expect(errors.filter(backendNoise)).toEqual([]);
   });
 });

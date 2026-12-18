@@ -1,4 +1,4 @@
-import { parker, physics } from '../../science';
+import { dbm, parker, physics } from '../../science';
 import { seededRandom } from './labClock';
 
 /**
@@ -107,6 +107,65 @@ export interface TrackedParcel {
   readonly longitudeRad: number;
 }
 
+/**
+ * CME 前緣（教學情境，使用者按下「噴發」才出現）：朝地球方向（+X）、固定半角的錐形前緣。
+ * 20 R☉ 以外用既有的 DBM（阻力模型，approx）；20 R☉ 以內 DBM 不適用，以初速等速外推（示意）。
+ * 前緣後方的背景風粒子被「掃起」堆在前緣後面（鞘層示意）——這是運動學示意，不是激波計算，壓縮比不是模型輸出。
+ */
+export interface WindPulse {
+  /** 噴發的科學時間（s）。 */
+  readonly launchS: number;
+  readonly v0KmS: number;
+  readonly halfWidthDeg: number;
+}
+export const PULSE_R0_RSUN = 20;
+/** DBM 阻力參數 γ（km⁻¹）：取典型範圍 0.2–2×10⁻⁷ 內的 0.5×10⁻⁷，與日地事件情境的預設相同。 */
+export const PULSE_GAMMA_PER_KM = 0.5e-7;
+/** 示意用：被掃起的背景風厚度（佔前緣距離的比例）與堆積後的厚度比。 */
+const SHEATH_SWEPT = 0.24;
+const SHEATH_SQUEEZE = 0.3;
+const WAKE = 0.26;
+
+export interface PulseFront {
+  readonly radiusRsun: number;
+  readonly speedKmS: number;
+  /** false：仍在 20 R☉ 以內（等速示意，非 DBM）。 */
+  readonly dbm: boolean;
+}
+
+export function pulseFront(pulse: WindPulse, windKmS: number, tS: number): PulseFront | null {
+  physics.requireFinite(pulse.v0KmS, 'v0KmS', 200, 3000);
+  physics.requireFinite(pulse.halfWidthDeg, 'halfWidthDeg', 5, 90);
+  const dt = tS - pulse.launchS;
+  if (!(dt >= 0)) return null;
+  const rsunKm = RSUN / 1e3;
+  const tInner = ((PULSE_R0_RSUN - 1) * rsunKm) / pulse.v0KmS;
+  if (dt < tInner) return { radiusRsun: 1 + (pulse.v0KmS * dt) / rsunKm, speedKmS: pulse.v0KmS, dbm: false };
+  const input = { r0Rsun: PULSE_R0_RSUN, v0KmS: pulse.v0KmS, windKmS: Math.min(1500, Math.max(100, windKmS)), gammaPerKm: PULSE_GAMMA_PER_KM };
+  const t = Math.min(dt - tInner, 1e8);
+  return { radiusRsun: dbm.dbmDistanceKm(input, t) / rsunKm, speedKmS: dbm.dbmSpeedKmS(input, t), dbm: true };
+}
+
+/** DBM 推估的 20 R☉ → 1 AU 傳播時間（s）與到達速度。 */
+export function pulseArrival(pulse: WindPulse, windKmS: number): { transitS: number; arrivalSpeedKmS: number } {
+  const input = { r0Rsun: PULSE_R0_RSUN, v0KmS: pulse.v0KmS, windKmS: Math.min(1500, Math.max(100, windKmS)), gammaPerKm: PULSE_GAMMA_PER_KM };
+  const a = dbm.dbmArrival(input);
+  return { transitS: a.transitS + ((PULSE_R0_RSUN - 1) * (RSUN / 1e3)) / pulse.v0KmS, arrivalSpeedKmS: a.arrivalSpeedKmS };
+}
+
+/**
+ * 前緣通過後，原本在半徑 r 的背景風粒子被移到哪裡（R☉）。回傳 [新半徑, 類別]：0 未受影響、1 鞘層（被掃起、堆積）、2 前緣後方的稀疏區。
+ * 映射連續且單調（不會讓粒子互相穿越）。
+ */
+export function sweptRadius(r: number, front: number): readonly [number, 0 | 1 | 2] {
+  const w = SHEATH_SWEPT * front;
+  const d = WAKE * front;
+  if (r > front || r <= front - w - d) return [r, 0];
+  if (r > front - w) return [front - (front - r) * SHEATH_SQUEEZE, 1];
+  const base = front - w - d;
+  return [base + ((r - base) / d) * (d + w * (1 - SHEATH_SQUEEZE)), 2];
+}
+
 export const WIND_CAPACITY = 24000;
 const STREAM = 420;
 const REF_FLUX = 5 * 430; // 參考通量（n=5 cm⁻³、v≈430 km/s）：此時顯示約 1/5 的粒子容量
@@ -176,8 +235,11 @@ export class WindSim {
    * 寫入科學時間 t 的粒子狀態，回傳粒子數。`trailS`：拖尾對應的科學秒數（拖尾長度＝v·trailS，因此越快越長）。
    * 顏色依馬赫數：次音速偏橙、超音速偏藍白；足點釋放的電漿團為金色，被追蹤的一團為白色。
    */
-  evaluate(tS: number, out: ParticleBuffers, trailS: number): number {
+  evaluate(tS: number, out: ParticleBuffers, trailS: number, pulse: WindPulse | null = null): number {
     const p = this.profile;
+    const front = pulse ? pulseFront(pulse, p.speedAt1AuKmS, tS) : null;
+    const cosIn = pulse ? Math.cos((pulse.halfWidthDeg * Math.PI) / 180) : 1;
+    const cosOut = pulse ? Math.cos((Math.min(100, pulse.halfWidthDeg + 10) * Math.PI) / 180) : 1;
     const cs = p.soundSpeedKmS;
     const helio = this.params.view === 'helio';
     const baseSize = helio ? 1.5 : 0.06;
@@ -202,10 +264,19 @@ export class WindSim {
         dy = this.dir[k * 3 + 1]!;
         dz = this.dir[k * 3 + 2]!;
       }
-      const r = p.radiusAt(age);
+      let r = p.radiusAt(age);
       const v = p.speedKmS(r);
       const mach = v / cs;
       const w = k * 3;
+      let swept: 0 | 1 | 2 = 0;
+      if (front && dx > cosOut) {
+        const [r2, kind] = sweptRadius(r, front.radiusRsun);
+        if (kind !== 0) {
+          const edge = dx >= cosIn ? 1 : (dx - cosOut) / (cosIn - cosOut);
+          r += (r2 - r) * edge;
+          swept = edge > 0.5 ? kind : 0;
+        }
+      }
       out.position[w] = dx * r;
       out.position[w + 1] = dy * r;
       out.position[w + 2] = dz * r;
@@ -231,6 +302,14 @@ export class WindSim {
         out.size[k] = baseSize * (helio ? 0.7 + 0.5 * f : 0.8 + 1.6 * f);
         out.alpha[k] = fade * (helio ? 0.75 : 0.85);
       }
+      if (swept === 1) {
+        // 鞘層：被掃起的電漿較密、較熱——亮橘紅
+        out.color[w] = 1.7;
+        out.color[w + 1] = 0.55;
+        out.color[w + 2] = 0.3;
+        out.size[k] = out.size[k]! * 1.5;
+        out.alpha[k] = Math.min(1, out.alpha[k]! * 1.25);
+      } else if (swept === 2) out.alpha[k] = out.alpha[k]! * 0.4;
     }
     return total;
   }

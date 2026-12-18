@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { leadingPolarity, shearLagDeg } from '../../science';
-import { EMERGE_END_DAY, EMERGE_START_DAY, LOOP_PARTICLES_PER_LINE, LoopFlow, PROMINENCE_CAPACITY, PROMINENCE_START_DAY, Prominence, emergence, eruptionFlare, eruptionFront, lagTurns, rotateToAxis, windingSegments } from './sunSim';
+import { EMERGE_END_DAY, EMERGE_START_DAY, LOOP_PARTICLES_PER_LINE, LoopFlow, PROMINENCE_CAPACITY, PROMINENCE_START_DAY, Prominence, SPOT_DECAY_START_DAY, SpotField, emergence, eruptionFlare, eruptionFront, lagTurns, rotateToAxis, windingSegments } from './sunSim';
 import type { ParticleBuffers } from './windSim';
 
 const lonOf = (p: Float32Array, o: number): number => (Math.atan2(p[o + 1]!, p[o]!) * 180) / Math.PI;
@@ -132,5 +132,48 @@ describe('日珥與爆發（概念示意）', () => {
     expect(Math.hypot(o.position[3]!, o.position[4]!, o.position[5]!)).toBeCloseTo(1, 5);
     expect(o.position[3]! * axis[0] + o.position[4]! * axis[1] + o.position[5]! * axis[2]).toBeCloseTo(0, 5);
     expect(Math.hypot(o.tail[3]!, o.tail[4]!, o.tail[5]!)).toBeCloseTo(3, 5);
+  });
+});
+
+describe('黑子演化（概念示意）', () => {
+  it('面積隨浮現成長；衰減期後隨黑子衰減得比領先黑子多', () => {
+    expect(SpotField.area(EMERGE_START_DAY, true)).toBe(0);
+    expect(SpotField.area(EMERGE_END_DAY, true)).toBeCloseTo(1, 9);
+    expect(SpotField.area(EMERGE_END_DAY, false)).toBeCloseTo(1, 9);
+    expect(SpotField.area(SPOT_DECAY_START_DAY, false)).toBeCloseTo(1, 9);
+    expect(SpotField.area(240, true)).toBeCloseTo(0.8, 6);
+    expect(SpotField.area(240, false)).toBeCloseTo(0.25, 6);
+  });
+  it('斑點貼在日面上、位於活動區緯度附近；浮現前沒有黑子；結果可重現', () => {
+    const flow = new LoopFlow(18, 25, 3);
+    const spots = new SpotField(flow, 3);
+    const mk = (): ParticleBuffers => ({ position: new Float32Array(spots.capacity * 3), tail: new Float32Array(spots.capacity * 3), color: new Float32Array(spots.capacity * 3), size: new Float32Array(spots.capacity), alpha: new Float32Array(spots.capacity) });
+    const a = mk();
+    expect(spots.write(EMERGE_START_DAY - 1, a)).toBe(0);
+    const n = spots.write(170, a);
+    expect(n).toBe(spots.capacity);
+    for (let i = 0; i < n; i += 1) {
+      const r = Math.hypot(a.position[i * 3]!, a.position[i * 3 + 1]!, a.position[i * 3 + 2]!);
+      expect(r).toBeCloseTo(1.0035, 4);
+      const lat = Math.abs((Math.asin(a.position[i * 3 + 2]! / r) * 180) / Math.PI);
+      expect(lat).toBeGreaterThan(4);
+      expect(lat).toBeLessThan(36);
+      expect(a.color[i * 3]!).toBeLessThan(0.4); // 暗色
+    }
+    const b = mk();
+    new SpotField(new LoopFlow(18, 25, 3), 3).write(170, b);
+    expect(Array.from(b.position)).toEqual(Array.from(a.position));
+    // 衰減期：部分黑子（後隨）變小
+    const late = mk();
+    spots.write(240, late);
+    let smaller = 0;
+    let kept = 0;
+    for (let i = 0; i < n; i += 1) {
+      const ratio = late.size[i]! / a.size[i]!;
+      if (ratio < 0.6) smaller += 1;
+      else if (ratio > 0.85) kept += 1;
+    }
+    expect(smaller).toBeGreaterThan(0);
+    expect(kept).toBeGreaterThan(0);
   });
 });
