@@ -11,6 +11,9 @@ import { SolarWindPage } from './pages/SolarWindPage';
 import { SpaceWeatherPage } from './pages/SpaceWeatherPage';
 import { SunspotsPage } from './pages/SunspotsPage';
 import type { LabScene } from './scene';
+import { useStageUi } from './stage/stageStore';
+import { Transport } from './stage/Transport';
+import { WindLab } from './stage/WindLab';
 import './spacelab.css';
 
 /** 單頁錯誤邊界：某個實驗出錯（例如參數超出模型範圍）不影響導覽與其他頁。 */
@@ -35,6 +38,9 @@ class PageBoundary extends Component<{ page: PageId; children: ReactNode }, { er
   }
 }
 
+/** 具有 3D 動態舞台的實驗頁。 */
+const STAGED: ReadonlySet<PageId> = new Set<PageId>(['solar-wind']);
+
 /** Esc 關閉 SpaceLab；對話框與下拉選單內的 Esc 留給元件本身。 */
 function isCloseKey(e: KeyboardEvent): boolean {
   if (e.key !== 'Escape' || e.defaultPrevented) return false;
@@ -47,13 +53,23 @@ export default function SpaceLabShell({ scene }: { scene: LabScene }) {
   const close = useRouteStore((s) => s.close);
   const mainRef = useRef<HTMLElement>(null);
   const meta = PAGES.find((p) => p.id === page);
-  const docked = meta?.docked ?? false;
+  const flat = useStageUi((s) => s.flat);
+  const setFlat = useStageUi((s) => s.setFlat);
+  const hidden = useStageUi((s) => s.panelHidden);
+  // 沉浸式舞台：有 3D 場景時，實驗頁改為「中央場景＋右側面板＋下方播放列」；沒有 WebGL 或使用者選 2D 時維持原本的整頁版面
+  const stageable = page !== null && STAGED.has(page) && scene.controller !== null;
+  const staged = stageable && !flat;
+  const docked = (meta?.docked ?? false) || staged;
 
   useEffect(() => {
     if (!page) return undefined;
     document.documentElement.setAttribute('data-spacelab', docked ? 'docked' : 'full');
-    return () => document.documentElement.removeAttribute('data-spacelab');
-  }, [page, docked]);
+    if (staged) document.documentElement.setAttribute('data-sl-stage', hidden ? 'wide' : 'panel');
+    return () => {
+      document.documentElement.removeAttribute('data-spacelab');
+      document.documentElement.removeAttribute('data-sl-stage');
+    };
+  }, [page, docked, staged, hidden]);
 
   useEffect(() => {
     if (!page) return undefined;
@@ -81,8 +97,11 @@ export default function SpaceLabShell({ scene }: { scene: LabScene }) {
     if (isCloseKey(e.nativeEvent)) close();
   };
 
+  const fold = (children: ReactNode): ReactNode => (staged ? <details className="sl-fold" open data-testid="sl-fold"><summary>圖表、公式、讀數與來源</summary>{children}</details> : children);
+
   return (
-    <div className={`sl-shell ${docked ? 'sl-docked' : 'sl-full'}`} data-testid="spacelab-shell" data-page={page} onKeyDown={onShellKeyDown} onKeyUp={stop} onWheel={stop} onPointerDown={stop}>
+    <>
+    <div className={`sl-shell ${docked ? 'sl-docked' : 'sl-full'}${staged && hidden ? ' sl-collapsed' : ''}`} data-testid="spacelab-shell" data-page={page} onKeyDown={onShellKeyDown} onKeyUp={stop} onWheel={stop} onPointerDown={stop}>
       <header className="sl-top">
         <strong className="sl-brand">SpaceLab</strong>
         <label className="sl-pagepick">
@@ -97,6 +116,7 @@ export default function SpaceLabShell({ scene }: { scene: LabScene }) {
         </label>
         <h1>{meta.title}</h1>
         <span className="sl-candidate" title="尚未通過正式驗收">候選版本</span>
+        {stageable && <button type="button" onClick={() => setFlat(!flat)} data-testid="sl-flat-toggle" aria-pressed={flat}>{flat ? '3D 舞台' : '2D 版面'}</button>}
         <button type="button" className="sl-close" onClick={close} data-testid="sl-close">回到場景</button>
       </header>
       <nav className="sl-nav" aria-label="SpaceLab 頁面">
@@ -120,7 +140,7 @@ export default function SpaceLabShell({ scene }: { scene: LabScene }) {
           {page === 'solar-lab' && <SolarLabPage scene={scene} />}
           {page === 'interior' && <InteriorPage />}
           {page === 'sunspots' && <SunspotsPage scene={scene} />}
-          {page === 'solar-wind' && <SolarWindPage />}
+          {page === 'solar-wind' && <>{staged && <WindLab scene={scene} />}{fold(<SolarWindPage />)}</>}
           {page === 'magnetosphere' && <MagnetospherePage />}
           {page === 'aurora-ionosphere' && <AuroraIonospherePage />}
           {page === 'space-weather' && <SpaceWeatherPage />}
@@ -131,5 +151,7 @@ export default function SpaceLabShell({ scene }: { scene: LabScene }) {
         </PageBoundary>
       </main>
     </div>
+    {staged && <Transport />}
+    </>
   );
 }

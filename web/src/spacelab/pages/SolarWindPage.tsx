@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { boris, parker, physics } from '../../science';
+import { useWindLab } from '../stage/stageStore';
 import { Card, Formula, LineChart, ModelCard, Notice, Readout, Readouts, Slider, Toggle, fmt, range } from '../ui';
 
 const AU = physics.PHYSICS.auM;
@@ -8,8 +9,13 @@ const DEG = 180 / Math.PI;
 
 /** 太陽風與日球層（EXP-M4-parker）：Parker 等溫風解＋Parker 螺旋。 */
 export function SolarWindPage() {
-  const [tMK, setTMK] = useState(1.0);
-  const [n1, setN1] = useState(5);
+  // 與 3D 動態實驗共用同一份參數：改這裡，動畫同步改變
+  const tMK = useWindLab((s) => s.temperatureMK);
+  const n1 = useWindLab((s) => s.densityCm3);
+  const tracked = useWindLab((s) => s.tracked);
+  const setLab = useWindLab((s) => s.set);
+  const setTMK = (v: number): void => setLab({ temperatureMK: v });
+  const setN1 = (v: number): void => setLab({ densityCm3: v });
   const [showBranches, setShowBranches] = useState(true);
   const [speed, setSpeed] = useState(400);
   const [period, setPeriod] = useState(25.38);
@@ -63,7 +69,7 @@ export function SolarWindPage() {
             { label: '跨音速解（太陽風）', color: '#4cc9f0', points: transonic },
             ...(showBranches ? [{ label: '次音速分支（微風）', color: '#9aa8c4', points: breeze, dashed: true }, { label: '超音速分支', color: '#c084fc', points: superIn, dashed: true }] : []),
           ]}
-          markers={[{ x: rcRsun, y: cs, label: '臨界點（v = c_s）' }, { x: AU / RSUN, label: '1 AU', color: '#4ade80' }, { y: cs, label: '聲速 c_s', color: '#ff6b6b' }]}
+          markers={[{ x: rcRsun, y: cs, label: '臨界點（v = c_s）' }, { x: AU / RSUN, label: '1 AU', color: '#4ade80' }, { y: cs, label: '聲速 c_s', color: '#ff6b6b' }, ...(tracked ? [{ x: tracked.radiusRsun, y: tracked.speedKmS, label: '被追蹤的電漿團', color: '#ffffff' }] : [])]}
         />
         <Readouts>
           <Readout label="等溫聲速 c_s" value={cs.toFixed(1)} unit="km/s" note="μ = 0.6" />

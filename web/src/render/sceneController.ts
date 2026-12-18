@@ -334,6 +334,11 @@ export class RenderSceneController implements SceneController {
     return sun ? sun.setFieldLines(batch) : { linesDrawn: 0, linesSkipped: 0, segments: 0 };
   }
 
+  /** 既有相機控制器（供實驗室自動取景；不另建相機）。 */
+  getCameraRig() {
+    return this.logic.camera;
+  }
+
   /** 天體的場景節點（供動態載入的疊加圖層定位；找不到回傳 null）。 */
   getBodyGroup(id: BodyId): THREE.Group | null {
     return this.bodyObjects.get(id)?.group ?? null;

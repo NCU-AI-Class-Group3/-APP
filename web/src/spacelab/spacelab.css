@@ -141,3 +141,35 @@ html[data-reduce-motion] .sl-shell * { transition: none !important; animation: n
 
 .sl-details { margin: 6px 0 10px; border: 1px solid var(--sl-line, #24324a); border-radius: 8px; padding: 6px 10px; }
 .sl-details > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+
+/* ── 沉浸式舞台（D1）：中央 3D 場景、右側面板（約 30%）、下方播放列 ───────────────── */
+html[data-sl-stage] .sl-docked { width: clamp(380px, 30vw, 600px); }
+html[data-sl-stage] .ui-root { display: none; }
+.sl-docked .sl-page { padding: 12px 12px 32px; }
+.sl-docked.sl-collapsed { display: none; }
+.sl-fold { margin: 0 12px 12px; border: 1px solid var(--sl-line); border-radius: 8px; }
+.sl-fold > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; background: var(--sl-panel); border-radius: 8px; }
+.sl-fold > .sl-page { padding: 8px 0 24px; }
+.sl-stagebar {
+  --sl-line: #233049; --sl-accent: #4cc9f0; --sl-dim: #9aa8c4;
+  position: fixed; z-index: 21; left: 16px; right: calc(clamp(380px, 30vw, 600px) + 16px); bottom: 14px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px;
+  color: #e6ecf8; font-size: 14px; background: rgba(7, 11, 20, 0.84); border: 1px solid var(--sl-line); border-radius: 10px; backdrop-filter: blur(6px);
+}
+.sl-stagebar-wide { right: 16px; }
+.sl-stagebar button, .sl-stagebar select, .sl-stagebar input[type='number'] { font: inherit; color: inherit; background: #121b2d; border: 1px solid var(--sl-line); border-radius: 6px; padding: 5px 10px; min-height: 32px; }
+.sl-stagebar button { cursor: pointer; }
+.sl-stagebar button:hover { border-color: var(--sl-accent); }
+.sl-stagebar button.sl-primary { background: var(--sl-accent); color: #04121a; border-color: var(--sl-accent); font-weight: 600; min-width: 64px; }
+.sl-stagebar :focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.6); }
+.sl-stagebar input[type='number'] { width: 110px; }
+.sl-stagebar-field { display: inline-flex; align-items: center; gap: 6px; color: var(--sl-dim); }
+.sl-stagebar-time { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 180px; min-width: 150px; font-variant-numeric: tabular-nums; }
+.sl-stagebar-time input[type='range'] { flex: 1; accent-color: var(--sl-accent); }
+.sl-stagebar-note { color: #ffb703; font-size: 13px; }
+.sl-stagebar .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 900px) {
+  html[data-sl-stage] .sl-docked { width: 100vw; }
+  .sl-stagebar { left: 8px; right: 8px; bottom: calc(58vh + 8px); }
+  .sl-stagebar-wide { bottom: 8px; }
+}

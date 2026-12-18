@@ -1,0 +1,53 @@
+import { create } from 'zustand';
+import type { WindView } from '../sim/windSim';
+
+/** 舞台介面狀態與各實驗的共用參數：3D 動畫、圖表與讀數讀同一份（改一處，三者同步）。 */
+interface StageUiState {
+  /** 右側面板收合：只留 3D 場景與播放列。 */
+  readonly panelHidden: boolean;
+  /** 使用者強制改用 2D 版面（不啟用 3D 舞台）。 */
+  readonly flat: boolean;
+  /** 目前實驗宣告的教學時間壓縮說明（顯示在播放列）。 */
+  readonly timeNote: string;
+  setPanelHidden: (v: boolean) => void;
+  setFlat: (v: boolean) => void;
+  setTimeNote: (s: string) => void;
+}
+
+export const useStageUi = create<StageUiState>()((set) => ({
+  panelHidden: false,
+  flat: false,
+  timeNote: '',
+  setPanelHidden: (panelHidden) => set({ panelHidden }),
+  setFlat: (flat) => set({ flat, panelHidden: false }),
+  setTimeNote: (timeNote) => set({ timeNote }),
+}));
+
+export interface WindTracked {
+  readonly radiusRsun: number;
+  readonly speedKmS: number;
+  readonly mach: number;
+}
+
+interface WindLabState {
+  readonly temperatureMK: number;
+  readonly densityCm3: number;
+  readonly view: WindView;
+  readonly showParticles: boolean;
+  readonly showSpiral: boolean;
+  readonly showCritical: boolean;
+  /** 被追蹤電漿團的即時狀態（約 5 Hz）；舞台未啟用時為 null。 */
+  readonly tracked: WindTracked | null;
+  set: (p: Partial<Pick<WindLabState, 'temperatureMK' | 'densityCm3' | 'view' | 'showParticles' | 'showSpiral' | 'showCritical' | 'tracked'>>) => void;
+}
+
+export const useWindLab = create<WindLabState>()((set) => ({
+  temperatureMK: 1,
+  densityCm3: 5,
+  view: 'near',
+  showParticles: true,
+  showSpiral: true,
+  showCritical: true,
+  tracked: null,
+  set: (p) => set(p),
+}));
