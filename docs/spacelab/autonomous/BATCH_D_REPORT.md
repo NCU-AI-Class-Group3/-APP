@@ -67,7 +67,9 @@ npm run dev -- --host 127.0.0.1 --port 5186 --bypass-lock
 | 類別 | 位置 |
 |---|---|
 | 前後對照與各實驗截圖（01–21） | `SpaceLab-Resources/handoff/batch-d-evidence/`（01／02 太陽風參數前後、04／05 磁層平靜／增壓） |
-| 連續動畫錄影 | `SpaceLab-Resources/handoff/batch-d-evidence/video/`（若已錄製；清單與幀數見 `VALIDATION_REPORT.md`） |
+| 連續動畫錄影（7 段，各 ≥30 秒） | `SpaceLab-Resources/handoff/batch-d-evidence/video/`（清單與幀數見 `VALIDATION_REPORT.md`） |
+| 360° 八方向截圖、跨尺度縮放錄影 | `SpaceLab-Resources/handoff/batch-d-evidence/orbit-zoom/` |
+| 非正式幀時間探測（INVALID，僅供參考） | `batch-d-evidence/frametime-probe-igpu-headless-INVALID.json`、`stall-diagnostic-igpu-headless.txt` |
 | 回歸、E2E、smoke 記錄 | `SpaceLab-Resources/handoff/integrated-evidence/` |
 | CPU 成本（Node，非驗收） | `batch-d-evidence/cpu-cost-node-bench.txt` |
 | 檔案雜湊 | `ARTIFACT_MANIFEST.json` 的 `batch_d` |
@@ -85,6 +87,7 @@ npm run dev -- --host 127.0.0.1 --port 5186 --bypass-lock
 ## 7. 未完成、已知缺陷與科學限制
 
 - 未完成與缺陷：`DEFECT_REGISTER.md`「Batch D」一節（BD-G1…BD-G8、E-01／E-02／E-03）。
+- 待確認的效能疑點：在無頭瀏覽器（整合顯示卡、1080p、不擷取畫面）下，內部剖面／磁層／極光頁每約 0.65–1 秒出現一次 200–500 ms 的 rAF 間隔，主執行緒沒有長任務；開啟畫面擷取時消失。無法判定可見視窗是否會發生，**沒有據此修改程式**，需在 RTX 4050 實機確認。
 - 主要風險：粒子在 CPU 更新（太陽風最多 2.4 萬顆、磁層約 1.5 萬顆），High ≥60 FPS 是否達標未知；若不達標，下一步是把粒子推進搬到頂點著色器。
 - 科學限制摘要：所有新動畫都是教學視覺化——Parker 等溫解、Shue／Farris–Russell 經驗邊界、DBM、純偶極 Boris 積分是實際計算；浮現／黑子／日珥／爆發時間表、鞘層堆積、極光幕、電離層點雲、波段外觀是概念或程序化示意，並在 UI 標示。沒有任何一項是觀測資料、全域 MHD 或研究級預報。磁場強度（太陽）為無因次值，不換算特斯拉。
 

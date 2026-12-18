@@ -471,5 +471,501 @@
   "原型 ZIP",
   "QA 工具",
   "教師答案、評分規準、AI 評估集（dev／test）"
- ]
+ ],
+ "batch_d": {
+  "updated_local": "2026-12-18T16:49:44+08:00",
+  "tested_code_sha": "96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1",
+  "in_repo": [
+   "docs/spacelab/autonomous/BATCH_D_REPORT.md",
+   "web/src/render/visuals/labLayers.ts",
+   "web/src/spacelab/sim/eventSim.test.ts",
+   "web/src/spacelab/sim/eventSim.ts",
+   "web/src/spacelab/sim/interiorSim.test.ts",
+   "web/src/spacelab/sim/interiorSim.ts",
+   "web/src/spacelab/sim/ionoSim.test.ts",
+   "web/src/spacelab/sim/ionoSim.ts",
+   "web/src/spacelab/sim/labClock.ts",
+   "web/src/spacelab/sim/magnetoSim.test.ts",
+   "web/src/spacelab/sim/magnetoSim.ts",
+   "web/src/spacelab/sim/sunSim.test.ts",
+   "web/src/spacelab/sim/sunSim.ts",
+   "web/src/spacelab/sim/windSim.test.ts",
+   "web/src/spacelab/sim/windSim.ts",
+   "web/src/spacelab/stage/AuroraLab.tsx",
+   "web/src/spacelab/stage/EventLab.tsx",
+   "web/src/spacelab/stage/InteriorLab.tsx",
+   "web/src/spacelab/stage/MagnetoLab.tsx",
+   "web/src/spacelab/stage/SunLab.tsx",
+   "web/src/spacelab/stage/Transport.test.tsx",
+   "web/src/spacelab/stage/Transport.tsx",
+   "web/src/spacelab/stage/WindLab.tsx",
+   "web/src/spacelab/stage/director.ts",
+   "web/src/spacelab/stage/magnetoView.ts",
+   "web/src/spacelab/stage/stageStore.ts",
+   "web/src/spacelab/stage/useStage.ts"
+  ],
+  "outside_repo": {
+   "root": "C:\\Users\\user\\Desktop\\SpaceLab-Resources",
+   "batch_d_evidence": [
+    {
+     "file": "01-wind-near-BEFORE-T1.0MK-n5.jpg",
+     "bytes": 23547,
+     "sha256": "9f42a2993236fd48f84aa6a68843cde788a6bc0af28305cafaf7d2e3e9c63f9e"
+    },
+    {
+     "file": "02-wind-near-AFTER-T2.0MK-n12.jpg",
+     "bytes": 33595,
+     "sha256": "d3a1a17b268953ba54ed4f33a9ef3ad21d80b3ea023dfbd9efbe0f3d1d49bddd"
+    },
+    {
+     "file": "03-wind-helio-parker-spiral-panel-collapsed.jpg",
+     "bytes": 20017,
+     "sha256": "4d2408edc8f6d547be332ad755de1dbca77410433993a7fed7a72fb8f8c8da58"
+    },
+    {
+     "file": "04-magneto-BEFORE-quiet-t8s.jpg",
+     "bytes": 25437,
+     "sha256": "ca8398a7cf6be40b8486a9c4f2a6af7ff5aa79c5714667b9b5facba906edb8f2"
+    },
+    {
+     "file": "05-magneto-AFTER-compressed-t30s.jpg",
+     "bytes": 31502,
+     "sha256": "9a1914faa31b73c3cf761e83ee85044209b23f627f38aeafefb2fb033a547eae"
+    },
+    {
+     "file": "06-magneto-trapped-particles-inner.jpg",
+     "bytes": 37475,
+     "sha256": "5fa0c6adaa1127783f450ac510d70b1cbfdde9cc24a61e537a095f25acd673c9"
+    },
+    {
+     "file": "07-magneto-aurora-shot-t40s.jpg",
+     "bytes": 41671,
+     "sha256": "d169888c7994a5fa1ad0a3bac3b2bde29dc0eda76b8c6eea6aa030b4ea018fa2"
+    },
+    {
+     "file": "08-event-stage1-flare-cme-onset.jpg",
+     "bytes": 13980,
+     "sha256": "ac259c064bb260fa5b732dfcbc3bbfd657111c07050ff4142823c17d51489c2e"
+    },
+    {
+     "file": "09-event-stage2-cme-transit.jpg",
+     "bytes": 16985,
+     "sha256": "6a8664f3b569387e1112fc1ec8b95192df7f4de83694b94624da30331d82a854"
+    },
+    {
+     "file": "10-event-stage4-magnetosphere-response.jpg",
+     "bytes": 31816,
+     "sha256": "dbbd9f488c4446b56d534d826384894af69e0d7c4218838728dc8ad41048c768"
+    },
+    {
+     "file": "11-aurora-lab-north.jpg",
+     "bytes": 25594,
+     "sha256": "c8faeb844fa25710bdacc82d0d9eeaf923da3e6350cb495df15b586bb5e97209"
+    },
+    {
+     "file": "12-sun-winding-day162-loops.jpg",
+     "bytes": 18580,
+     "sha256": "cfa902b3ea430dbe2c71dc2eda3687eeebe3e7f5c0d8ad2dff7016d40fbb32f0"
+    },
+    {
+     "file": "13-sun-interior-cutaway.jpg",
+     "bytes": 24593,
+     "sha256": "d34ca60688c180b2e4369c9ee8d90a49267e0144d834ff1a7ac55b9eec0f16e4"
+    },
+    {
+     "file": "14-sun-winding-surface-hidden-debug-view.jpg",
+     "bytes": 11095,
+     "sha256": "b5b215f06b8304452232b05fc7d1866782a343eb20f999eb026d310d42121a33"
+    },
+    {
+     "file": "15-ionosphere-day-night-radio-7MHz.jpg",
+     "bytes": 19959,
+     "sha256": "e0c616b9cafa331833347608dad3fc479dee18571b055ea6de9f65c01268588a"
+    },
+    {
+     "file": "16-sun-prominence-day234.jpg",
+     "bytes": 22435,
+     "sha256": "0ff786f5ff2810a3bc6a6215d075aae151686205d429fb42a08b96a26254c668"
+    },
+    {
+     "file": "17-sun-eruption-cme-onset-before-dimming.jpg",
+     "bytes": 20334,
+     "sha256": "6b72f4043f189cecf828814d5fd876d9742a947a71d350806a12215e682e8abd"
+    },
+    {
+     "file": "18-sun-halpha-synthetic.jpg",
+     "bytes": 20686,
+     "sha256": "d220193a12796ae358549df9ae0251718f23e0d4533f4c6d478dddc67a030ac2"
+    },
+    {
+     "file": "19-sun-euv-synthetic-flare.jpg",
+     "bytes": 21369,
+     "sha256": "7a6e351e4c04fc13f2438a9d437fac66f5cfde9ec6003cb2ef12180147ff9b15"
+    },
+    {
+     "file": "20-wind-cme-front-sweeping-helio.jpg",
+     "bytes": 28883,
+     "sha256": "17ac3c31f7639db2d2166772df3c0ed33a7b2de21af3c996b3dc417c61c29ca9"
+    },
+    {
+     "file": "21-sun-spots-decay-day234.jpg",
+     "bytes": 42150,
+     "sha256": "94c2dd904c47b19d4d0d77c99cc2d70698c61f4457eca0a6b9f2178f9e96e08f"
+    },
+    {
+     "file": "cpu-cost-node-bench.txt",
+     "bytes": 695,
+     "sha256": "eba56826646416966a807eef3c6545a7c2190cea691a41fc0906a308ede98681"
+    },
+    {
+     "file": "frametime-probe-igpu-headless-INVALID.json",
+     "bytes": 2149,
+     "sha256": "895328c29993872fcf688bd6d6b874016270b33c1b001493a83ef35e124b0878"
+    },
+    {
+     "file": "README.md",
+     "bytes": 2866,
+     "sha256": "e2a3dbae6736b76aa4ce09d7f4740565b70098d685f17fd235e6d6d1a14f185a"
+    },
+    {
+     "file": "stall-diagnostic-igpu-headless.txt",
+     "bytes": 1612,
+     "sha256": "eb69b07be2ac15c57de87f973a81ee7b91744a3e221d9385ca63280ace177aba"
+    }
+   ],
+   "video": [
+    {
+     "file": "01-solar-wind-near.webm",
+     "bytes": 9843926,
+     "sha256": "92eb3b552854ea58e6609d0016323a17590b2c626ccff833545cee08a5038f56"
+    },
+    {
+     "file": "02-solar-wind-helio-cme.webm",
+     "bytes": 10757987,
+     "sha256": "b6ff28253c28bda68833f6ce58d9e296df86def40455bc38fccd7a22732539ed"
+    },
+    {
+     "file": "03-magnetosphere-quiet-compress-recover.webm",
+     "bytes": 19895883,
+     "sha256": "54442e8f4a6b84f96c77ae3a36819c423bf7bb3ab61397837640c58143d32e01"
+    },
+    {
+     "file": "04-sun-earth-event.webm",
+     "bytes": 22732341,
+     "sha256": "70a383fac789d99910983f01afb3ef9c911e5a6210087dff06f83a97ac8b2065"
+    },
+    {
+     "file": "05-sun-magnetic-winding-eruption.webm",
+     "bytes": 13698427,
+     "sha256": "2af71d803cfe38d42e3b8b30764314519a3cead3aff6dada691e0cf973bbf4fc"
+    },
+    {
+     "file": "06-sun-interior-cutaway.webm",
+     "bytes": 8571631,
+     "sha256": "3325a9aa7c334bad35b9803e52d7e675aa08bcb7b9b0e9c9ae8106e93f2ce65a"
+    },
+    {
+     "file": "07-aurora-then-ionosphere.webm",
+     "bytes": 11375967,
+     "sha256": "38d63035825312deedaa866071764adb4207b0e504ab40ae454e868b37243986"
+    },
+    {
+     "file": "recording-report.json",
+     "bytes": 2776,
+     "sha256": "e09309c98e91d1854e581eb80e42305b458126b966a40496ef1d66bc2fb7e6e2"
+    }
+   ],
+   "orbit_zoom": [
+    {
+     "file": "orbit-magnetosphere-yaw000.jpg",
+     "bytes": 138462,
+     "sha256": "fbe4876d0fa2cd5918f2f17c487c04afa51370b24ad15f118550c205862c2823"
+    },
+    {
+     "file": "orbit-magnetosphere-yaw045.jpg",
+     "bytes": 134078,
+     "sha256": "c15da8929bae847b00c102d995de64aabbd7324963415f69501fd13aed904a40"
+    },
+    {
+     "file": "orbit-magnetosphere-yaw090.jpg",
+     "bytes": 125538,
+     "sha256": "e9feeb65fc6e4e448f4ed8044088c6f8c2a299cdabdf1e7ac142ca4a2598eea4"
+    },
+    {
+     "file": "orbit-magnetosphere-yaw135.jpg",
+     "bytes": 137756,
+     "sha256": "c263c108bef37d8e00200683b8c7c04e546f8d13ebf9e7de12a7763c604ad04b"
+    },
+    {
+     "file": "orbit-magnetosphere-yaw180.jpg",
+     "bytes": 135073,
+     "sha256": "0f134040787e88d4719239af372d398ee6b7822f29e7159a09e2bb4cbe012a6a"
+    },
+    {
+     "file": "orbit-magnetosphere-yaw225.jpg",
+     "bytes": 126609,
+     "sha256": "815c2dae5abfab91ecc9d3a78f0ef591c93b62e877710f1a204f782a0da8be25"
+    },
+    {
+     "file": "orbit-magnetosphere-yaw270.jpg",
+     "bytes": 127235,
+     "sha256": "06d34951c0e192c878c0ab40141ff48e5c1151616dee8d954acf54f86c053fc3"
+    },
+    {
+     "file": "orbit-magnetosphere-yaw315.jpg",
+     "bytes": 131448,
+     "sha256": "7d1fff97dd98fbba8fd63d76ff21572c20366bde339092314be59983e3c70b20"
+    },
+    {
+     "file": "orbit-solar-wind-yaw000.jpg",
+     "bytes": 82578,
+     "sha256": "f9fdd60f3a3219836e4bc4957bb0e29a35adcad4f9727674186a26a726bceaff"
+    },
+    {
+     "file": "orbit-solar-wind-yaw045.jpg",
+     "bytes": 83002,
+     "sha256": "5f49b9e50d48c9fc904fa11ed3077a648fe1fdb42d99c476ca6956e85d99333e"
+    },
+    {
+     "file": "orbit-solar-wind-yaw090.jpg",
+     "bytes": 82160,
+     "sha256": "bd701d50f667257df6133bdce841b7be83caa350dfeba3ffef2c2dbabc07c0d4"
+    },
+    {
+     "file": "orbit-solar-wind-yaw135.jpg",
+     "bytes": 82232,
+     "sha256": "ded119db562d6d6358fc9c40a26ac2e0f7c717b37134dc89b2b47e6a63d1a0a8"
+    },
+    {
+     "file": "orbit-solar-wind-yaw180.jpg",
+     "bytes": 83288,
+     "sha256": "1e573d2eb6d58e38cf5ca05281292d48a0c1a7f71410830d247597d941a3e464"
+    },
+    {
+     "file": "orbit-solar-wind-yaw225.jpg",
+     "bytes": 84069,
+     "sha256": "29b19033e65777b85e7147566db966ba67d58e6a8512388f1ca7a0155616d975"
+    },
+    {
+     "file": "orbit-solar-wind-yaw270.jpg",
+     "bytes": 83493,
+     "sha256": "d829d97a5045a44c06224cf6dc0fd1aa9d878eda95d2fe24c22d49a5e6c1cfb1"
+    },
+    {
+     "file": "orbit-solar-wind-yaw315.jpg",
+     "bytes": 81846,
+     "sha256": "a5f730c9745808d75f37946c73aa15a9865ecd16a954e61371c9b6c9a72cb194"
+    },
+    {
+     "file": "orbit-zoom-report.json",
+     "bytes": 811,
+     "sha256": "8b3393073024eb90abf08fbaf0cb30a6ffe6c9e6c3ffa11ab80891f69711bbef"
+    },
+    {
+     "file": "zoom-cross-scale-solar-wind-4Rsun-to-700Rsun.webm",
+     "bytes": 14016738,
+     "sha256": "95b94a10ae5d4dee55c06f58a221b3b3d8259ca9d9cf167d5ed2290860b3f5b0"
+    }
+   ],
+   "integrated_evidence": [
+    {
+     "file": "e03-probe1-phase1+spacelab-trace.log",
+     "bytes": 25590,
+     "sha256": "234c8fd2fc51ea2b9d54768610d50a62bfd06f36d49d2986e4a424b6d258ce8f"
+    },
+    {
+     "file": "e03-probe2-0308988-a.log",
+     "bytes": 5706,
+     "sha256": "44452abd163fd45356e57199e072b2cf730f5a73da17d73859480678298ee308"
+    },
+    {
+     "file": "e03-probe2-0308988-b.log",
+     "bytes": 4622,
+     "sha256": "b0e74881bd51ce893d20bcb42508d55aac4035b59917ba7a71d86957e9ed3768"
+    },
+    {
+     "file": "e03-probe2-0dfaa16-a.log",
+     "bytes": 4621,
+     "sha256": "a8552716eda6aca90132a2951dbc3937e40ce138fcf895326605e54ded8696e3"
+    },
+    {
+     "file": "e03-probe2-0dfaa16-b.log",
+     "bytes": 4622,
+     "sha256": "f9cf95a6ae97b37e11f7a909c8a845c2ffb070c158c01e74482e0e5e458d3b4a"
+    },
+    {
+     "file": "e2e-batchD-049f1b0-run1.log",
+     "bytes": 6066,
+     "sha256": "693d0337092e1570cdcaca13c23584dca460cbac4ab320d01339c0eeec4432dd"
+    },
+    {
+     "file": "e2e-batchD-a0f3c0b-run1.log",
+     "bytes": 4700,
+     "sha256": "434ff5f505f18ef6be056636999f2ea7bf9950675b389ed44e77d1b52c462bd5"
+    },
+    {
+     "file": "e2e-full-763f62d.log",
+     "bytes": 19505,
+     "sha256": "f9f322d6acc1d7c6175642667a761a9293877ee35f5d95d9d2649edf1edb7479"
+    },
+    {
+     "file": "e2e-full-763f62d.sha",
+     "bytes": 41,
+     "sha256": "05208de3814a20a973bc7bea43a84658f1db2b55083b8e7186b571910a878539"
+    },
+    {
+     "file": "e2e-full-96e5310.log",
+     "bytes": 18262,
+     "sha256": "ea1d9c9189cf6071284bcbbec9228ac2631a96dd8bcb54a766f00b65edb0025f"
+    },
+    {
+     "file": "e2e-full-96e5310.sha",
+     "bytes": 41,
+     "sha256": "356bdf786e06e5a68bb01aa56ad1604b3d51707fab82114be36f3f54ba2c60a0"
+    },
+    {
+     "file": "e2e-spacelab-440bb05-run1.log",
+     "bytes": 5964,
+     "sha256": "22bc601e94069beb6927199eeefdcc4f8767afd4f6c3b697f5564f57c55d51ac"
+    },
+    {
+     "file": "e2e-spacelab-cf45b0a-run1.log",
+     "bytes": 1609,
+     "sha256": "43f7c20988732ad7dc14b04d7a36118ecba6f5b2c5d84a10e7a3041549f6fed0"
+    },
+    {
+     "file": "e2e-spacelab-cf45b0a-run2.log",
+     "bytes": 6729,
+     "sha256": "24983d64cd0df6835723006f3598fe7e02745c3b6e2763ae0bf1fda97be94ca7"
+    },
+    {
+     "file": "e2e-windcme-96e5310-x3.log",
+     "bytes": 763,
+     "sha256": "4aea2acda69dd294eaed27813a93dbb9135368c262405939188c202566347255"
+    },
+    {
+     "file": "reg-763f62d-build.log",
+     "bytes": 1239,
+     "sha256": "62dee9caa0ab3fd72cc2e4906ab6c4c12da0277181b0984ed8e3548ce223a106"
+    },
+    {
+     "file": "reg-763f62d-diffcheck.log",
+     "bytes": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "file": "reg-763f62d-pytest.log",
+     "bytes": 1016,
+     "sha256": "2bf3d0135c110b8c0234f90ced2a76432978c6bfee2ee1f693097e099c18cdcb"
+    },
+    {
+     "file": "reg-763f62d-typecheck.log",
+     "bytes": 71,
+     "sha256": "7358bddade03617a214340be1c0b5db7357810ec28b29834fcb8fef31c0cbf0d"
+    },
+    {
+     "file": "reg-763f62d-vitest.log",
+     "bytes": 429,
+     "sha256": "081f132ad4ad9917f26af3cf6ce11e7e32193a789405535013a90d7c9324666a"
+    },
+    {
+     "file": "reg-96e5310-build.log",
+     "bytes": 1239,
+     "sha256": "4c97d08f24ec052880226ec9d894772e64b0fbb610d53cc053ac23daad303f2b"
+    },
+    {
+     "file": "reg-96e5310-diffcheck.log",
+     "bytes": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "file": "reg-96e5310-pytest.log",
+     "bytes": 1016,
+     "sha256": "461acac1b190e62111d875120ddc0935924975a1edffbf6457e5d175bf06dc32"
+    },
+    {
+     "file": "reg-96e5310-typecheck.log",
+     "bytes": 71,
+     "sha256": "7358bddade03617a214340be1c0b5db7357810ec28b29834fcb8fef31c0cbf0d"
+    },
+    {
+     "file": "reg-96e5310-vitest.log",
+     "bytes": 429,
+     "sha256": "b7acb898b1ae5f4d78e27e681221a1afb174643eba93fe056b2e0b23dbf7de00"
+    },
+    {
+     "file": "regression-763f62d.json",
+     "bytes": 1213,
+     "sha256": "f36a83b7dff19703f3d22f25e99b58a26354add602836b2b8810e69614e0ba87"
+    },
+    {
+     "file": "regression-96e5310.json",
+     "bytes": 1213,
+     "sha256": "fa058d3ae6547056016d218c7d657d2464896bc1e4ccf87cbda0c1b298772d0e"
+    },
+    {
+     "file": "smoke-763f62d.log",
+     "bytes": 1991,
+     "sha256": "2727dd37e8ac9934d5512ca23add867fb6dce4adcaab0104c5246ba95def7004"
+    },
+    {
+     "file": "smoke-96e5310.log",
+     "bytes": 1991,
+     "sha256": "cc80e704245f7c62652ab3d261f2acea5a150ec0454553d536982f61162d481e"
+    }
+   ],
+   "scripts": [
+    {
+     "file": "export_edu.py",
+     "bytes": 2395,
+     "sha256": "3b6ac236d99d7b29e33c63fa7978a08a5c8b96d1c9a12dbcf2d2b9878aa6fe76"
+    },
+    {
+     "file": "peek_edu.py",
+     "bytes": 1307,
+     "sha256": "fb4afd7cb3a8db0070c22acbf6330f5cb10b2de3e4e7004ed2ab1c262f8f1549"
+    },
+    {
+     "file": "probe_frametime.mjs",
+     "bytes": 2781,
+     "sha256": "6f24e76621fe8252fa50ed3a3ca346fb1d2e4e18e70a4181d9ff774a34ec73f7"
+    },
+    {
+     "file": "probe_stall_diag.mjs",
+     "bytes": 1780,
+     "sha256": "35efcf9f00671b2c5b9878833bc618f8ff28913342c663ddb61e61d5b250a96b"
+    },
+    {
+     "file": "probe_stall_diag2.mjs",
+     "bytes": 1757,
+     "sha256": "ded7d790f10fad61217cb116e0edcf3e8a4133d29abbbcaa393f842350fb5f6e"
+    },
+    {
+     "file": "record_orbit_zoom.mjs",
+     "bytes": 3901,
+     "sha256": "e9a521c49b509649a1015b562bacab52591e73fa9472c66bead29453550dc46e"
+    },
+    {
+     "file": "record_videos.mjs",
+     "bytes": 4243,
+     "sha256": "9091aaecc6272a3375df32791b672de531aa528f333f187d4104a48dcb6fa180"
+    },
+    {
+     "file": "run_regression.sh",
+     "bytes": 3449,
+     "sha256": "d33ce2292984b3f59391455cbf801b42654136e2109d808312929f5a7b328ea5"
+    },
+    {
+     "file": "write_state.py",
+     "bytes": 28387,
+     "sha256": "86d6a4977904a374006f6c8d6ae130bab9cb568c89b94bf21435c406c72b7fe6"
+    },
+    {
+     "file": "write_state_batch_d.py",
+     "bytes": 22942,
+     "sha256": "1885b87ac6153d31b723d58829f7ad596f959739423af6659f3317614abceb30"
+    }
+   ]
+  }
+ }
 }

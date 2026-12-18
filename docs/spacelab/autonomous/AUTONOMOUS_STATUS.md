@@ -1,26 +1,34 @@
-# 自主開發狀態（最終）
+# 自主開發狀態（Batch D 最終）
 
-- 更新時間：2026-12-18T06:55:20+08:00
+- 更新時間：2026-12-18T16:49:44+08:00
 - 分支／工作樹：`feature/spacelab-autonomous-full`／`C:\Users\user\Desktop\AstroMap-SpaceLab-Integrated`
-- HEAD（產生本檔時）：`17cb3ba2e9f740227ff514e0980e9a4354ff722d`；程式碼版本：`91296582aef30d392795ff815d4f7812fdaf0107`
-- 實作狀態：**CANDIDATE_READY**（可啟動、可建置、自動回歸通過）
-- 驗證狀態：見 `VALIDATION_REPORT.md`（GPU 效能 NOT_RUN、A5 FAIL、遠端 CI NOT_RUN、人工驗收 NOT_RUN）
-- 發行狀態：**RELEASE_BLOCKED**
+- Base：`03089885ef1055122fb5fea216d8b575ad92d267`；受測程式碼版本：`96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1`；HEAD（產生本檔時）：`96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1`（最終 SHA 以 `SpaceLab-Resources/handoff/FINAL_SHA.txt` 為準）
+- 實際工作時間：2 小時 30 分（14:19 → 16:49，Asia/Taipei；含等待測試的時間）
+- 候選判定：**CANDIDATE_READY**（Vitest 656/656、pytest 366、E2E 95 通過／2 失敗、smoke 9/9）
+- 發行判定：**RELEASE_BLOCKED**（RTX 4050 效能 A2／A3／A4 NOT_RUN、A5 未經人工評分、遠端 CI NOT_RUN、無獨立人工驗收）
+- 沒有 push、沒有 PR、沒有部署；未修改其他工作樹；未購買服務；API 成本 unknown。
 
-## 批次
+## Batch D 任務
 
-| 批次 | 實作 | 驗證 | 說明 |
+| 任務 | 實作 | 驗證 | 說明 |
 |---|---|---|---|
-| 0 整合 | IMPLEMENTED | PASS | 合併無衝突；基準閘門通過；找不到 Autonomous Dev Kit（BLOCKED，D-02） |
-| A 太陽物理 | IMPLEMENTED（部分） | PASS（自動化）／MANUAL_REVIEW_REQUIRED | 內部、自轉、週期、磁力線 3D、輻射、黑子對比；無 Hα／EUV 合成模式 |
-| B 日地環境 | IMPLEMENTED（部分） | PASS（自動化）／MANUAL_REVIEW_REQUIRED | Parker、磁層、粒子、電離層、極光（概念）；3D 為線框概念圖層 |
-| C 太空天氣與教育 | IMPLEMENTED（部分） | PASS（自動化）／MANUAL_REVIEW_REQUIRED | 等級、DBM、Dst 模型、事件摘要、教材、離線助手、13 頁；無觀測序列、無自動批改 |
-| D 渲染與效能 | PENDING | NOT_RUN／A5 FAIL | 環境無效，未進行 |
+| D1 沉浸式實驗室 UI | IMPLEMENTED | PASS（自動化）／MANUAL_REVIEW_REQUIRED | 六頁為 3D 舞台（中央場景、右側面板、底部播放列、可收合圖表、2D 版面）；選取地球／太陽有入口；13 頁保留。solar-system、sunspots 等其餘頁維持原版面；窄螢幕只做過視口模擬 |
+| D2 統一動畫系統 | IMPLEMENTED | PASS（自動化） | LabClock：播放／暫停／重播／倍率／拖曳／種子；暫停不漂移、可重現（單元＋E2E）；沿用 SceneController，未建立第二套場景控制器 |
+| D3 太陽內部、大氣與磁場 | IMPLEMENTED（部分） | PASS（自動化）／MANUAL_REVIEW_REQUIRED | 內部剖面（核心／輻射／對流）、較差自轉纏繞、磁環電漿、黑子演化、日珥、閃焰＋CME 起始、Hα／EUV 合成外觀（標示非觀測）。未做：V-01…V-05、米粒組織改善、日冕環流細節 |
+| D4 Parker 太陽風動態實驗 | IMPLEMENTED | PASS（自動化）／MANUAL_REVIEW_REQUIRED | 示蹤粒子依 Parker v(r)、臨界面、Parker 螺旋、參數與圖表共用、CME 前緣（DBM）掃過背景風（運動學示意） |
+| D5 磁層與帶電粒子 | IMPLEMENTED（部分） | PASS（自動化）／MANUAL_REVIEW_REQUIRED | 「觀察磁層」入口、平靜→增壓→恢復、前緣抵達後邊界才變、Boris 軌跡播放、純偶極與壓縮示意分開標示、大氣邊緣光、選取光環淡出。未做：地球材質與日夜照明改善 |
+| D6 極光與電離層 | IMPLEMENTED | PASS（自動化）／MANUAL_REVIEW_REQUIRED | 沉降粒子、極光幕、電離層日夜、電子密度點雲、赤道噴泉、電波折射；皆為概念／程序化示意，非體積渲染 |
+| D7 跨模組日地事件 | IMPLEMENTED | PASS（自動化）／MANUAL_REVIEW_REQUIRED | 一鍵播放／暫停／分段重播、跨尺度鏡頭、時間軸、字幕；標示為教學情境，北向 B_z 時說明不必然有磁暴或極光 |
+| D8 E-01／E-02／E-03 與效能驗收 | IMPLEMENTED（部分） | NOT_RUN（效能） | E-03 已定位為偶發環境逾時（未根治）；E-01、E-02 未修；RTX 4050 效能與畫質驗收未進行 |
 
 ## 下一步（給接手者）
 
-1. 在 RTX 4050 可見視窗、1920×1080 重跑 A2／A3／A4，並對新 SHA 做 A5 人工評分。
-2. 負責人確認教材包授權、正式遠端名稱（Group6 對 Group3）。
-3. 逐一以一手文獻核對標為 secondary 的係數。
-4. 處理 E-01、E-02、E-03 與 `DEFECT_REGISTER.md` 的功能缺口。
-5. 經各目錄擁有者審閱後再決定是否合併；本輪未 push。
+1. 在 RTX 4050、可見視窗、1920×1080、生產建置下量測 A2／A3／A4（粒子目前在 CPU 更新，High ≥60 FPS 是否達標完全未知）。
+2. 對六個實驗做 A5 人工畫質評分；影片與截圖只是功能證據。
+3. 決定是否處理 E-01（iPad 橫向溢出）、E-02（時序敏感）、E-03（偶發環境逾時）。
+4. 視需要補：地球材質與日夜照明、V-01…V-05、其餘頁面的舞台化、行動裝置實機驗證。
+5. 詳細內容：`BATCH_D_REPORT.md`、`VALIDATION_REPORT.md`、`DEFECT_REGISTER.md`、`DECISIONS.md`（D-30…D-46）、`USER_GUIDE.md`、`MODEL_LIMITS.md`。
+
+## 前一輪（整合任務）批次狀態——歷史
+
+Batch 0 整合 IMPLEMENTED／PASS；Batch A／B／C 為部分完成的候選實作（細節見 `FULL_AUTONOMOUS_DEVELOPMENT_REPORT.md`）。

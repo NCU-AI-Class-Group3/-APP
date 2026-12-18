@@ -1,4 +1,85 @@
-# 驗證報告（最終）
+# 驗證報告（Batch D 最終）
+
+- 產生時間：2026-12-18T16:49:44+08:00（Asia/Taipei）
+- 分支：`feature/spacelab-autonomous-full`
+- 受測程式碼版本：`96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1`
+- HEAD（產生本檔時）：`96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1`；受測版本之後 web／server／shared／tests 的變更檔數：0（僅文件提交）
+- 本檔由 `SpaceLab-Resources/scripts/write_state_batch_d.py` 依記錄檔產生；記錄檔在儲存庫外的 `SpaceLab-Resources/handoff/integrated-evidence/`。
+- PASS 僅指所列自動化檢查通過，不含獨立人工驗收；E2E 使用軟體渲染，不是 GPU 效能或畫質證據。
+
+| 項目 | 方法 | 結果 | 細節 |
+|---|---|---|---|
+| TypeScript typecheck | `npm run typecheck` | **PASS** | exit 0 |
+| Vitest（全部） | `npx vitest run` | **PASS** | 61/61 檔、656/656 測試通過（基準 593） |
+| 生產建置 | `npm run build` | **PASS** | 主 chunk gzip 276.63 kB |
+| A10 首屏主 chunk 增量 | 對照原核准基準 256.9 kB（未重設） | **PASS** | +19.73 kB（門檻 ≤ 20） |
+| 發行檢查（CI 同款） | DATA_SOURCES／授權聲明存在於 dist | **PASS** | exit 0 |
+| dist 不含答案／評估集 | grep dist | **PASS** | 命中 0 檔 |
+| `git diff --check` | 空白錯誤 | **PASS** | exit 0 |
+| 後端 pytest | `server/.venv` `python -m pytest -q` | **PASS** | 366 通過、0 失敗（基準 366） |
+| Playwright E2E（chromium、SwiftShader、單工） | `playwright.spacelab.config.mjs --workers=1`，凍結匯出 | **FAIL** | 95 通過、2 失敗（基準 85/88；本輪新增測試後總數增加） |
+| 真實前後端煙霧測試 | `tests/smoke`（FastAPI＋Vite） | **PASS** | 9 通過、0 失敗（基準 9/9） |
+| QA Toolkit v1.0.1-compat `verify` | `qa.py verify` | **NOT_RUN** | 未執行；沒有合法的效能／人工收據，未自行填造 |
+| A2 High 1080p（≥60 FPS、P95 ≤14 ms、P99 ≤16.7 ms，3 輪×30 s） | RTX 4050、可見視窗、生產建置 | **NOT_RUN** | 本機 WebGL 為 AMD Radeon 740M 整合顯示卡、預覽窗格被節流；環境無效，未量測、未據此最佳化 |
+| A3 Ultra 1080p（≥30 FPS、P95 ≤28 ms） | 同上 | **NOT_RUN** | 同上 |
+| A4 10 分鐘穩定性 | 同上 | **NOT_RUN** | 同上 |
+| A5 畫質人工評分 | 獨立人工 | **FAIL（繼承）／本輪未評** | 開發者不得自行批准；新畫面沒有任何人工評分 |
+| ≥30 秒連續動畫錄影 | 無頭 Chromium 錄影（功能證據） | **PASS（僅功能）** | 7 段；renderer＝ANGLE (AMD, AMD Radeon 740M Graphics (0x00001901) Direct3D11 vs_5_0 ps；非效能／畫質驗收 |
+| 360° 八方向截圖、跨尺度縮放錄影 | 無頭 Chromium（功能證據） | **PASS（僅功能）** | 16 張（太陽風、磁層各 8 方向，面板收合）；縮放 4→700 R☉、39 秒；非 A5 畫質驗收 |
+| 非正式幀時間探測（1080p、生產建置） | 無頭 Chromium、AMD 740M | **INVALID** | 不是 RTX 4050／可見視窗；開啟畫面擷取時約 59–60 rAF FPS；不擷取時三個頁面有週期性 200–500 ms 間隔（原因未定位，主執行緒無長任務）。見 batch-d-evidence/README.md |
+| Playwright firefox／edge | — | **NOT_RUN** | 只跑 chromium |
+| 遠端 CI（A8） | — | **NOT_RUN** | 未 push（依安全限制） |
+| 行動裝置實機 | — | **NOT_RUN** | 只做過 375×812 視口模擬的目視檢查 |
+| 獨立人工驗收 | — | **NOT_RUN** | 無任何人工批准 |
+
+## E2E 失敗項目
+
+- `phase1.spec.mjs:222:3 › 正式場景整合（SceneController） › 真實／展示尺度切換後場景持續繪製` — E-02（既有、時序敏感）
+- `ui.spec.mjs:224:3 › Phase 2A AI 對話（Mock API） › iPad 橫向尺寸下 AI 輸入可直接操作，詳細來源可在獨立頁捲動` — E-01（既有，基準版同樣失敗）
+
+E-01／E-02／E-03 的說明與原始失敗證據見 `DEFECT_REGISTER.md`；本輪沒有為了通過而重試、放寬時限或刪改既有測試。
+
+## 先前版本的執行紀錄（同一輪，供追溯）
+
+- `763f62d` 完整 E2E：93 通過／3 失敗（E-01、E-02、日地事件測試：倒回後 30 秒內未追上）；smoke 9/9。記錄：`e2e-full-763f62d.log`、`smoke-763f62d.log`。
+- `cf45b0a` SpaceLab 整檔：26 通過／1 失敗（同一個日地事件測試，`data-synced` 30 秒內為 false）。記錄：`e2e-spacelab-cf45b0a-run2.log`。之後以 D-46 修正。
+- `a7b277f` 完整 E2E：95 通過／2 失敗（E-01、新寫的太陽風 CME 測試：暫停後取基準值的時序競態）；smoke 9/9。記錄：`e2e-full-a7b277f.log`。之後以 D-47 修正測試（斷言未放寬），單獨重複 3 次通過（`e2e-windcme-96e5310-x3.log`）。
+- `f5ac316` 完整 E2E：開發者為修正檔尾空行而中止（非失敗），記錄檔名標示 ABORTED。
+- `440bb05` SpaceLab 整檔：26 通過／1 失敗（axe aurora-ionosphere，已於 `763f62d` 修正）。
+
+## 主要 chunk（gzip kB）
+
+| chunk | 大小 | gzip |
+|---|---|---|
+| index | 974.97 | 276.63 |
+| SpaceLabShell | 258.06 | 97.12 |
+| content | 87.9 | 19.67 |
+| sunAtmosphere | 23.15 | 9.85 |
+| assessmentStems | 17.47 | 3.4 |
+| labLayers | 15.04 | 4.61 |
+| sunFieldLines | 1.91 | 0.89 |
+| sunwardOverlay | 1.52 | 0.72 |
+
+## 錄影（功能證據）
+
+| 檔案 | 秒數 | rAF 幀數 | 平均 rAF FPS（含錄影負擔，非驗收數據） | 頁面錯誤 |
+|---|---|---|---|---|
+| `01-solar-wind-near.webm` | 32 | 1909 | 59.7 | 0 |
+| `02-solar-wind-helio-cme.webm` | 36 | 2140 | 59.4 | 0 |
+| `03-magnetosphere-quiet-compress-recover.webm` | 60 | 3557 | 59.3 | 0 |
+| `04-sun-earth-event.webm` | 72 | 4288 | 59.5 | 0 |
+| `05-sun-magnetic-winding-eruption.webm` | 50 | 2999 | 60 | 0 |
+| `06-sun-interior-cutaway.webm` | 32 | 1919 | 59.9 | 0 |
+| `07-aurora-then-ionosphere.webm` | 40 | 2401 | 60 | 0 |
+
+renderer：`ANGLE (AMD, AMD Radeon 740M Graphics (0x00001901) Direct3D11 vs_5_0 ps_5_0, D3D11)`；視口 1280×720；位置：`SpaceLab-Resources/handoff/batch-d-evidence/video/`。
+
+## 瀏覽器目視檢查（診斷用）
+
+環境：Claude 預覽窗格、ANGLE AMD Radeon 740M、rAF 被節流（除錯時在頁面內以計時器代替，未改原始碼）。六個實驗皆可渲染；截圖 01–21 在 `SpaceLab-Resources/handoff/batch-d-evidence/`。這些不是正式視覺驗收。
+
+<!-- MISSION1-HISTORY -->
+# 前一輪（整合任務）驗證報告——歷史紀錄，數值未更新
 
 - 產生時間：2026-12-18T06:55:20+08:00（Asia/Taipei）
 - 分支：`feature/spacelab-autonomous-full`

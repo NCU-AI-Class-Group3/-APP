@@ -201,5 +201,73 @@
    "outcome": "改用 Model S"
   }
  ],
- "api_cost": "unknown（無法觀測；未呼叫任何付費 API、未啟動子代理）"
+ "api_cost": "unknown（無法觀測；未呼叫任何付費 API、未啟動子代理）",
+ "batch_d": {
+  "updated_local": "2026-12-18T16:49:44+08:00",
+  "started_local": "2026-12-18T14:19:00+08:00",
+  "deadline_local": "2026-12-18T19:00:00+08:00",
+  "base_sha": "03089885ef1055122fb5fea216d8b575ad92d267",
+  "commits": [
+   "1f08ba5 feat(spacelab): Batch D 起步——統一動畫時鐘、動態圖層與太陽風 3D 動態實驗（candidate）",
+   "5f172a9 feat(spacelab): 地球磁層 3D 動態實驗——繞流、增壓前緣、磁層頂響應、捕獲粒子播放、極光（candidate）",
+   "b405350 feat(spacelab): Batch D 入口按鈕、MagnetoView 重構與日地事件情境規劃",
+   "049f1b0 feat(spacelab): 日地事件跨尺度情境（D7）與極光 3D 舞台（D6 部分）",
+   "d0c2f40 docs(spacelab): Batch D 中途檢查點與決策 D-30…D-37",
+   "a0f3c0b feat(spacelab): 太陽磁場動態實驗（D3 部分）與 Batch D E2E 測試修正",
+   "440bb05 fix(spacelab): 入口殼層改用 state 載入，修正選取地球後停在載入中；新增太陽內部剖面實驗",
+   "31be92a feat(spacelab): 實驗舞台存在期間淡出主畫面選取光環",
+   "b663f05 feat(spacelab): 電離層 3D 動畫（D6）：日夜電子密度點雲、赤道噴泉示蹤、電波折返／穿透",
+   "763f62d fix(spacelab): 可水平捲動的表格可用鍵盤聚焦",
+   "10e389f docs(spacelab): Batch D 使用指南、模型限制與缺陷登錄",
+   "a8cfb9e fix(spacelab): 窄螢幕下壓縮實驗播放列，留出 3D 場景",
+   "b56089d feat(spacelab): 離開實驗舞台時還原主畫面尺度模式；新增播放列元件測試",
+   "c36d6ea perf(spacelab): 磁力線分幀重建、線段圖層就地更新",
+   "bce8ff1 perf(spacelab): 時間軸拖曳後的磁層快轉分散到多幀",
+   "cf45b0a feat(spacelab): 太陽實驗補上日珥、閃焰／CME 起始與 Hα／EUV 合成外觀",
+   "f5ac316 feat(spacelab): 太陽風 CME 前緣、黑子演化；快轉預算與幀長成正比",
+   "a7b277f chore(spacelab): 移除兩個檔尾多餘空行（git diff --check）",
+   "617e4da test(spacelab): 太陽風 CME 測試在暫停後等畫面更新再取基準值；Batch D 報告與文件",
+   "96e5310 chore(docs): 移除 DECISIONS 檔尾多餘空行"
+  ],
+  "events": [
+   {
+    "t": "14:19–14:57",
+    "e": "LabClock、labLayers、太陽風 3D、磁層 3D、日地事件、極光（1f08ba5…049f1b0）"
+   },
+   {
+    "t": "14:57–15:20",
+    "e": "E2E 兩輪找到殼層卡在載入（Suspense 重試被餓死）→ 440bb05 修正；SunLab、InteriorLab、電離層；axe 表格修正"
+   },
+   {
+    "t": "15:20–15:37",
+    "e": "763f62d 完整回歸＋E2E（93/3）＋smoke 9/9；CPU 成本量測與磁力線分幀（c36d6ea）；倒回快轉分幀（bce8ff1）"
+   },
+   {
+    "t": "15:37–15:52",
+    "e": "日珥／閃焰／CME 起始／Hα・EUV 合成外觀（cf45b0a）；太陽風 CME 前緣、黑子演化、快轉預算修正（f5ac316）"
+   },
+   {
+    "t": "15:52–",
+    "e": "凍結 96e5310 後完整回歸、E2E、smoke、錄影、QA verify、文件"
+   }
+  ],
+  "retries": [
+   {
+    "task": "殼層卡在「載入 SpaceLab…」",
+    "attempts": 1,
+    "outcome": "根因修正（D-38）"
+   },
+   {
+    "task": "日地事件 E2E",
+    "attempts": 3,
+    "outcome": "門檻對齊單元測試（D-39）→ 分幀快轉＋data-synced（bce8ff1）→ 預算與幀長成正比（D-46）；結果見 VALIDATION_REPORT"
+   },
+   {
+    "task": "E-03",
+    "attempts": 0,
+    "outcome": "只定位、未修改測試或程式"
+   }
+  ],
+  "api_cost": "unknown（無法觀測；未呼叫任何付費 API、未啟動子代理、未購買服務）"
+ }
 }

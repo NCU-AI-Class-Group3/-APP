@@ -104,18 +104,44 @@
  ],
  "note": "本檔隨文件提交；提交後的 HEAD 會比 head_when_written 新一個（或數個）只含文件的提交。最終 HEAD 以 git log 與儲存庫外的 FINAL_SHA.txt 為準。",
  "batch_d": {
-  "updated_local": "2026-12-18T14:57:24+08:00",
+  "updated_local": "2026-12-18T16:49:44+08:00",
   "base_sha": "03089885ef1055122fb5fea216d8b575ad92d267",
-  "last_code_commit": "049f1b029a4d52922c28d0e55a53acb35223cadd",
-  "commits": [
-   "1f08ba5 LabClock／labLayers／太陽風 3D",
-   "5f172a9 磁層 3D／極光／沉降",
-   "b405350 入口按鈕／MagnetoView／eventSim",
-   "049f1b0 日地事件 EventLab／極光 AuroraLab"
+  "tested_code_sha": "96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1",
+  "head_when_written": "96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1",
+  "state": "CANDIDATE_READY",
+  "release": "RELEASE_BLOCKED",
+  "regression": {
+   "vitest": "656/656",
+   "pytest": 366,
+   "main_gzip_kB": 276.63
+  },
+  "e2e": {
+   "ran": true,
+   "passed": 95,
+   "failed": 2,
+   "failed_tests": [
+    "phase1.spec.mjs:222:3 › 正式場景整合（SceneController） › 真實／展示尺度切換後場景持續繪製",
+    "ui.spec.mjs:224:3 › Phase 2A AI 對話（Mock API） › iPad 橫向尺寸下 AI 輸入可直接操作，詳細來源可在獨立頁捲動"
+   ]
+  },
+  "smoke": {
+   "ran": true,
+   "passed": 9,
+   "failed": 0
+  },
+  "not_run": [
+   "RTX 4050 A2／A3／A4",
+   "A5 人工評分",
+   "遠端 CI",
+   "firefox／edge",
+   "行動裝置實機"
   ],
-  "state": "開發中（中途檢查點）",
-  "verified_so_far": "tsc 通過；src/spacelab 單元測試 80 通過；建置主 chunk gzip 276.58 kB；Batch D E2E 執行中",
-  "not_run": "完整回歸、完整 E2E、smoke、pytest（Batch D 程式）；RTX 4050 效能（環境為整合顯示卡，無效）",
-  "recover": "git -C C:\\Users\\user\\Desktop\\AstroMap-SpaceLab-Integrated checkout feature/spacelab-autonomous-full；最後安全點即 HEAD；若要回到 Batch D 之前：新分支指向 03089885（不要 reset）"
+  "pushed": false,
+  "recover": [
+   "git -C C:\\Users\\user\\Desktop\\AstroMap-SpaceLab-Integrated status   # 應為乾淨、分支 feature/spacelab-autonomous-full",
+   "最後安全檢查點＝本分支 HEAD（見 SpaceLab-Resources/handoff/FINAL_SHA.txt）",
+   "回到 Batch D 之前：git branch spacelab-pre-batch-d 03089885（建立新分支指過去；不要 reset --hard）",
+   "重跑驗證：bash SpaceLab-Resources/scripts/run_regression.sh；E2E 於匯出目錄 web/e2e 執行 SPACELAB_E2E_PORT=5184 npx playwright test -c playwright.spacelab.config.mjs --workers=1"
+  ]
  }
 }
