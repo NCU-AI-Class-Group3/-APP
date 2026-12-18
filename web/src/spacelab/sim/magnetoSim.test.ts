@@ -203,3 +203,26 @@ describe('磁力線分幀追蹤', () => {
     expect(sim.fieldLineSegments().positions.length).not.toBe(whole.positions.length);
   });
 });
+
+describe('分幀快轉', () => {
+  it('限制每次呼叫的步數時回報尚未追上；追上後的狀態與一次走完完全相同', () => {
+    const whole = new MagnetoSim(DEFAULT_MAGNETO, 4);
+    expect(whole.advanceTo(30)).toBe(true);
+    const sliced = new MagnetoSim(DEFAULT_MAGNETO, 4);
+    let calls = 0;
+    while (!sliced.advanceTo(30, 16)) calls += 1;
+    expect(calls).toBeGreaterThan(50);
+    expect(sliced.time).toBe(whole.time);
+    expect(sliced.magnetopause.standoffRe).toBe(whole.magnetopause.standoffRe);
+    expect(sliced.particleCount).toBe(whole.particleCount);
+    const mk = (): ParticleBuffers => ({ position: new Float32Array(MAG_CAPACITY * 3), tail: new Float32Array(MAG_CAPACITY * 3), color: new Float32Array(MAG_CAPACITY * 3), size: new Float32Array(MAG_CAPACITY), alpha: new Float32Array(MAG_CAPACITY) });
+    const a = mk();
+    const b = mk();
+    whole.write(a);
+    sliced.write(b);
+    expect(Array.from(b.position.subarray(0, 600))).toEqual(Array.from(a.position.subarray(0, 600)));
+    // 倒回：第一次呼叫就重設，之後同樣分幀追上
+    expect(sliced.advanceTo(5, 16)).toBe(false);
+    expect(sliced.time).toBeLessThan(1);
+  });
+});

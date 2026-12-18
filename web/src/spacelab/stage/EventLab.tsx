@@ -20,6 +20,7 @@ interface Live {
   readonly standoffRe: number;
   readonly activity: number;
   readonly phase: MagnetoPhase;
+  readonly simT: number;
 }
 
 function shotFor(c: Controller, stage: EventStageId): Shot {
@@ -40,6 +41,7 @@ export function EventLab({ scene }: { scene: LabScene }) {
   const c = scene.controller;
   const dispatch = useAppStore((s) => s.dispatch);
   const seed = useLabClock((s) => s.seed);
+  const tUi = useLabClock((s) => s.tUi);
   const { handle, failed } = useStage(c, true);
   const [params, setParams] = useState<EventParams>(DEFAULT_EVENT);
   const [earthR, setEarthR] = useState(AU_RSUN);
@@ -118,7 +120,7 @@ export function EventLab({ scene }: { scene: LabScene }) {
       uiClock += dt;
       if (uiClock > 0.2) {
         uiClock = 0;
-        setLive({ stage: s.plan.stageAt(t).id, frontRsun: fr, speedKmS: s.plan.frontSpeedKmS(t), standoffRe: s.sim.magnetopause.standoffRe, activity: act, phase: s.sim.phase });
+        setLive({ stage: s.plan.stageAt(t).id, frontRsun: fr, speedKmS: s.plan.frontSpeedKmS(t), standoffRe: s.sim.magnetopause.standoffRe, activity: act, phase: s.sim.phase, simT: s.sim.time });
       }
     };
     return () => {
@@ -145,6 +147,7 @@ export function EventLab({ scene }: { scene: LabScene }) {
   }, [handle, stage, dispatch]);
 
   const passed = stage !== 'flare' && stage !== 'transit';
+  const synced = live !== null && Math.abs(live.simT - Math.min(tUi, EVENT_DURATION_S)) < 0.6;
   const jump = (startS: number): void => {
     const clock = useLabClock.getState();
     clock.seek(startS + 0.01);
@@ -153,7 +156,7 @@ export function EventLab({ scene }: { scene: LabScene }) {
   const set = (p: Partial<EventParams>): void => setParams({ ...params, ...p });
   return (
     <Card title="日地事件情境（3D，跨尺度）">
-      <div id="lab-event" data-testid="lab-event" data-ready={handle ? 'true' : 'false'} data-stage={stage}>
+      <div id="lab-event" data-testid="lab-event" data-ready={handle ? 'true' : 'false'} data-stage={stage} data-synced={synced ? 'true' : 'false'}>
         {failed && <Notice kind="warn">3D 舞台無法建立，請使用下方的圖表（2D）。</Notice>}
         <Notice kind="warn">這是<strong>設定條件下的教學情境</strong>：閃焰不一定伴隨 CME；CME 不一定朝向地球；抵達也不一定引發磁暴或極光（取決於 B_z 等條件）。密度與 B_z 是你設定的假設值，不是模型預測。</Notice>
         <div className="sl-btnrow">

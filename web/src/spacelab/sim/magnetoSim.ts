@@ -274,10 +274,20 @@ export class MagnetoSim {
   }
 
   /** 前進（或倒回後重算）到動畫時間 t：固定步長，結果只取決於 (種子, 參數, t)。 */
-  advanceTo(t: number): void {
+  /**
+   * 把模擬推進到 t（倒回時從頭重算）。`maxSteps` 限制這次呼叫最多走幾步：拖曳時間軸後的快轉分散到多幀，
+   * 不會讓畫面凍結一秒以上。回傳是否已追上 t；結果與一次走完完全相同（同樣的固定步長序列）。
+   */
+  advanceTo(t: number, maxSteps = Number.POSITIVE_INFINITY): boolean {
     const target = Math.min(Math.max(0, t), MAG_DURATION_S);
     if (target < this.t - 1e-9) this.reset();
-    while (this.t + FIXED_DT <= target + 1e-9) this.step(FIXED_DT);
+    let n = 0;
+    while (this.t + FIXED_DT <= target + 1e-9) {
+      if (n >= maxSteps) return false;
+      this.step(FIXED_DT);
+      n += 1;
+    }
+    return true;
   }
 
   get particleCount(): number {

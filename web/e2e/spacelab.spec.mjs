@@ -235,11 +235,13 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）', () => {
     expect(quiet['mag-aurora'].count).toBeGreaterThan(100);
     // 增壓段已出發但尚未抵達：邊界不變
     await page.getByTestId('sl-seek').fill('13');
+    await expect(page.getByTestId('lab-magneto')).toHaveAttribute('data-synced', 'true', { timeout: 30000 });
     await expect(page.getByTestId('sl-transport')).toHaveAttribute('data-playing', 'false');
     await expect(page.getByTestId('lab-mag-phase')).toContainText('接近中');
     await expect.poll(r0).toBeGreaterThan(10);
     // 抵達後：磁層頂內縮到同步軌道附近，粒子變密
     await page.getByTestId('sl-seek').fill('30');
+    await expect(page.getByTestId('lab-magneto')).toHaveAttribute('data-synced', 'true', { timeout: 30000 });
     await expect(page.getByTestId('lab-mag-phase')).toContainText('增壓中');
     await expect.poll(r0).toBeLessThan(7.5);
     const south = await r0();
@@ -251,14 +253,17 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）', () => {
     expect(await page.getByTestId('sl-time').innerText()).toBe(t1);
     // 倒回：回到平靜（確定性重算）；再拖回同一時刻得到相同結果
     await page.getByTestId('sl-seek').fill('4');
+    await expect(page.getByTestId('lab-magneto')).toHaveAttribute('data-synced', 'true', { timeout: 30000 });
     await expect(page.getByTestId('lab-mag-phase')).toContainText('平靜');
     await expect.poll(r0).toBeGreaterThan(10);
     await page.getByTestId('sl-seek').fill('30');
+    await expect(page.getByTestId('lab-magneto')).toHaveAttribute('data-synced', 'true', { timeout: 30000 });
     await expect.poll(r0).toBe(south);
     // 改成北向 IMF：情境重播；同一時刻內縮較少
     await page.getByRole('button', { name: '強烈增壓但北向 IMF' }).click();
     await expect(page.getByTestId('sl-transport')).toHaveAttribute('data-playing', 'true');
     await page.getByTestId('sl-seek').fill('30');
+    await expect(page.getByTestId('lab-magneto')).toHaveAttribute('data-synced', 'true', { timeout: 30000 });
     await expect.poll(r0).toBeGreaterThan(south + 0.3);
     // 重播與離開
     await page.getByTestId('lab-mag-replay').click();
@@ -315,12 +320,14 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極�
     const act = async () => Number(await labReadout(page, '#lab-event', '概念活動度').innerText());
     // 傳播段：CME 粒子雲在畫、磁層尚未變化
     await page.getByTestId('sl-seek').fill('16');
+    await expect(lab).toHaveAttribute('data-synced', 'true', { timeout: 30000 });
     await expect(lab).toHaveAttribute('data-stage', 'transit');
     await expect(page.getByTestId('sl-timenote')).toContainText('小時');
     await expect.poll(async () => (await stageInfo(page))?.['event-cme-points']?.count ?? 0, { timeout: 20000 }).toBeGreaterThan(1000);
     await expect.poll(r0, { timeout: 20000 }).toBeGreaterThan(10);
     // 抵達並響應後：磁層頂內縮、南向 B_z 活動度高
     await page.getByTestId('sl-seek').fill('52');
+    await expect(lab).toHaveAttribute('data-synced', 'true', { timeout: 30000 });
     await expect(lab).toHaveAttribute('data-stage', 'aurora');
     await expect.poll(r0, { timeout: 20000 }).toBeLessThan(8.5);
     await expect.poll(act).toBeGreaterThan(0.6);
@@ -334,6 +341,7 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極�
     await page.getByTestId('lab-event-bz').focus();
     for (let i = 0; i < 22; i++) await page.keyboard.press('ArrowRight');
     await page.getByTestId('sl-seek').fill('52');
+    await expect(lab).toHaveAttribute('data-synced', 'true', { timeout: 30000 });
     await expect.poll(r0, { timeout: 20000 }).toBeLessThan(9.5);
     // 壓縮本身仍貢獻一部分活動度，所以不是 0；重點是明顯低於南向（與單元測試同一條件）
     await expect.poll(act).toBeLessThan(south - 0.3);

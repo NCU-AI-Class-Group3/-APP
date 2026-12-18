@@ -94,7 +94,8 @@ export class MagnetoView {
       this.auroraAct = -1;
       this.job = null;
     }
-    s.sim.advanceTo(t);
+    // 每幀最多走 16 步：正常播放只需 1–8 步；拖曳時間軸後的快轉會分散到多幀
+    s.sim.advanceTo(t, 16);
     this.wind.commit(s.showWind ? s.sim.write(this.wind) : 0, 0.5);
 
     this.shapeWait -= dt;

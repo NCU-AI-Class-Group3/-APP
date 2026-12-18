@@ -66,6 +66,8 @@ export interface MagnetoLive {
   readonly activity: number;
   readonly arrivalS: number | null;
   readonly particles: number;
+  /** 模擬目前所在的動畫時間；拖曳時間軸後會落後時鐘一小段時間（快轉中）。 */
+  readonly simT: number;
 }
 
 export type MagnetoShot = 'overview' | 'dayside' | 'inner' | 'aurora';

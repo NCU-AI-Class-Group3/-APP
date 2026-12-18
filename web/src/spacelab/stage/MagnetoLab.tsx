@@ -82,7 +82,7 @@ export function MagnetoLab({ scene }: { scene: LabScene }) {
       uiClock += dt;
       if (uiClock > 0.2) {
         uiClock = 0;
-        useMagnetoLab.getState().set({ live: { phase: s.sim.phase, standoffRe: s.sim.magnetopause.standoffRe, bowShockRe: s.sim.bowShockStandoffRe, pressureNPa: s.sim.dynamicPressureNPa, bzNt: s.sim.bzNt, activity: act, arrivalS: s.sim.arrivalS, particles: s.sim.particleCount } });
+        useMagnetoLab.getState().set({ live: { phase: s.sim.phase, standoffRe: s.sim.magnetopause.standoffRe, bowShockRe: s.sim.bowShockStandoffRe, pressureNPa: s.sim.dynamicPressureNPa, bzNt: s.sim.bzNt, activity: act, arrivalS: s.sim.arrivalS, particles: s.sim.particleCount, simT: s.sim.time } });
       }
     };
     return () => {
@@ -105,16 +105,17 @@ export function MagnetoLab({ scene }: { scene: LabScene }) {
 
   const setStorm = (p: Partial<WindState>): void => set({ storm: { ...storm, ...p } });
   const geoExposed = live !== null && live.standoffRe < 6.6;
+  const synced = live !== null && Math.abs(live.simT - Math.min(tUi, MAG_DURATION_S)) < 0.6;
   return (
     <Card title="地球磁層動態實驗（3D）">
-      <div id="lab-magneto" data-testid="lab-magneto" data-ready={handle ? 'true' : 'false'} data-phase={live?.phase ?? ''}>
+      <div id="lab-magneto" data-testid="lab-magneto" data-ready={handle ? 'true' : 'false'} data-phase={live?.phase ?? ''} data-synced={synced ? 'true' : 'false'}>
         {failed && <Notice kind="warn">3D 舞台無法建立，請使用下方的圖表（2D）。</Notice>}
         <Segmented label="鏡位" value={shot} options={SHOTS} onChange={(v) => set({ shot: v })} />
         <div className="sl-btnrow">
           <button type="button" onClick={() => handle && layers.current && go(handle.controller, layers.current.director, shot)} data-testid="lab-mag-reframe">重新取景</button>
           <button type="button" className="sl-primary" onClick={() => useLabClock.getState().replay()} data-testid="lab-mag-replay">重播「平靜→增壓→恢復」</button>
         </div>
-        <p className="sl-phase" role="status" data-testid="lab-mag-phase">目前階段：<strong>{live ? PHASE[live.phase] : '—'}</strong>{live?.arrivalS != null && `（前緣於 ${live.arrivalS.toFixed(1)} s 抵達弓形震波）`}</p>
+        <p className="sl-phase" role="status" data-testid="lab-mag-phase">目前階段：<strong>{live ? PHASE[live.phase] : '—'}</strong>{live && !synced && '（快轉到所選時刻…）'}{live?.arrivalS != null && `（前緣於 ${live.arrivalS.toFixed(1)} s 抵達弓形震波）`}</p>
         <div className="sl-btnrow" role="group" aria-label="增壓段預設">
           {PRESETS.map((p) => <button key={p.label} type="button" aria-pressed={p.storm.densityCm3 === storm.densityCm3 && p.storm.speedKmS === storm.speedKmS && p.storm.bzNt === storm.bzNt} onClick={() => set({ storm: p.storm })}>{p.label}</button>)}
         </div>
