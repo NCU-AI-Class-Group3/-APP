@@ -16,6 +16,7 @@ import { Transport } from './stage/Transport';
 import { AuroraLab } from './stage/AuroraLab';
 import { EventLab } from './stage/EventLab';
 import { MagnetoLab } from './stage/MagnetoLab';
+import { SunLab } from './stage/SunLab';
 import { WindLab } from './stage/WindLab';
 import './spacelab.css';
 
@@ -42,7 +43,7 @@ class PageBoundary extends Component<{ page: PageId; children: ReactNode }, { er
 }
 
 /** 具有 3D 動態舞台的實驗頁。 */
-const STAGED: ReadonlySet<PageId> = new Set<PageId>(['solar-wind', 'magnetosphere', 'aurora-ionosphere', 'space-weather']);
+const STAGED: ReadonlySet<PageId> = new Set<PageId>(['solar-lab', 'solar-wind', 'magnetosphere', 'aurora-ionosphere', 'space-weather']);
 
 /** Esc 關閉 SpaceLab；對話框與下拉選單內的 Esc 留給元件本身。 */
 function isCloseKey(e: KeyboardEvent): boolean {
@@ -140,7 +141,7 @@ export default function SpaceLabShell({ scene }: { scene: LabScene }) {
         <PageBoundary page={page}>
           {page === 'home' && <HomePage />}
           {page === 'solar-system' && <ExplorePage scene={scene} />}
-          {page === 'solar-lab' && <SolarLabPage scene={scene} />}
+          {page === 'solar-lab' && <>{staged && <SunLab scene={scene} />}{fold(<SolarLabPage scene={scene} />)}</>}
           {page === 'interior' && <InteriorPage />}
           {page === 'sunspots' && <SunspotsPage scene={scene} />}
           {page === 'solar-wind' && <>{staged && <WindLab scene={scene} />}{fold(<SolarWindPage />)}</>}

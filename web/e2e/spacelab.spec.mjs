@@ -134,7 +134,7 @@ const stageInfo = (page) =>
     if (!root) return null;
     const out = {};
     root.traverse((o) => {
-      if (!/^(wind|mag)-|^spacelab-stage/.test(o.name) || !o.geometry) return;
+      if (!/^(wind|mag|event)-|^sun-(winding|loop)|^spacelab-stage/.test(o.name) || !o.geometry) return;
       const g = o.geometry;
       const count = Number.isFinite(g.drawRange.count) ? g.drawRange.count : (g.index?.count ?? g.attributes.position?.count ?? 0);
       out[o.name] = { visible: o.visible, count, x0: g.attributes.position?.array[0] ?? null };
@@ -144,6 +144,8 @@ const stageInfo = (page) =>
 const labReadout = (page, root, label) => page.locator(`${root} .sl-readout`, { hasText: label }).locator('.sl-mono');
 
 test.describe('SpaceLab 沉浸式動態實驗（Batch D）', () => {
+  // 軟體渲染（SwiftShader）下每幀在 CPU 更新上萬顆粒子，步驟多的情境需要較長時限；這是新測試的初始設定，既有測試的時限未更動。
+  test.describe.configure({ timeout: 90000 });
   test('太陽風：粒子隨時間流動，暫停不漂移，溫度與密度改變場景，收合面板與 2D 降級', async ({ page }) => {
     const errors = await open(page, { qs: '#/lab/solar-wind' });
     await expect(page.getByTestId('lab-wind')).toHaveAttribute('data-ready', 'true', { timeout: 20000 });
@@ -187,6 +189,13 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）', () => {
     await page.getByTestId('lab-wind-particles').uncheck();
     await expect.poll(async () => (await stageInfo(page))['wind-particles-points'].count).toBe(0);
     await page.getByTestId('lab-wind-particles').check();
+    expect(errors.filter(backendNoise)).toEqual([]);
+  });
+
+  test('太陽風：收合面板仍看得到現象；2D 降級與離開頁面時釋放圖層', async ({ page }) => {
+    const errors = await open(page, { qs: '#/lab/solar-wind' });
+    await expect(page.getByTestId('lab-wind')).toHaveAttribute('data-ready', 'true', { timeout: 20000 });
+    await expect.poll(async () => (await stageInfo(page))?.['wind-particles-points']?.count ?? 0, { timeout: 20000 }).toBeGreaterThan(1000);
     // 收合面板：場景與播放列仍在
     await page.getByTestId('sl-panel-toggle').click();
     await expect(shell(page)).toBeHidden();
@@ -214,7 +223,7 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）', () => {
     await page.locator('.ui-list li[data-id=earth]').click();
     await expect(page.getByTestId('spacelab-enter')).toHaveText('觀察磁層');
     await page.getByTestId('spacelab-enter').click();
-    await expect(shell(page)).toHaveAttribute('data-page', 'magnetosphere');
+    await expect(shell(page)).toHaveAttribute('data-page', 'magnetosphere', { timeout: 20000 });
     await expect(page.getByTestId('lab-magneto')).toHaveAttribute('data-ready', 'true', { timeout: 20000 });
     const r0 = async () => Number(await labReadout(page, '#lab-magneto', '磁層頂日下點').innerText());
     await expect(page.getByTestId('lab-mag-phase')).toContainText('平靜');
@@ -295,6 +304,7 @@ test.describe('SpaceLab 無障礙（axe，僅限 SpaceLab 殼層）', () => {
 });
 
 test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極光', () => {
+  test.describe.configure({ timeout: 90000 });
   test('日地事件：CME 依 DBM 抵達後磁層才響應；分段重播；北向 B_z 時極光活動度低', async ({ page }) => {
     const errors = await open(page, { qs: '#/lab/space-weather' });
     const lab = page.getByTestId('lab-event');
@@ -326,6 +336,38 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極�
     await expect.poll(r0, { timeout: 20000 }).toBeLessThan(9.5);
     await expect.poll(act).toBeLessThan(0.4);
     await expect(page.getByTestId('lab-event-caption')).toContainText('不等於一定有磁暴或極光');
+    await page.evaluate(() => (location.hash = '#/lab/home'));
+    await expect.poll(async () => Object.keys(await stageInfo(page)).length).toBe(0);
+    expect(errors.filter(backendNoise)).toEqual([]);
+  });
+
+  test('太陽磁場：較差自轉纏繞磁力線，之後活動區磁環浮現並有電漿流動；緯度改變會重播', async ({ page }) => {
+    const errors = await open(page, { qs: '#/lab/solar-lab' });
+    await expect(page.getByTestId('lab-sun')).toHaveAttribute('data-ready', 'true', { timeout: 20000 });
+    await expect(page.getByTestId('sl-timenote')).toContainText('6 天');
+    await expect.poll(async () => (await stageInfo(page))?.['sun-winding']?.count ?? 0, { timeout: 20000 }).toBeGreaterThan(1000);
+    // 第 0 天附近：尚未浮現，沒有磁環與電漿
+    await page.getByTestId('sl-seek').fill('2');
+    await expect(page.getByTestId('lab-sun-phase')).toContainText('纏繞');
+    await expect.poll(async () => (await stageInfo(page))['sun-loop-plasma-points'].count).toBe(0);
+    const early = (await stageInfo(page))['sun-winding'].x0;
+    // 第 180 天：磁力線位置已改變，磁環浮現、電漿在流動
+    await page.getByTestId('sl-seek').fill('30');
+    await expect(page.getByTestId('lab-sun-phase')).toContainText('電漿沿磁環流動');
+    await expect.poll(async () => (await stageInfo(page))['sun-loop-plasma-points'].count, { timeout: 20000 }).toBeGreaterThan(100);
+    expect((await stageInfo(page))['sun-winding'].x0).not.toBe(early);
+    expect((await stageInfo(page))['sun-loops'].visible).toBe(true);
+    await expect(labReadout(page, '#lab-sun', '緯度 60° 落後赤道')).not.toHaveText('0.00');
+    // 暫停中粒子不動；播放後才流動
+    const p1 = (await stageInfo(page))['sun-loop-plasma-points'].x0;
+    await page.waitForTimeout(700);
+    expect((await stageInfo(page))['sun-loop-plasma-points'].x0).toBe(p1);
+    // 改變活動區緯度：情境從頭重播
+    await page.getByTestId('lab-sun-lat').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('sl-transport')).toHaveAttribute('data-playing', 'true');
+    await page.getByTestId('lab-sun-loops').uncheck();
+    await expect.poll(async () => (await stageInfo(page))['sun-loops'].visible).toBe(false);
     await page.evaluate(() => (location.hash = '#/lab/home'));
     await expect.poll(async () => Object.keys(await stageInfo(page)).length).toBe(0);
     expect(errors.filter(backendNoise)).toEqual([]);

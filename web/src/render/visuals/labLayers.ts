@@ -314,9 +314,12 @@ export class GlowLineLayer implements LabLayer {
   private readonly material: THREE.ShaderMaterial;
   private segments = 0;
 
-  constructor(anchor: LabAnchor, name: string, opts: { order?: number; flowSpeed?: number; flowScale?: number } = {}) {
+  constructor(anchor: LabAnchor, name: string, opts: { order?: number; flowSpeed?: number; flowScale?: number; solid?: boolean } = {}) {
+    // solid：一般混色（用於亮背景，例如畫在日面上的線；加色混合在亮面上看不出來）
     this.material = new THREE.ShaderMaterial({
       ...additive,
+      ...(opts.solid ? { blending: THREE.NormalBlending } : {}),
+      defines: opts.solid ? { SOLID: 1 } : {},
       uniforms: { uTime: { value: 0 }, uFlowSpeed: { value: opts.flowSpeed ?? 0 }, uFlowScale: { value: opts.flowScale ?? 1 }, uGain: { value: 1 } },
       vertexShader: `${LOGDEPTH_V}
         attribute vec4 aRgba; attribute float aFlow; varying vec4 vRgba; varying float vFlow;
@@ -330,7 +333,11 @@ export class GlowLineLayer implements LabLayer {
           float k = 1.0;
           if (uFlowSpeed != 0.0) { float p = fract(vFlow * uFlowScale - uTime * uFlowSpeed); k = 0.45 + 1.6 * exp(-p * 9.0); }
           float a = vRgba.a * k * uGain;
+          #ifdef SOLID
+          gl_FragColor = vec4(vRgba.rgb, clamp(a, 0.0, 1.0));
+          #else
           gl_FragColor = vec4(vRgba.rgb * a, a);
+          #endif
         }`,
     });
     this.object = new THREE.LineSegments(this.geometry, this.material);
