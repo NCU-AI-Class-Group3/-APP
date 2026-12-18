@@ -1,10 +1,10 @@
 # 自主開發狀態（Batch D 最終）
 
-- 更新時間：2026-12-18T17:52:20+08:00
+- 更新時間：2026-12-18T17:52:31+08:00
 - 分支／工作樹：`feature/spacelab-autonomous-full`／`C:\Users\user\Desktop\AstroMap-SpaceLab-Integrated`
-- Base：`03089885ef1055122fb5fea216d8b575ad92d267`；受測程式碼版本：`acc0454bede354d83961dfbb4917ff05a009abca`；HEAD（產生本檔時）：`d9653f30b4db8da1a77de64acca9e44c3a717218`（最終 SHA 以 `SpaceLab-Resources/handoff/FINAL_SHA.txt` 為準）
+- Base：`03089885ef1055122fb5fea216d8b575ad92d267`；受測程式碼版本：`acc0454bede354d83961dfbb4917ff05a009abca`；HEAD（產生本檔時）：`2a929d93d82934647b208f049c8975ad06279899`（最終 SHA 以 `SpaceLab-Resources/handoff/FINAL_SHA.txt` 為準）
 - 實際工作時間：3 小時 33 分（14:19 → 17:52，Asia/Taipei；含等待測試的時間）
-- **E2E 不穩定（E-04）**：最終版本兩輪完整 E2E 的結果不同，詳見 `VALIDATION_REPORT.md`；功能斷言沒有失敗，失敗的是時限。
+- **E2E 不穩定（E-04）**：最終版本兩輪完整 E2E 的結果不同，詳見 `VALIDATION_REPORT.md`；除既有的 E-02（時序敏感）外，失敗的都是 30 秒測試時限逾時，不是功能斷言。
 - 候選判定：**CANDIDATE_READY**（Vitest 656/656、pytest 366、E2E 第 1 輪 92／5、第 2 輪 93／4（通過／失敗）、smoke 9/9）
 - 發行判定：**RELEASE_BLOCKED**（RTX 4050 效能 A2／A3／A4 NOT_RUN、A5 未經人工評分、遠端 CI NOT_RUN、無獨立人工驗收）
 - 沒有 push、沒有 PR、沒有部署；未修改其他工作樹；未購買服務；API 成本 unknown。
@@ -28,7 +28,7 @@
 2. 對六個實驗做 A5 人工畫質評分；影片與截圖只是功能證據。
 3. 處理 E-04（13 頁巡覽因 3D 實驗初始化變慢、axe 測試貼近時限）；決定是否處理 E-02、E-03。
 4. 視需要補：地球材質與日夜照明、V-01…V-05、其餘頁面的舞台化、行動裝置實機驗證。
-5. 詳細內容：`BATCH_D_REPORT.md`、`VALIDATION_REPORT.md`、`DEFECT_REGISTER.md`、`DECISIONS.md`（D-30…D-46）、`USER_GUIDE.md`、`MODEL_LIMITS.md`。
+5. 詳細內容：`BATCH_D_REPORT.md`、`VALIDATION_REPORT.md`、`DEFECT_REGISTER.md`、`DECISIONS.md`（D-30…D-50）、`USER_GUIDE.md`、`MODEL_LIMITS.md`。
 
 ## 前一輪（整合任務）批次狀態——歷史
 

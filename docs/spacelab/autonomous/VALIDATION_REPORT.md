@@ -1,9 +1,9 @@
 # 驗證報告（Batch D 最終）
 
-- 產生時間：2026-12-18T17:52:20+08:00（Asia/Taipei）
+- 產生時間：2026-12-18T17:52:31+08:00（Asia/Taipei）
 - 分支：`feature/spacelab-autonomous-full`
 - 受測程式碼版本：`acc0454bede354d83961dfbb4917ff05a009abca`
-- HEAD（產生本檔時）：`d9653f30b4db8da1a77de64acca9e44c3a717218`；受測版本之後 web／server／shared／tests 的變更檔數：0（僅文件提交）
+- HEAD（產生本檔時）：`2a929d93d82934647b208f049c8975ad06279899`；受測版本之後 web／server／shared／tests 的變更檔數：0（僅文件提交）
 - 本檔由 `SpaceLab-Resources/scripts/write_state_batch_d.py` 依記錄檔產生；記錄檔在儲存庫外的 `SpaceLab-Resources/handoff/integrated-evidence/`。
 - PASS 僅指所列自動化檢查通過，不含獨立人工驗收；E2E 使用軟體渲染，不是 GPU 效能或畫質證據。
 

@@ -203,7 +203,7 @@
  ],
  "api_cost": "unknown（無法觀測；未呼叫任何付費 API、未啟動子代理）",
  "batch_d": {
-  "updated_local": "2026-12-18T17:52:20+08:00",
+  "updated_local": "2026-12-18T17:52:31+08:00",
   "started_local": "2026-12-18T14:19:00+08:00",
   "deadline_local": "2026-12-18T19:00:00+08:00",
   "base_sha": "03089885ef1055122fb5fea216d8b575ad92d267",
@@ -232,7 +232,8 @@
    "eb94659 docs(spacelab): 記錄 QA 工具 verify 結果（BLOCKED，無合法收據）",
    "3976405 fix(ui): 等待 AI 回覆時右側面板不再溢出（E-01）",
    "acc0454 test(spacelab): 太陽磁場測試中依賴下一幀的輪詢統一為 20 秒，並加上 data-band 斷言",
-   "d9653f3 docs(spacelab): Batch D 最終狀態（受測版本 acc0454）；登記 E-04 與兩輪 E2E 結果"
+   "d9653f3 docs(spacelab): Batch D 最終狀態（受測版本 acc0454）；登記 E-04 與兩輪 E2E 結果",
+   "2a929d9 docs(spacelab): 記錄最終 QA verify 結果（BLOCKED，無合法收據）與證據雜湊"
   ],
   "events": [
    {
