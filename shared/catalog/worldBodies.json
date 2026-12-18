@@ -1,6 +1,6 @@
 {
  "_meta": {
-  "generatedAt": "2026-12-18T11:50:54Z",
+  "generatedAt": "2026-12-18T12:15:25Z",
   "generator": "server/scripts/build_world_bodies.py",
   "epochJdTdb": 2461041.5,
   "method": "JPL Horizons osculating elements (REF_PLANE=FRAME → ICRF) + JPL SBDB physical parameters; two-body propagation in the frontend."
@@ -37,7 +37,8 @@
     "ascendingNodeDeg": 47.38186679172486,
     "argPeriapsisDeg": 199.3037344674576,
     "meanAnomalyDeg": 11.2034625351775,
-    "meanMotionDegPerDay": 1128.006955556691,
+    "meanMotionDegPerDay": 1128.8449208135016,
+    "osculatingMeanMotionDegPerDay": 1128.006955556691,
     "semiMajorAxisKm": 9378.360705148247,
     "periodDays": 0.3191469682226682,
     "periapsisJdTdb": 2461041.490067914
@@ -49,12 +50,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Phobos (center 500@499, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27401%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40499%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
    ]
   },
   {
@@ -88,7 +90,8 @@
     "ascendingNodeDeg": 43.92392772837934,
     "argPeriapsisDeg": 70.39707634564122,
     "meanAnomalyDeg": 311.1654572854096,
-    "meanMotionDegPerDay": 285.1295119657168,
+    "meanMotionDegPerDay": 285.1619472260345,
+    "osculatingMeanMotionDegPerDay": 285.1295119657168,
     "semiMajorAxisKm": 23458.84729116863,
     "periodDays": 1.262584141213995,
     "periapsisJdTdb": 2461041.671271442
@@ -100,12 +103,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Deimos (center 500@499, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27402%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40499%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
    ]
   },
   {
@@ -136,7 +140,8 @@
     "ascendingNodeDeg": 358.1203544954827,
     "argPeriapsisDeg": 235.2731896895598,
     "meanAnomalyDeg": 97.50892856938684,
-    "meanMotionDegPerDay": 203.2349080207157,
+    "meanMotionDegPerDay": 203.48895526011373,
+    "osculatingMeanMotionDegPerDay": 203.2349080207157,
     "semiMajorAxisKm": 422029.0430144048,
     "periodDays": 1.771349240669349,
     "periapsisJdTdb": 2461041.020215648
@@ -148,12 +153,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Io (center 500@599, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27501%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40599%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
    ]
   },
   {
@@ -183,7 +189,8 @@
     "ascendingNodeDeg": 357.1755616192371,
     "argPeriapsisDeg": 44.81288528712324,
     "meanAnomalyDeg": 235.642433828931,
-    "meanMotionDegPerDay": 101.3030493183654,
+    "meanMotionDegPerDay": 101.37474173712481,
+    "osculatingMeanMotionDegPerDay": 101.3030493183654,
     "semiMajorAxisKm": 671309.8917590381,
     "periodDays": 3.553693619514128,
     "periapsisJdTdb": 2461042.727579693
@@ -195,12 +202,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Europa (center 500@599, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27502%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40599%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
    ]
   },
   {
@@ -230,7 +238,8 @@
     "ascendingNodeDeg": 358.083265700548,
     "argPeriapsisDeg": 319.4995218244324,
     "meanAnomalyDeg": 23.37772315372328,
-    "meanMotionDegPerDay": 50.2832563754856,
+    "meanMotionDegPerDay": 50.317626884024534,
+    "osculatingMeanMotionDegPerDay": 50.2832563754856,
     "semiMajorAxisKm": 1070853.599143667,
     "periodDays": 7.159440854660109,
     "periapsisJdTdb": 2461041.035079372
@@ -242,12 +251,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Ganymede (center 500@599, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27503%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40599%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
    ]
   },
   {
@@ -277,7 +287,8 @@
     "ascendingNodeDeg": 358.1901012393431,
     "argPeriapsisDeg": 11.56431814697173,
     "meanAnomalyDeg": 78.92851390023888,
-    "meanMotionDegPerDay": 21.57064496070238,
+    "meanMotionDegPerDay": 21.571119294799285,
+    "osculatingMeanMotionDegPerDay": 21.57064496070238,
     "semiMajorAxisKm": 1882639.567900412,
     "periodDays": 16.68934798453414,
     "periapsisJdTdb": 2461037.840929349
@@ -289,12 +300,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Callisto (center 500@599, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27504%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40599%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
    ]
   },
   {
@@ -324,7 +336,8 @@
     "ascendingNodeDeg": 138.3673573949166,
     "argPeriapsisDeg": 290.584672651098,
     "meanAnomalyDeg": 69.9583981411289,
-    "meanMotionDegPerDay": 380.0023009416109,
+    "meanMotionDegPerDay": 381.9945591241629,
+    "osculatingMeanMotionDegPerDay": 380.0023009416109,
     "semiMajorAxisKm": 186022.5784661981,
     "periodDays": 0.9473626846678375,
     "periapsisJdTdb": 2461041.315900067
@@ -336,12 +349,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Mimas (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27601%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動取自 Horizons 資料頁的平均公轉週期 0.9424218 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
    ]
   },
   {
@@ -371,7 +385,8 @@
     "ascendingNodeDeg": 130.5513251032448,
     "argPeriapsisDeg": 122.5163087070984,
     "meanAnomalyDeg": 293.0677058721226,
-    "meanMotionDegPerDay": 261.9052436712956,
+    "meanMotionDegPerDay": 262.73191565137813,
+    "osculatingMeanMotionDegPerDay": 261.9052436712956,
     "semiMajorAxisKm": 238411.4081938834,
     "periodDays": 1.374542926111927,
     "periapsisJdTdb": 2461041.755559199
@@ -383,12 +398,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Enceladus (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27602%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動取自 Horizons 資料頁的平均公轉週期 1.370218 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
    ]
   },
   {
@@ -418,7 +434,8 @@
     "ascendingNodeDeg": 130.3687588547357,
     "argPeriapsisDeg": 358.1632506728496,
     "meanAnomalyDeg": 355.2305699789339,
-    "meanMotionDegPerDay": 190.307980199317,
+    "meanMotionDegPerDay": 190.6977976770502,
+    "osculatingMeanMotionDegPerDay": 190.307980199317,
     "semiMajorAxisKm": 294975.0557038069,
     "periodDays": 1.891670541734287,
     "periapsisJdTdb": 2461041.525061639
@@ -430,12 +447,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Tethys (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27603%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
    ]
   },
   {
@@ -465,7 +483,8 @@
     "ascendingNodeDeg": 130.437523085435,
     "argPeriapsisDeg": 297.0295494657173,
     "meanAnomalyDeg": 161.5202857147719,
-    "meanMotionDegPerDay": 131.3695931112441,
+    "meanMotionDegPerDay": 131.53495815544142,
+    "osculatingMeanMotionDegPerDay": 131.3695931112441,
     "semiMajorAxisKm": 377653.4968512183,
     "periodDays": 2.740360166108996,
     "periapsisJdTdb": 2461040.270489564
@@ -477,12 +496,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Dione (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27604%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動取自 Horizons 資料頁的平均公轉週期 2.736915 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
    ]
   },
   {
@@ -512,7 +532,8 @@
     "ascendingNodeDeg": 133.3055141587509,
     "argPeriapsisDeg": 195.0273166425135,
     "meanAnomalyDeg": 270.9712403388851,
-    "meanMotionDegPerDay": 79.64446728148688,
+    "meanMotionDegPerDay": 79.69004107274394,
+    "osculatingMeanMotionDegPerDay": 79.64446728148688,
     "semiMajorAxisKm": 527213.6518835826,
     "periodDays": 4.520087989635922,
     "periapsisJdTdb": 2461042.617827298
@@ -524,12 +545,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Rhea (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27605%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
    ]
   },
   {
@@ -559,7 +581,8 @@
     "ascendingNodeDeg": 127.1366076550207,
     "argPeriapsisDeg": 220.9419406443628,
     "meanAnomalyDeg": 352.3105224011425,
-    "meanMotionDegPerDay": 22.57410673801462,
+    "meanMotionDegPerDay": 22.57701442940892,
+    "osculatingMeanMotionDegPerDay": 22.57410673801462,
     "semiMajorAxisKm": 1221941.307027245,
     "periodDays": 15.94747487366855,
     "periapsisJdTdb": 2461041.840632641
@@ -571,11 +594,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Titan (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27606%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
-   "notes": []
+   "notes": [
+    "平均運動取自 Horizons 資料頁的平均公轉週期 15.945421 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
   },
   {
    "id": "iapetus",
@@ -604,7 +629,8 @@
     "ascendingNodeDeg": 47.13776828698736,
     "argPeriapsisDeg": 325.0621997340567,
     "meanAnomalyDeg": 102.0870273089634,
-    "meanMotionDegPerDay": 4.541039159999321,
+    "meanMotionDegPerDay": 4.537936847538028,
+    "osculatingMeanMotionDegPerDay": 4.541039159999321,
     "semiMajorAxisKm": 3558935.329615884,
     "periodDays": 79.2770084810398,
     "periapsisJdTdb": 2461019.019016306
@@ -616,12 +642,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Iapetus (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27608%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
    ]
   },
   {
@@ -655,7 +682,8 @@
     "ascendingNodeDeg": 163.1782237215696,
     "argPeriapsisDeg": 62.55559777002881,
     "meanAnomalyDeg": 96.53504975128497,
-    "meanMotionDegPerDay": 254.5743484278806,
+    "meanMotionDegPerDay": 254.69270383548013,
+    "osculatingMeanMotionDegPerDay": 254.5743484278806,
     "semiMajorAxisKm": 129879.1750652312,
     "periodDays": 1.414125194557792,
     "periapsisJdTdb": 2461041.120798205
@@ -667,12 +695,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Miranda (center 500@799, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27705%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
    ]
   },
   {
@@ -706,7 +735,8 @@
     "ascendingNodeDeg": 167.3286637908671,
     "argPeriapsisDeg": 233.2908686891078,
     "meanAnomalyDeg": 288.6003563296662,
-    "meanMotionDegPerDay": 142.8167776766181,
+    "meanMotionDegPerDay": 142.83560416532168,
+    "osculatingMeanMotionDegPerDay": 142.8167776766181,
     "semiMajorAxisKm": 190940.6708409703,
     "periodDays": 2.520712243033187,
     "periapsisJdTdb": 2461041.999938766
@@ -718,12 +748,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Ariel (center 500@799, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27701%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
    ]
   },
   {
@@ -753,7 +784,8 @@
     "ascendingNodeDeg": 167.3893178337365,
     "argPeriapsisDeg": 60.26037666230439,
     "meanAnomalyDeg": 21.23247608992122,
-    "meanMotionDegPerDay": 86.85399588210537,
+    "meanMotionDegPerDay": 86.86888803209084,
+    "osculatingMeanMotionDegPerDay": 86.85399588210537,
     "semiMajorAxisKm": 266006.0070594631,
     "periodDays": 4.144887018078707,
     "periapsisJdTdb": 2461041.255538293
@@ -765,12 +797,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Umbriel (center 500@799, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27702%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
    ]
   },
   {
@@ -800,7 +833,8 @@
     "ascendingNodeDeg": 167.3102615966143,
     "argPeriapsisDeg": 266.9508375149683,
     "meanAnomalyDeg": 308.3042644027647,
-    "meanMotionDegPerDay": 41.35260169890464,
+    "meanMotionDegPerDay": 41.35142685505724,
+    "osculatingMeanMotionDegPerDay": 41.35260169890464,
     "semiMajorAxisKm": 436267.4927458271,
     "periodDays": 8.705619119716374,
     "periapsisJdTdb": 2461042.750120512
@@ -812,12 +846,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Titania (center 500@799, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27703%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
    ]
   },
   {
@@ -847,7 +882,8 @@
     "ascendingNodeDeg": 167.3922067966058,
     "argPeriapsisDeg": 161.6451030891786,
     "meanAnomalyDeg": 322.3855450147447,
-    "meanMotionDegPerDay": 26.72702561152528,
+    "meanMotionDegPerDay": 26.739483511706094,
+    "osculatingMeanMotionDegPerDay": 26.72702561152528,
     "semiMajorAxisKm": 583607.3843453097,
     "periodDays": 13.46951229188631,
     "periapsisJdTdb": 2461042.907356566
@@ -859,12 +895,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Oberon (center 500@799, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27704%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
    ]
   },
   {
@@ -894,7 +931,8 @@
     "ascendingNodeDeg": 214.1642953384148,
     "argPeriapsisDeg": 85.42996336257222,
     "meanAnomalyDeg": 307.4758716252741,
-    "meanMotionDegPerDay": 61.25488851565811,
+    "meanMotionDegPerDay": 61.255805263711345,
+    "osculatingMeanMotionDegPerDay": 61.25488851565811,
     "semiMajorAxisKm": 354766.2435893574,
     "periodDays": 5.87708195580139,
     "periapsisJdTdb": 2461042.357468353
@@ -906,12 +944,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Triton (center 500@899, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27801%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40899%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
    "notes": [
-    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。"
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動取自 Horizons 資料頁的平均公轉週期 5.876994 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
    ]
   },
   {
@@ -941,7 +980,8 @@
     "ascendingNodeDeg": 352.8676329807885,
     "argPeriapsisDeg": 262.5800353476322,
     "meanAnomalyDeg": 350.048951955986,
-    "meanMotionDegPerDay": 1.000833917046703,
+    "meanMotionDegPerDay": 0.999695913697118,
+    "osculatingMeanMotionDegPerDay": 1.000833917046703,
     "semiMajorAxisKm": 5509318.292099177,
     "periodDays": 359.70004000494,
     "periapsisJdTdb": 2461051.44275661
@@ -953,11 +993,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Nereid (center 500@899, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27802%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40899%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
-   "notes": []
+   "notes": [
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
   },
   {
    "id": "proteus",
@@ -986,7 +1028,8 @@
     "ascendingNodeDeg": 29.62667971598655,
     "argPeriapsisDeg": 52.56554045727967,
     "meanAnomalyDeg": 52.21290691992751,
-    "meanMotionDegPerDay": 320.6181472645767,
+    "meanMotionDegPerDay": 320.7655604709908,
+    "osculatingMeanMotionDegPerDay": 320.6181472645767,
     "semiMajorAxisKm": 117674.0032001364,
     "periodDays": 1.122831015871741,
     "periapsisJdTdb": 2461041.337149246
@@ -998,11 +1041,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Proteus (center 500@899, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27808%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40899%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
-   "notes": []
+   "notes": [
+    "平均運動取自 Horizons 資料頁的平均公轉週期 1.122315 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
   },
   {
    "id": "pluto",
@@ -1032,6 +1077,7 @@
     "argPeriapsisDeg": 184.7791325582121,
     "meanAnomalyDeg": 51.83516638073642,
     "meanMotionDegPerDay": 0.003952247230012577,
+    "osculatingMeanMotionDegPerDay": 0.003952247230012577,
     "semiMajorAxisKm": 5926960866.430536,
     "periodDays": 91087.41914378021,
     "periapsisJdTdb": 2447926.134648584
@@ -1043,13 +1089,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Pluto (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27999%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     },
     {
      "title": "NASA/JPL Small-Body Database API — physical parameters of Pluto",
      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=134340&phys-par=1",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1083,7 +1129,8 @@
     "ascendingNodeDeg": 223.0089495504375,
     "argPeriapsisDeg": 155.3393499462919,
     "meanAnomalyDeg": 75.55466573491472,
-    "meanMotionDegPerDay": 56.36254853504353,
+    "meanMotionDegPerDay": 56.36253131643146,
+    "osculatingMeanMotionDegPerDay": 56.36254853504353,
     "semiMajorAxisKm": 19595.76088803902,
     "periodDays": 6.387220048720281,
     "periapsisJdTdb": 2461040.159488123
@@ -1095,11 +1142,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Charon (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27901%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
-   "notes": []
+   "notes": [
+    "平均運動取自 Horizons 資料頁的平均公轉週期 6.387222 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
   },
   {
    "id": "nix",
@@ -1129,6 +1178,7 @@
     "argPeriapsisDeg": 206.520036330002,
     "meanAnomalyDeg": 291.0835422421737,
     "meanMotionDegPerDay": 13.30623307008037,
+    "osculatingMeanMotionDegPerDay": 13.30623307008037,
     "semiMajorAxisKm": 49368.35521886818,
     "periodDays": 27.05498980094338,
     "periapsisJdTdb": 2461046.679261283
@@ -1140,7 +1190,7 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Nix (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27902%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1174,6 +1224,7 @@
     "argPeriapsisDeg": 244.4070940687552,
     "meanAnomalyDeg": 212.1381853927167,
     "meanMotionDegPerDay": 12.49861966929168,
+    "osculatingMeanMotionDegPerDay": 12.49861966929168,
     "semiMajorAxisKm": 51472.76037290772,
     "periodDays": 28.80318063317803,
     "periapsisJdTdb": 2461053.330251541
@@ -1185,7 +1236,7 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Hydra (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27903%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1219,6 +1270,7 @@
     "argPeriapsisDeg": 239.5649682479732,
     "meanAnomalyDeg": 87.66796351212712,
     "meanMotionDegPerDay": 11.02946071190251,
+    "osculatingMeanMotionDegPerDay": 11.02946071190251,
     "semiMajorAxisKm": 55947.71037300626,
     "periodDays": 32.63985514826703,
     "periapsisJdTdb": 2461033.55147325
@@ -1230,7 +1282,7 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Kerberos (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27904%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1264,6 +1316,7 @@
     "argPeriapsisDeg": 208.826801838342,
     "meanAnomalyDeg": 356.6546775151667,
     "meanMotionDegPerDay": 5.215649074684273,
+    "osculatingMeanMotionDegPerDay": 5.215649074684273,
     "semiMajorAxisKm": 92174.9529676938,
     "periodDays": 69.02304868388646,
     "periapsisJdTdb": 2461042.141400991
@@ -1275,7 +1328,7 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Styx (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27905%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1309,6 +1362,7 @@
     "argPeriapsisDeg": 132.3875407916649,
     "meanAnomalyDeg": 240.3212260946607,
     "meanMotionDegPerDay": 0.2143039008065971,
+    "osculatingMeanMotionDegPerDay": 0.2143039008065971,
     "semiMajorAxisKm": 413721487.1842388,
     "periodDays": 1679.857429776275,
     "periapsisJdTdb": 2461599.953548698
@@ -1320,13 +1374,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Ceres (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%271%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     },
     {
      "title": "NASA/JPL Small-Body Database API — physical parameters of Ceres",
      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1&phys-par=1",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1360,6 +1414,7 @@
     "argPeriapsisDeg": 165.8292438960322,
     "meanAnomalyDeg": 211.5198637496017,
     "meanMotionDegPerDay": 0.001758305670245731,
+    "osculatingMeanMotionDegPerDay": 0.001758305670245731,
     "semiMajorAxisKm": 10170255812.90302,
     "periodDays": 204742.5576178051,
     "periapsisJdTdb": 2545486.507920408
@@ -1371,13 +1426,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Eris (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27136199%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     },
     {
      "title": "NASA/JPL Small-Body Database API — physical parameters of Eris",
      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136199&phys-par=1",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1413,6 +1468,7 @@
     "argPeriapsisDeg": 294.4826206396885,
     "meanAnomalyDeg": 222.5033475563993,
     "meanMotionDegPerDay": 0.00349345805806301,
+    "osculatingMeanMotionDegPerDay": 0.00349345805806301,
     "semiMajorAxisKm": 6435136630.820028,
     "periodDays": 103049.7558627071,
     "periapsisJdTdb": 2500399.823517368
@@ -1424,13 +1480,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Haumea (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27136108%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     },
     {
      "title": "NASA/JPL Small-Body Database API — physical parameters of Haumea",
      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136108&phys-par=1",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1466,6 +1522,7 @@
     "argPeriapsisDeg": 334.5486490118304,
     "meanAnomalyDeg": 169.4416449965085,
     "meanMotionDegPerDay": 0.003208913035017585,
+    "osculatingMeanMotionDegPerDay": 0.003208913035017585,
     "semiMajorAxisKm": 6810141928.580535,
     "periodDays": 112187.5214664479,
     "periapsisJdTdb": 2408238.060596233
@@ -1477,13 +1534,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Makemake (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27136472%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     },
     {
      "title": "NASA/JPL Small-Body Database API — physical parameters of Makemake",
      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136472&phys-par=1",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1519,6 +1576,7 @@
     "argPeriapsisDeg": 238.4759995706002,
     "meanAnomalyDeg": 37.95145292974541,
     "meanMotionDegPerDay": 0.2715873609994213,
+    "osculatingMeanMotionDegPerDay": 0.2715873609994213,
     "semiMajorAxisKm": 353282201.3859497,
     "periodDays": 1325.5403295471,
     "periapsisJdTdb": 2460901.760607157
@@ -1530,13 +1588,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Vesta (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%274%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     },
     {
      "title": "NASA/JPL Small-Body Database API — physical parameters of Vesta",
      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=4&phys-par=1",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1570,6 +1628,7 @@
     "argPeriapsisDeg": 324.66074576866,
     "meanAnomalyDeg": 220.2881595704153,
     "meanMotionDegPerDay": 0.2138029865375819,
+    "osculatingMeanMotionDegPerDay": 0.2138029865375819,
     "semiMajorAxisKm": 414367434.3752317,
     "periodDays": 1683.793130442169,
     "periapsisJdTdb": 2461694.960658769
@@ -1581,13 +1640,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Pallas (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%272%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     },
     {
      "title": "NASA/JPL Small-Body Database API — physical parameters of Pallas",
      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2&phys-par=1",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1621,6 +1680,7 @@
     "argPeriapsisDeg": 138.9669899558856,
     "meanAnomalyDeg": 333.5121645523217,
     "meanMotionDegPerDay": 0.5597324081279144,
+    "osculatingMeanMotionDegPerDay": 0.5597324081279144,
     "semiMajorAxisKm": 218142938.6515684,
     "periodDays": 643.1644742602255,
     "periapsisJdTdb": 2461088.822318778
@@ -1632,13 +1692,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Eros (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27433%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     },
     {
      "title": "NASA/JPL Small-Body Database API — physical parameters of Eros",
      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=433&phys-par=1",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1672,6 +1732,7 @@
     "argPeriapsisDeg": 68.0021581642077,
     "meanAnomalyDeg": 301.2865775321328,
     "meanMotionDegPerDay": 0.8249018348700069,
+    "osculatingMeanMotionDegPerDay": 0.8249018348700069,
     "semiMajorAxisKm": 168445707.4564958,
     "periodDays": 436.4155645947023,
     "periapsisJdTdb": 2461112.676253932
@@ -1683,13 +1744,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Bennu (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27101955%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     },
     {
      "title": "NASA/JPL Small-Body Database API — physical parameters of Bennu",
      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=101955&phys-par=1",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1723,6 +1784,7 @@
     "argPeriapsisDeg": 116.5913580335914,
     "meanAnomalyDeg": 301.7512745052471,
     "meanMotionDegPerDay": 0.7583726038300043,
+    "osculatingMeanMotionDegPerDay": 0.7583726038300043,
     "semiMajorAxisKm": 178158427.5126801,
     "periodDays": 474.7006922215996,
     "periapsisJdTdb": 2461118.307528648
@@ -1734,13 +1796,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Ryugu (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27162173%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     },
     {
      "title": "NASA/JPL Small-Body Database API — physical parameters of Ryugu",
      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=162173&phys-par=1",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1775,6 +1837,7 @@
     "argPeriapsisDeg": 187.8596108590903,
     "meanAnomalyDeg": 190.1093624929431,
     "meanMotionDegPerDay": 0.01305934963652482,
+    "osculatingMeanMotionDegPerDay": 0.01305934963652482,
     "semiMajorAxisKm": 2671655325.581791,
     "periodDays": 27566.4569844382,
     "periapsisJdTdb": 2474050.619308047
@@ -1786,13 +1849,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of 1P/Halley (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27DES%3D1P%3BCAP%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     },
     {
      "title": "NASA/JPL Small-Body Database API — physical parameters of 1P/Halley",
      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1P&phys-par=1",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1827,6 +1890,7 @@
     "argPeriapsisDeg": 107.6568178100309,
     "meanAnomalyDeg": 4.281807099917236,
     "meanMotionDegPerDay": 0.0004075987636321965,
+    "osculatingMeanMotionDegPerDay": 0.0004075987636321965,
     "semiMajorAxisKm": 26950876213.25732,
     "periodDays": 883221.5210663691,
     "periapsisJdTdb": 2450536.543945273
@@ -1838,13 +1902,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of C/1995 O1 (Hale-Bopp) (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27DES%3DC%2F1995%20O1%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     },
     {
      "title": "NASA/JPL Small-Body Database API — physical parameters of C/1995 O1 (Hale-Bopp)",
      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=C%2F1995+O1&phys-par=1",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1878,6 +1942,7 @@
     "argPeriapsisDeg": 53.90015824101155,
     "meanAnomalyDeg": 232.9237664266431,
     "meanMotionDegPerDay": 0.1532227772646153,
+    "osculatingMeanMotionDegPerDay": 0.1532227772646153,
     "semiMajorAxisKm": 517423212.4884118,
     "periodDays": 2349.520132886516,
     "periapsisJdTdb": 2461870.856025533
@@ -1889,13 +1954,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of 67P/Churyumov-Gerasimenko (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27DES%3D67P%3BCAP%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     },
     {
      "title": "NASA/JPL Small-Body Database API — physical parameters of 67P/Churyumov-Gerasimenko",
      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=67P&phys-par=1",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
@@ -1930,6 +1995,7 @@
     "argPeriapsisDeg": 169.1143610028448,
     "meanAnomalyDeg": 239.0873453650754,
     "meanMotionDegPerDay": 0.2983728358812731,
+    "osculatingMeanMotionDegPerDay": 0.2983728358812731,
     "semiMajorAxisKm": 331809339.9395048,
     "periodDays": 1206.544151168135,
     "periapsisJdTdb": 2461446.740156256
@@ -1941,13 +2007,13 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of 2P/Encke (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27DES%3D2P%3BCAP%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     },
     {
      "title": "NASA/JPL Small-Body Database API — physical parameters of 2P/Encke",
      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2P&phys-par=1",
-     "retrievedAt": "2026-12-18T11:50:54Z",
+     "retrievedAt": "2026-12-18T12:15:25Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],

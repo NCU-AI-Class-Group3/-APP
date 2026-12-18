@@ -73,7 +73,7 @@ export function sceneWorldPosition(id: BodyId, mode: ScaleMode, lookup: BodyLook
     const dKm = length(rel);
     let k = cfg.satelliteDistanceFactor / cfg.kmPerUnit;
     // 近距衛星（火衛、土衛一…）放大後仍會落在母星的展示半徑內：以母星展示半徑的對數倍數為下限（示意，兩者皆隨距離遞增，順序不變）
-    const minUnits = cfg.radiusToUnits(parent) * (1.5 + 1.7 * Math.log10(Math.max(1, dKm / parent.meanRadiusKm)));
+    const minUnits = cfg.radiusToUnits(parent) * (1.5 + 1.5 * Math.log10(Math.max(1, dKm / parent.meanRadiusKm)));
     if (dKm > 0 && dKm * k < minUnits) k = minUnits / dKm;
     const offsetUnits = scale(rel, k);
     return add(sceneWorldPosition(parent.id, mode, lookup), offsetUnits);

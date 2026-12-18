@@ -1,6 +1,6 @@
 import raw from '../../../shared/catalog/worldBodies.json';
 import type { EphemerisProvider } from '../contracts/ephemeris';
-import type { WorldExtension } from '../ephemeris/extensible';
+import type { JdTdbRange } from '../contracts/ephemeris';
 import type { BodyId, BodyKind, CelestialBody, DataSource, StateVector } from '../core/types';
 import { add } from '../core/vector';
 import { keplerState, orbitBasis, type OrbitBasis, type OrbitalElements } from './kepler';
@@ -104,4 +104,17 @@ function stateOf(id: BodyId, jdTdb: number, base: EphemerisProvider): StateVecto
   };
 }
 
-export const WORLD_EXTENSION: WorldExtension = { bodies: WORLD_BODIES, getState: stateOf };
+/**
+ * 合成提供者：既有天體一律由 `base` 計算；擴充天體為二體近似（ephemeris-approx），有效時間範圍沿用 base（以太陽為準）。
+ */
+export function makeWorldProvider(base: EphemerisProvider): EphemerisProvider {
+  const all: readonly CelestialBody[] = Object.freeze([...base.listBodies(), ...WORLD_BODIES]);
+  return {
+    id: base.id,
+    provenance: base.provenance,
+    listBodies: () => all,
+    getBody: (id) => BY_ID.get(id) ?? base.getBody(id),
+    getState: (id, jdTdb) => (BY_ID.has(id) ? stateOf(id, jdTdb, base) : base.getState(id, jdTdb)),
+    coverage: (id): JdTdbRange | null => (base.coverage ? base.coverage(BY_ID.has(id) ? 'sun' : id) : null),
+  };
+}

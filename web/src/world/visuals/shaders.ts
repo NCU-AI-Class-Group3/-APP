@@ -11,6 +11,7 @@ float vnoise(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
   return mix(mix(mix(hash13(i),hash13(i+vec3(1,0,0)),f.x),mix(hash13(i+vec3(0,1,0)),hash13(i+vec3(1,1,0)),f.x),f.y),
              mix(mix(hash13(i+vec3(0,0,1)),hash13(i+vec3(1,0,1)),f.x),mix(hash13(i+vec3(0,1,1)),hash13(i+vec3(1,1,1)),f.x),f.y),f.z); }
 float fbm(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<5;i++){ s+=a*vnoise(p); p=p*2.03+vec3(7.1,3.3,5.7); a*=0.5; } return s; }
+float sq(float x){ return x*x; }
 float fbm3(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<3;i++){ s+=a*vnoise(p); p=p*2.03+vec3(7.1,3.3,5.7); a*=0.5; } return s; }
 `;
 
@@ -89,7 +90,9 @@ vec3 bumpNormal(vec3 N, vec3 P, float h, float amp){
   vec3 r1=cross(dpy,N), r2=cross(N,dpx);
   float det=dot(dpx,r1);
   vec3 g=sign(det)*(dhx*r1+dhy*r2);
-  return normalize(abs(det)*N - amp*g);
+  vec3 v = abs(det)*N - amp*g;
+  float l = length(v);
+  return l>0.0 ? v/l : N;
 }
 /** 撞擊坑場（細胞雜訊）：回傳高度（坑底負、坑緣正）。 */
 float craterField(vec3 p, float density){
@@ -140,7 +143,7 @@ void main(){
   float diff = mix(lam, 2.0*lam/(lam+ndv+0.05)*0.62, uRegolith) * limbTerm(dot(normalize(vNrmW),uSunDir));
   float sh = eclipse(vPosW-uCenter);
   vec3 col = alb*(diff*sh + uAmbient);
-  float rim = pow(1.0-max(dot(normalize(vNrmW),V),0.0), 3.0);
+  float rim = pow(clamp(1.0-dot(normalize(vNrmW),V),0.0,1.0), 3.0);
   col += uHaze*rim*(0.25+0.75*limbTerm(dot(normalize(vNrmW),uSunDir)))*sh;
 ${FRAG_TAIL}`;
 
@@ -164,7 +167,7 @@ void main(){
   vec3 day = texture2D(uMap, vUv).rgb;
   float luma = dot(day, vec3(0.3,0.5,0.2));
   float water = smoothstep(0.015,0.07, day.b-day.r)*(1.0-smoothstep(0.35,0.6,luma));
-  vec3 east = normalize(cross(uPole, Ng));
+  vec3 east = normalize(cross(uPole, Ng)+vec3(1e-6,0.0,0.0));
   vec3 north = cross(Ng, east);
   float cosLat = max(0.08, length(cross(uPole,Ng)));
   vec2 sunUv = vec2(dot(uSunDir,east)/(6.2832*cosLat), dot(uSunDir,north)/3.1416);
@@ -176,8 +179,8 @@ void main(){
   float diff = max(dot(N,uSunDir),0.0)*dayF;
   float sh = eclipse(vPosW-uCenter);
   vec3 H = normalize(uSunDir+V);
-  float spec = pow(max(dot(Ng,H),0.0), 90.0)*1.6 + pow(max(dot(Ng,H),0.0), 12.0)*0.12;
-  float fres = pow(1.0-max(dot(Ng,V),0.0), 5.0);
+  float spec = pow(max(dot(Ng,H),0.0), 260.0)*0.9 + pow(max(dot(Ng,H),0.0), 40.0)*0.06;
+  float fres = pow(clamp(1.0-dot(Ng,V),0.0,1.0), 5.0);
   vec3 ground = day*(diff*(1.0-0.55*cloudShadow*smoothstep(0.2,0.7,cloudShadow)) + uAmbient);
   ground += water*(spec*vec3(1.0,0.95,0.85) + fres*vec3(0.25,0.4,0.6)*0.35)*dayF*(1.0-cloud);
   // 晨昏線：低角度陽光偏暖
@@ -191,11 +194,12 @@ void main(){
   vec3 pl = normalize(vPosL);
   for(int hemi=0; hemi<2; hemi++){
     vec3 mp = normalize(vec3(0.0478, 0.9868, 0.1543)) * (hemi==0 ? 1.0 : -1.0); // IGRF-13 2020 偶極軸約 80.7°N、72.7°W
-    float colat = acos(clamp(dot(pl,mp),-1.0,1.0));
-    float ring = exp(-pow((colat-0.40)/0.045,2.0));
-    float curtains = 0.45+0.55*fbm3(vec3(pl.xz*22.0, uTime*0.08+float(hemi)*9.0));
-    float streak = 0.6+0.4*sin(atan(pl.z,pl.x)*60.0+uTime*0.3+fbm3(pl*9.0)*12.0);
-    col += vec3(0.15,1.0,0.45)*ring*curtains*streak*uAurora*(1.0-smoothstep(-0.25,0.15,ndlG))*0.9;
+    float colat = acos(clamp(dot(pl,mp),-1.0,1.0)) + (fbm3(pl*5.0+uTime*0.01+float(hemi)*3.0)-0.5)*0.09;
+    float ring = exp(-sq((colat-0.40)/0.028)) + 0.35*exp(-sq((colat-0.43)/0.07));
+    float ang = atan(pl.z,pl.x);
+    float folds = fbm3(vec3(ang*9.0+fbm3(pl*7.0)*5.0, colat*30.0, uTime*0.06+float(hemi)*9.0));
+    float rays = 0.55+0.45*vnoise(vec3(ang*140.0, colat*8.0, uTime*0.25));
+    col += mix(vec3(0.1,1.0,0.4), vec3(0.7,0.2,0.6), smoothstep(0.42,0.50,colat)*0.5)*ring*smoothstep(0.25,0.7,folds)*rays*uAurora*(1.0-smoothstep(-0.25,0.15,ndlG))*0.75;
   }
 ${FRAG_TAIL}`;
 
@@ -231,22 +235,22 @@ void main(){
   if(uHex>0.0){
     float r = 1.5708-lat; float th = atan(pl.z,pl.x)+uTime*0.01;
     float hexR = r*cos(0.5236)/cos(mod(th,1.0472)-0.5236);
-    float edge = exp(-pow((hexR-0.21)/0.018,2.0));
+    float edge = exp(-sq((hexR-0.21)/0.018));
     float inner = smoothstep(0.26,0.05,hexR);
     alb = mix(alb, alb*vec3(0.72,0.78,0.95), inner*0.55*uHex);
-    alb *= 1.0 + edge*0.35*uHex;
-    alb *= 1.0 - 0.5*uHex*exp(-pow(r/0.03,2.0));
+    alb *= 1.0 + edge*0.6*uHex;
+    alb *= 1.0 - 0.3*uHex*exp(-sq(r/0.03));
   }
   if(uStorm>0.0){
     vec3 sc = normalize(vec3(cos(uTime*0.004)*0.93, -0.36, sin(uTime*0.004)*0.93));
     float d = acos(clamp(dot(pl,sc),-1.0,1.0));
-    alb *= 1.0 - uStorm*0.45*exp(-pow(d/0.11,2.0));
-    alb += uStorm*0.25*exp(-pow((d-0.14)/0.03,2.0))*step(pl.y,sc.y);
+    alb *= 1.0 - uStorm*0.45*exp(-sq(d/0.11));
+    alb += uStorm*0.25*exp(-sq((d-0.14)/0.03))*step(pl.y,sc.y);
   }
   float ndl = dot(N,uSunDir);
-  float ndv = max(dot(N,V),0.0);
+  float ndv = clamp(dot(N,V),0.0,1.0);
   // 厚大氣：柔和的晨昏線與臨邊昏暗
-  float diff = smoothstep(-0.08,0.25,ndl)*pow(max(ndl,0.0),0.75)*(0.55+0.45*pow(ndv,0.35));
+  float diff = 1.2*smoothstep(-0.10,0.35,ndl)*pow(max(ndl,0.0),0.85)*(0.6+0.4*pow(ndv,0.35));
   vec3 pRel = vPosW-uCenter;
   float sh = eclipse(pRel);
   if(uRing.z>0.0){
@@ -261,7 +265,7 @@ void main(){
     }
   }
   vec3 col = alb*(diff*sh + uAmbient);
-  col += uTint*pow(1.0-ndv,3.5)*smoothstep(-0.1,0.3,ndl)*sh*0.6;
+  col += uTint*pow(clamp(1.0-ndv,0.0,1.0),3.5)*smoothstep(-0.1,0.3,ndl)*sh*0.6;
 ${FRAG_TAIL}`;
 
 /**
@@ -285,7 +289,9 @@ void main(){
   float n1 = fbm(p*2.2*s+uSeed);
   float n2 = fbm(p*7.0*s+uSeed*3.0);
   vec3 alb = mix(uColA, uColB, smoothstep(0.35,0.65,n1*0.7+n2*0.3));
-  float h = n1*0.5+n2*0.2;
+  float n3 = fbm(p*24.0*s+uSeed*7.0);
+  alb *= 0.78+0.44*n3;
+  float h = n1*0.5+n2*0.2+n3*0.08;
   if(uFeat.x>0.0){
     float c = craterField(p*5.0*s+uSeed,0.45)*1.0 + craterField(p*13.0*s+uSeed*2.0,0.5)*0.55 + craterField(p*34.0*s+uSeed*5.0,0.55)*0.3;
     float foot = length(fwidth(p));
@@ -297,18 +303,18 @@ void main(){
     vec3 q = p*3.0*s + (vec3(fbm3(p*2.0+3.0),fbm3(p*2.0+9.0),fbm3(p*2.0+17.0))-0.5)*1.6;
     float l1 = 1.0-abs(vnoise(q*2.0+uSeed)-0.5)*2.0;
     float l2 = 1.0-abs(vnoise(q*4.7+uSeed*2.0)-0.5)*2.0;
-    float lines = pow(l1,14.0)+0.6*pow(l2,18.0);
+    float lines = pow(clamp(l1,0.0,1.0),14.0)+0.6*pow(clamp(l2,0.0,1.0),18.0);
     alb = mix(alb, uColC, clamp(lines*uFeat.y,0.0,0.85));
     h -= lines*0.15*uFeat.y;
   }
   vec3 emis = vec3(0.0);
   if(uFeat.z>0.0){
-    vec3 ip=floor(p*4.0), fp=fract(p*4.0);
+    vec3 ip=floor(p*6.0), fp=fract(p*6.0);
     for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) for(int k=-1;k<=1;k++){
       vec3 g=vec3(float(i),float(j),float(k)); vec3 o=hash33(ip+g+uSeed);
-      if(o.z>0.4) continue;
-      float d=length(g+o-fp);
-      float ring=exp(-pow((d-0.16-0.1*o.x)/0.05,2.0));
+      if(o.z>0.55) continue;
+      float d=length(g+o-fp)*(0.8+0.6*vnoise(p*9.0+o*5.0));
+      float ring=exp(-sq((d-0.16-0.1*o.x)/0.05));
       float core=smoothstep(0.07,0.02,d);
       alb = mix(alb, mix(uColC, vec3(0.9,0.25,0.08), o.y), ring*0.7*uFeat.z);
       alb = mix(alb, vec3(0.05,0.04,0.03), core*uFeat.z);
@@ -336,7 +342,7 @@ void main(){
   float diff = 2.0*lam/(lam+ndv+0.05)*0.62*limbTerm(dot(Ng,uSunDir));
   float sh = eclipse(vPosW-uCenter);
   vec3 col = alb*(diff*sh + uAmbient) + emis;
-  col += uHaze*pow(1.0-max(dot(Ng,V),0.0),2.5)*(0.2+0.8*limbTerm(dot(Ng,uSunDir)))*sh;
+  col += uHaze*pow(clamp(1.0-dot(Ng,V),0.0,1.0),2.5)*(0.2+0.8*limbTerm(dot(Ng,uSunDir)))*sh;
 ${FRAG_TAIL}`;
 
 /** 大氣殼層（加法混合）：臨邊散射的解析近似（非完整 Rayleigh／Mie 積分；高度為視覺放大）。 */
@@ -414,7 +420,7 @@ void main(){
   vec4 tex;
   if(uProc>0.0){
     float a = 0.0;
-    for(int i=0;i<9;i++){ float c = hash13(vec3(float(i),uProc,3.0)); a += exp(-pow((x-c)/(0.004+0.01*hash13(vec3(float(i),uProc,7.0))),2.0))*(0.35+0.65*hash13(vec3(float(i),9.0,uProc))); }
+    for(int i=0;i<9;i++){ float c = hash13(vec3(float(i),uProc,3.0)); a += exp(-sq((x-c)/(0.004+0.01*hash13(vec3(float(i),uProc,7.0)))))*(0.35+0.65*hash13(vec3(float(i),9.0,uProc))); }
     tex = vec4(vec3(0.55,0.6,0.65), clamp(a,0.0,1.0)*uRing.z);
   } else {
     tex = texture2D(uRingMap, vec2(x,0.5));
@@ -433,8 +439,8 @@ void main(){
   float sunSide = dot(uSunDir,uPole), viewSide = dot(V,uPole);
   float mu0 = abs(sunSide);
   float lit;
-  if(sunSide*viewSide>0.0) lit = 0.35+0.65*smoothstep(0.0,0.5,mu0);
-  else lit = (0.15+1.6*alpha*(1.0-alpha))*smoothstep(0.0,0.4,mu0); // 背光：中等光學厚度處最亮
+  if(sunSide*viewSide>0.0) lit = 0.5+0.5*smoothstep(0.0,0.35,mu0);
+  else lit = (0.22+1.7*alpha*(1.0-alpha))*(0.45+0.55*smoothstep(0.0,0.3,mu0)); // 背光：中等光學厚度處最亮
   float fwd = pow(max(dot(-V,uSunDir),0.0),8.0)*0.6;
   vec3 col = tex.rgb*(lit+fwd)*sh + tex.rgb*0.015;
   gl_FragColor = vec4(col, alpha);
@@ -521,7 +527,7 @@ ${NOISE}
 void main(){
   #include <logdepthbuf_fragment>
   float t = vUv.y;                         // 0＝彗核，1＝尾端
-  float w = mix(0.06, uWidth, pow(t,0.7));
+  float w = mix(0.06, uWidth, pow(max(t,0.0),0.7));
   float x = (vUv.x-0.5)/w;
   float body = exp(-x*x*2.2)*exp(-t*2.6)*(1.0-smoothstep(0.85,1.0,t));
   float streak = 1.0 + uStreak*(fbm3(vec3(vUv.x*40.0, t*3.0-uTime*0.15, 1.7))-0.5)*1.6;

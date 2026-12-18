@@ -6,7 +6,7 @@ import type { RenderSceneController } from '../render/sceneController';
 import { SCALE_CONFIGS } from '../render/renderSpace';
 import { ease, shotAt, TOURS, GRAND_TOUR_ORDER, type Shot } from './tours';
 import { WorldVisuals, type DisplayMode } from './visuals/worldVisuals';
-import { findWorldBody, WORLD_EXTENSION } from './worldCatalog';
+import { findWorldBody, makeWorldProvider } from './worldCatalog';
 import { WorldHud } from './WorldHud';
 
 /**
@@ -50,7 +50,7 @@ const BOOKMARK_KEY = 'astro.world.bookmarks.v1';
 const DEG = Math.PI / 180;
 
 export function installWorld(provider: ExtensibleProvider, controller: RenderSceneController): () => void {
-  provider.extend(WORLD_EXTENSION);
+  provider.impl = makeWorldProvider(provider.base);
   const visuals = new WorldVisuals(controller, provider, import.meta.env.BASE_URL);
   const listeners = new Set<() => void>();
   const notify = () => listeners.forEach((l) => l());
@@ -229,6 +229,7 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     host.remove();
     visuals.dispose();
     controller.frameHook = null;
+    provider.impl = provider.base;
     delete document.body.dataset['worldMode'];
     if (window.__ASTRO_WORLD__ === api) delete window.__ASTRO_WORLD__;
   };

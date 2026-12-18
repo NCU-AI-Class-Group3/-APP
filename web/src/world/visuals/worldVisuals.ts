@@ -53,6 +53,10 @@ interface CometFx {
 }
 
 const DEG = Math.PI / 180;
+const smooth01 = (x: number): number => {
+  const t = Math.min(1, Math.max(0, x));
+  return t * t * (3 - 2 * t);
+};
 const icrfToThree = (v: Vec3): THREE.Vector3 => {
   const t = eclipticToThreeAxes(icrfToEcliptic(v));
   return new THREE.Vector3(t.x, t.y, t.z);
@@ -63,12 +67,11 @@ export class WorldVisuals {
   readonly settings: WorldSettings = { mode: 'science', beltMode: 'teaching', venusSurface: false, auroraLevel: 0.6, populations: true, moonOrbits: true };
   private readonly upgraded = new Map<BodyId, Upgraded>();
   private readonly comets = new Map<BodyId, CometFx>();
-  private readonly moonOrbitLines = new Map<BodyId, THREE.LineLoop>();
+  private readonly moonOrbitLines = new Map<BodyId, THREE.Line>();
   private readonly textures = new Map<string, THREE.Texture>();
   private readonly owned: Array<{ dispose(): void }> = [];
   private readonly sphere = new THREE.SphereGeometry(1, 160, 80);
   private readonly lumpSphere = new THREE.SphereGeometry(1, 96, 48);
-  private readonly loader = new THREE.TextureLoader();
   private populations: Array<BeltPopulation & { points: THREE.Points; mat: THREE.ShaderMaterial }> = [];
   private sky: THREE.Mesh | null = null;
   private timeS = 0;
@@ -138,12 +141,17 @@ export class WorldVisuals {
   private tex(path: string, srgb = true): THREE.Texture {
     let t = this.textures.get(path);
     if (t) return t;
-    t = this.loader.load(
-      this.baseUrl + path,
-      () => (this.stats.texturesLoaded += 1),
-      undefined,
-      () => (this.stats.texturesFailed += 1),
-    );
+    const tex = new THREE.Texture();
+    t = tex;
+    const img = new Image();
+    img.onload = () => {
+      if (this.disposed) return;
+      tex.image = img;
+      tex.needsUpdate = true;
+      this.stats.texturesLoaded += 1;
+    };
+    img.onerror = () => (this.stats.texturesFailed += 1);
+    img.src = this.baseUrl + path;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     t.wrapS = THREE.RepeatWrapping;
     t.anisotropy = 8;
@@ -160,7 +168,7 @@ export class WorldVisuals {
       uOcc: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
       uTime: { value: 0 },
       uSeed: { value: 0 },
-      uAmbient: { value: 0.012 },
+      uAmbient: { value: 0.004 },
       uShape: { value: new THREE.Vector3(1, 1, 1) },
       uLumpy: { value: 0 },
     };
@@ -274,8 +282,11 @@ export class WorldVisuals {
 
   private addComet(id: BodyId): void {
     const { scene } = this.controller.getInternals();
-    const geo = new THREE.PlaneGeometry(1, 1, 1, 24);
-    geo.translate(0, 0.5, 0);
+    // 彗尾四邊形（x∈[-0.5,0.5]、y∈[0,1]；uv.y＝沿尾巴的位置）
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0]), 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2));
+    geo.setIndex([0, 1, 2, 0, 2, 3]);
     const tail = (color: [number, number, number], width: number, streak: number) =>
       new THREE.Mesh(geo, new THREE.ShaderMaterial({
         uniforms: { uColor: { value: new THREE.Vector3(...color) }, uGain: { value: 0 }, uWidth: { value: width }, uTime: { value: 0 }, uStreak: { value: streak } },
@@ -332,7 +343,7 @@ export class WorldVisuals {
     });
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-    const line = new THREE.LineLoop(geo, new THREE.LineBasicMaterial({ color: 0x7fa8c9, transparent: true, opacity: 0.32, depthWrite: false }));
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x7fa8c9, transparent: true, opacity: 0.32, depthWrite: false }));
     line.frustumCulled = false;
     line.name = `${id}-orbit`;
     this.controller.getInternals().scene.add(line);
@@ -520,7 +531,7 @@ export class WorldVisuals {
       const rAu = (rUnits * kmPerUnit) / AU_KM;
       fromSun.multiplyScalar(1 / rUnits);
       // 活動度：水冰昇華在約 3 AU 以內才顯著（示意：r⁻² 趨勢、約 4 AU 以外歸零）
-      const act = Math.min(1.6, Math.pow(1 / Math.max(rAu, 0.3), 2) * THREE.MathUtils.smoothstep(4.2 - rAu, 0, 1.6));
+      const act = Math.min(1.6, Math.pow(1 / Math.max(rAu, 0.3), 2) * smooth01((4.2 - rAu) / 1.6));
       let velDir = new THREE.Vector3(0, 0, 1);
       try {
         const v = this.provider.getState(id, jd).velocityKmS;

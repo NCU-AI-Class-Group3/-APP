@@ -85,23 +85,70 @@ def fetch(url: str, params: dict[str, str]) -> str:
     raise RuntimeError("unreachable")
 
 
-def horizons_elements(command: str, center: str) -> tuple[dict[str, float], str, str]:
-    params = {
+def horizons_params(command: str, center: str) -> dict[str, str]:
+    return {
         "format": "text", "COMMAND": f"'{command}'", "OBJ_DATA": "'YES'", "MAKE_EPHEM": "'YES'",
         "EPHEM_TYPE": "'ELEMENTS'", "CENTER": f"'{center}'", "START_TIME": f"'JD{EPOCH_JD}'",
         "STOP_TIME": f"'JD{EPOCH_JD + 1}'", "STEP_SIZE": "'2d'", "REF_PLANE": "'FRAME'",
         "OUT_UNITS": "'KM-D'", "CSV_FORMAT": "'YES'",
     }
-    text = fetch(HORIZONS, params)
+
+
+def horizons_url(command: str, center: str) -> str:
+    return f"{HORIZONS}?{urllib.parse.urlencode(horizons_params(command, center), quote_via=urllib.parse.quote)}"
+
+
+def parse_elements(text: str, command: str) -> dict[str, float]:
     m = re.search(r"\$\$SOE\s*(.*?)\s*\$\$EOE", text, re.S)
     if not m:
         raise RuntimeError(f"Horizons: no elements for {command}: {text[:400]}")
     cols = [c.strip() for c in m.group(1).splitlines()[0].split(",")]
     names = ["jd", "cal", "EC", "QR", "IN", "OM", "W", "Tp", "N", "MA", "TA", "A", "AD", "PR"]
     row = dict(zip(names, cols))
-    el = {k: float(row[k]) for k in names if k != "cal"}
-    q = urllib.parse.urlencode(params, quote_via=urllib.parse.quote)
-    return el, text, f"{HORIZONS}?{q}"
+    return {k: float(row[k]) for k in names if k != "cal"}
+
+
+def horizons_elements(command: str, center: str) -> tuple[dict[str, float], str, str]:
+    text = fetch(HORIZONS, horizons_params(command, center))
+    return parse_elements(text, command), text, horizons_url(command, center)
+
+
+FIT_OFFSETS_DAYS = (20.0, 200.0, 2000.0)
+
+
+def fit_text(command: str, center: str) -> str:
+    params = horizons_params(command, center)
+    del params["START_TIME"], params["STOP_TIME"], params["STEP_SIZE"]
+    params["TLIST"] = "'" + ",".join(str(EPOCH_JD + d) for d in (0.0, *FIT_OFFSETS_DAYS)) + "'"
+    return fetch(HORIZONS, params)
+
+
+def fit_mean_motion(text: str, n0: float) -> float | None:
+    """由多個曆元的平均黃經 λ=Ω+ω+M（Horizons 吻切要素）擬合長期平均運動（deg/day）。
+    逐步拉長基線（20、200、2000 日），每一步用上一步的 n 決定整圈數，避免圈數模糊。"""
+    m = re.search(r"\$\$SOE\s*(.*?)\s*\$\$EOE", text, re.S)
+    if not m:
+        return None
+    rows = [[c.strip() for c in ln.split(",")] for ln in m.group(1).splitlines() if ln.strip()]
+    if len(rows) < 1 + len(FIT_OFFSETS_DAYS):
+        return None
+    lon = [(float(r[0]), float(r[5]) + float(r[6]) + float(r[9])) for r in rows]  # OM + W + MA
+    t0, l0 = lon[0]
+    n = n0
+    for t, l in lon[1:]:
+        dt_days = t - t0
+        turns = round((n * dt_days - (l - l0)) / 360.0)
+        n = ((l - l0) + 360.0 * turns) / dt_days
+    return n
+
+
+def parse_mean_period_days(header: str) -> float | None:
+    """衛星資料頁的平均公轉週期（日）。只在有效位數 ≥ 6 時採用（位數不足時不如吻切值）。"""
+    m = re.search(r"Orbital period[^=\n]*=\s*([\d.]+)", header)
+    if not m:
+        return None
+    digits = m.group(1).replace(".", "").lstrip("0")
+    return float(m.group(1)) if len(digits) >= 6 else None
 
 
 def parse_sat_radius(header: str) -> tuple[float | None, list[float] | None]:
@@ -130,26 +177,40 @@ def sbdb_phys(sstr: str) -> tuple[dict[str, float], str]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw-dir", default=None)
+    ap.add_argument("--offline", action="store_true", help="不連網：重用 --raw-dir 內先前保存的 Horizons／SBDB 回應")
     args = ap.parse_args()
     root = pathlib.Path(__file__).resolve().parents[2]
     raw_dir = pathlib.Path(args.raw_dir) if args.raw_dir else None
     if raw_dir:
         raw_dir.mkdir(parents=True, exist_ok=True)
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    target = root / "shared" / "catalog" / "worldBodies.json"
+    if args.offline and target.exists():  # 離線重建：保留原擷取時間
+        now = json.loads(target.read_text(encoding="utf-8"))["_meta"]["generatedAt"]
     bodies = []
     for bid, en, zh, kind, parent, command, center, sstr, aliases in BODIES:
-        el, text, url = horizons_elements(command, center)
-        if raw_dir:
-            (raw_dir / f"horizons_{bid}.txt").write_text(text, encoding="utf-8")
+        if args.offline:
+            if not raw_dir:
+                raise SystemExit("--offline 需要 --raw-dir")
+            text = (raw_dir / f"horizons_{bid}.txt").read_text(encoding="utf-8")
+            el, url = parse_elements(text, command), horizons_url(command, center)
+        else:
+            el, text, url = horizons_elements(command, center)
+            if raw_dir:
+                (raw_dir / f"horizons_{bid}.txt").write_text(text, encoding="utf-8")
         header = text.split("$$SOE")[0]
         sources = [{"title": f"NASA/JPL Horizons API — osculating elements of {en} (center {center}, ICRF, epoch JD {EPOCH_JD} TDB)", "url": url, "retrievedAt": now, "license": "NASA/JPL public data (US Government work)"}]
         radius, triaxial, rot_h, gm = None, None, None, None
         notes: list[str] = []
         if sstr and kind != "dwarf-planet" or bid in ("ceres", "eris", "haumea", "makemake", "pluto"):
             try:
-                phys, surl = sbdb_phys(sstr or "")
-                if raw_dir:
-                    (raw_dir / f"sbdb_{bid}.json").write_text(json.dumps(phys), encoding="utf-8")
+                if args.offline and raw_dir:
+                    phys = json.loads((raw_dir / f"sbdb_{bid}.json").read_text(encoding="utf-8"))
+                    surl = f"{SBDB}?{urllib.parse.urlencode({'sstr': sstr or '', 'phys-par': '1'})}"
+                else:
+                    phys, surl = sbdb_phys(sstr or "")
+                    if raw_dir:
+                        (raw_dir / f"sbdb_{bid}.json").write_text(json.dumps(phys), encoding="utf-8")
                 if "diameter" in phys:
                     radius = round(phys["diameter"] / 2, 4)
                 rot_h = phys.get("rot_per")
@@ -163,6 +224,26 @@ def main() -> None:
         if kind == "moon" and rot_h is None and synchronous:
             rot_h = round(el["PR"] * 24, 6)
             notes.append("自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。")
+        mean_period = parse_mean_period_days(header) if kind == "moon" else None
+        mean_motion = el["N"]
+        if kind == "moon" and not mean_period:
+            fit_path = raw_dir / f"horizons_fit_{bid}.txt" if raw_dir else None
+            if args.offline and fit_path and fit_path.exists():
+                ftext = fit_path.read_text(encoding="utf-8")
+            elif not args.offline:
+                ftext = fit_text(command, center)
+                if fit_path:
+                    fit_path.write_text(ftext, encoding="utf-8")
+                time.sleep(0.4)
+            else:
+                ftext = ""
+            fitted = fit_mean_motion(ftext, el["N"]) if ftext else None
+            if fitted and abs(fitted / el["N"] - 1) < 0.02:
+                mean_motion = fitted
+                notes.append("平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。")
+        if mean_period:
+            mean_motion = 360.0 / mean_period
+            notes.append(f"平均運動取自 Horizons 資料頁的平均公轉週期 {mean_period} 日（長期相位較吻切值穩定）；其餘要素為吻切值。")
         if radius is None:
             notes.append("半徑無法自動解析；前端以最小可見尺寸顯示，並標示無資料。")
         bodies.append({
@@ -172,15 +253,16 @@ def main() -> None:
             "elements": {
                 "frame": "ICRF", "centerId": parent, "epochJdTdb": el["jd"], "eccentricity": el["EC"],
                 "periapsisKm": el["QR"], "inclinationDeg": el["IN"], "ascendingNodeDeg": el["OM"],
-                "argPeriapsisDeg": el["W"], "meanAnomalyDeg": el["MA"], "meanMotionDegPerDay": el["N"],
+                "argPeriapsisDeg": el["W"], "meanAnomalyDeg": el["MA"], "meanMotionDegPerDay": mean_motion, "osculatingMeanMotionDegPerDay": el["N"],
                 "semiMajorAxisKm": el["A"], "periodDays": el["PR"], "periapsisJdTdb": el["Tp"],
             },
             "provenance": "ephemeris-approx", "modelTier": "approx",
             "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
             "sources": sources, "notes": notes,
         })
-        print(f"{bid:24s} R={radius} tri={triaxial} rot_h={rot_h} e={el['EC']:.4f} a_km={el['A']:.4e} P_d={el['PR']:.4f} sync={synchronous}")
-        time.sleep(0.4)
+        if not args.offline:
+            time.sleep(0.4)
+        print(f"{bid:24s} n={mean_motion:.6f} meanP={mean_period} R={radius} tri={triaxial} rot_h={rot_h} e={el['EC']:.4f} a_km={el['A']:.4e} P_d={el['PR']:.4f} sync={synchronous}")
     out = {
         "_meta": {
             "generatedAt": now, "generator": "server/scripts/build_world_bodies.py", "epochJdTdb": EPOCH_JD,
@@ -188,7 +270,6 @@ def main() -> None:
         },
         "bodies": bodies,
     }
-    target = root / "shared" / "catalog" / "worldBodies.json"
     target.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("wrote", target, len(bodies))
 

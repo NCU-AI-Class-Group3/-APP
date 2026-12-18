@@ -12,7 +12,6 @@ import { QUALITY_PRESETS, ResolutionGovernor, looksLikeIntegratedGpu, type Quali
 import { GpuTimer } from './gpuTimer';
 import { SunVisual } from './visuals/sunVisual';
 import type { FieldLineBatch, FieldLineStats } from './visuals/sunFieldLines';
-import { drawSunFallback2d } from './sunFallback2d';
 import { makeBodyTexture, makeGlowTexture, makeHighlightTexture, makeRingTexture, makeStarField } from './visualTextures';
 import {
   AMBIENT_INTENSITY,
@@ -92,7 +91,8 @@ export class RenderSceneController implements SceneController {
     try {
       this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
     } catch (err) {
-      this.fallback2d = drawSunFallback2d(canvas);
+      // 2D 降級畫面只在 WebGL 初始化失敗時需要：動態載入，不進首屏 chunk
+      void import('./sunFallback2d').then((m) => (this.fallback2d = m.drawSunFallback2d(canvas)), () => undefined);
       this.logic.emit({ type: 'loadState', state: 'error', message: err instanceof Error ? err.message : 'WebGL 初始化失敗' });
       return;
     }
