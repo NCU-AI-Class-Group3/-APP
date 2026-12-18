@@ -56,11 +56,18 @@ const STAGES: ReadonlyArray<readonly [RegExp, string]> = [
   [/閃焰|起始|開頭|一開始/, 'flare'],
 ];
 
+/** 名稱後面只能接語助詞或標點；「冥王星的第九顆衛星」這種帶修飾的說法不是明確的目的地，不當成指令。 */
+const AFTER_NAME = /^(?:\s|[，,。.!！?？]|看看|看一下|吧|那裡|那邊|附近|上空|一下|觀察|然後|並|再|$)/;
+
 function findBody(text: string, bodies: readonly BodyName[]): string | null {
   const low = text.toLowerCase();
-  let best: { id: string; len: number } | null = null;
-  for (const b of bodies) for (const n of b.names) if (n.length >= 2 && low.includes(n.toLowerCase()) && (!best || n.length > best.len)) best = { id: b.id, len: n.length };
-  return best?.id ?? null;
+  let best: { id: string; len: number; end: number } | null = null;
+  for (const b of bodies)
+    for (const n of b.names) {
+      const at = n.length >= 2 ? low.indexOf(n.toLowerCase()) : -1;
+      if (at >= 0 && (!best || n.length > best.len)) best = { id: b.id, len: n.length, end: at + n.length };
+    }
+  return best && AFTER_NAME.test(text.slice(best.end)) ? best.id : null;
 }
 
 export function parseIntent(raw: string, ctx: IntentContext): Intent | null {

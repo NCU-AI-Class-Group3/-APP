@@ -30,6 +30,9 @@ describe('意圖解析（自然語言 → 允許清單動作）', () => {
     expect(parseIntent('飛到木衛二', ctx)?.action).toEqual({ type: 'focus', bodyId: 'europa' });
     expect(parseIntent('帶我去木星看看', ctx)?.action).toEqual({ type: 'focus', bodyId: 'jupiter' });
     expect(parseIntent('fly to Moon', ctx)?.action).toEqual({ type: 'focus', bodyId: 'moon' });
+    expect(parseIntent('飛到月球，然後告訴我它多大？', ctx)).toEqual({ action: { type: 'focus', bodyId: 'moon' }, alsoAsk: true });
+    // 帶修飾語的不是明確目的地：不亂飛
+    expect(parseIntent('飛到木星的第九十九顆衛星', ctx)).toBeNull();
   });
   it('時間、頁面、練習與返回', () => {
     expect(parseIntent('快轉到抵達地球之前', ctx)?.action).toEqual({ type: 'eventSeek', stage: 'before-arrival' });
