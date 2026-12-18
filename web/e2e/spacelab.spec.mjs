@@ -134,7 +134,7 @@ const stageInfo = (page) =>
     if (!root) return null;
     const out = {};
     root.traverse((o) => {
-      if (!/^(wind|mag|event)-|^sun-(winding|loop)|^spacelab-stage/.test(o.name) || !o.geometry) return;
+      if (!/^(wind|mag|event|interior)-|^sun-(winding|loop)|^spacelab-stage/.test(o.name) || !o.geometry) return;
       const g = o.geometry;
       const count = Number.isFinite(g.drawRange.count) ? g.drawRange.count : (g.index?.count ?? g.attributes.position?.count ?? 0);
       out[o.name] = { visible: o.visible, count, x0: g.attributes.position?.array[0] ?? null };
@@ -324,6 +324,7 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極�
     await expect(lab).toHaveAttribute('data-stage', 'aurora');
     await expect.poll(r0, { timeout: 20000 }).toBeLessThan(8.5);
     await expect.poll(act).toBeGreaterThan(0.6);
+    const south = await act();
     await expect(labReadout(page, '#lab-event', 'CME 前緣距離')).toHaveText('已通過地球');
     // 分段重播：跳回 CME 傳播段並開始播放
     await page.getByTestId('lab-event-stage-transit').click();
@@ -334,7 +335,8 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極�
     for (let i = 0; i < 22; i++) await page.keyboard.press('ArrowRight');
     await page.getByTestId('sl-seek').fill('52');
     await expect.poll(r0, { timeout: 20000 }).toBeLessThan(9.5);
-    await expect.poll(act).toBeLessThan(0.4);
+    // 壓縮本身仍貢獻一部分活動度，所以不是 0；重點是明顯低於南向（與單元測試同一條件）
+    await expect.poll(act).toBeLessThan(south - 0.3);
     await expect(page.getByTestId('lab-event-caption')).toContainText('不等於一定有磁暴或極光');
     await page.evaluate(() => (location.hash = '#/lab/home'));
     await expect.poll(async () => Object.keys(await stageInfo(page)).length).toBe(0);
@@ -370,6 +372,40 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極�
     await expect.poll(async () => (await stageInfo(page))['sun-loops'].visible).toBe(false);
     await page.evaluate(() => (location.hash = '#/lab/home'));
     await expect.poll(async () => Object.keys(await stageInfo(page)).length).toBe(0);
+    expect(errors.filter(backendNoise)).toEqual([]);
+  });
+
+  test('太陽內部剖面：三種能量傳輸各自可開關；探針讀數取自內部模型；離開後還原日面', async ({ page }) => {
+    const errors = await open(page, { qs: '#/lab/interior' });
+    await expect(page.getByTestId('lab-interior')).toHaveAttribute('data-ready', 'true', { timeout: 20000 });
+    const n = async () => (await stageInfo(page))?.['interior-particles-points']?.count ?? 0;
+    await expect.poll(n, { timeout: 20000 }).toBe(5200);
+    const sunShown = () => page.evaluate(() => window.__ASTRO_SCENE__.getBodyGroup('sun').getObjectByName('sun').visible);
+    expect(await sunShown()).toBe(false);
+    // 粒子在動
+    const a = (await stageInfo(page))['interior-particles-points'].x0;
+    await expect.poll(async () => (await stageInfo(page))['interior-particles-points'].x0 !== a || (await n()) > 0).toBe(true);
+    // 關掉對流層：粒子數減少 96×28
+    await page.getByTestId('lab-interior-convective').uncheck();
+    await expect.poll(n).toBe(5200 - 96 * 28);
+    await page.getByTestId('lab-interior-core').uncheck();
+    await page.getByTestId('lab-interior-radiative').uncheck();
+    await page.getByTestId('lab-interior-escape').uncheck();
+    await expect.poll(n).toBe(0);
+    await page.getByTestId('lab-interior-radiative').check();
+    await expect.poll(n).toBe(1300);
+    // 探針：移到核心與對流層，分區與讀數跟著變
+    await page.getByTestId('lab-interior-probe').focus();
+    await page.keyboard.press('Home');
+    await expect(page.getByTestId('lab-interior-zone')).toContainText('核心');
+    const tCore = await labReadout(page, '#lab-interior', '溫度').innerText();
+    await page.keyboard.press('End');
+    await expect(page.getByTestId('lab-interior-zone')).toContainText('對流層');
+    expect(await labReadout(page, '#lab-interior', '溫度').innerText()).not.toBe(tCore);
+    // 離開：圖層釋放、日面還原
+    await page.evaluate(() => (location.hash = '#/lab/home'));
+    await expect.poll(async () => Object.keys(await stageInfo(page)).length).toBe(0);
+    expect(await sunShown()).toBe(true);
     expect(errors.filter(backendNoise)).toEqual([]);
   });
 
