@@ -473,8 +473,8 @@
   "教師答案、評分規準、AI 評估集（dev／test）"
  ],
  "batch_d": {
-  "updated_local": "2026-12-18T16:49:56+08:00",
-  "tested_code_sha": "96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1",
+  "updated_local": "2026-12-18T17:52:08+08:00",
+  "tested_code_sha": "acc0454bede354d83961dfbb4917ff05a009abca",
   "in_repo": [
    "docs/spacelab/autonomous/BATCH_D_REPORT.md",
    "web/src/render/visuals/labLayers.ts",
@@ -814,14 +814,19 @@
      "sha256": "05208de3814a20a973bc7bea43a84658f1db2b55083b8e7186b571910a878539"
     },
     {
-     "file": "e2e-full-96e5310.log",
-     "bytes": 18262,
-     "sha256": "ea1d9c9189cf6071284bcbbec9228ac2631a96dd8bcb54a766f00b65edb0025f"
+     "file": "e2e-full-acc0454-run2.log",
+     "bytes": 21011,
+     "sha256": "9f98a54aa7dc091b71fc32dd00c748ef27555c8709e4b237827d03ff09e89242"
     },
     {
-     "file": "e2e-full-96e5310.sha",
+     "file": "e2e-full-acc0454.log",
+     "bytes": 22316,
+     "sha256": "0e31ad17058ecf6dc8f05d8bdcbf2176f0878ea370319a30eb7fe5b9c04ec731"
+    },
+    {
+     "file": "e2e-full-acc0454.sha",
      "bytes": 41,
-     "sha256": "356bdf786e06e5a68bb01aa56ad1604b3d51707fab82114be36f3f54ba2c60a0"
+     "sha256": "e2c9bed4acda03a2a99f0375c4811cb855ea744d50ea6ea3971b09fd092e1b6e"
     },
     {
      "file": "e2e-spacelab-440bb05-run1.log",
@@ -837,16 +842,6 @@
      "file": "e2e-spacelab-cf45b0a-run2.log",
      "bytes": 6729,
      "sha256": "24983d64cd0df6835723006f3598fe7e02745c3b6e2763ae0bf1fda97be94ca7"
-    },
-    {
-     "file": "e2e-windcme-96e5310-x3.log",
-     "bytes": 763,
-     "sha256": "4aea2acda69dd294eaed27813a93dbb9135368c262405939188c202566347255"
-    },
-    {
-     "file": "qa-verify-96e5310.txt",
-     "bytes": 249,
-     "sha256": "cb7ab86c27809fd5594fa0fba10e35a2f0b0e1d2b383089b84ca5685b4c9b5a2"
     },
     {
      "file": "reg-763f62d-build.log",
@@ -874,29 +869,29 @@
      "sha256": "081f132ad4ad9917f26af3cf6ce11e7e32193a789405535013a90d7c9324666a"
     },
     {
-     "file": "reg-96e5310-build.log",
+     "file": "reg-acc0454-build.log",
      "bytes": 1239,
-     "sha256": "4c97d08f24ec052880226ec9d894772e64b0fbb610d53cc053ac23daad303f2b"
+     "sha256": "18bcc98ffd758d098af7cba05dd417c7c68ba40c8e59d3cc1b770bb560bd9e1d"
     },
     {
-     "file": "reg-96e5310-diffcheck.log",
+     "file": "reg-acc0454-diffcheck.log",
      "bytes": 0,
      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-     "file": "reg-96e5310-pytest.log",
+     "file": "reg-acc0454-pytest.log",
      "bytes": 1016,
-     "sha256": "461acac1b190e62111d875120ddc0935924975a1edffbf6457e5d175bf06dc32"
+     "sha256": "0e636edd00e1128b8cdb89c45d3032e8b859439a4ba894156364852b5a7f77e9"
     },
     {
-     "file": "reg-96e5310-typecheck.log",
+     "file": "reg-acc0454-typecheck.log",
      "bytes": 71,
      "sha256": "7358bddade03617a214340be1c0b5db7357810ec28b29834fcb8fef31c0cbf0d"
     },
     {
-     "file": "reg-96e5310-vitest.log",
+     "file": "reg-acc0454-vitest.log",
      "bytes": 429,
-     "sha256": "b7acb898b1ae5f4d78e27e681221a1afb174643eba93fe056b2e0b23dbf7de00"
+     "sha256": "32548019f2c78dbe37162d0adddeb2e5d8f1e4684e18043ec0cb68fe3d8afc00"
     },
     {
      "file": "regression-763f62d.json",
@@ -904,9 +899,9 @@
      "sha256": "f36a83b7dff19703f3d22f25e99b58a26354add602836b2b8810e69614e0ba87"
     },
     {
-     "file": "regression-96e5310.json",
+     "file": "regression-acc0454.json",
      "bytes": 1213,
-     "sha256": "fa058d3ae6547056016d218c7d657d2464896bc1e4ccf87cbda0c1b298772d0e"
+     "sha256": "7f1d2072e3b27b281f30532779380aebfd1944d1495a586f0acb9aba382d6010"
     },
     {
      "file": "smoke-763f62d.log",
@@ -914,9 +909,9 @@
      "sha256": "2727dd37e8ac9934d5512ca23add867fb6dce4adcaab0104c5246ba95def7004"
     },
     {
-     "file": "smoke-96e5310.log",
-     "bytes": 1991,
-     "sha256": "cc80e704245f7c62652ab3d261f2acea5a150ec0454553d536982f61162d481e"
+     "file": "smoke-acc0454.log",
+     "bytes": 1992,
+     "sha256": "c16b0e401717c2a811fd0040f986dab1cd8994c25059180cefce3feffcf0ccfe"
     }
    ],
    "scripts": [
@@ -967,8 +962,8 @@
     },
     {
      "file": "write_state_batch_d.py",
-     "bytes": 22942,
-     "sha256": "1885b87ac6153d31b723d58829f7ad596f959739423af6659f3317614abceb30"
+     "bytes": 25630,
+     "sha256": "1d6a3ee7c46cb75419133abdd9adde4e554ac2b1c9be69cfbfefcb6d3ce768d9"
     }
    ]
   }

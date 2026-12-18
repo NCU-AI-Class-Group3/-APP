@@ -1,9 +1,9 @@
 # 驗證報告（Batch D 最終）
 
-- 產生時間：2026-12-18T16:49:56+08:00（Asia/Taipei）
+- 產生時間：2026-12-18T17:52:08+08:00（Asia/Taipei）
 - 分支：`feature/spacelab-autonomous-full`
-- 受測程式碼版本：`96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1`
-- HEAD（產生本檔時）：`ad43d0eb054a6c04592b903ce279879a564fb6c0`；受測版本之後 web／server／shared／tests 的變更檔數：0（僅文件提交）
+- 受測程式碼版本：`acc0454bede354d83961dfbb4917ff05a009abca`
+- HEAD（產生本檔時）：`acc0454bede354d83961dfbb4917ff05a009abca`；受測版本之後 web／server／shared／tests 的變更檔數：0（僅文件提交）
 - 本檔由 `SpaceLab-Resources/scripts/write_state_batch_d.py` 依記錄檔產生；記錄檔在儲存庫外的 `SpaceLab-Resources/handoff/integrated-evidence/`。
 - PASS 僅指所列自動化檢查通過，不含獨立人工驗收；E2E 使用軟體渲染，不是 GPU 效能或畫質證據。
 
@@ -17,9 +17,9 @@
 | dist 不含答案／評估集 | grep dist | **PASS** | 命中 0 檔 |
 | `git diff --check` | 空白錯誤 | **PASS** | exit 0 |
 | 後端 pytest | `server/.venv` `python -m pytest -q` | **PASS** | 366 通過、0 失敗（基準 366） |
-| Playwright E2E（chromium、SwiftShader、單工） | `playwright.spacelab.config.mjs --workers=1`，凍結匯出 | **FAIL** | 95 通過、2 失敗（基準 85/88；本輪新增測試後總數增加） |
+| Playwright E2E（chromium、SwiftShader、單工） | `playwright.spacelab.config.mjs --workers=1`，凍結匯出 | **FAIL** | 第 1 輪 92 通過、5 失敗；第 2 輪（同一版本，穩定性對照）93 通過、4 失敗（基準 85/88；本輪新增測試後總數為 97）。兩輪都列出，未以較好的一輪取代 |
 | 真實前後端煙霧測試 | `tests/smoke`（FastAPI＋Vite） | **PASS** | 9 通過、0 失敗（基準 9/9） |
-| QA Toolkit v1.0.1-compat `verify` | `qa.py verify` | **BLOCKED** | overall=BLOCKED；於 HEAD ad43d0e（受測程式碼 96e5310 之後僅文件提交）執行；22 項未通過（NOT_RUN 1、BLOCKED 21）；首要原因：缺少 evidence/manifest.json（沒有合法收據）。輸出：qa-run/Run-batchD/verify.out；沒有合法的效能／人工收據，未自行填造 |
+| QA Toolkit v1.0.1-compat `verify` | `qa.py verify` | **NOT_RUN** | 未執行；沒有合法的效能／人工收據，未自行填造 |
 | A2 High 1080p（≥60 FPS、P95 ≤14 ms、P99 ≤16.7 ms，3 輪×30 s） | RTX 4050、可見視窗、生產建置 | **NOT_RUN** | 本機 WebGL 為 AMD Radeon 740M 整合顯示卡、預覽窗格被節流；環境無效，未量測、未據此最佳化 |
 | A3 Ultra 1080p（≥30 FPS、P95 ≤28 ms） | 同上 | **NOT_RUN** | 同上 |
 | A4 10 分鐘穩定性 | 同上 | **NOT_RUN** | 同上 |
@@ -34,16 +34,27 @@
 
 ## E2E 失敗項目
 
+**第 1 輪**：92 通過／5 失敗
 - `phase1.spec.mjs:222:3 › 正式場景整合（SceneController） › 真實／展示尺度切換後場景持續繪製` — E-02（既有、時序敏感）
-- `ui.spec.mjs:224:3 › Phase 2A AI 對話（Mock API） › iPad 橫向尺寸下 AI 輸入可直接操作，詳細來源可在獨立頁捲動` — E-01（既有，基準版同樣失敗）
+- `spacelab.spec.mjs:22:3 › SpaceLab 殼層 › 13 個頁面皆可由 hash 直接進入，沒有錯誤邊界與 console error` — E-04（13 頁巡覽因 Batch D 變慢，貼近 30 秒時限）
+- `spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › interior 無 serious／critical 違規` — E-04（axe 在軟體渲染下貼近 30 秒時限，逾時）
+- `spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › sources 無 serious／critical 違規` — E-04（axe 在軟體渲染下貼近 30 秒時限，逾時）
+- `spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › settings 無 serious／critical 違規` — E-04（axe 在軟體渲染下貼近 30 秒時限，逾時）
+**第 2 輪**：93 通過／4 失敗
+- `phase1.spec.mjs:222:3 › 正式場景整合（SceneController） › 真實／展示尺度切換後場景持續繪製` — E-02（既有、時序敏感）
+- `spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › interior 無 serious／critical 違規` — E-04（axe 在軟體渲染下貼近 30 秒時限，逾時）
+- `spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › sources 無 serious／critical 違規` — E-04（axe 在軟體渲染下貼近 30 秒時限，逾時）
+- `spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › settings 無 serious／critical 違規` — E-04（axe 在軟體渲染下貼近 30 秒時限，逾時）
 
-E-01／E-02／E-03 的說明與原始失敗證據見 `DEFECT_REGISTER.md`；本輪沒有為了通過而重試、放寬時限或刪改既有測試。
+E-01／E-02／E-03／E-04 的說明與原始失敗證據見 `DEFECT_REGISTER.md`；E-04 的四項是 30 秒測試時限逾時（非斷言錯誤），其中 13 頁巡覽變慢是 Batch D 造成的。本輪沒有為了通過而重試、放寬時限或刪改既有測試。
 
 ## 先前版本的執行紀錄（同一輪，供追溯）
 
 - `763f62d` 完整 E2E：93 通過／3 失敗（E-01、E-02、日地事件測試：倒回後 30 秒內未追上）；smoke 9/9。記錄：`e2e-full-763f62d.log`、`smoke-763f62d.log`。
 - `cf45b0a` SpaceLab 整檔：26 通過／1 失敗（同一個日地事件測試，`data-synced` 30 秒內為 false）。記錄：`e2e-spacelab-cf45b0a-run2.log`。之後以 D-46 修正。
 - `a7b277f` 完整 E2E：95 通過／2 失敗（E-01、新寫的太陽風 CME 測試：暫停後取基準值的時序競態）；smoke 9/9。記錄：`e2e-full-a7b277f.log`。之後以 D-47 修正測試（斷言未放寬），單獨重複 3 次通過（`e2e-windcme-96e5310-x3.log`）。
+- `96e5310` 完整 E2E：95 通過／2 失敗（E-01、E-02，皆既有）；smoke 9/9。錄影、360° 截圖與 QA verify 於此版本（或其後的純文件提交）進行。
+- `3976405`（E-01 修正）完整 E2E：96 通過／1 失敗（新寫的太陽磁場測試：一個預設 5 秒的畫面輪詢逾時；E-01、E-02 通過）；smoke 9/9。之後以 D-49 修正測試。
 - `f5ac316` 完整 E2E：開發者為修正檔尾空行而中止（非失敗），記錄檔名標示 ABORTED。
 - `440bb05` SpaceLab 整檔：26 通過／1 失敗（axe aurora-ionosphere，已於 `763f62d` 修正）。
 
@@ -52,7 +63,7 @@ E-01／E-02／E-03 的說明與原始失敗證據見 `DEFECT_REGISTER.md`；本�
 | chunk | 大小 | gzip |
 |---|---|---|
 | index | 974.97 | 276.63 |
-| SpaceLabShell | 258.06 | 97.12 |
+| SpaceLabShell | 258.06 | 97.13 |
 | content | 87.9 | 19.67 |
 | sunAtmosphere | 23.15 | 9.85 |
 | assessmentStems | 17.47 | 3.4 |
@@ -71,6 +82,8 @@ E-01／E-02／E-03 的說明與原始失敗證據見 `DEFECT_REGISTER.md`；本�
 | `05-sun-magnetic-winding-eruption.webm` | 50 | 2999 | 60 | 0 |
 | `06-sun-interior-cutaway.webm` | 32 | 1919 | 59.9 | 0 |
 | `07-aurora-then-ionosphere.webm` | 40 | 2401 | 60 | 0 |
+
+錄影、360° 截圖與幀時間探測是在 `96e5310` 的程式碼上進行的；之後到受測版本的應用程式差異只有 E-01 的 3 行 CSS（其餘為測試檔與文件）。
 
 renderer：`ANGLE (AMD, AMD Radeon 740M Graphics (0x00001901) Direct3D11 vs_5_0 ps_5_0, D3D11)`；視口 1280×720；位置：`SpaceLab-Resources/handoff/batch-d-evidence/video/`。
 

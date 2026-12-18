@@ -291,7 +291,7 @@
    "title": "沉浸式實驗室 UI",
    "implementation": "IMPLEMENTED",
    "verification": "PASS（自動化）／MANUAL_REVIEW_REQUIRED",
-   "evidence": "regression-96e5310.json；e2e-full-96e5310.log",
+   "evidence": "regression-acc0454.json；e2e-full-acc0454.log",
    "note": "六頁為 3D 舞台（中央場景、右側面板、底部播放列、可收合圖表、2D 版面）；選取地球／太陽有入口；13 頁保留。solar-system、sunspots 等其餘頁維持原版面；窄螢幕只做過視口模擬"
   },
   {
@@ -300,7 +300,7 @@
    "title": "統一動畫系統",
    "implementation": "IMPLEMENTED",
    "verification": "PASS（自動化）",
-   "evidence": "regression-96e5310.json；e2e-full-96e5310.log",
+   "evidence": "regression-acc0454.json；e2e-full-acc0454.log",
    "note": "LabClock：播放／暫停／重播／倍率／拖曳／種子；暫停不漂移、可重現（單元＋E2E）；沿用 SceneController，未建立第二套場景控制器"
   },
   {
@@ -309,7 +309,7 @@
    "title": "太陽內部、大氣與磁場",
    "implementation": "IMPLEMENTED（部分）",
    "verification": "PASS（自動化）／MANUAL_REVIEW_REQUIRED",
-   "evidence": "regression-96e5310.json；e2e-full-96e5310.log",
+   "evidence": "regression-acc0454.json；e2e-full-acc0454.log",
    "note": "內部剖面（核心／輻射／對流）、較差自轉纏繞、磁環電漿、黑子演化、日珥、閃焰＋CME 起始、Hα／EUV 合成外觀（標示非觀測）。未做：V-01…V-05、米粒組織改善、日冕環流細節"
   },
   {
@@ -318,7 +318,7 @@
    "title": "Parker 太陽風動態實驗",
    "implementation": "IMPLEMENTED",
    "verification": "PASS（自動化）／MANUAL_REVIEW_REQUIRED",
-   "evidence": "regression-96e5310.json；e2e-full-96e5310.log",
+   "evidence": "regression-acc0454.json；e2e-full-acc0454.log",
    "note": "示蹤粒子依 Parker v(r)、臨界面、Parker 螺旋、參數與圖表共用、CME 前緣（DBM）掃過背景風（運動學示意）"
   },
   {
@@ -327,7 +327,7 @@
    "title": "磁層與帶電粒子",
    "implementation": "IMPLEMENTED（部分）",
    "verification": "PASS（自動化）／MANUAL_REVIEW_REQUIRED",
-   "evidence": "regression-96e5310.json；e2e-full-96e5310.log",
+   "evidence": "regression-acc0454.json；e2e-full-acc0454.log",
    "note": "「觀察磁層」入口、平靜→增壓→恢復、前緣抵達後邊界才變、Boris 軌跡播放、純偶極與壓縮示意分開標示、大氣邊緣光、選取光環淡出。未做：地球材質與日夜照明改善"
   },
   {
@@ -336,7 +336,7 @@
    "title": "極光與電離層",
    "implementation": "IMPLEMENTED",
    "verification": "PASS（自動化）／MANUAL_REVIEW_REQUIRED",
-   "evidence": "regression-96e5310.json；e2e-full-96e5310.log",
+   "evidence": "regression-acc0454.json；e2e-full-acc0454.log",
    "note": "沉降粒子、極光幕、電離層日夜、電子密度點雲、赤道噴泉、電波折射；皆為概念／程序化示意，非體積渲染"
   },
   {
@@ -345,7 +345,7 @@
    "title": "跨模組日地事件",
    "implementation": "IMPLEMENTED",
    "verification": "PASS（自動化）／MANUAL_REVIEW_REQUIRED",
-   "evidence": "regression-96e5310.json；e2e-full-96e5310.log",
+   "evidence": "regression-acc0454.json；e2e-full-acc0454.log",
    "note": "一鍵播放／暫停／分段重播、跨尺度鏡頭、時間軸、字幕；標示為教學情境，北向 B_z 時說明不必然有磁暴或極光"
   },
   {
@@ -355,7 +355,7 @@
    "implementation": "IMPLEMENTED（部分）",
    "verification": "NOT_RUN（效能）",
    "evidence": "—",
-   "note": "E-03 已定位為偶發環境逾時（未根治）；E-01、E-02 未修；RTX 4050 效能與畫質驗收未進行"
+   "note": "E-03 已定位為偶發環境逾時（未根治）；E-01 已定位並修正（D-48）；E-02 未修；RTX 4050 效能與畫質驗收未進行"
   },
   {
    "id": "BD-A2",
@@ -399,7 +399,7 @@
    "title": "A6 科學層級標示",
    "implementation": "IMPLEMENTED",
    "verification": "PASS（自動化）／MANUAL_REVIEW_REQUIRED",
-   "evidence": "regression-96e5310.json；e2e-full-96e5310.log",
+   "evidence": "regression-acc0454.json；e2e-full-acc0454.log",
    "note": "每個實驗有模型卡（concept／approx／simulated）與限制；E2E 檢查合成外觀與假設情境的標示文字"
   },
   {
@@ -408,7 +408,7 @@
    "title": "A7 零未授權素材、無新相依",
    "implementation": "IMPLEMENTED",
    "verification": "PASS",
-   "evidence": "regression-96e5310.json；e2e-full-96e5310.log",
+   "evidence": "regression-acc0454.json；e2e-full-acc0454.log",
    "note": "本輪未新增任何素材檔與相依（package.json／lockfile 未變更）"
   },
   {
@@ -426,7 +426,7 @@
    "title": "A9 降級（2D 路徑）",
    "implementation": "IMPLEMENTED",
    "verification": "PASS（自動化）",
-   "evidence": "regression-96e5310.json；e2e-full-96e5310.log",
+   "evidence": "regression-acc0454.json；e2e-full-acc0454.log",
    "note": "每個舞台頁有「2D 版面」與舞台建立失敗的提示；E2E 覆蓋太陽風頁的 2D 降級與釋放"
   },
   {
@@ -435,9 +435,9 @@
    "title": "A10 首屏主 chunk 增量 ≤20 kB",
    "implementation": "IMPLEMENTED",
    "verification": "PASS",
-   "evidence": "regression-96e5310.json；e2e-full-96e5310.log",
+   "evidence": "regression-acc0454.json；e2e-full-acc0454.log",
    "note": "+19.73 kB（基準 256.9，未重設）"
   }
  ],
- "batch_d_updated_local": "2026-12-18T16:49:56+08:00"
+ "batch_d_updated_local": "2026-12-18T17:52:08+08:00"
 }

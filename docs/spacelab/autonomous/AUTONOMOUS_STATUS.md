@@ -1,10 +1,11 @@
 # 自主開發狀態（Batch D 最終）
 
-- 更新時間：2026-12-18T16:49:56+08:00
+- 更新時間：2026-12-18T17:52:08+08:00
 - 分支／工作樹：`feature/spacelab-autonomous-full`／`C:\Users\user\Desktop\AstroMap-SpaceLab-Integrated`
-- Base：`03089885ef1055122fb5fea216d8b575ad92d267`；受測程式碼版本：`96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1`；HEAD（產生本檔時）：`ad43d0eb054a6c04592b903ce279879a564fb6c0`（最終 SHA 以 `SpaceLab-Resources/handoff/FINAL_SHA.txt` 為準）
-- 實際工作時間：2 小時 30 分（14:19 → 16:49，Asia/Taipei；含等待測試的時間）
-- 候選判定：**CANDIDATE_READY**（Vitest 656/656、pytest 366、E2E 95 通過／2 失敗、smoke 9/9）
+- Base：`03089885ef1055122fb5fea216d8b575ad92d267`；受測程式碼版本：`acc0454bede354d83961dfbb4917ff05a009abca`；HEAD（產生本檔時）：`acc0454bede354d83961dfbb4917ff05a009abca`（最終 SHA 以 `SpaceLab-Resources/handoff/FINAL_SHA.txt` 為準）
+- 實際工作時間：3 小時 33 分（14:19 → 17:52，Asia/Taipei；含等待測試的時間）
+- **E2E 不穩定（E-04）**：最終版本兩輪完整 E2E 的結果不同，詳見 `VALIDATION_REPORT.md`；功能斷言沒有失敗，失敗的是時限。
+- 候選判定：**CANDIDATE_READY**（Vitest 656/656、pytest 366、E2E 第 1 輪 92／5、第 2 輪 93／4（通過／失敗）、smoke 9/9）
 - 發行判定：**RELEASE_BLOCKED**（RTX 4050 效能 A2／A3／A4 NOT_RUN、A5 未經人工評分、遠端 CI NOT_RUN、無獨立人工驗收）
 - 沒有 push、沒有 PR、沒有部署；未修改其他工作樹；未購買服務；API 成本 unknown。
 
@@ -19,13 +20,13 @@
 | D5 磁層與帶電粒子 | IMPLEMENTED（部分） | PASS（自動化）／MANUAL_REVIEW_REQUIRED | 「觀察磁層」入口、平靜→增壓→恢復、前緣抵達後邊界才變、Boris 軌跡播放、純偶極與壓縮示意分開標示、大氣邊緣光、選取光環淡出。未做：地球材質與日夜照明改善 |
 | D6 極光與電離層 | IMPLEMENTED | PASS（自動化）／MANUAL_REVIEW_REQUIRED | 沉降粒子、極光幕、電離層日夜、電子密度點雲、赤道噴泉、電波折射；皆為概念／程序化示意，非體積渲染 |
 | D7 跨模組日地事件 | IMPLEMENTED | PASS（自動化）／MANUAL_REVIEW_REQUIRED | 一鍵播放／暫停／分段重播、跨尺度鏡頭、時間軸、字幕；標示為教學情境，北向 B_z 時說明不必然有磁暴或極光 |
-| D8 E-01／E-02／E-03 與效能驗收 | IMPLEMENTED（部分） | NOT_RUN（效能） | E-03 已定位為偶發環境逾時（未根治）；E-01、E-02 未修；RTX 4050 效能與畫質驗收未進行 |
+| D8 E-01／E-02／E-03 與效能驗收 | IMPLEMENTED（部分） | NOT_RUN（效能） | E-03 已定位為偶發環境逾時（未根治）；E-01 已定位並修正（D-48）；E-02 未修；RTX 4050 效能與畫質驗收未進行 |
 
 ## 下一步（給接手者）
 
 1. 在 RTX 4050、可見視窗、1920×1080、生產建置下量測 A2／A3／A4（粒子目前在 CPU 更新，High ≥60 FPS 是否達標完全未知）。
 2. 對六個實驗做 A5 人工畫質評分；影片與截圖只是功能證據。
-3. 決定是否處理 E-01（iPad 橫向溢出）、E-02（時序敏感）、E-03（偶發環境逾時）。
+3. 處理 E-04（13 頁巡覽因 3D 實驗初始化變慢、axe 測試貼近時限）；決定是否處理 E-02、E-03。
 4. 視需要補：地球材質與日夜照明、V-01…V-05、其餘頁面的舞台化、行動裝置實機驗證。
 5. 詳細內容：`BATCH_D_REPORT.md`、`VALIDATION_REPORT.md`、`DEFECT_REGISTER.md`、`DECISIONS.md`（D-30…D-46）、`USER_GUIDE.md`、`MODEL_LIMITS.md`。
 

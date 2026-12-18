@@ -104,10 +104,10 @@
  ],
  "note": "本檔隨文件提交；提交後的 HEAD 會比 head_when_written 新一個（或數個）只含文件的提交。最終 HEAD 以 git log 與儲存庫外的 FINAL_SHA.txt 為準。",
  "batch_d": {
-  "updated_local": "2026-12-18T16:49:56+08:00",
+  "updated_local": "2026-12-18T17:52:08+08:00",
   "base_sha": "03089885ef1055122fb5fea216d8b575ad92d267",
-  "tested_code_sha": "96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1",
-  "head_when_written": "ad43d0eb054a6c04592b903ce279879a564fb6c0",
+  "tested_code_sha": "acc0454bede354d83961dfbb4917ff05a009abca",
+  "head_when_written": "acc0454bede354d83961dfbb4917ff05a009abca",
   "state": "CANDIDATE_READY",
   "release": "RELEASE_BLOCKED",
   "regression": {
@@ -117,11 +117,25 @@
   },
   "e2e": {
    "ran": true,
-   "passed": 95,
-   "failed": 2,
+   "passed": 92,
+   "failed": 5,
    "failed_tests": [
     "phase1.spec.mjs:222:3 › 正式場景整合（SceneController） › 真實／展示尺度切換後場景持續繪製",
-    "ui.spec.mjs:224:3 › Phase 2A AI 對話（Mock API） › iPad 橫向尺寸下 AI 輸入可直接操作，詳細來源可在獨立頁捲動"
+    "spacelab.spec.mjs:22:3 › SpaceLab 殼層 › 13 個頁面皆可由 hash 直接進入，沒有錯誤邊界與 console error",
+    "spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › interior 無 serious／critical 違規",
+    "spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › sources 無 serious／critical 違規",
+    "spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › settings 無 serious／critical 違規"
+   ]
+  },
+  "e2e_run2": {
+   "ran": true,
+   "passed": 93,
+   "failed": 4,
+   "failed_tests": [
+    "phase1.spec.mjs:222:3 › 正式場景整合（SceneController） › 真實／展示尺度切換後場景持續繪製",
+    "spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › interior 無 serious／critical 違規",
+    "spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › sources 無 serious／critical 違規",
+    "spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › settings 無 serious／critical 違規"
    ]
   },
   "smoke": {
