@@ -10,7 +10,7 @@
 | 項目 | 判定 | 依據 |
 |---|---|---|
 | IMPLEMENTATION_STATUS | **PARTIAL（CANDIDATE_READY）** | E、F（太陽除外）、G、I（部分）、K2、L（部分）有可執行的實作；**F 的太陽、H、J 沒有做**；K1 只有離線部分；K3 未執行。詳見第 2 節與 `REMAINING_WORK.md` |
-| VALIDATION_STATUS | **PASS（自動化）／多項 NOT_RUN** | typecheck、Vitest 698/698、build、pytest 386、完整 E2E {{E2E_SUMMARY}}、smoke 9/9（第 1 次 8/9，見 2.3）。效能、人工驗收、遠端 CI、QA 收據：NOT_RUN／BLOCKED |
+| VALIDATION_STATUS | **PASS（自動化）／多項 NOT_RUN** | typecheck、Vitest 698/698、build、pytest 386、完整 E2E 第 1 輪 106／0、第 2 輪 106／0（通過／失敗）、smoke 9/9（第 1 次 8/9，見 2.3）。效能、人工驗收、遠端 CI、QA 收據：NOT_RUN／BLOCKED |
 | VISUAL_QUALITY_STATUS | **BELOW_TARGET（開發者自評）；人工驗收 NOT_DONE** | 自評核心加權 3.53／5、整體 3.36／5；太陽 2.0、三顆矮行星 2.5。目標（核心 ≥4、全部 ≥3、加權 ≥4）**沒有達到** |
 | RELEASE_STATUS | **RELEASE_BLOCKED** | RTX 4050 效能 NOT_RUN（環境無效）、無獨立人工視覺驗收、QA Toolkit verify 非 PASS、遠端 CI NOT_RUN、視覺自評未達標 |
 
@@ -58,9 +58,9 @@
 | Build | PASS；首屏 `index` gzip **276.81 kB**（上限 276.9；基準未重設）；`install` 37.85 kB、`SpaceLabShell` 99.49 kB（延遲載入） | `build.log` |
 | pytest | PASS 386（基準 366，新增 20） | `pytest.log` |
 | 完整 Playwright E2E 第 1 輪 | **106 通過／0 失敗**（17.7 分；97 項既有＋9 項新增） | `e2e-full-run1.log` |
-| 完整 Playwright E2E 第 2 輪 | {{E2E_RUN2}} | `e2e-full-run2.log` |
+| 完整 Playwright E2E 第 2 輪 | **106 通過／0 失敗**（15.6m） | `e2e-full-run2.log` |
 | 真實前後端 smoke | 第 1 次 8/9（S7）；更新測試例子後 **9/9** | `smoke-run1-S7-fail.log`、`smoke.log` |
-| QA Toolkit v1.0.1-compat verify | {{QA_VERIFY}} | `qa-run/Run-batchEL-final/verify.out` |
+| QA Toolkit v1.0.1-compat verify | **BLOCKED**（22 項未通過：BLOCKED 21、NOT_RUN 1）；沒有合法收據（缺 evidence/manifest.json）。policy 是沿用 Batch D 的檔案並由開發者把 expected_sha 改為受測 HEAD，**不是負責人核定的 policy** | `qa-run/Run-batchEL-final/verify.out` |
 
 ### 2.2 開發過程中的 E2E（不是最終結果，列出以免只報好的一輪）
 - `89ab849` 完整執行：93 通過／4 失敗（E-02、E-04 的 13 頁巡覽、太陽黑子頁逾時、日地事件未在時限內同步）。當時同時在跑其他工作，且世界層在軟體渲染下讓啟動變慢。單獨重跑後兩項：1 次失敗、1 次通過。
@@ -195,3 +195,6 @@ npm run dev
 ## 12. API 費用
 
 unknown（本環境無法觀測）。沒有呼叫任何額外的付費 API；外部請求只有 JPL Horizons／SBDB（公開、免費）與 Solar System Scope 的貼圖下載。
+
+---
+報告完成：2026-12-18T22:02:58+08:00（Asia/Taipei）。

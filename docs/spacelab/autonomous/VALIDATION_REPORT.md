@@ -1,3 +1,37 @@
+<!-- batch-e-l -->
+# 驗證報告——Batch E–L（2026-12-18T22:02:58+08:00）
+
+受測應用程式碼：`99194d72eec0eabc87c15621905d1ced202ebcd0`；產生本檔時 HEAD：`5565fbfca02281ec48addcbb6ed0587b2c61ee9d`（其後僅文件提交）。記錄位置：`SpaceLab-Resources/handoff/batch-e-evidence/final-99194d7/`。E2E、smoke 在 `git archive` 匯出的凍結目錄執行（SwiftShader；功能驗證，不是視覺或效能驗收）。
+
+| 項目 | 指令 | 結果 | 說明 |
+|---|---|---|---|
+| TypeScript | `npx tsc --noEmit` | **PASS** | exit 0 |
+| Vitest | `npx vitest run` | **PASS** | 698/698，64 檔（基準 656） |
+| Build | `npm run build` | **PASS** | 首屏 gzip 276.81 kB（上限 276.9；基準 256.9 未重設） |
+| pytest | `python -m pytest -q` | **PASS** | 386（基準 366） |
+| 完整 E2E 第 1 輪 | `playwright test --workers=1` | **PASS** | 106 通過／0 失敗，17.7m |
+| 完整 E2E 第 2 輪 | 同上 | **PASS** | 106 通過／0 失敗，15.6m |
+| Smoke（真實前後端） | `tests/smoke` | **PASS（第 2 次）** | 第 1 次 8/9：S7 以 pluto 作為未知天體，而冥王星已加入目錄；更新例子（斷言不變，D-61）後 9/9 |
+| QA Toolkit v1.0.1-compat verify | `qa.py verify` | **BLOCKED** | BLOCKED 21、NOT_RUN 1；沒有合法收據；policy 非負責人核定 |
+| RTX 4050 效能 | — | **NOT_RUN／環境 INVALID** | 見 `PERFORMANCE_MATRIX.json` |
+| 人工視覺驗收 | — | **NOT_DONE** | 自評見 `VISUAL_QUALITY_MATRIX.json`（未達標） |
+| 遠端 CI | — | **NOT_RUN** | 沒有 push |
+
+第 1 輪失敗項目：
+  - （無）
+
+第 2 輪失敗項目：
+  - （無）
+
+開發過程中的執行（非最終）：
+- `89ab849` 完整 E2E：93 通過／4 失敗（`phase1.spec.mjs:222` E-02、`spacelab.spec.mjs:22` E-04、`spacelab.spec.mjs:55` 太陽黑子頁逾時、`spacelab.spec.mjs:313` 日地事件未同步），23.1 分。執行期間同時有其他工作，且世界層在軟體渲染下拖慢啟動（W-09）。記錄：`e2e-full-89ab849-run1.log`。
+- 同版本單獨重跑 `:55`、`:313` 各 2 次：各 1 次失敗、1 次通過（`e2e-isolated-89ab849-t24-t43.log`）。
+- phase1 無負載：`89ab849` 19/19、合計 171.8 秒；修正後 `07e229d` 19/19、131.0 秒（Batch D 基準 143.7／146.7 秒）。
+- 新增的 `assessment.spec.mjs` 初版有一項耗時 26.8 秒（貼近 30 秒時限），拆成兩項後為 6.5 秒與 16.5 秒；沒有放寬時限。
+
+視覺證據（開發者自行擷取）：無頭 Chromium、`ANGLE (AMD, AMD Radeon 740M Graphics … Direct3D11)`、1920×1080；目錄與內容見 `BATCH_E_TO_L_FINAL_REPORT.md` 第 3 節。360° 只做地球與土星；30 秒動畫只有木星的 7 張影格；沒有錄影；沒有與參考影像並排比對。
+<!-- /batch-e-l -->
+
 # 驗證報告（Batch D 最終）
 
 - 產生時間：2026-12-18T17:52:31+08:00（Asia/Taipei）

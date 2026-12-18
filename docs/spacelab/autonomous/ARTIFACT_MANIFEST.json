@@ -1,6 +1,6 @@
 {
  "schema": "artifact-manifest/1",
- "updated_local": "2026-12-18T06:55:20+08:00",
+ "updated_local": "2026-12-18T22:02:58+08:00",
  "repository_remote": "NCU-AI-Class-Group6/-APP（本機工作樹；未 push）",
  "branch": "feature/spacelab-autonomous-full",
  "code_sha": "91296582aef30d392795ff815d4f7812fdaf0107",
@@ -972,5 +972,1056 @@
     }
    ]
   }
+ },
+ "batch_e_l": {
+  "code_sha": "99194d72eec0eabc87c15621905d1ced202ebcd0",
+  "head_when_written": "5565fbfca02281ec48addcbb6ed0587b2c61ee9d",
+  "in_repo": {
+   "docs": [
+    "ARTIFACT_MANIFEST.json",
+    "AUTONOMOUS_STATUS.md",
+    "BATCH_D_REPORT.md",
+    "BATCH_E_TO_L_FINAL_REPORT.md",
+    "CELESTIAL_BODY_REGISTRY.json",
+    "CHECKPOINT.json",
+    "DECISIONS.md",
+    "DEFECT_REGISTER.md",
+    "FULL_AUTONOMOUS_DEVELOPMENT_REPORT.md",
+    "INTEGRATION_NOTES.md",
+    "MODEL_LIMITS.md",
+    "PERFORMANCE_MATRIX.json",
+    "REMAINING_WORK.md",
+    "REQUIREMENTS_STATUS.json",
+    "RESUME_PROMPT.md",
+    "TASK_JOURNAL.json",
+    "TEXTURE_MANIFEST.json",
+    "USER_GUIDE.md",
+    "VALIDATION_REPORT.md",
+    "VISUAL_QUALITY_MATRIX.json",
+    "WORLD_STATE.md"
+   ],
+   "new_source_dirs": [
+    "web/src/world/",
+    "web/src/ephemeris/extensible.ts",
+    "web/src/spacelab/education/assessment.ts",
+    "web/src/spacelab/education/AssessmentQuiz.tsx",
+    "server/app/assessment/",
+    "server/scripts/build_world_bodies.py",
+    "server/scripts/build_body_registry.py",
+    "shared/catalog/worldBodies.json",
+    "web/public/textures/",
+    "web/e2e/world.spec.mjs",
+    "web/e2e/assessment.spec.mjs"
+   ]
+  },
+  "outside_repo": {
+   "evidence_root": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\handoff\\batch-e-evidence",
+   "file_count": 199,
+   "files": [
+    {
+     "path": "capture-r1/_sheet-core-a.jpg",
+     "bytes": 204938,
+     "sha256": "13b8f661c5961712f58d4189767e71e96e11de5038419d2a5f1d27a9118d4a1f"
+    },
+    {
+     "path": "capture-r1/_sheet-core-b.jpg",
+     "bytes": 166939,
+     "sha256": "1b00da04015baeae0560496c33fa71d3211330805173c7c43f58dd591e3f5ed2"
+    },
+    {
+     "path": "capture-r1/_sun-near-small.jpg",
+     "bytes": 69210,
+     "sha256": "06e8d7c9948535b074f1ba03107fc5d7684c7e51842d221893b5cfbb54fef37b"
+    },
+    {
+     "path": "capture-r1/capture-manifest.json",
+     "bytes": 8402,
+     "sha256": "40c5eb626e6e0d9458a4a83c7aa6a5d2de54c915fda4f19d8ae271da03e03cda"
+    },
+    {
+     "path": "capture-r1/core-earth-far.png",
+     "bytes": 286249,
+     "sha256": "398cf579b0d89f379091d0f929c0d9672897343554b4914cd15bdc731b229b9a"
+    },
+    {
+     "path": "capture-r1/core-earth-mid.png",
+     "bytes": 643132,
+     "sha256": "fa10d2828a6eb2b4a312d6480493c94562e8eeca2018567ed9284cf58e242f92"
+    },
+    {
+     "path": "capture-r1/core-earth-near.png",
+     "bytes": 1713532,
+     "sha256": "9d575fa32ba4b6eaacb23597eb70614d4b7a4167d9fd8cc7fcd5614986750df9"
+    },
+    {
+     "path": "capture-r1/core-jupiter-far.png",
+     "bytes": 211232,
+     "sha256": "c0ec2530bb0476aec4e14c05d22c4403718f8cab57229aae507aa38f50357f09"
+    },
+    {
+     "path": "capture-r1/core-jupiter-mid.png",
+     "bytes": 423004,
+     "sha256": "9ffa9671717e32dcd9cd45521e33deff39314b267a6d4cc19b2e059b37fcad91"
+    },
+    {
+     "path": "capture-r1/core-jupiter-near.png",
+     "bytes": 1018118,
+     "sha256": "4e270787ac39f575e5cc49f227751c884e2161819702057ac48bb4d27e719f2b"
+    },
+    {
+     "path": "capture-r1/core-mars-far.png",
+     "bytes": 261615,
+     "sha256": "bba3dd4dafb6523831191a90138fb946d645e50bc3829a5d5a7b7fb642f5918b"
+    },
+    {
+     "path": "capture-r1/core-mars-mid.png",
+     "bytes": 498558,
+     "sha256": "b1ada196a5c4ed8e8e66b83e8b8df0d06072d4aef341902a8260fa8cba110eba"
+    },
+    {
+     "path": "capture-r1/core-mars-near.png",
+     "bytes": 1379965,
+     "sha256": "b77af1ba4a856f94501ef4e6a361a9691e1676d90b7263ba47b61e05f3a6bed4"
+    },
+    {
+     "path": "capture-r1/core-mercury-far.png",
+     "bytes": 219631,
+     "sha256": "a0837265295d49c743d16bd6e8b423e6aa8400242c0ac267f930a0d4eabf27a3"
+    },
+    {
+     "path": "capture-r1/core-mercury-mid.png",
+     "bytes": 217892,
+     "sha256": "0a866599f58d006981924fce31338d5359b9b7063e4beb51ddaaf84e1684c80b"
+    },
+    {
+     "path": "capture-r1/core-mercury-near.png",
+     "bytes": 88502,
+     "sha256": "d86860e5ce8800a43de46bd8c23e21b231533c7929199c38062e42a4b3b8cbf2"
+    },
+    {
+     "path": "capture-r1/core-moon-far.png",
+     "bytes": 270776,
+     "sha256": "e45d70737fc5f361c716b5d4763e85de6a8d74906de1e9be90bdedf8e8670afe"
+    },
+    {
+     "path": "capture-r1/core-moon-mid.png",
+     "bytes": 595916,
+     "sha256": "2e6f07420be8e75038abeaf2c177308befe4d2b8622b402acfb80457b5c6ec57"
+    },
+    {
+     "path": "capture-r1/core-moon-near.png",
+     "bytes": 1855620,
+     "sha256": "2a9b383da8e05563781937ad7d2b964e2e9384090e0446b168bcd2139a7eed09"
+    },
+    {
+     "path": "capture-r1/core-neptune-far.png",
+     "bytes": 260058,
+     "sha256": "48c7e794ae1727502c7562f6e766e223c23f6815515c85eeff7391da72e9b3eb"
+    },
+    {
+     "path": "capture-r1/core-neptune-mid.png",
+     "bytes": 513764,
+     "sha256": "62dfe0aefe70d9b67409703c8a2ff87af901a92e768aea3ee6d2167755e349b4"
+    },
+    {
+     "path": "capture-r1/core-neptune-near.png",
+     "bytes": 314008,
+     "sha256": "363164ca13ba74a8275998950db8455b32bcc0d720a318cc525533a01d06e690"
+    },
+    {
+     "path": "capture-r1/core-saturn-far.png",
+     "bytes": 201338,
+     "sha256": "7e57eebd5ea7d6af0867955cf23ff0acbe6e5389d54c2d5f2d084867404b7a41"
+    },
+    {
+     "path": "capture-r1/core-saturn-mid.png",
+     "bytes": 359931,
+     "sha256": "a8d941ca7dd00659ab03241df22f778a568a8c2f48adf1f1d70de5ce85f2827b"
+    },
+    {
+     "path": "capture-r1/core-saturn-near.png",
+     "bytes": 1135463,
+     "sha256": "1968bbc98aa674173c5066d2c7e4effe82c6c413683b8856e4afdc3bfb8cb799"
+    },
+    {
+     "path": "capture-r1/core-sun-far.png",
+     "bytes": 337709,
+     "sha256": "3e0091e7f3bd27a8a60a2cb6ce1e20681879ae0479f60795e6c482539682ab5f"
+    },
+    {
+     "path": "capture-r1/core-sun-mid.png",
+     "bytes": 957761,
+     "sha256": "3aa4f32731a78c9b72e141b3ce976404cb0d1598d1c8f4c3413736f879386812"
+    },
+    {
+     "path": "capture-r1/core-sun-near.png",
+     "bytes": 1079148,
+     "sha256": "8396fa0e7abf86d65af885054175f7ea02230f0a2aadb807e7c67deceed3669a"
+    },
+    {
+     "path": "capture-r1/core-uranus-far.png",
+     "bytes": 256626,
+     "sha256": "35e6d89f6927b7958391f7fa8f634463917ae57613d09fecb094ccefc324f32c"
+    },
+    {
+     "path": "capture-r1/core-uranus-mid.png",
+     "bytes": 553662,
+     "sha256": "192c87316f1f9711bc0c7b3b97f323d7ee8c012e1a54784a2f1d19d2ed6b1606"
+    },
+    {
+     "path": "capture-r1/core-uranus-near.png",
+     "bytes": 578516,
+     "sha256": "0d721874aac4fedae98fef548a18a08d1825afb968c5fd01d85d7e3a01bc7f53"
+    },
+    {
+     "path": "capture-r1/core-venus-far.png",
+     "bytes": 259998,
+     "sha256": "06d09d87b91d97c7ee713661701f6420ad88e43470da122cc1456221045a5b08"
+    },
+    {
+     "path": "capture-r1/core-venus-mid.png",
+     "bytes": 448187,
+     "sha256": "159312f4d87dc3d125888959f5e2357aded15a059483e171abc926b465d4fe2e"
+    },
+    {
+     "path": "capture-r1/core-venus-near.png",
+     "bytes": 650791,
+     "sha256": "fd3f47a2c9fbd7bbbc6c47d298f1bfae3c1a5b237dc397410cc1b9abc98a4ac7"
+    },
+    {
+     "path": "capture-r2/_sheet-comet-overview.jpg",
+     "bytes": 230484,
+     "sha256": "66b040731ab2d37f5c83be328d7986ab2465ae5737ebc273386837c100ada6b7"
+    },
+    {
+     "path": "capture-r2/_sheet-moons-0.jpg",
+     "bytes": 113911,
+     "sha256": "88177539df870c46a8c4f70d55cb120599448f0f53a09a8dde197e215411cb69"
+    },
+    {
+     "path": "capture-r2/_sheet-moons-1.jpg",
+     "bytes": 106280,
+     "sha256": "59e3131c046a723a558e661f2d3045e6c63701a6ea92db35b58af062477a883f"
+    },
+    {
+     "path": "capture-r2/_sheet-orbit360.jpg",
+     "bytes": 450239,
+     "sha256": "299f23696841eced74b3d78308ecfdf8b384493721272f6d73bdafa7e07a9051"
+    },
+    {
+     "path": "capture-r2/_sheet-scale-ui.jpg",
+     "bytes": 300576,
+     "sha256": "fed6377766eeb48e47936664074fe36adf5b215dfd7a2342e9e8f6b25a55de8b"
+    },
+    {
+     "path": "capture-r2/_sheet-small.jpg",
+     "bytes": 136297,
+     "sha256": "9fa840687d75dff40792110ad9883f2b507922d697aae270cbe1c50ae902e4f7"
+    },
+    {
+     "path": "capture-r2/anim-jupiter-t00s.png",
+     "bytes": 596050,
+     "sha256": "87214bd41c3db2e36e111f10af330b3e3cde9138fc00ccac62bec9a2b6adfce6"
+    },
+    {
+     "path": "capture-r2/anim-jupiter-t05s.png",
+     "bytes": 602667,
+     "sha256": "ff843d882bc0314506ae535ab991c5c12efd2312aa18e2f883168b45800ef855"
+    },
+    {
+     "path": "capture-r2/anim-jupiter-t10s.png",
+     "bytes": 587389,
+     "sha256": "b7c8685071213c2c6e97fa8d334aee64b4f853e80832a4e409e276ae59e9c9b3"
+    },
+    {
+     "path": "capture-r2/anim-jupiter-t15s.png",
+     "bytes": 570133,
+     "sha256": "1f8662b0c6a0a17af7af5a99b637ae8f2b3b89fc4504ad7790c06f2586419cfa"
+    },
+    {
+     "path": "capture-r2/anim-jupiter-t20s.png",
+     "bytes": 580659,
+     "sha256": "0190c0965d952f74469f48daa98a3be84ba85177878a41a6e8c0e79fe848e6ef"
+    },
+    {
+     "path": "capture-r2/anim-jupiter-t25s.png",
+     "bytes": 568275,
+     "sha256": "943ae2a18a1ce6336522532350185fab5455e5f3ab22f1d37286e9c292be91a0"
+    },
+    {
+     "path": "capture-r2/anim-jupiter-t30s.png",
+     "bytes": 597562,
+     "sha256": "06fe26d6b4753daba1ef91157c2d0feec39cf10c5bcd5bb406f8034f6560b099"
+    },
+    {
+     "path": "capture-r2/capture-manifest.json",
+     "bytes": 16743,
+     "sha256": "a9fa58909fa91bfb505d905089f51da5c1051db6f849799b06ce1fa2c30adbb3"
+    },
+    {
+     "path": "capture-r2/moon-callisto-mid.png",
+     "bytes": 438008,
+     "sha256": "c58565be308e8d330c39bc1a77b000d1bb3b6da32678252e5aba09e788ca93ea"
+    },
+    {
+     "path": "capture-r2/moon-callisto-near.png",
+     "bytes": 1292206,
+     "sha256": "40742d3e047ae77777ca997c332f8a2d444fc0ec89822d9fceba0e29065fc49a"
+    },
+    {
+     "path": "capture-r2/moon-enceladus-mid.png",
+     "bytes": 401152,
+     "sha256": "b1928d7575a27f3115fcfc666ba5f0008d19971948f0c94c546306d48474deb9"
+    },
+    {
+     "path": "capture-r2/moon-enceladus-near.png",
+     "bytes": 1075791,
+     "sha256": "279cec85da3304757297fed60beaf961beaad847423715fd849599f07953f6e3"
+    },
+    {
+     "path": "capture-r2/moon-europa-mid.png",
+     "bytes": 402316,
+     "sha256": "ec2edbe103ab4eb033a1eaefdea6fba8c2aac4775bd8cae2fe8004860d240bb7"
+    },
+    {
+     "path": "capture-r2/moon-europa-near.png",
+     "bytes": 1009219,
+     "sha256": "5b0631c34a780584647091b27af7748153defadcc975d2dc1c14e1ac3d6215d0"
+    },
+    {
+     "path": "capture-r2/moon-ganymede-mid.png",
+     "bytes": 434152,
+     "sha256": "5364d693b7b529c4fc6f007092af320c9e6d7ac28faecdae8ee4cc763018c021"
+    },
+    {
+     "path": "capture-r2/moon-ganymede-near.png",
+     "bytes": 1127805,
+     "sha256": "634bb2f4a08b60d2493fddc2337941841aae8dde013230ad22274ad1c3d55de6"
+    },
+    {
+     "path": "capture-r2/moon-io-mid.png",
+     "bytes": 392998,
+     "sha256": "48c13782662e207d61c89ba16002b22995d16dc7ccbf5a92d4da524f330670cc"
+    },
+    {
+     "path": "capture-r2/moon-io-near.png",
+     "bytes": 954595,
+     "sha256": "de981a83d73a4879c6feb978b285b123f49f2b7687a8985978056fd8808b31ec"
+    },
+    {
+     "path": "capture-r2/moon-phobos-mid.png",
+     "bytes": 469147,
+     "sha256": "76a5b38406b4bb8f61edaebdb8b75fe1586e84e617e4c40abdfd04b9ab90dcff"
+    },
+    {
+     "path": "capture-r2/moon-phobos-near.png",
+     "bytes": 302146,
+     "sha256": "b47eec9c8f4cea4b21beff671278ac2e9c9a82e8342d3838d1d4d3d466963199"
+    },
+    {
+     "path": "capture-r2/moon-titan-mid.png",
+     "bytes": 521440,
+     "sha256": "a765cdc7e8e49d595ef023c41b630a84dd366feaf13aba98c0bc43790efd4096"
+    },
+    {
+     "path": "capture-r2/moon-titan-near.png",
+     "bytes": 699993,
+     "sha256": "d7ea9609ed1c5818da49b00cc1f901817a1f4bb1f21f7d3b9261a10bd592bea7"
+    },
+    {
+     "path": "capture-r2/moon-triton-mid.png",
+     "bytes": 407276,
+     "sha256": "df13c74f8cb839b9438765e4b0c09ea890b430ab803ca144d0f0ec57c51f7fb1"
+    },
+    {
+     "path": "capture-r2/moon-triton-near.png",
+     "bytes": 1164184,
+     "sha256": "3091c317951106074a0d2b7fec6aaf4559d4335620344519fccc4ff32d6109ff"
+    },
+    {
+     "path": "capture-r2/orbit360-earth-0deg.png",
+     "bytes": 1131907,
+     "sha256": "4a5f8bfd1c8b5f9719cbb227909382b3b0df36d8f4795c997fa0883081ee3788"
+    },
+    {
+     "path": "capture-r2/orbit360-earth-135deg.png",
+     "bytes": 589815,
+     "sha256": "4b2f773bac5090ce68e77031871865e402140e9785744bdd3b8e1895377d221f"
+    },
+    {
+     "path": "capture-r2/orbit360-earth-180deg.png",
+     "bytes": 716038,
+     "sha256": "1dc31500ab0913c3aabdc3432437a5e48afb2dfe809fe926823d220806af1933"
+    },
+    {
+     "path": "capture-r2/orbit360-earth-225deg.png",
+     "bytes": 1090885,
+     "sha256": "1ae206c14e6727d961584d1d49cfea756e40d5d70763ad3417fdbfa868ea3b5f"
+    },
+    {
+     "path": "capture-r2/orbit360-earth-270deg.png",
+     "bytes": 1119539,
+     "sha256": "247e0b27128f348cd962dac21aef094ba81afb246aa7337a5cc2c1d8c3f6494e"
+    },
+    {
+     "path": "capture-r2/orbit360-earth-315deg.png",
+     "bytes": 832630,
+     "sha256": "ca76e7c4a71ea942c4a6feb731c4f713d8872a483026d6c917616c12665fba31"
+    },
+    {
+     "path": "capture-r2/orbit360-earth-45deg.png",
+     "bytes": 1108007,
+     "sha256": "b62eb9b3f8263e76fa3fd5d7f2d4395362ab55e726d8c5b8ffd526ea4aac490a"
+    },
+    {
+     "path": "capture-r2/orbit360-earth-90deg.png",
+     "bytes": 737366,
+     "sha256": "8dc36273db773f1cf82b29a749276125570fb1cb35e396929967f8f9026cc621"
+    },
+    {
+     "path": "capture-r2/orbit360-saturn-0deg.png",
+     "bytes": 1348717,
+     "sha256": "4f4130045ef603591849b80e7fa4330394e7bc0622803e5bdff7611ac42440a7"
+    },
+    {
+     "path": "capture-r2/orbit360-saturn-135deg.png",
+     "bytes": 804104,
+     "sha256": "f486bf9b1e0b00c51fbf7a53ee399877f13aeda0409c4ce5422b741a725f5bd8"
+    },
+    {
+     "path": "capture-r2/orbit360-saturn-180deg.png",
+     "bytes": 836931,
+     "sha256": "1f0f5b35b767b61f7c7640d98ea2809206ccb7d406dbf751f81d1ae8a64cce77"
+    },
+    {
+     "path": "capture-r2/orbit360-saturn-225deg.png",
+     "bytes": 1261253,
+     "sha256": "e3dcf1c1d46edf33144eb7a981ee6db1851b53acd34749c3a525a048fbeb73a4"
+    },
+    {
+     "path": "capture-r2/orbit360-saturn-270deg.png",
+     "bytes": 1494630,
+     "sha256": "9017da21fcbc437d095f2dc794e586e2fe29c339de8025411dc6725e58d78416"
+    },
+    {
+     "path": "capture-r2/orbit360-saturn-315deg.png",
+     "bytes": 1016371,
+     "sha256": "2ed6db6fe14b5efd71f9d9ffa4e81bdd1ccd264412d6b6cfd80bcadee8183035"
+    },
+    {
+     "path": "capture-r2/orbit360-saturn-45deg.png",
+     "bytes": 1398294,
+     "sha256": "49dc5ce8caaef51aa95fedb123a1015f54767c9a342d243024ea48864d933089"
+    },
+    {
+     "path": "capture-r2/orbit360-saturn-90deg.png",
+     "bytes": 889980,
+     "sha256": "2725668dc08aacbadfeb36597976d1a5a29e15d512a3b0cf37cc6338125c349e"
+    },
+    {
+     "path": "capture-r2/scale-display-outer.png",
+     "bytes": 613388,
+     "sha256": "60895e873bf33f09b99a78828088bf141ad8531810fc32288808ca8d6cd61a39"
+    },
+    {
+     "path": "capture-r2/scale-display-overview.png",
+     "bytes": 577205,
+     "sha256": "422696437486a782239c1b613d5f54c8fb97f6c42b2aa5eb7d3fc1aae8eb6535"
+    },
+    {
+     "path": "capture-r2/scale-real-earth-far10.png",
+     "bytes": 355290,
+     "sha256": "5ee7eafa4adcc72495ebca72c28abf1999b498f185ebd91b6adce9ed9ffbbff2"
+    },
+    {
+     "path": "capture-r2/scale-real-earth-far22.png",
+     "bytes": 312470,
+     "sha256": "502948701bbfbb2648692dcac3d3f7d2c6c3f5975a7d66534147b0235da8ca3e"
+    },
+    {
+     "path": "capture-r2/scale-real-earth-near.png",
+     "bytes": 1948687,
+     "sha256": "6212a64ee3d18467102968a8469020cf38e2244e0f76908c4bf20330ece4a934"
+    },
+    {
+     "path": "capture-r2/small-ceres-mid.png",
+     "bytes": 457190,
+     "sha256": "a8381540ff564e131a06398a4fbbb8a86c3d403080257868414e90ea9c694ed7"
+    },
+    {
+     "path": "capture-r2/small-ceres-near.png",
+     "bytes": 986740,
+     "sha256": "508c13163d5e44b4af7b45c98cf8a3ade1fac04fac2e05b8e91f92958508cfb0"
+    },
+    {
+     "path": "capture-r2/small-encke-mid.png",
+     "bytes": 320632,
+     "sha256": "0ff1b090fe4a3006d1d20ebcefed29059cd1eeed07c8d4e785892f3615d84e6b"
+    },
+    {
+     "path": "capture-r2/small-encke-near.png",
+     "bytes": 621001,
+     "sha256": "2d125315d9a132d589b9f6e6491bb4571d8131d3735385e775470acb2e02b478"
+    },
+    {
+     "path": "capture-r2/small-eros-mid.png",
+     "bytes": 472382,
+     "sha256": "89ab059a5de514c9f88455fc5eed21f4ff61d23b44546b89b65dc1ec1ef468ee"
+    },
+    {
+     "path": "capture-r2/small-eros-near.png",
+     "bytes": 882283,
+     "sha256": "42c440c7684cbbeaf3f684daa191000e8d895a8b38795eb71403e994825b12f0"
+    },
+    {
+     "path": "capture-r2/small-halley-mid.png",
+     "bytes": 345745,
+     "sha256": "6ce694caf12f222c4b99d740028cfdcae52acdc1a83453637af26a69ba790d3e"
+    },
+    {
+     "path": "capture-r2/small-halley-near.png",
+     "bytes": 755639,
+     "sha256": "728e2a656851e799a3ff62fdd4b055d18d9520d8b824d25de4ca46f37e531a22"
+    },
+    {
+     "path": "capture-r2/small-pluto-mid.png",
+     "bytes": 350973,
+     "sha256": "0e05cc7f15fdf80cd1532f9623c5d1a7ebf7832555dfc498710262b657bae1f8"
+    },
+    {
+     "path": "capture-r2/small-pluto-near.png",
+     "bytes": 862625,
+     "sha256": "0be0db0a05ca6a239eab9b830c9c3249c26ae4873124019db1abc167b04682ff"
+    },
+    {
+     "path": "capture-r2/small-vesta-mid.png",
+     "bytes": 481419,
+     "sha256": "1103ab2a66257e73ed56e7a92c61365e105c7f87f3e31e2977c9c879be0605ed"
+    },
+    {
+     "path": "capture-r2/small-vesta-near.png",
+     "bytes": 1052402,
+     "sha256": "e82ce1a0fc7e6a266760f9fcb5e1af8077cb9664fcc151e1af37a5c3f7606257"
+    },
+    {
+     "path": "capture-r2/ui-teaching-panel-io.png",
+     "bytes": 602659,
+     "sha256": "2d094dcb69b42e1e591df131876413de7e3ae2ad0d0146a5136a4057bea9c4ae"
+    },
+    {
+     "path": "capture-r2/ui-tour-saturn-6s.png",
+     "bytes": 296490,
+     "sha256": "130049c113aea6c505c870a55aaf2fdb9fbd2aec81f82051de73667e87846902"
+    },
+    {
+     "path": "capture-r2.log",
+     "bytes": 1779,
+     "sha256": "68ff0a7669d038813b1699dc95e0dafb7d36f03ef0242ee1a1e868ca801f66c6"
+    },
+    {
+     "path": "capture-r3/_sheet-earth360.jpg",
+     "bytes": 270423,
+     "sha256": "296c53ad09f2bd2a57f57c9f26f808eddb4b8067f7bef81c0a8b7a1e44f73fc4"
+    },
+    {
+     "path": "capture-r3/capture-manifest.json",
+     "bytes": 5854,
+     "sha256": "261710ab1dd4b33165ba3eb5336fc899ab8fcfa63e0a304f37e07ee0ef9f9569"
+    },
+    {
+     "path": "capture-r3/orbit360-earth-0deg.png",
+     "bytes": 1140639,
+     "sha256": "da052d045f600af141aae4b4e043b7312ef88512c9270a3ac2477cde4cdab35c"
+    },
+    {
+     "path": "capture-r3/orbit360-earth-135deg.png",
+     "bytes": 590810,
+     "sha256": "4132afd0d43cfbc98dc685265e3d3fad36f5d10479cf8e6ab021e0f533dfa080"
+    },
+    {
+     "path": "capture-r3/orbit360-earth-180deg.png",
+     "bytes": 730531,
+     "sha256": "33f7004b139fc0f759c0928f01efdb9aebe39874b2e1157e62fee2fd6cf36b45"
+    },
+    {
+     "path": "capture-r3/orbit360-earth-225deg.png",
+     "bytes": 1102937,
+     "sha256": "05cf028ee46dd4e5b6535017f859bd0b0fd2ecce25c874d7eac3ff273a7c9ac1"
+    },
+    {
+     "path": "capture-r3/orbit360-earth-270deg.png",
+     "bytes": 1136953,
+     "sha256": "b40a7219f535b04b5b71bfeabaed64860e3b4e77900ea8d848ab9005eaf9cf9a"
+    },
+    {
+     "path": "capture-r3/orbit360-earth-315deg.png",
+     "bytes": 848801,
+     "sha256": "9e9004d79d2b3d039523dd3fc8c7a58a94a1986d521456d0d70f256920298864"
+    },
+    {
+     "path": "capture-r3/orbit360-earth-45deg.png",
+     "bytes": 1121998,
+     "sha256": "d47b8049a0ef99e6d55bc61464f1d2d9325c9ff866069371c6ec6057441a51b2"
+    },
+    {
+     "path": "capture-r3/orbit360-earth-90deg.png",
+     "bytes": 753080,
+     "sha256": "c2acdace7d3f9d69070353f524d253040cf3d2bc9114f3dc742ea423ee151a67"
+    },
+    {
+     "path": "capture-r3/orbit360-saturn-0deg.png",
+     "bytes": 1347447,
+     "sha256": "14283d803689ea75f8051350fbc0261b31851e7640a16fbfc807b4a87590f3d6"
+    },
+    {
+     "path": "capture-r3/orbit360-saturn-135deg.png",
+     "bytes": 803532,
+     "sha256": "0a0f29378b79fdce1b78ef9208e40977849eb1d8eb0fdee020333dc1d686044b"
+    },
+    {
+     "path": "capture-r3/orbit360-saturn-180deg.png",
+     "bytes": 836339,
+     "sha256": "9bffb47d632bea9f06721adf05014c09aaef0067f4374713f6f07b8a1ad06338"
+    },
+    {
+     "path": "capture-r3/orbit360-saturn-225deg.png",
+     "bytes": 1259313,
+     "sha256": "3d2c675fd408e52eac3b675c6e12acfa502ea8d96538285affc29213b2772d6f"
+    },
+    {
+     "path": "capture-r3/orbit360-saturn-270deg.png",
+     "bytes": 1494489,
+     "sha256": "6a829b6fd0824a6b37eddc162c8c3dfc753e72ac2cc1695e4aa89bfee46dbed4"
+    },
+    {
+     "path": "capture-r3/orbit360-saturn-315deg.png",
+     "bytes": 1016108,
+     "sha256": "964a47c2513dad3a68803c31b7a916ae8ba9f484660e28397f818f25b7be4241"
+    },
+    {
+     "path": "capture-r3/orbit360-saturn-45deg.png",
+     "bytes": 1398818,
+     "sha256": "413d18cdec1501e91f9f54417e55229a23aee323e4cfb912a84fce1966757343"
+    },
+    {
+     "path": "capture-r3/orbit360-saturn-90deg.png",
+     "bytes": 888348,
+     "sha256": "ad13466031c0b13c57264bcc97adce77db56c82323bc8d911046405d3b7e316e"
+    },
+    {
+     "path": "capture-r4/_sheet-comets.jpg",
+     "bytes": 151117,
+     "sha256": "32ec171015b74780df99c9f87542d77c206ef7755d509dce26c8ecd25903a1bc"
+    },
+    {
+     "path": "capture-r4/capture-manifest.json",
+     "bytes": 2904,
+     "sha256": "b54f1193108faca4196728e30f2c93c629ea4108c041672db0cae0d7c549cf35"
+    },
+    {
+     "path": "capture-r4/comet-encke-far12.png",
+     "bytes": 407699,
+     "sha256": "6e91c640af4ee13d557135b7d4990c1fef9a7dc5e27a426287bb345084b6cbf9"
+    },
+    {
+     "path": "capture-r4/comet-encke-far22.png",
+     "bytes": 429734,
+     "sha256": "52b224a24d9cbacad7bbad035b934a8fd8ab9e89d5d8f1128b6b5bb78d2e6ecb"
+    },
+    {
+     "path": "capture-r4/comet-encke-mid.png",
+     "bytes": 563606,
+     "sha256": "45d161eb1e0517538c43d88b36c8140985710ef2c7d906f2a9399fefb143fb87"
+    },
+    {
+     "path": "capture-r4/comet-encke-near.png",
+     "bytes": 905313,
+     "sha256": "d5e09bd23259f9da69eb7307c84edaeb13ee2b94473298fd581918f3fb712413"
+    },
+    {
+     "path": "capture-r4/comet-halley-far12.png",
+     "bytes": 138926,
+     "sha256": "09a3d1540a8c986cb9573c59086ed0b62adc24f12203c80716678a851091fa10"
+    },
+    {
+     "path": "capture-r4/comet-halley-far22.png",
+     "bytes": 119742,
+     "sha256": "8fd7f41046d0f29b420e7a804ddfc6204f71d8c54c3d9457fc3f8f8c08edd16a"
+    },
+    {
+     "path": "capture-r4/comet-halley-mid.png",
+     "bytes": 345698,
+     "sha256": "6d19ee878fb568cecfbd94efd916b8efc0313f1c4bbb816719975f20b9f11741"
+    },
+    {
+     "path": "capture-r4/comet-halley-near.png",
+     "bytes": 755676,
+     "sha256": "ed87854114a3d6a2be8c4df4df73cd2ace72d46d2affbf9b9ff8e761627119e9"
+    },
+    {
+     "path": "capture-r5-tours/_sheet-tours.jpg",
+     "bytes": 282523,
+     "sha256": "fd052396a85c2df82a81c1b8a9dc293065cec9593a29a88669e276e035df2f1f"
+    },
+    {
+     "path": "capture-r5-tours/capture-manifest.json",
+     "bytes": 7363,
+     "sha256": "9ecb0ee10c0dc70194b0b3d1138f5daf16826feea0b55a2449d3421718a757b7"
+    },
+    {
+     "path": "capture-r5-tours/tour-belt-03s.png",
+     "bytes": 686494,
+     "sha256": "83e1383c9500e16cb8ffd8f9105ead17386e318966c80bcc8b156b7d83f85427"
+    },
+    {
+     "path": "capture-r5-tours/tour-belt-09s.png",
+     "bytes": 744762,
+     "sha256": "55f4c3211c155d9c79d4abc445feb9ba202e0537a70e2b96085c2d64c3095646"
+    },
+    {
+     "path": "capture-r5-tours/tour-comet-03s.png",
+     "bytes": 413731,
+     "sha256": "13dca11d2cdfdcf2ed27da85b195bc0f92b4c92437b041fff75dd43fced9fa00"
+    },
+    {
+     "path": "capture-r5-tours/tour-comet-09s.png",
+     "bytes": 492017,
+     "sha256": "3fdf32e819da629d0d290e84615f444303f00749ef87cc3545d06350095c446e"
+    },
+    {
+     "path": "capture-r5-tours/tour-earth-moon-03s.png",
+     "bytes": 465290,
+     "sha256": "c1e46e010bad0f36deed660ce50c9ce1478419498c662b5d52b4b5bf55f24b5d"
+    },
+    {
+     "path": "capture-r5-tours/tour-earth-moon-09s.png",
+     "bytes": 479235,
+     "sha256": "a03bc51396325e2470b72eef7f861f62e27ee5715d40ceeda0e7872ca05ed5eb"
+    },
+    {
+     "path": "capture-r5-tours/tour-jupiter-03s.png",
+     "bytes": 267763,
+     "sha256": "a68b7e368e711c9aebcdb619ae30dab917fdeab465316e6eaf37df718bdb5994"
+    },
+    {
+     "path": "capture-r5-tours/tour-jupiter-09s.png",
+     "bytes": 381067,
+     "sha256": "b99d2a6fd41d4b6159cb7f6cd8dca0e0cb08c6fa2fa3701380865757f301ee03"
+    },
+    {
+     "path": "capture-r5-tours/tour-outer-03s.png",
+     "bytes": 332863,
+     "sha256": "8bb4728fcd44f61fbbafd96a53ac96b6312a8d86cf851f763e489397236cdade"
+    },
+    {
+     "path": "capture-r5-tours/tour-outer-09s.png",
+     "bytes": 326659,
+     "sha256": "eaf4b1f5829ef2ddc6d021b1b20ddb9edef4cd2dcb1a6ff2dbc23dbe703aec0b"
+    },
+    {
+     "path": "capture-r5-tours/tour-overview-03s.png",
+     "bytes": 365688,
+     "sha256": "61e898c5c6863b1fe8af76c4b11df74e0837b1c97d5dfda811b7531232b9efe5"
+    },
+    {
+     "path": "capture-r5-tours/tour-overview-09s.png",
+     "bytes": 388624,
+     "sha256": "1a722592db8ef86b19d182e4846d490478791a8faf0f06f49b3b8d69664347ad"
+    },
+    {
+     "path": "capture-r5-tours/tour-saturn-03s.png",
+     "bytes": 229031,
+     "sha256": "159b2a17253d72abca9ce567a90ee3f2cba19266cd1c2316209a97078762bcc6"
+    },
+    {
+     "path": "capture-r5-tours/tour-saturn-09s.png",
+     "bytes": 488678,
+     "sha256": "17f409c72bce2a1c2c77a74414fc6dc0fac3a60239db8ee039e2c6ac5d15b842"
+    },
+    {
+     "path": "capture-r5-tours/tour-sun-03s.png",
+     "bytes": 681480,
+     "sha256": "a2a726374b009c51741233dbbe7e8d7b68085e53f5f251ca1bb9e803a1f24f27"
+    },
+    {
+     "path": "capture-r5-tours/tour-sun-09s.png",
+     "bytes": 1192561,
+     "sha256": "f776916401ae3e9ebe1f61c5d1f4f9d8a9b217df0da6f8ebe04dcb2aece94ff9"
+    },
+    {
+     "path": "capture-r5-tours/tour-sun-earth-03s.png",
+     "bytes": 917792,
+     "sha256": "c83469cbf31fbe73f9f79a2c951342c2e33b2df2c832e545cea92c21d2731a6d"
+    },
+    {
+     "path": "capture-r5-tours/tour-sun-earth-09s.png",
+     "bytes": 1089898,
+     "sha256": "49e7514365f91212323d79466e65b8dda959a75c42aa68e45c8917ee3abda89f"
+    },
+    {
+     "path": "e2e-full-89ab849-run1.log",
+     "bytes": 22137,
+     "sha256": "5eebb61215bae449d8b48f05c3707f591142e673b17d8d0a9ba8b2f7132b760b"
+    },
+    {
+     "path": "e2e-isolated-89ab849-t24-t43.log",
+     "bytes": 4315,
+     "sha256": "e41e097cfebfd087ed5a2a5c3c0b92313859710a2e004970401a064fe60ccb18"
+    },
+    {
+     "path": "e2e-phase1-07e229d-noload.log",
+     "bytes": 2957,
+     "sha256": "07c05442e02a8f142349bbea26e2e66a2a06c52d46ad4e1d463d8daaf3081ec0"
+    },
+    {
+     "path": "e2e-phase1-89ab849-noload.log",
+     "bytes": 2965,
+     "sha256": "c509ae45f7ff4cba2181b6e92970c131e8b0ffe518e0708a4aae554db2681139"
+    },
+    {
+     "path": "final-99194d7/build.log",
+     "bytes": 1388,
+     "sha256": "34368790682cf32beb488fc1cfeb95aed7e79ea182701f202b95784309c7662c"
+    },
+    {
+     "path": "final-99194d7/e2e-full-run1.log",
+     "bytes": 17980,
+     "sha256": "55625a509f85f45b12d0fe05db8ec168c485bd48b755e5e136007b0acebc1080"
+    },
+    {
+     "path": "final-99194d7/e2e-full-run2.log",
+     "bytes": 17554,
+     "sha256": "222a454656c958605b0c926ee68ba2311f77d0fe5b735bddf84822fdbd1fbcf7"
+    },
+    {
+     "path": "final-99194d7/e2e-full-run2.started",
+     "bytes": 29,
+     "sha256": "994c545adb93e50e6d5aa069d6846685bde4c93db8d5f986864e88082318986a"
+    },
+    {
+     "path": "final-99194d7/pytest.log",
+     "bytes": 1023,
+     "sha256": "0565af6bd1bdcdc571ecaeedfad3270b2b25eb777f68cb832e9f92ac41adea5a"
+    },
+    {
+     "path": "final-99194d7/smoke-run1-S7-fail.log",
+     "bytes": 3402,
+     "sha256": "a3e7060db84e80ee43622f4986324334bc0e01e152b15b5fa91ca614e29a12c6"
+    },
+    {
+     "path": "final-99194d7/smoke.log",
+     "bytes": 1998,
+     "sha256": "5a694fd824d352d39582a64f6f5883e1be5ecc1b3594c28e08c89f34bae4f6e1"
+    },
+    {
+     "path": "final-99194d7/started.txt",
+     "bytes": 29,
+     "sha256": "15a15e83ce53284988a05e1a31c49d11fabc8365b8f1fe2b474055e7f9d5c199"
+    },
+    {
+     "path": "final-99194d7/typecheck.log",
+     "bytes": 7,
+     "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+    },
+    {
+     "path": "final-99194d7/vitest.log",
+     "bytes": 535,
+     "sha256": "ac7d9acea3f50337f5b0528e9a28aa5630cba02d4c4b4f46f98a0d8d823ba809"
+    },
+    {
+     "path": "final-capture/_sheet-core-final.jpg",
+     "bytes": 298844,
+     "sha256": "c5e52bc8002d5d3a433f0156db3eb8eeb19221db50689529a0205d073f6997a6"
+    },
+    {
+     "path": "final-capture/capture-manifest.json",
+     "bytes": 8403,
+     "sha256": "8f72bd1511ae5418845095276d1f8f1adb204124356910827da729bd93a3efed"
+    },
+    {
+     "path": "final-capture/core-earth-far.png",
+     "bytes": 379584,
+     "sha256": "6081810ae3b051350a3b95a39c56c23ecb602f928ef2741f25716403509f7bde"
+    },
+    {
+     "path": "final-capture/core-earth-mid.png",
+     "bytes": 711651,
+     "sha256": "376d690436c7d4fbf263cd48b8b757d287cf540af3f4007f6b741b1801cc4dcb"
+    },
+    {
+     "path": "final-capture/core-earth-near.png",
+     "bytes": 1743520,
+     "sha256": "6e2967ecf40e09cb2071e7e78764ba84bf91ad652fe58d584f3ab2b6a5ed9db3"
+    },
+    {
+     "path": "final-capture/core-jupiter-far.png",
+     "bytes": 188298,
+     "sha256": "960d46572695ff8503a3899a8b76528f577d2f64e57ee06045c2d519089c3e94"
+    },
+    {
+     "path": "final-capture/core-jupiter-mid.png",
+     "bytes": 445566,
+     "sha256": "7d95c4d19361cc3fe4f816a3d0f93fdc640df2db2abcc3a6c4db2ed1cf2f971b"
+    },
+    {
+     "path": "final-capture/core-jupiter-near.png",
+     "bytes": 1109864,
+     "sha256": "b52aa25f0adb451b3f743c3b13d50e4f1732ff281f4c16cad5f24da7dc8c8a0a"
+    },
+    {
+     "path": "final-capture/core-mars-far.png",
+     "bytes": 275815,
+     "sha256": "28f9e878112eb876fc777fa0b058e0deff85190e04654c38c2f9a4cae4dffbbc"
+    },
+    {
+     "path": "final-capture/core-mars-mid.png",
+     "bytes": 522699,
+     "sha256": "ee2f8d2ec5119ca5a074f0dcb540a90779f73c4c5a90fe9bd93c1b343fbeb0a0"
+    },
+    {
+     "path": "final-capture/core-mars-near.png",
+     "bytes": 1565431,
+     "sha256": "aac0b5576e80be335b536cee3be9f69409a232b0aae9bda5ceafe9663b5149aa"
+    },
+    {
+     "path": "final-capture/core-mercury-far.png",
+     "bytes": 444597,
+     "sha256": "897aa7767b6201e4f571a89523e33dbb31389b651199b73b1ca6a7b644390e1c"
+    },
+    {
+     "path": "final-capture/core-mercury-mid.png",
+     "bytes": 594719,
+     "sha256": "532b132c457713bd6d1a4ebb2ccd4c632084f61d824566945f5f8166679bb2ae"
+    },
+    {
+     "path": "final-capture/core-mercury-near.png",
+     "bytes": 1336752,
+     "sha256": "cd9a9ab501277d751ff7f2b097aac1d714b61f5f4dc62ff8928f163fb84193bf"
+    },
+    {
+     "path": "final-capture/core-moon-far.png",
+     "bytes": 365576,
+     "sha256": "4ac94642f6aff40f8fb5af5b3275b7bccb415349230588dc5892baaabf407cce"
+    },
+    {
+     "path": "final-capture/core-moon-mid.png",
+     "bytes": 681543,
+     "sha256": "3e562bdc5010ab69a80dd8efb651242d973d1f469862993f1f450a141b773616"
+    },
+    {
+     "path": "final-capture/core-moon-near.png",
+     "bytes": 2040857,
+     "sha256": "cd497a4725af2d126894d26c1959516b821f02d4115ccd0b07ad4b6d96d8706b"
+    },
+    {
+     "path": "final-capture/core-neptune-far.png",
+     "bytes": 152251,
+     "sha256": "dc23ffdb9c230a71afbdd7a34b95e2a047fe63abe67098f9e8a44cf55f05f2d4"
+    },
+    {
+     "path": "final-capture/core-neptune-mid.png",
+     "bytes": 443207,
+     "sha256": "583443b30f50726b69dd7da6f376f68caa002afa8c0fc71001e1d0d748a8d79a"
+    },
+    {
+     "path": "final-capture/core-neptune-near.png",
+     "bytes": 647186,
+     "sha256": "21512f420b132f7c13ad31f35ee42294cacce7b4fe6065389f72a8b58ac8288a"
+    },
+    {
+     "path": "final-capture/core-saturn-far.png",
+     "bytes": 222446,
+     "sha256": "d5d02b9da0efc98f69b30dfd052f05a10bcaddeecad896d41d130e11af620f48"
+    },
+    {
+     "path": "final-capture/core-saturn-mid.png",
+     "bytes": 712275,
+     "sha256": "35338ee7219e918deb6303da7b04e419ddd8ddff184dd2bc07605f8c7879b03c"
+    },
+    {
+     "path": "final-capture/core-saturn-near.png",
+     "bytes": 945596,
+     "sha256": "5a958e7dd491ec65d4740c34f0396a1ac0c5320ce9a236abf08af089f82b8944"
+    },
+    {
+     "path": "final-capture/core-sun-far.png",
+     "bytes": 334794,
+     "sha256": "e1b6f4df5d933bd94d9ad250d4577acbeccaa841ed982c15862b2506d7b5329f"
+    },
+    {
+     "path": "final-capture/core-sun-mid.png",
+     "bytes": 962886,
+     "sha256": "8f2d1b9f22ec6f2dedfaa35e8c2aa5eac9e06fafd73eb916c91c98876bef913e"
+    },
+    {
+     "path": "final-capture/core-sun-near.png",
+     "bytes": 1086552,
+     "sha256": "86848ee86984e2349165a51e7051b08931e9b5ca8a657fdd92e2c62030c5be80"
+    },
+    {
+     "path": "final-capture/core-uranus-far.png",
+     "bytes": 292767,
+     "sha256": "f4c8f53a2a9daed16456baa1b39fccc6cd3d00f309293bd9177fad8d3d892c77"
+    },
+    {
+     "path": "final-capture/core-uranus-mid.png",
+     "bytes": 597853,
+     "sha256": "a84f8fb2ad1a4beba4f7d7161066b8d801e86b1406ea16c9578b5bf35e4846d2"
+    },
+    {
+     "path": "final-capture/core-uranus-near.png",
+     "bytes": 540536,
+     "sha256": "3ef09af6361dbd46326eb767385ab9b2903d06149ca9c92bff60ab6b32057d7c"
+    },
+    {
+     "path": "final-capture/core-venus-far.png",
+     "bytes": 333821,
+     "sha256": "935321558ea4e79fafbad76fe19a96ecf90395d9e9504bbe6128b22fb0e8e0f7"
+    },
+    {
+     "path": "final-capture/core-venus-mid.png",
+     "bytes": 515961,
+     "sha256": "3eecbc280a2b09fee9f1a5571cc6c647be672ca772d75f89a0081d80b9c9ca84"
+    },
+    {
+     "path": "final-capture/core-venus-near.png",
+     "bytes": 715449,
+     "sha256": "aa25d6a9432a57dfb437aabf52302feeed4082fa4239efa139de83b467dd8035"
+    },
+    {
+     "path": "screens/europa-near-AFTER-arc-lineae.jpg",
+     "bytes": 18619,
+     "sha256": "703d2cefc27155190ea89f97282489f6f08bf8c36f0d9980f8a360a46a7f6a79"
+    },
+    {
+     "path": "screens/europa-near-AFTER-debug-ambient0.35-shows-sphere.jpg",
+     "bytes": 19836,
+     "sha256": "d90ffd705f8953271e17c7648002266ee635785967e7a3cb505da2bf020d68ab"
+    },
+    {
+     "path": "screens/europa-near-BEFORE-jagged-terminator-contour-lineae.jpg",
+     "bytes": 20847,
+     "sha256": "c79bb2acd9eafbe18930bebe43a44a658df922636655217a5120d461ba30c4b9"
+    },
+    {
+     "path": "screens/europa-near-MID-terminator-fixed-contours-remain.jpg",
+     "bytes": 19828,
+     "sha256": "dc24fc50898b3771f8c04924ffee775c2abc9365a2b19487b91f6459b8022812"
+    },
+    {
+     "path": "screens/moon-mid-real-immersive.jpg",
+     "bytes": 16562,
+     "sha256": "c0e30e1342458125b8e5e011d310d8818f823d3c8dd86885ce01ec3018fcc1cb"
+    }
+   ],
+   "raw_assets": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\batch-e-assets（貼圖原檔、JPL 原始回應與向量）",
+   "private_not_for_distribution": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\assessment-keys-private（教師題庫；不得進 Git 或前端）",
+   "tools": [
+    "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\scripts\\capture-world.mjs",
+    "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\scripts\\finalize_batch_el.py"
+   ],
+   "qa_run": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\qa-run\\Run-batchEL-final"
+  },
+  "note": "截圖為開發者自行擷取的功能證據，不是獨立人工驗收。"
  }
 }

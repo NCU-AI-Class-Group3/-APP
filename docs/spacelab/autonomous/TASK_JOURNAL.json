@@ -1,6 +1,6 @@
 {
  "schema": "task-journal/1",
- "updated_local": "2026-12-18T06:55:20+08:00",
+ "updated_local": "2026-12-18T22:02:58+08:00",
  "started_local": "2026-12-18T03:57:00+08:00",
  "deadline_local": "2026-12-18T08:00:00+08:00",
  "commits": [
@@ -302,5 +302,92 @@
    }
   ],
   "api_cost": "unknown（無法觀測；未呼叫任何付費 API、未啟動子代理、未購買服務）"
+ },
+ "batch_e_l": {
+  "started_local": "2026-12-18T19:47:00+08:00",
+  "code_frozen_local": "2026-12-18T21:21:00+08:00",
+  "finished_local": "2026-12-18T22:02:58+08:00",
+  "deadline_local": "2026-12-19T00:00:00+08:00",
+  "commits": [
+   {
+    "short": "5565fbf",
+    "subject": "docs(spacelab): Batch E–L 最終報告初稿、決策 D-57a、世界狀態降級路徑"
+   },
+   {
+    "short": "cf7efc8",
+    "subject": "test(smoke): S7 未知天體例子改用不存在的 id（冥王星已加入目錄）；文件：缺陷、決策、視覺矩陣、效能矩陣、接手提示"
+   },
+   {
+    "short": "99194d7",
+    "subject": "fix(world): 太陽系全景運鏡拉近"
+   },
+   {
+    "short": "a25f88c",
+    "subject": "fix(world): 相機進入彗髮後淡出彗髮與彗尾（近看彗核不再被洗白）"
+   },
+   {
+    "short": "6790cc4",
+    "subject": "test(e2e): 世界層 6 項與評量批改介面 3 項端到端測試"
+   },
+   {
+    "short": "07e229d",
+    "subject": "fix(world): 大氣晨昏色收窄到晨昏線兩側（臨邊不再整圈偏橘）"
+   },
+   {
+    "short": "180cf83",
+    "subject": "perf(world): 軟體渲染走最小路徑（不載貼圖、不升級材質）；飛抵時面向受光面；土星六邊形色調收斂"
+   },
+   {
+    "short": "a41c8f3",
+    "subject": "fix(world): 晨昏線附近收回擾動法線（消除鋸齒）；木衛二裂紋改為弧線；文件：WORLD_STATE、模型限制、使用指南"
+   },
+   {
+    "short": "d6709ee",
+    "subject": "feat(world): 場景解說（離線、由星曆計算距離／光行時／相位／本影）接入探索面板"
+   },
+   {
+    "short": "5140c12",
+    "subject": "feat(assessment): 評量後端批改（數值容許誤差、單位檢查、迷思回饋）與課程頁批改介面；天體登錄表與素材清單"
+   },
+   {
+    "short": "89ab849",
+    "subject": "feat(world): 低階畫質路徑（軟體渲染／Low）、擴充天體軌道線只在聚焦時顯示、海面反光收斂"
+   },
+   {
+    "short": "d3e0204",
+    "subject": "feat(world): 擴充天體目錄（JPL 要素＋平均運動擬合）、行星／衛星材質、族群、彗尾、運鏡與探索介面；首屏 chunk 276.81 kB"
+   },
+   {
+    "short": "efff00d",
+    "subject": "feat(world): 統一世界資料層與視覺圖層初版（擴充目錄、行星材質、族群、彗尾、運鏡）— WIP candidate"
+   }
+  ],
+  "events": [
+   "19:47 環境核對：HEAD 2606728、工作樹乾淨；RTX 4050 存在但顯示輸出在 Radeon 740M",
+   "下載並查證貼圖授權（CC BY 4.0）；由 JPL Horizons／SBDB 產生 40 個天體目錄",
+   "世界層：Kepler 傳播、複合星曆、shader、族群、彗尾、運鏡、探索面板；首屏 chunk 由 278.37 收回到 276.80 kB",
+   "衛星相位漂移（木衛一 83°／年）→ 改用平均週期／擬合",
+   "完整 E2E（89ab849）93／4，受同時執行的工作與世界層啟動成本影響",
+   "評量後端批改與課程頁介面；場景解說",
+   "無頭 Chromium 系統化擷取畫面，據此修正 W-04…W-08、W-10",
+   "W-09：軟體渲染走最小路徑，phase1 無負載 171.8 秒 → 131.0 秒",
+   "新增 E2E 9 項；21:21 凍結程式於 99194d7",
+   "最終驗證：Vitest 698、pytest 386、E2E 第 1 輪 106／0、第 2 輪 106／0、smoke 8/9→9/9（D-61）、QA verify BLOCKED"
+  ],
+  "retries": [
+   "smoke S7：更新測試例子後重跑 1 次",
+   "assessment.spec：拆分測試後重跑",
+   "89ab849 兩項 E2E 單獨重跑 2 次"
+  ],
+  "not_done": [
+   "F 太陽",
+   "Batch H",
+   "Batch J",
+   "K1 後端提示詞",
+   "K3",
+   "RTX 4050 效能",
+   "人工視覺驗收"
+  ],
+  "api_cost": "unknown"
  }
 }

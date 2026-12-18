@@ -437,7 +437,206 @@
    "verification": "PASS",
    "evidence": "regression-acc0454.json；e2e-full-acc0454.log",
    "note": "+19.73 kB（基準 256.9，未重設）"
+  },
+  {
+   "id": "E-1",
+   "batch": "E-L:E",
+   "title": "統一世界狀態（單一世界／時間／相機）",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "WORLD_STATE.md；world.spec.mjs",
+   "note": ""
+  },
+  {
+   "id": "E-2",
+   "batch": "E-L:E",
+   "title": "跨尺度渲染",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "capture-r2/scale-*",
+   "note": "無 30 AU→表面連續錄影；展示尺度關閉陰影"
+  },
+  {
+   "id": "E-3",
+   "batch": "E-L:E",
+   "title": "自由探索：搜尋、飛行、鎖定、環繞、收藏、時間控制",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "world.spec.mjs",
+   "note": "無六自由度自由飛行"
+  },
+  {
+   "id": "E-4",
+   "batch": "E-L:E",
+   "title": "四種顯示模式",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "world.spec.mjs",
+   "note": ""
+  },
+  {
+   "id": "F-1",
+   "batch": "E-L:F",
+   "title": "太陽高品質建模",
+   "implementation": "PENDING",
+   "verification": "NOT_RUN",
+   "evidence": "DEFECT_REGISTER W-11",
+   "note": "V-01…V-05 OPEN；本輪未修改"
+  },
+  {
+   "id": "F-2",
+   "batch": "E-L:F",
+   "title": "地球（最高優先）",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "final-capture/core-earth-*；capture-r3",
+   "note": "自評 4.0；無體積雲與地形"
+  },
+  {
+   "id": "F-3",
+   "batch": "E-L:F",
+   "title": "其餘七顆行星",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "final-capture",
+   "note": "自評 3.0–4.0"
+  },
+  {
+   "id": "F-4",
+   "batch": "E-L:F",
+   "title": "移除厚黃色選取環",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "final-capture",
+   "note": "遠距離保留細環"
+  },
+  {
+   "id": "G-1",
+   "batch": "E-L:G",
+   "title": "衛星與矮行星",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "capture-r2；world.test.ts",
+   "note": "全為程序化外觀；3 顆矮行星為示意尺寸"
+  },
+  {
+   "id": "G-2",
+   "batch": "E-L:G",
+   "title": "主帶含 Kirkwood 空隙、真實／統計標示、教學密度",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "world.test.ts；world.spec.mjs；capture-r5-tours/tour-belt-*",
+   "note": ""
+  },
+  {
+   "id": "G-3",
+   "batch": "E-L:G",
+   "title": "特洛伊群、古柏帶",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "world.test.ts",
+   "note": ""
+  },
+  {
+   "id": "G-4",
+   "batch": "E-L:G",
+   "title": "彗星 1P、Hale-Bopp、67P、2P",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "capture-r4",
+   "note": "彗尾為平面示意（W-12）"
+  },
+  {
+   "id": "H-1",
+   "batch": "E-L:H",
+   "title": "太陽風／CME／磁層／極光／太陽內部視覺升級",
+   "implementation": "PENDING",
+   "verification": "NOT_RUN",
+   "evidence": "—",
+   "note": "未做"
+  },
+  {
+   "id": "I-1",
+   "batch": "E-L:I",
+   "title": "行星大氣與環境動態",
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "final-capture；capture-r2",
+   "note": "部分：食與影、相位、潮汐鎖定、環影、雲帶流動"
+  },
+  {
+   "id": "J-1",
+   "batch": "E-L:J",
+   "title": "八個教學模組與世界層連動、觀測資料",
+   "implementation": "PENDING",
+   "verification": "NOT_RUN",
+   "evidence": "—",
+   "note": "未做"
+  },
+  {
+   "id": "K-1",
+   "batch": "E-L:K",
+   "title": "AI 助教場景感知（保留離線）",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "sceneExplain.test.ts；world.spec.mjs",
+   "note": "只有離線場景解說"
+  },
+  {
+   "id": "K-2",
+   "batch": "E-L:K",
+   "title": "評量：自動批改、數值容許誤差、單位檢查、解析、迷思提示、進度、錯題複習；答案不暴露於前端",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "test_assessment.py；assessment.spec.mjs；DECISIONS D-58",
+   "note": "簡答題為保守判定；選項為二選一"
+  },
+  {
+   "id": "K-3",
+   "batch": "E-L:K",
+   "title": "AI 評估集",
+   "implementation": "PENDING",
+   "verification": "NOT_RUN",
+   "evidence": "—",
+   "note": "未執行"
+  },
+  {
+   "id": "L-1",
+   "batch": "E-L:L",
+   "title": "自動運鏡",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "world.spec.mjs；capture-r5-tours",
+   "note": "九段＋完整導覽"
+  },
+  {
+   "id": "L-2",
+   "batch": "E-L:L",
+   "title": "RTX 4050 效能驗收",
+   "implementation": "BLOCKED",
+   "verification": "INVALID",
+   "evidence": "PERFORMANCE_MATRIX.json",
+   "note": "環境無效，未量測"
+  },
+  {
+   "id": "L-3",
+   "batch": "E-L:L",
+   "title": "視覺驗收（核心 ≥4、全部 ≥3、加權 ≥4）",
+   "implementation": "BLOCKED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "VISUAL_QUALITY_MATRIX.json",
+   "note": "自評未達標；無獨立人工驗收"
+  },
+  {
+   "id": "L-4",
+   "batch": "E-L:L",
+   "title": "完整回歸",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "VALIDATION_REPORT.md",
+   "note": "第 1 輪 106／0、第 2 輪 106／0（通過／失敗）"
   }
  ],
- "batch_d_updated_local": "2026-12-18T17:52:31+08:00"
+ "batch_d_updated_local": "2026-12-18T17:52:31+08:00",
+ "batch_e_l_updated_local": "2026-12-18T22:02:58+08:00"
 }

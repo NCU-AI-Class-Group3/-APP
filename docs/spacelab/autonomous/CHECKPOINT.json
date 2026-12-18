@@ -1,45 +1,49 @@
 {
  "schema": "checkpoint/1",
- "updated_local": "2026-12-18T06:55:20+08:00",
- "phase": "最終",
+ "updated_local": "2026-12-18T22:02:58+08:00",
+ "phase": "Batch E–L 最終",
  "branch": "feature/spacelab-autonomous-full",
  "worktree": "C:\\Users\\user\\Desktop\\AstroMap-SpaceLab-Integrated",
- "head_when_written": "17cb3ba2e9f740227ff514e0980e9a4354ff722d",
- "code_sha": "91296582aef30d392795ff815d4f7812fdaf0107",
- "sources": {
-  "p1c1": "87e202672d7b191272a650360708c05994f3f666",
-  "p1d": "56cdd7de5ef326bb86d232112d2391d295749006",
-  "merge_base": "76a6b26b8af6d43a8fe18317fe003df40c21c98f",
-  "merge_commit": "32b8da74e0e943c7377fbfcf88738beebeb0b57d"
- },
- "implementation": "CANDIDATE_READY",
+ "start_head": "2606728a",
+ "head_when_written": "5565fbfca02281ec48addcbb6ed0587b2c61ee9d",
+ "code_sha": "99194d72eec0eabc87c15621905d1ced202ebcd0",
+ "implementation": "PARTIAL (CANDIDATE_READY)",
+ "validation": "AUTOMATED_PASS; performance/human/CI NOT_RUN",
+ "visual_quality": "BELOW_TARGET (self-assessed)",
  "release": "RELEASE_BLOCKED",
  "regression": {
-  "sha": "3ab79528fc7072cda60bf015787d13bb472ba9ac",
-  "started": "2026-12-18T06:37:16+08:00",
-  "finished": "2026-12-18T06:38:18+08:00",
+  "sha": "99194d72eec0eabc87c15621905d1ced202ebcd0",
   "dirty_tracked_files": 0,
   "typecheck": {
    "exit": 0
   },
   "vitest": {
    "exit": 0,
-   "files_passed": 54,
-   "files_total": 54,
-   "tests_failed": 0,
-   "tests_passed": 593,
-   "tests_total": 593
+   "files_passed": 64,
+   "files_total": 64,
+   "tests_passed": 698,
+   "tests_total": 698
   },
   "build": {
    "exit": 0,
+   "main_gzip_kB": 276.81,
+   "limit_gzip_kB": 276.9,
    "chunks": {
+    "sunFallback2d": {
+     "kB": 0.8,
+     "gzip_kB": 0.52
+    },
     "sunwardOverlay": {
-     "kB": 1.5,
-     "gzip_kB": 0.71
+     "kB": 1.52,
+     "gzip_kB": 0.72
     },
     "sunFieldLines": {
      "kB": 1.91,
      "gzip_kB": 0.89
+    },
+    "labLayers": {
+     "kB": 15.04,
+     "gzip_kB": 4.61
     },
     "assessmentStems": {
      "kB": 17.47,
@@ -47,115 +51,75 @@
     },
     "sunAtmosphere": {
      "kB": 23.15,
-     "gzip_kB": 9.85
+     "gzip_kB": 9.86
     },
     "content": {
      "kB": 87.9,
      "gzip_kB": 19.67
     },
+    "install": {
+     "kB": 140.55,
+     "gzip_kB": 37.85
+    },
     "SpaceLabShell": {
-     "kB": 171.11,
-     "gzip_kB": 65.12
+     "kB": 264.21,
+     "gzip_kB": 99.49
     },
     "index": {
-     "kB": 974.44,
-     "gzip_kB": 276.46
+     "kB": 975.4,
+     "gzip_kB": 276.81
     }
-   },
-   "main_gzip_kB": 276.46,
-   "baseline_gzip_kB": 256.9,
-   "increase_kB": 19.56,
-   "limit_kB": 20
-  },
-  "release_checks": {
-   "exit": 0
-  },
-  "dist_answer_key_files": 0,
-  "diff_check": {
-   "exit": 0
+   }
   },
   "pytest": {
    "exit": 0,
-   "passed": 366,
-   "failed": 0
-  }
- },
- "e2e": {
-  "passed": 85,
-  "failed": 3,
-  "failures": [
-   "phase1.spec.mjs:222 正式場景整合（SceneController） › 真實／展示尺度切換後場景持續繪製",
-   "spacelab.spec.mjs:33 SpaceLab 殼層 › 未知頁面與惡意 hash 回到首頁，不注入標記",
-   "ui.spec.mjs:224 Phase 2A AI 對話（Mock API） › iPad 橫向尺寸下 AI 輸入可直接操作，詳細來源可在獨立頁捲動"
-  ],
-  "sha": "3ab79528fc7072cda60bf015787d13bb472ba9ac",
-  "log": "e2e-full-3ab7952.log"
- },
- "qa_toolkit": {
-  "overall": "BLOCKED",
-  "report": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\qa-run\\Run-final2\\report-001\\report.json"
- },
- "pushed": false,
- "resume": [
-  "git -C <worktree> status --short  # 應為乾淨",
-  "cd web && npm ci && npm run typecheck && npx vitest run && npm run build",
-  "cd server && .venv\\Scripts\\python.exe -m pytest -q",
-  "cd web/e2e && npm ci && npx playwright test --config playwright.spacelab.config.mjs --workers=1"
- ],
- "note": "本檔隨文件提交；提交後的 HEAD 會比 head_when_written 新一個（或數個）只含文件的提交。最終 HEAD 以 git log 與儲存庫外的 FINAL_SHA.txt 為準。",
- "batch_d": {
-  "updated_local": "2026-12-18T17:52:31+08:00",
-  "base_sha": "03089885ef1055122fb5fea216d8b575ad92d267",
-  "tested_code_sha": "acc0454bede354d83961dfbb4917ff05a009abca",
-  "head_when_written": "2a929d93d82934647b208f049c8975ad06279899",
-  "state": "CANDIDATE_READY",
-  "release": "RELEASE_BLOCKED",
-  "regression": {
-   "vitest": "656/656",
-   "pytest": 366,
-   "main_gzip_kB": 276.63
+   "passed": 386
   },
-  "e2e": {
-   "ran": true,
-   "passed": 92,
-   "failed": 5,
-   "failed_tests": [
-    "phase1.spec.mjs:222:3 › 正式場景整合（SceneController） › 真實／展示尺度切換後場景持續繪製",
-    "spacelab.spec.mjs:22:3 › SpaceLab 殼層 › 13 個頁面皆可由 hash 直接進入，沒有錯誤邊界與 console error",
-    "spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › interior 無 serious／critical 違規",
-    "spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › sources 無 serious／critical 違規",
-    "spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › settings 無 serious／critical 違規"
-   ]
+  "e2e_run1": {
+   "passed": 106,
+   "failed": 0,
+   "failures": [],
+   "duration": "17.7m",
+   "exit": "0"
   },
   "e2e_run2": {
-   "ran": true,
-   "passed": 93,
-   "failed": 4,
-   "failed_tests": [
-    "phase1.spec.mjs:222:3 › 正式場景整合（SceneController） › 真實／展示尺度切換後場景持續繪製",
-    "spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › interior 無 serious／critical 違規",
-    "spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › sources 無 serious／critical 違規",
-    "spacelab.spec.mjs:301:5 › SpaceLab 無障礙（axe，僅限 SpaceLab 殼層） › settings 無 serious／critical 違規"
-   ]
+   "passed": 106,
+   "failed": 0,
+   "failures": [],
+   "duration": "15.6m",
+   "exit": "0"
   },
   "smoke": {
-   "ran": true,
-   "passed": 9,
-   "failed": 0
+   "run1": "8/9 (S7)",
+   "run2": "9/9",
+   "note": "D-61"
   },
-  "not_run": [
-   "RTX 4050 A2／A3／A4",
-   "A5 人工評分",
-   "遠端 CI",
-   "firefox／edge",
-   "行動裝置實機"
-  ],
-  "pushed": false,
-  "recover": [
-   "git -C C:\\Users\\user\\Desktop\\AstroMap-SpaceLab-Integrated status   # 應為乾淨、分支 feature/spacelab-autonomous-full",
-   "最後安全檢查點＝本分支 HEAD（見 SpaceLab-Resources/handoff/FINAL_SHA.txt）",
-   "回到 Batch D 之前：git branch spacelab-pre-batch-d 03089885（建立新分支指過去；不要 reset --hard）",
-   "重跑驗證：bash SpaceLab-Resources/scripts/run_regression.sh；E2E 於匯出目錄 web/e2e 執行 SPACELAB_E2E_PORT=5184 npx playwright test -c playwright.spacelab.config.mjs --workers=1"
-  ]
- }
+  "qa_verify": {
+   "overall": "BLOCKED",
+   "counts": {
+    "NOT_RUN": 1,
+    "BLOCKED": 21
+   }
+  },
+  "performance": "NOT_RUN (environment INVALID)"
+ },
+ "next": [
+  "RTX 4050 效能量測",
+  "獨立人工視覺驗收",
+  "太陽 V-01…V-05",
+  "Batch H",
+  "Batch J",
+  "主要衛星改用實測鑲嵌圖"
+ ],
+ "resume": "docs/spacelab/autonomous/RESUME_PROMPT.md",
+ "history": [
+  {
+   "updated_local": "2026-12-18T06:55:20+08:00",
+   "phase": "最終",
+   "head_when_written": "17cb3ba2e9f740227ff514e0980e9a4354ff722d",
+   "code_sha": "91296582aef30d392795ff815d4f7812fdaf0107",
+   "implementation": "CANDIDATE_READY",
+   "release": "RELEASE_BLOCKED"
+  }
+ ]
 }
