@@ -24,6 +24,7 @@ uniform float uSeed;
 varying vec3 vPosL;
 varying vec3 vPosW;
 varying vec3 vNrmW;
+varying vec3 vEastW;
 varying vec2 vUv;
 ${NOISE}
 vec3 shapeAt(vec3 d){
@@ -51,6 +52,8 @@ void main(){
   vec4 w = modelMatrix*vec4(p0,1.0);
   vPosW = w.xyz;
   vNrmW = normalize(mat3(modelMatrix)*nL);
+  // 經度增加方向（貼圖 u 方向）的世界向量：供片段著色器以貼圖座標差分求地形坡度
+  vEastW = mat3(modelMatrix)*vec3(d0.z, 0.0, -d0.x);
   gl_Position = projectionMatrix*viewMatrix*w;
   #include <logdepthbuf_vertex>
 }`;
@@ -69,6 +72,7 @@ uniform float uAmbient;
 varying vec3 vPosL;
 varying vec3 vPosW;
 varying vec3 vNrmW;
+varying vec3 vEastW;
 varying vec2 vUv;
 ${NOISE}
 /** 其他天體投下的影子（日食、月食、衛星影）：1＝全亮，0＝本影。 */
@@ -126,20 +130,43 @@ uniform float uRegolith;   // 1＝無大氣表土（圓盤亮度較平）
 void main(){
   #include <logdepthbuf_fragment>
   vec3 alb = texture2D(uMap, vUv).rgb;
-  float h = dot(alb, vec3(0.333));
-  // 近距微細節：像素涵蓋範圍小於貼圖解析度時，淡入程序化坑洞與岩屑（示意，非實測地形）
+  // 近距微細節（示意，非實測地形）：每一層只在「該層最小坑徑 ≥ 約 5 像素」時才淡入。
+  // Batch M 根因：原本三層共用同一個門檻（foot<0.004），遠小於一個像素的坑洞也參與高度場，
+  // 螢幕空間微分的凹凸法線被次像素坑緣翻到背光側 → 規律排列的純黑像素。
   float foot = length(fwidth(vPosL));
-  float near = uDetail*(1.0-smoothstep(0.0008,0.004,foot));
+  float w1 = uDetail*(1.0-smoothstep(0.00030,0.00075,foot));  // 頻率 90：坑徑 ≥ 0.0036 rad
+  float w2 = uDetail*(1.0-smoothstep(0.00008,0.00022,foot));  // 頻率 300：坑徑 ≥ 0.0011 rad
+  float w3 = uDetail*(1.0-smoothstep(0.00002,0.00007,foot));  // 岩屑 fbm（最高倍頻約 3600）
   float micro = 0.0;
 #ifndef WORLD_LOW
-  if(near>0.01){
-    micro = craterField(vPosL*90.0+uSeed,0.55)*0.6 + craterField(vPosL*300.0+uSeed*2.0,0.5)*0.35 + (fbm3(vPosL*900.0)-0.5)*0.3;
-    alb *= 1.0 + near*micro*0.35;
+  if(w1>0.003){
+    micro = craterField(vPosL*90.0+uSeed,0.55)*0.6*w1;
+    if(w2>0.003) micro += craterField(vPosL*300.0+uSeed*2.0,0.5)*0.35*w2;
+    if(w3>0.003) micro += (fbm3(vPosL*900.0)-0.5)*0.3*w3;
+    alb *= 1.0 + micro*0.35;
   }
-
 #endif
   vec3 Ng0 = normalize(vNrmW);
-  vec3 N = normalize(mix(Ng0, bumpNormal(Ng0, vPosW, (h*uBump + near*micro*0.012)*uRadius, 1.0), smoothstep(0.0,0.22,dot(Ng0,uSunDir))));
+  // 貼圖亮度當高度：以「貼圖座標的固定間距差分」求坡度（東西向間距依緯度放大，保持固定的地表距離）。
+  // Batch M 根因之二：原本用螢幕空間微分（dFdx/dFdy）求貼圖高度的梯度，貼圖被放大時梯度在每個貼素內為常數、
+  // 貼素邊界不連續，再加上 2×2 像素群量化 → 受光面出現成列的黑色短線。差分取樣在貼圖空間連續，且隨 mip 自然變平緩。
+  float cosLat = max(sqrt(max(1.0-vPosL.y*vPosL.y,0.0)), 0.12);
+  float dv = 1.0/1024.0;
+  float du = 0.5*dv/cosLat;
+  const vec3 LUM = vec3(0.333);
+  float hE = dot(texture2D(uMap, vUv+vec2(du,0.0), 1.0).rgb, LUM) - dot(texture2D(uMap, vUv-vec2(du,0.0), 1.0).rgb, LUM);
+  float hN = dot(texture2D(uMap, vUv+vec2(0.0,dv), 1.0).rgb, LUM) - dot(texture2D(uMap, vUv-vec2(0.0,dv), 1.0).rgb, LUM);
+  // 地表距離：東西 2·du·2π·cosLat、南北 2·dv·π（半徑單位）；兩者相等（= 2π·dv）
+  vec2 slope = uBump*vec2(hE,hN)/(6.2832*dv);
+  vec3 east = normalize(vEastW - Ng0*dot(vEastW,Ng0) + 1e-6*vec3(1.0,0.0,0.0));
+  vec3 north = cross(Ng0, east);
+  vec3 Nb = normalize(Ng0 - slope.x*east - slope.y*north);
+  // 近距程序化坑洞（只有已解析的層）：仍用螢幕空間微分疊加
+  if(w1>0.003) Nb = bumpNormal(Nb, vPosW, micro*0.012*uRadius, 1.0);
+  // 傾角上限（約 40°）：陡坡仍有明暗，但不會整片翻到背光側
+  float tilt = dot(Nb,Ng0);
+  if(tilt<0.77) Nb = normalize(mix(Ng0, Nb, 0.23/max(1.0-tilt,1e-3)));
+  vec3 N = normalize(mix(Ng0, Nb, smoothstep(0.0,0.22,dot(Ng0,uSunDir))));
   vec3 V = normalize(-vPosW);
   float ndl = dot(N,uSunDir);
   float ndv = max(dot(N,V),0.0);
@@ -268,16 +295,17 @@ void main(){
   float diff = 1.2*smoothstep(-0.10,0.35,ndl)*pow(max(ndl,0.0),0.85)*(0.6+0.4*pow(ndv,0.35));
   vec3 pRel = vPosW-uCenter;
   float sh = eclipse(pRel);
-  if(uRing.z>0.0){
+  // 環投在球面上的影子。Batch M 根因：原本把 texture2D 放在 if(rr 在環內) 之內，環內外緣那條等值線上
+  // 2×2 像素群的貼圖微分未定義 → mip 選錯 → 沿內、外緣各一列規律虛線。改為無條件取樣＋平滑遮罩。
+  {
     float dn = dot(uSunDir,uPole);
-    float t = -dot(pRel,uPole)/(abs(dn)<1e-4 ? 1e-4 : dn);
-    if(t>0.0){
-      float rr = length(pRel+uSunDir*t)/uRadius;
-      if(rr>uRing.x && rr<uRing.y){
-        float a = texture2D(uRingMap, vec2((rr-uRing.x)/(uRing.y-uRing.x),0.5)).a;
-        sh *= 1.0-0.82*a*uRing.z;
-      }
-    }
+    float tR = -dot(pRel,uPole)/(abs(dn)<1e-4 ? 1e-4 : dn);
+    float rrR = length(pRel+uSunDir*max(tR,0.0))/uRadius;
+    float xR = (rrR-uRing.x)/max(uRing.y-uRing.x,1e-5);
+    float fwR = fwidth(xR);
+    float aR = texture2D(uRingMap, vec2(clamp(xR,0.0,1.0),0.5)).a;
+    float inR = smoothstep(0.0,fwR+0.004,xR)*(1.0-smoothstep(1.0-fwR-0.004,1.0,xR))*step(0.0,tR);
+    sh *= 1.0-0.82*aR*uRing.z*inR;
   }
   vec3 col = alb*(diff*sh + uAmbient);
   col += uTint*pow(clamp(1.0-ndv,0.0,1.0),3.5)*smoothstep(-0.1,0.3,ndl)*sh*0.6;
@@ -459,20 +487,22 @@ void main(){
   vec3 pRel = vPosW-uCenter;
   float rr = length(pRel)/uRadius;
   float x = (rr-uRing.x)/(uRing.y-uRing.x);
+  // 微分與貼圖取樣都在 discard 之前（Batch M：避免環緣的未定義微分）
+  float fwRr = fwidth(rr);
+  float foot = length(fwidth(vPosL));
+  vec4 tex = texture2D(uRingMap, vec2(clamp(x,0.0,1.0),0.5));
   if(x<0.0||x>1.0) discard;
-  vec4 tex;
   if(uProc>0.0){
     float a = 0.0;
-    for(int i=0;i<9;i++){ float c = hash13(vec3(float(i),uProc,3.0)); a += exp(-sq((x-c)/(0.004+0.01*hash13(vec3(float(i),uProc,7.0)))))*(0.35+0.65*hash13(vec3(float(i),9.0,uProc))); }
+    for(int i=0;i<9;i++){ float c = hash13(vec3(float(i),uProc,3.0)); float wd = 0.004+0.01*hash13(vec3(float(i),uProc,7.0)); float we = max(wd, fwRr/(uRing.y-uRing.x)); a += exp(-sq((x-c)/we))*(wd/we)*(0.35+0.65*hash13(vec3(float(i),9.0,uProc))); }
     tex = vec4(vec3(0.55,0.6,0.65), clamp(a,0.0,1.0)*uRing.z);
   } else {
-    tex = texture2D(uRingMap, vec2(x,0.5));
     tex.a *= uRing.z;
   }
-  // 近距顆粒感：像素涵蓋範圍很小時淡入（環由冰粒組成；顆粒為示意，非個別真實粒子）
-  float foot = length(fwidth(vPosL));
-  float grain = mix(1.0, 0.55+0.9*vnoise(vPosL*vec3(9000.0)), 1.0-smoothstep(0.00002,0.0006,foot));
-  float fine = 0.85+0.3*vnoise(vec3(rr*900.0,0.0,0.0));
+  // 近距顆粒感與徑向細紋（示意）：只在其週期大於約 3 像素時淡入。
+  // Batch M 根因：原本細紋（週期 1/900 半徑）與顆粒（1/9000）在遠小於一個像素時仍全強度 → 掠射角下成為干涉紋。
+  float grain = mix(1.0, 0.55+0.9*vnoise(vPosL*vec3(9000.0)), 1.0-smoothstep(0.000012,0.00004,foot));
+  float fine = mix(1.0, 0.85+0.3*vnoise(vec3(rr*900.0,0.0,0.0)), 1.0-smoothstep(0.00012,0.0004,fwRr));
   float alpha = clamp(tex.a*grain*fine,0.0,1.0);
   // 行星本影
   float t = dot(-pRel,uSunDir);
