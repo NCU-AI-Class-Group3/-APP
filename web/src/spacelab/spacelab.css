@@ -172,6 +172,16 @@ html[data-sl-stage] .ui-root { display: none; }
   html[data-sl-stage] .sl-docked { width: 100vw; }
   .sl-stagebar { left: 8px; right: 8px; bottom: calc(58vh + 8px); }
   .sl-stagebar-wide { bottom: 8px; }
+  /* 窄螢幕：播放列壓成兩列（種子與速度標籤收起），把畫面留給 3D 場景 */
+  .sl-stagebar { gap: 6px 8px; padding: 6px 8px; font-size: 13px; }
+  .sl-stagebar .sl-stagebar-field:has([data-testid='sl-seed']), .sl-stagebar .sl-stagebar-field > span { display: none; }
+  .sl-stagebar-time { flex: 1 1 100%; }
+  .sl-stagebar-time output { white-space: nowrap; }
+  .sl-stagebar-note { flex: 1 1 100%; font-size: 12px; }
+  .sl-stagebar-caption { font-size: 13px; order: -2; }
+  .sl-stagebar > button, .sl-stagebar > .sl-stagebar-field { order: -1; }
+  .sl-stagebar button, .sl-stagebar select { padding: 4px 8px; min-height: 30px; }
+  .sl-stagebar button.sl-primary { min-width: 52px; }
 }
 .sl-phase { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--sl-accent); background: var(--sl-panel-2); }
 
