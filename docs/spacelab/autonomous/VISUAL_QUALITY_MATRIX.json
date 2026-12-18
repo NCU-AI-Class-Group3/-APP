@@ -1,17 +1,17 @@
 {
  "schema": "visual-quality-matrix/1",
- "updated_local": "2026-12-18T21:30:00+08:00",
- "IMPORTANT": "以下分數是開發者自評（1–5），依據無頭 Chromium 在 AMD Radeon 740M、1920×1080 的截圖。不是獨立人工驗收，不能用來宣告視覺驗收通過。",
+ "updated_local": "2026-12-18T23:35:00+08:00",
+ "IMPORTANT": "以下分數是開發者自評（1–5）。Batch M 只重評太陽（2.0→3.0）；月球、土星修了缺陷但分數未調（沒有獨立評分依據）。Batch M 的截圖來自已安裝 Chrome（可見視窗）＋RTX 4050、1920×1080；其餘天體仍是 Batch E–L 在 AMD 740M 的截圖。不是獨立人工驗收。",
  "targets": {
   "core_min": 4.0,
   "all_min": 3.0,
   "weighted_min": 4.0
  },
  "self_assessment": {
-  "core_weighted": 3.53,
-  "overall_weighted": 3.36,
-  "core_min": 2.0,
-  "all_min": 2.0,
+  "core_weighted": 3.69,
+  "overall_weighted": 3.47,
+  "core_min": 3.0,
+  "all_min": 2.5,
   "core_below_4": [
    "sun",
    "mercury",
@@ -20,11 +20,10 @@
    "neptune"
   ],
   "below_3": [
-   "sun",
    "eris-haumea-makemake"
   ]
  },
- "verdict": "BELOW_TARGET（自評）：核心天體未全數達 4/5（太陽 2.0 為最大缺口）、有項目低於 3/5、加權平均低於 4/5。",
+ "verdict": "BELOW_TARGET（自評）：核心天體未全數達 4/5、加權平均低於 4/5。",
  "human_review": "NOT_DONE",
  "required_evidence": {
   "far_mid_near": "十個核心天體各三張（final-capture，最終版本重新擷取）；衛星與小天體為中／近兩張",
@@ -32,7 +31,15 @@
   "animation_30s": "木星 0–30 秒每 5 秒一張靜態影格（capture-r2/anim-jupiter-*）；沒有錄影；其餘 NOT_RUN",
   "cross_scale": "展示尺度全景 2 張、真實尺度地球遠／中／近 3 張（capture-r2/scale-*）；沒有 30 AU→表面的連續錄影",
   "reference_comparison": "NOT_DONE：沒有與 SpaceLab-Resources/visual-references 逐張並排比對，只憑開發者對公開影像的印象判斷",
-  "before_after": "木衛二晨昏線鋸齒與裂紋（screens/europa-near-BEFORE／AFTER）、地球臨邊偏橘（capture-r2 → capture-r3 的 orbit360-earth）、恩克彗星近景洗白（capture-r2/small-encke-* → capture-r4/comet-encke-*）、飛抵夜側（capture-r1/core-mercury-* → final-capture）"
+  "before_after": "木衛二晨昏線鋸齒與裂紋（screens/europa-near-BEFORE／AFTER）、地球臨邊偏橘（capture-r2 → capture-r3 的 orbit360-earth）、恩克彗星近景洗白（capture-r2/small-encke-* → capture-r4/comet-encke-*）、飛抵夜側（capture-r1/core-mercury-* → final-capture）",
+  "batch_m": {
+   "far_mid_near": "太陽、月球、土星：far／mid／near＋side90／back180／north／south（修前與修後同姿態）",
+   "orbit_360_8_directions": "太陽、月球、土星各 8 張（after/*-orbit-000…315.png；每 45°，以相機 yaw 直接設定，非拖曳名目值）；修前沒有擷取八方向",
+   "animation_30s": "太陽 1 段 webm（縮放＋環繞＋時間演化約 34 秒；檔案含載入與靜態擷取過程）；月球、土星 NOT_RUN",
+   "before_after": "compare-before-after/*.jpg（51 組左右並排）",
+   "reference_comparison": "NOT_DONE",
+   "human_review": "NOT_DONE"
+  }
  },
  "bodies": [
   {
@@ -40,16 +47,33 @@
    "name": "太陽",
    "group": "core",
    "weight": 3,
-   "self_score": 2.0,
-   "appearance": "既有程序化 shader（Batch D）",
+   "self_score": 3.0,
+   "appearance": "Batch M：光球尺度階梯、白光暗條、放射狀內冕、圓形星點（皆為程序化 concept 示意）",
    "evidence": [
-    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-sun-*.png"
+    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-sun-*.png",
+    "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2330-ff01014-after/sun-*.png",
+    "SpaceLab-Resources/handoff/batch-m-evidence/compare-before-after/sun-*.jpg",
+    "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2342-sun-video/*.webm"
    ],
    "known_defects": [
     "本輪未修改；V-01…V-05 全部 OPEN",
     "盤面平板、黑子呈條狀",
     "臨邊可見同心環狀的日冕環與橫條狀噴流"
-   ]
+   ],
+   "batch_m": {
+    "previous_self_score": 2.0,
+    "evidence": [
+     "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2330-ff01014-after/sun-*.png",
+     "SpaceLab-Resources/handoff/batch-m-evidence/compare-before-after/sun-*.jpg",
+     "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2342-sun-video/*.webm"
+    ],
+    "known_defects": [
+     "V-02 日冕環仍像套索／直束（PARTIAL）",
+     "V-03、V-04、V-05 OPEN",
+     "觀測模式沒有共用開關（M-09）",
+     "沒有與同波段參考影像並排"
+    ]
+   }
   },
   {
    "id": "earth",
@@ -139,13 +163,26 @@
    "appearance": "實測影像貼圖＋環",
    "evidence": [
     "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-saturn-*.png",
-    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/orbit360-saturn-*.png"
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/orbit360-saturn-*.png",
+    "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2330-ff01014-after/saturn-*.png",
+    "SpaceLab-Resources/handoff/batch-m-evidence/compare-before-after/saturn-*.jpg"
    ],
    "known_defects": [
     "環為平面貼圖，非粒子／體積",
     "背光時環偏暗",
     "北極六邊形為示意"
-   ]
+   ],
+   "batch_m": {
+    "previous_self_score": 4.0,
+    "evidence": [
+     "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2330-ff01014-after/saturn-*.png",
+     "SpaceLab-Resources/handoff/batch-m-evidence/compare-before-after/saturn-*.jpg"
+    ],
+    "known_defects": [
+     "Batch M：兩列虛線已修（M-02）；掠射角環面細線仍在（M-03 PARTIAL）",
+     "沒有往返縮放錄影"
+    ]
+   }
   },
   {
    "id": "uranus",
@@ -185,11 +222,24 @@
    "self_score": 4.0,
    "appearance": "實測影像貼圖",
    "evidence": [
-    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-moon-*.png"
+    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-moon-*.png",
+    "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2330-ff01014-after/moon-*.png",
+    "SpaceLab-Resources/handoff/batch-m-evidence/compare-before-after/moon-*.jpg"
    ],
    "known_defects": [
     "無地形位移；晨昏線附近法線擾動已收斂"
-   ]
+   ],
+   "batch_m": {
+    "previous_self_score": 4.0,
+    "evidence": [
+     "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2330-ff01014-after/moon-*.png",
+     "SpaceLab-Resources/handoff/batch-m-evidence/compare-before-after/moon-*.jpg"
+    ],
+    "known_defects": [
+     "Batch M：黑點已修（M-01）；右側臨邊仍有少量水滴形暗斑（M-10）",
+     "近距程序化坑洞為示意"
+    ]
+   }
   },
   {
    "id": "io",

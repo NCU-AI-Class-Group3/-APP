@@ -1,125 +1,50 @@
 {
  "schema": "checkpoint/1",
- "updated_local": "2026-12-18T22:02:58+08:00",
- "phase": "Batch E–L 最終",
+ "updated_local": "2026-12-18T23:00:00+08:00",
+ "phase": "Batch M（進行中）",
  "branch": "feature/spacelab-autonomous-full",
  "worktree": "C:\\Users\\user\\Desktop\\AstroMap-SpaceLab-Integrated",
- "start_head": "2606728a",
- "head_when_written": "5565fbfca02281ec48addcbb6ed0587b2c61ee9d",
- "code_sha": "99194d72eec0eabc87c15621905d1ced202ebcd0",
- "implementation": "PARTIAL (CANDIDATE_READY)",
- "validation": "AUTOMATED_PASS; performance/human/CI NOT_RUN",
- "visual_quality": "BELOW_TARGET (self-assessed)",
- "release": "RELEASE_BLOCKED",
- "regression": {
-  "sha": "99194d72eec0eabc87c15621905d1ced202ebcd0",
-  "dirty_tracked_files": 0,
-  "typecheck": {
-   "exit": 0
-  },
-  "vitest": {
-   "exit": 0,
-   "files_passed": 64,
-   "files_total": 64,
-   "tests_passed": 698,
-   "tests_total": 698
-  },
-  "build": {
-   "exit": 0,
-   "main_gzip_kB": 276.81,
-   "limit_gzip_kB": 276.9,
-   "chunks": {
-    "sunFallback2d": {
-     "kB": 0.8,
-     "gzip_kB": 0.52
-    },
-    "sunwardOverlay": {
-     "kB": 1.52,
-     "gzip_kB": 0.72
-    },
-    "sunFieldLines": {
-     "kB": 1.91,
-     "gzip_kB": 0.89
-    },
-    "labLayers": {
-     "kB": 15.04,
-     "gzip_kB": 4.61
-    },
-    "assessmentStems": {
-     "kB": 17.47,
-     "gzip_kB": 3.4
-    },
-    "sunAtmosphere": {
-     "kB": 23.15,
-     "gzip_kB": 9.86
-    },
-    "content": {
-     "kB": 87.9,
-     "gzip_kB": 19.67
-    },
-    "install": {
-     "kB": 140.55,
-     "gzip_kB": 37.85
-    },
-    "SpaceLabShell": {
-     "kB": 264.21,
-     "gzip_kB": 99.49
-    },
-    "index": {
-     "kB": 975.4,
-     "gzip_kB": 276.81
-    }
-   }
-  },
-  "pytest": {
-   "exit": 0,
-   "passed": 386
-  },
-  "e2e_run1": {
-   "passed": 106,
-   "failed": 0,
-   "failures": [],
-   "duration": "17.7m",
-   "exit": "0"
-  },
-  "e2e_run2": {
-   "passed": 106,
-   "failed": 0,
-   "failures": [],
-   "duration": "15.6m",
-   "exit": "0"
-  },
-  "smoke": {
-   "run1": "8/9 (S7)",
-   "run2": "9/9",
-   "note": "D-61"
-  },
-  "qa_verify": {
-   "overall": "BLOCKED",
-   "counts": {
-    "NOT_RUN": 1,
-    "BLOCKED": 21
-   }
-  },
-  "performance": "NOT_RUN (environment INVALID)"
- },
- "next": [
-  "RTX 4050 效能量測",
-  "獨立人工視覺驗收",
-  "太陽 V-01…V-05",
-  "Batch H",
-  "Batch J",
-  "主要衛星改用實測鑲嵌圖"
+ "start_head": "9a693b2",
+ "started_local": "2026-12-18T22:38:07+08:00",
+ "deadline_local": "2026-12-19T00:30:00+08:00",
+ "commits": [
+  "9be91fd 月球/土星",
+  "ff01014 太陽",
+  "87724d7 build GLSL 註解移除"
  ],
- "resume": "docs/spacelab/autonomous/RESUME_PROMPT.md",
- "history": [
-  {
-   "updated_local": "2026-12-18T06:55:20+08:00",
-   "phase": "最終",
-   "head_when_written": "17cb3ba2e9f740227ff514e0980e9a4354ff722d",
-   "code_sha": "91296582aef30d392795ff815d4f7812fdaf0107",
-   "implementation": "CANDIDATE_READY",
-   "release": "RELEASE_BLOCKED"
-  }
- ]
+ "changed_files": [
+  "web/src/world/visuals/shaders.ts",
+  "web/src/render/visuals/sunShaders.ts",
+  "web/src/render/visuals/sunAtmosphereShaders.ts",
+  "web/vite.config.ts"
+ ],
+ "gpu": "RTX 4050 Laptop（已安裝 Chrome 159，headed，channel=chrome；drawingBuffer 1920x1080，rAF 66 Hz）",
+ "verification": {
+  "typecheck": "PASS @ff01014",
+  "vitest": "698/698 @ff01014",
+  "build": "PASS @87724d7 main gzip 274.29 kB",
+  "pytest": "NOT_RUN",
+  "smoke": "NOT_RUN",
+  "e2e": "NOT_RUN",
+  "performance": "NOT_RUN"
+ },
+ "evidence": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\handoff\\batch-m-evidence\\（before=20261218-2250-9a693b2-before；after=20261218-2330-ff01014-after）",
+ "capture_script": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\scripts\\batch-m-capture.mjs",
+ "open": [
+  "V-02 日冕環側視仍像套索/直束",
+  "太陽實驗室觀測模式回歸未驗",
+  "M3 星空",
+  "效能量測",
+  "E2E/smoke/pytest"
+ ],
+ "next_action": "太陽實驗室回歸檢查 → 30 秒影片 → M3 星空 → 23:35 凍結 → 效能 → E2E",
+ "previous_checkpoint": {
+  "updated_local": "2026-12-18T22:02:58+08:00",
+  "phase": "Batch E–L 最終",
+  "code_sha": "99194d72eec0eabc87c15621905d1ced202ebcd0",
+  "implementation": "PARTIAL (CANDIDATE_READY)",
+  "validation": "AUTOMATED_PASS; performance/human/CI NOT_RUN",
+  "visual_quality": "BELOW_TARGET (self-assessed)",
+  "release": "RELEASE_BLOCKED"
+ }
 }

@@ -1,34 +1,387 @@
 {
-  "schema": "performance-matrix/1",
-  "updated_local": "2026-12-18T20:45:00+08:00",
-  "target_hardware": "RTX 4050 Laptop GPU 6GB, 1920x1080",
-  "overall": "NOT_RUN",
-  "environment_validity": {
-    "status": "INVALID",
-    "reasons": [
-      "本機顯示輸出與瀏覽器預覽使用 AMD Radeon 740M（整合顯示），不是 RTX 4050",
-      "預覽視窗的 requestAnimationFrame 被節流到約 1 Hz（視窗不在前景／不可見）",
-      "沒有修改 Windows 圖形設定或登錄值來強制使用獨立顯示卡（任務書禁止）",
-      "沒有等待或要求使用者解鎖／切換視窗"
-    ],
-    "what_was_observed": "預覽中 WebGL2 可用；50 個天體、49 個外觀升級、13 張貼圖載入、0 張失敗；低階路徑（?worldLow=1）25 個 shader 程式全部編譯成功。以上是功能觀察，不是效能量測。"
+ "schema": "performance-matrix/1",
+ "updated_local": "2026-12-18T23:35:00+08:00",
+ "target_hardware": "RTX 4050 Laptop GPU 6GB, 1920x1080",
+ "overall": "PARTIAL_SUBSET（只量了 3 個近景場景；A4 無效；不能推論全套通過）",
+ "environment_validity": {
+  "status": "VALID_FOR_LISTED_SUBSET",
+  "tested_sha": "177fca1（production build，vite preview :4183）",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "browser": "已安裝 Google Chrome 159（channel=chrome，headless=false，暫存使用者資料目錄）",
+  "drawing_buffer": [
+   1920,
+   1080
+  ],
+  "dpr": 1,
+  "visibility": "visible",
+  "display_refresh": "約 165 Hz（由 vsync 下的 rAF 間隔 6.06 ms 推得；沒有另查系統設定）",
+  "method": "頁面內 requestAnimationFrame 時間戳差；每項預熱 ≥5 秒後 3×30 秒",
+  "caveats": [
+   "App 內建預覽分頁（AMD 740M，約 1 Hz）在量測期間仍開著同一頁",
+   "uncapped 第 1 輪期間同時在做圖片合成（CPU／磁碟），可能受干擾",
+   "A4 第 8 分鐘起 rAF 被節流到 1 Hz（疑似螢幕關閉或視窗被遮蔽；未變更系統電源設定）"
+  ],
+  "evidence": "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2350-perf-177fca1/"
+ },
+ "tiers": [
+  {
+   "tier": "High",
+   "requirement": "≥60 FPS, P95 ≤14 ms, P99 ≤16.7 ms, 3×30 s per view",
+   "status": "PASS_FOR_SUBSET（vsync：太陽／土星／月球近景）；其餘場景 NOT_RUN",
+   "measurements": [
+    {
+     "scene": "sun-near",
+     "mode": "vsync",
+     "runs": [
+      {
+       "meanFps": 137.5,
+       "p95ms": 12.2,
+       "p99ms": 12.7,
+       "maxMs": 36.3,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "0, 839, 41"
+      },
+      {
+       "meanFps": 159.1,
+       "p95ms": 6.3,
+       "p99ms": 12.2,
+       "maxMs": 18.2,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "100, 433, 63"
+      },
+      {
+       "meanFps": 159,
+       "p95ms": 6.3,
+       "p99ms": 12.2,
+       "maxMs": 18.2,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "100, 433, 66"
+      }
+     ]
+    },
+    {
+     "scene": "saturn-near",
+     "mode": "vsync",
+     "runs": [
+      {
+       "meanFps": 165,
+       "p95ms": 6.2,
+       "p99ms": 6.3,
+       "maxMs": 6.9,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "60, 601, 58"
+      },
+      {
+       "meanFps": 165,
+       "p95ms": 6.2,
+       "p99ms": 6.3,
+       "maxMs": 6.9,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "60, 601, 55"
+      },
+      {
+       "meanFps": 165,
+       "p95ms": 6.2,
+       "p99ms": 6.2,
+       "maxMs": 7,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "59, 601, 54"
+      }
+     ]
+    },
+    {
+     "scene": "moon-near",
+     "mode": "vsync",
+     "runs": [
+      {
+       "meanFps": 165,
+       "p95ms": 6.2,
+       "p99ms": 6.3,
+       "maxMs": 6.9,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "52, 623, 52"
+      },
+      {
+       "meanFps": 165,
+       "p95ms": 6.2,
+       "p99ms": 6.2,
+       "maxMs": 6.9,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "50, 623, 52"
+      },
+      {
+       "meanFps": 160.3,
+       "p95ms": 6.2,
+       "p99ms": 12.2,
+       "maxMs": 30.3,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "51, 623, 51"
+      }
+     ]
+    },
+    {
+     "scene": "sun-near",
+     "mode": "uncapped",
+     "runs": [
+      {
+       "meanFps": 114.1,
+       "p95ms": 5.7,
+       "p99ms": 9,
+       "maxMs": 3791.7,
+       "stutters50ms": 21,
+       "gpuUtil_memMiB_tempC_before": "35, 678, 45"
+      },
+      {
+       "meanFps": 113.2,
+       "p95ms": 5.1,
+       "p99ms": 25.5,
+       "maxMs": 838.4,
+       "stutters50ms": 28,
+       "gpuUtil_memMiB_tempC_before": "100, 526, 66"
+      },
+      {
+       "meanFps": 94.4,
+       "p95ms": 5.6,
+       "p99ms": 112.4,
+       "maxMs": 1189.7,
+       "stutters50ms": 29,
+       "gpuUtil_memMiB_tempC_before": "100, 526, 69"
+      }
+     ]
+    },
+    {
+     "scene": "saturn-near",
+     "mode": "uncapped",
+     "runs": [
+      {
+       "meanFps": 243.5,
+       "p95ms": 5,
+       "p99ms": 5.7,
+       "maxMs": 12.6,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "90, 601, 62"
+      },
+      {
+       "meanFps": 266.8,
+       "p95ms": 5.8,
+       "p99ms": 6.9,
+       "maxMs": 20.4,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "88, 601, 59"
+      },
+      {
+       "meanFps": 347.7,
+       "p95ms": 3.9,
+       "p99ms": 4.5,
+       "maxMs": 9.8,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "83, 656, 57"
+      }
+     ]
+    },
+    {
+     "scene": "moon-near",
+     "mode": "uncapped",
+     "runs": [
+      {
+       "meanFps": 403.8,
+       "p95ms": 3.5,
+       "p99ms": 4,
+       "maxMs": 8.2,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "87, 656, 57"
+      },
+      {
+       "meanFps": 435.7,
+       "p95ms": 3.1,
+       "p99ms": 3.8,
+       "maxMs": 8.5,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "98, 656, 57"
+      },
+      {
+       "meanFps": 433.2,
+       "p95ms": 3.2,
+       "p99ms": 3.8,
+       "maxMs": 8.4,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "96, 656, 57"
+      }
+     ]
+    }
+   ],
+   "notes": "uncapped 的太陽近景：P50 約 3.5 ms，但每 30 秒有 21–29 次 >50 ms 的停頓、最長 3.8 秒，P99 最差 112 ms——uncapped 口徑下**不符** P99。P1B 報告曾把類似現象歸因於 CPU 領先 GPU 的命令佇列背壓，本輪沒有重新查證。"
   },
-  "tiers": [
-    {"tier": "High", "requirement": "≥60 FPS, P95 ≤14 ms, P99 ≤16.7 ms, 3×30 s per view", "status": "NOT_RUN", "measurements": []},
-    {"tier": "Ultra", "requirement": "≥30 FPS, P95 ≤28 ms, 3×30 s per view", "status": "NOT_RUN", "measurements": []},
-    {"tier": "10-minute stability", "requirement": "無記憶體成長、無掉幀惡化", "status": "NOT_RUN", "measurements": []}
-  ],
-  "known_cost_drivers_unmeasured": [
-    "地球 shader：雲影需第二次雲圖取樣，極光含雜訊",
-    "程序化衛星：每像素 fbm 與隕石坑場（27 格鄰域 × 多層）；木衛二裂紋 14 次迴圈",
-    "族群點：約 21,400 點，每點在頂點 shader 解 Kepler 方程式",
-    "4096 寬貼圖 13 張（未量測顯示記憶體）",
-    "既有後處理（HDR＋UnrealBloom）未更動"
-  ],
-  "mitigations_implemented": [
-    "軟體渲染、畫質 Low、?worldLow=1 走低階路徑（WORLD_LOW）",
-    "陰影遮蔽物上限 4 個且只在真實尺度啟用",
-    "擴充天體軌道線只在聚焦時建立"
-  ],
-  "how_to_run": "在 RTX 4050、前景可見視窗、1920×1080、生產建置（npm run build 後由後端或 vite preview 提供）下，用 QA Toolkit v1.0.1-compat 的效能量測流程，對 太陽系全景／地球近景／木星系／土星環／小行星帶 五個視角各跑 3×30 秒，並記錄 UNMASKED_RENDERER_WEBGL。"
+  {
+   "tier": "Ultra",
+   "requirement": "≥30 FPS, P95 ≤28 ms, 3×30 s per view",
+   "status": "PASS_FOR_SUBSET（vsync：只有太陽近景）；其餘 NOT_RUN",
+   "measurements": [
+    {
+     "scene": "sun-near",
+     "mode": "vsync",
+     "runs": [
+      {
+       "meanFps": 89.7,
+       "p95ms": 18.3,
+       "p99ms": 24.4,
+       "maxMs": 36.4,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "100, 570, 63"
+      },
+      {
+       "meanFps": 93,
+       "p95ms": 12.2,
+       "p99ms": 12.9,
+       "maxMs": 24.6,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "100, 515, 68"
+      },
+      {
+       "meanFps": 93,
+       "p95ms": 12.2,
+       "p99ms": 12.9,
+       "maxMs": 24.5,
+       "stutters50ms": 0,
+       "gpuUtil_memMiB_tempC_before": "100, 515, 70"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tier": "10-minute stability",
+   "requirement": "無記憶體成長、無掉幀惡化、漂移 ≤10%",
+   "status": "INVALID（第 8 分鐘起 rAF 被節流到 1 Hz）",
+   "measurements": [
+    {
+     "scene": "sun-near",
+     "minutes": [
+      {
+       "minute": 1,
+       "meanMs": 6.436,
+       "p95ms": 12.1,
+       "p99ms": 12.2,
+       "maxMs": 19.1,
+       "stutters50ms": 0
+      },
+      {
+       "minute": 2,
+       "meanMs": 6.289,
+       "p95ms": 6.3,
+       "p99ms": 12.2,
+       "maxMs": 18.3,
+       "stutters50ms": 0
+      },
+      {
+       "minute": 3,
+       "meanMs": 6.18,
+       "p95ms": 6.2,
+       "p99ms": 12.1,
+       "maxMs": 24.3,
+       "stutters50ms": 0
+      },
+      {
+       "minute": 4,
+       "meanMs": 6.285,
+       "p95ms": 6.2,
+       "p99ms": 12.2,
+       "maxMs": 18.2,
+       "stutters50ms": 0
+      },
+      {
+       "minute": 5,
+       "meanMs": 6.286,
+       "p95ms": 6.2,
+       "p99ms": 12.2,
+       "maxMs": 18.2,
+       "stutters50ms": 0
+      },
+      {
+       "minute": 6,
+       "meanMs": 6.667,
+       "p95ms": 12.1,
+       "p99ms": 12.2,
+       "maxMs": 1206,
+       "stutters50ms": 1
+      },
+      {
+       "minute": 7,
+       "meanMs": 6.08,
+       "p95ms": 6.2,
+       "p99ms": 6.3,
+       "maxMs": 24.3,
+       "stutters50ms": 0
+      },
+      {
+       "minute": 8,
+       "meanMs": 11.717,
+       "p95ms": 6.2,
+       "p99ms": 6.8,
+       "maxMs": 1008.7,
+       "stutters50ms": 29
+      },
+      {
+       "minute": 9,
+       "meanMs": 1004.283,
+       "p95ms": 1006.1,
+       "p99ms": 1006.2,
+       "maxMs": 1006.2,
+       "stutters50ms": 59
+      },
+      {
+       "minute": 10,
+       "meanMs": 1004.795,
+       "p95ms": 1006.2,
+       "p99ms": 1006.3,
+       "maxMs": 1006.3,
+       "stutters50ms": 59
+      }
+     ],
+     "valid_minutes": "1–7",
+     "drift_minute7_vs_minute1_pct": -5.53,
+     "resources_start": {
+      "res": {
+       "geometries": 20,
+       "textures": 34,
+       "programs": 28,
+       "jsHeapMB": 38,
+       "contextLost": false,
+       "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+       "quality": "high",
+       "visibility": "visible"
+      },
+      "gpu": "100, 528, 63"
+     },
+     "resources_end": {
+      "res": {
+       "geometries": 23,
+       "textures": 39,
+       "programs": 31,
+       "jsHeapMB": 18,
+       "contextLost": false,
+       "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+       "quality": "high",
+       "visibility": "visible"
+      },
+      "gpu": "0, 402, 40"
+     },
+     "notes": "資源數量開始→結束：geometries 20→23、textures 34→39、programs 28→31；起始值在載入後約 13 秒取得，無法區分延遲載入與成長。需重跑。"
+    }
+   ]
+  }
+ ],
+ "known_cost_drivers_unmeasured": [
+  "地球 shader：雲影需第二次雲圖取樣，極光含雜訊",
+  "程序化衛星：每像素 fbm 與隕石坑場（27 格鄰域 × 多層）；木衛二裂紋 14 次迴圈",
+  "族群點：約 21,400 點，每點在頂點 shader 解 Kepler 方程式",
+  "4096 寬貼圖 13 張（未量測顯示記憶體）",
+  "既有後處理（HDR＋UnrealBloom）未更動"
+ ],
+ "mitigations_implemented": [
+  "軟體渲染、畫質 Low、?worldLow=1 走低階路徑（WORLD_LOW）",
+  "陰影遮蔽物上限 4 個且只在真實尺度啟用",
+  "擴充天體軌道線只在聚焦時建立"
+ ],
+ "how_to_run": "在 RTX 4050、前景可見視窗、1920×1080、生產建置（npm run build 後由後端或 vite preview 提供）下，用 QA Toolkit v1.0.1-compat 的效能量測流程，對 太陽系全景／地球近景／木星系／土星環／小行星帶 五個視角各跑 3×30 秒，並記錄 UNMASKED_RENDERER_WEBGL。"
 }
