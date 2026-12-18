@@ -499,6 +499,8 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極�
     // 暫停：前緣不動
     await page.getByTestId('sl-play').click();
     await expect(page.getByTestId('sl-transport')).toHaveAttribute('data-playing', 'false');
+    // 等暫停後至少畫過三幀、且超過讀數的更新週期（0.2 秒），讀到的才是暫停時刻的值（軟體渲染下一幀可能超過 0.5 秒）
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
     await page.waitForTimeout(500);
     const d1 = await dist();
     const x1 = (await stageInfo(page))['wind-cme-front'].x0;

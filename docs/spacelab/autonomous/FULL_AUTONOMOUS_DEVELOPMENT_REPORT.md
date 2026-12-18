@@ -1,5 +1,7 @@
 # FULL AUTONOMOUS DEVELOPMENT REPORT — AstroMap SpaceLab
 
+> **後續：Batch D（沉浸式太空物理視覺化）已在本報告之後進行，見 `BATCH_D_REPORT.md`。** 以下內容是前一輪整合任務的報告，數值未更新；其中「Batch D 未進行」「無 Hα／EUV 合成模式」「閃焰動畫缺」等敘述已被 Batch D 取代。
+
 ## 0. 結論（先講結果）
 
 - **候選版判定：CANDIDATE_READY。** 統一候選版可啟動、可建置；typecheck、Vitest（593/593）、生產建置、後端 pytest（366）、真實前後端煙霧測試（9/9）通過。
