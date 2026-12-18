@@ -490,6 +490,9 @@ export class LabStage {
   private readonly driver: THREE.Points;
   private last = -1;
   private disposed = false;
+  /** 主畫面的黃色選取光環：實驗進行中會蓋住地球與近地圖層，舞台存在期間淡出，釋放時還原。 */
+  private readonly ring: THREE.Sprite | null;
+  private readonly ringOpacity: number;
 
   constructor(private readonly root: THREE.Object3D) {
     const g = new THREE.BufferGeometry();
@@ -506,6 +509,11 @@ export class LabStage {
       this.onFrame?.(dt);
     };
     root.add(this.driver);
+    let top: THREE.Object3D = root;
+    while (top.parent) top = top.parent;
+    this.ring = (top.children.find((o) => (o as THREE.Sprite).isSprite && o.renderOrder === 10) as THREE.Sprite | undefined) ?? null;
+    this.ringOpacity = this.ring?.material.opacity ?? 1;
+    if (this.ring) this.ring.material.opacity = 0;
   }
 
   add<T extends LabLayer>(layer: T): T {
@@ -523,6 +531,7 @@ export class LabStage {
   }
 
   dispose(): void {
+    if (this.ring && !this.disposed) this.ring.material.opacity = this.ringOpacity;
     if (this.disposed) return;
     this.disposed = true;
     this.onFrame = null;
