@@ -347,6 +347,22 @@ export class GlowLineLayer implements LabLayer {
 
   /** positions：xyz（每兩頂點一段）；rgba：每頂點 4 值；flow：每頂點弧長參數（可省略）。資料不合法則清空。 */
   setSegments(data: { positions: Float32Array; rgba: Float32Array; flow?: Float32Array } | null): number {
+    // 頂點數不變時就地覆寫（每幀更新的線不必重新配置 GPU 緩衝區）
+    const cur = this.geometry.getAttribute('position') as THREE.BufferAttribute | undefined;
+    if (data && cur && cur.array.length === data.positions.length && data.positions.length >= 6 && data.rgba.length === (data.positions.length / 3) * 4 && data.positions.every(Number.isFinite)) {
+      (cur.array as Float32Array).set(data.positions);
+      cur.needsUpdate = true;
+      const c = this.geometry.getAttribute('aRgba') as THREE.BufferAttribute;
+      (c.array as Float32Array).set(data.rgba);
+      c.needsUpdate = true;
+      if (data.flow && data.flow.length === data.positions.length / 3) {
+        const f = this.geometry.getAttribute('aFlow') as THREE.BufferAttribute;
+        (f.array as Float32Array).set(data.flow);
+        f.needsUpdate = true;
+      }
+      this.object.visible = this.segments > 0;
+      return this.segments;
+    }
     this.geometry.dispose();
     this.geometry = new THREE.BufferGeometry();
     this.object.geometry = this.geometry;

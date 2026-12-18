@@ -58,6 +58,7 @@ export class MagnetoView {
   private shapeWait = 0;
   private auroraAct = -1;
   private simRef: MagnetoSim | null = null;
+  private job: ReturnType<MagnetoSim['fieldLineJob']> | null = null;
 
   constructor(handle: StageHandle, a: LabAnchor) {
     const L = handle.layers;
@@ -91,19 +92,25 @@ export class MagnetoView {
       this.simRef = s.sim;
       this.shape = -1;
       this.auroraAct = -1;
+      this.job = null;
     }
     s.sim.advanceTo(t);
     this.wind.commit(s.showWind ? s.sim.write(this.wind) : 0, 0.5);
 
     this.shapeWait -= dt;
-    if (this.shape !== s.sim.shapeVersion && this.shapeWait <= 0) {
+    if (!this.job && this.shape !== s.sim.shapeVersion && this.shapeWait <= 0) {
       this.shape = s.sim.shapeVersion;
       this.shapeWait = 0.1;
       const mp = s.sim.magnetopause;
       const bow = s.sim.bowShockStandoffRe;
       this.mp.setProfile((th) => magnetopause.magnetopauseRadiusRe(mp, th), (150 * Math.PI) / 180);
       this.bs.setProfile((th) => magnetopause.bowShockRadiusRe(bow, th), (128 * Math.PI) / 180);
-      this.field.setSegments(s.sim.fieldLineSegments());
+      this.job = s.sim.fieldLineJob();
+    }
+    // 磁力線分幀追蹤（每幀數條），整批完成才換上；第一次（畫面上還沒有線）一次做完
+    if (this.job?.step(this.field.segmentCount === 0 ? 1000 : 6)) {
+      this.field.setSegments(this.job.result());
+      this.job = null;
     }
     this.mp.object.visible = s.showBoundaries;
     this.bs.object.visible = s.showBoundaries;

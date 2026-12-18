@@ -358,46 +358,64 @@ export class MagnetoSim {
    * 超出磁層頂的部分不畫。`rgba` 以亮度區分內外殼層與近／遠側，增加空間層次。
    */
   fieldLineSegments(): { positions: Float32Array; rgba: Float32Array } {
+    const job = this.fieldLineJob();
+    while (!job.step(1000)) { /* 一次做完 */ }
+    return job.result();
+  }
+
+  /**
+   * 分批追蹤磁力線：一次完整重建約需數十毫秒，邊界連續變化時會造成掉幀；呼叫端每幀只做幾條、做完再整批換上。
+   * 建立工作時就固定邊界與活動度，之後模擬繼續前進也不影響這一批的一致性。
+   */
+  fieldLineJob(): { step(lines: number): boolean; result(): { positions: Float32Array; rgba: Float32Array } } {
     const pos: number[] = [];
     const col: number[] = [];
-    const r0 = this.mp.standoffRe;
+    const mp = this.mp;
+    const r0 = mp.standoffRe;
     const stretch = 0.35 + 0.9 * this.activity;
     const inside = (x: number, y: number, z: number): boolean => {
       const r = Math.hypot(x, y, z);
       if (r < 1e-6) return true;
       const th = Math.min(Math.acos(Math.max(-1, Math.min(1, x / r))), (170 * Math.PI) / 180);
-      return r <= magnetopause.magnetopauseRadiusRe(this.mp, th) * 0.985;
+      return r <= magnetopause.magnetopauseRadiusRe(mp, th) * 0.985;
     };
-    const shells = [2.5, 3.5, 5, 6.6, 8.5, 11, 14];
-    for (const l of shells) {
+    const todo: [number, number][] = [];
+    for (const l of [2.5, 3.5, 5, 6.6, 8.5, 11, 14]) {
       const lons = l <= 3.5 ? 8 : 12;
-      for (let k = 0; k < lons; k += 1) {
-        const lon = (k * 2 * Math.PI) / lons + (l > 6 ? Math.PI / lons : 0);
-        const line = earthDipole.traceCompressedLine(earthDipole.invariantLatitudeRad(l), lon, r0, 70, 1500).points;
-        const shade = 0.42 + 0.58 * (1 - (l - 2.5) / 11.5);
-        let ax = 0;
-        let ay = 0;
-        let az = 0;
-        let has = false;
-        for (let i = 0; i < line.length; i += 2) {
-          const q = line[i]!;
-          // 夜側拉伸：離地球越遠、越靠近赤道面拉得越長
-          const far = q.x < 0 ? Math.min(1, Math.hypot(q.x, q.y, q.z) / 12) : 0;
-          const x = q.x < 0 ? q.x * (1 + stretch * far * far * 1.6) : q.x;
-          const ok = x > TAIL_X && inside(x, q.y, q.z);
-          if (has && ok) {
-            pos.push(ax, ay, az, x, q.y, q.z);
-            const a = shade * (x < 0 ? 0.8 : 1) * Math.min(1, 0.12 + Math.hypot(x, q.y, q.z) / 4.5);
-            col.push(0.32, 0.8, 1.0, a, 0.32, 0.8, 1.0, a);
-          }
-          ax = x;
-          ay = q.y;
-          az = q.z;
-          has = ok;
-        }
-      }
+      for (let k = 0; k < lons; k += 1) todo.push([l, (k * 2 * Math.PI) / lons + (l > 6 ? Math.PI / lons : 0)]);
     }
-    return { positions: new Float32Array(pos), rgba: new Float32Array(col) };
+    let next = 0;
+    const one = (l: number, lon: number): void => {
+      const line = earthDipole.traceCompressedLine(earthDipole.invariantLatitudeRad(l), lon, r0, 70, 1500).points;
+      const shade = 0.42 + 0.58 * (1 - (l - 2.5) / 11.5);
+      let ax = 0;
+      let ay = 0;
+      let az = 0;
+      let has = false;
+      for (let i = 0; i < line.length; i += 2) {
+        const q = line[i]!;
+        // 夜側拉伸：離地球越遠、越靠近赤道面拉得越長
+        const far = q.x < 0 ? Math.min(1, Math.hypot(q.x, q.y, q.z) / 12) : 0;
+        const x = q.x < 0 ? q.x * (1 + stretch * far * far * 1.6) : q.x;
+        const ok = x > TAIL_X && inside(x, q.y, q.z);
+        if (has && ok) {
+          pos.push(ax, ay, az, x, q.y, q.z);
+          const a = shade * (x < 0 ? 0.8 : 1) * Math.min(1, 0.12 + Math.hypot(x, q.y, q.z) / 4.5);
+          col.push(0.32, 0.8, 1.0, a, 0.32, 0.8, 1.0, a);
+        }
+        ax = x;
+        ay = q.y;
+        az = q.z;
+        has = ok;
+      }
+    };
+    return {
+      step: (lines) => {
+        for (let n = 0; n < lines && next < todo.length; n += 1, next += 1) one(todo[next]![0], todo[next]![1]);
+        return next >= todo.length;
+      },
+      result: () => ({ positions: new Float32Array(pos), rgba: new Float32Array(col) }),
+    };
   }
 }
 

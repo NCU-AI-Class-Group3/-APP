@@ -181,3 +181,25 @@ describe('極光幕與沉降粒子（概念示意）', () => {
     }
   });
 });
+
+describe('磁力線分幀追蹤', () => {
+  it('分批完成的結果與一次做完相同；工作建立後模擬繼續前進不影響該批', () => {
+    const sim = new MagnetoSim(DEFAULT_MAGNETO, 1, false);
+    sim.advanceTo(5);
+    const whole = sim.fieldLineSegments();
+    const job = sim.fieldLineJob();
+    let steps = 0;
+    while (!job.step(6)) {
+      steps += 1;
+      sim.advanceTo(5 + steps); // 中途邊界已改變
+    }
+    expect(steps).toBeGreaterThan(8);
+    const sliced = job.result();
+    expect(sliced.positions.length).toBe(whole.positions.length);
+    expect(Array.from(sliced.positions)).toEqual(Array.from(whole.positions));
+    expect(Array.from(sliced.rgba)).toEqual(Array.from(whole.rgba));
+    // 之後重建會反映新的（被壓縮的）邊界
+    sim.advanceTo(30);
+    expect(sim.fieldLineSegments().positions.length).not.toBe(whole.positions.length);
+  });
+});
