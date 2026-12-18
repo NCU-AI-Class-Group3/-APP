@@ -386,15 +386,18 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極�
     await expect.poll(async () => (await stageInfo(page))['sun-cme-points'].count, { timeout: 20000 }).toBeGreaterThan(1000);
     // 關閉示意爆發：同一時刻沒有 CME
     await page.getByTestId('lab-sun-eruption').uncheck();
-    await expect.poll(async () => (await stageInfo(page))['sun-cme-points'].count).toBe(0);
+    await expect.poll(async () => (await stageInfo(page))['sun-cme-points'].count, { timeout: 20000 }).toBe(0);
     await page.getByTestId('lab-sun-eruption').check();
     // 波段示意：合成外觀，必須標示非觀測影像
     expect((await stageInfo(page))['sun-band-veil'].visible).toBe(false);
     await page.getByTestId('lab-sun-band-halpha').click();
     await expect(page.getByTestId('lab-sun-band-note')).toContainText('非觀測影像');
-    await expect.poll(async () => (await stageInfo(page))['sun-band-veil'].visible).toBe(true);
+    await expect(page.getByTestId('lab-sun')).toHaveAttribute('data-band', 'halpha');
+    // 圖層可見性要等下一幀才套用；爆發段在軟體渲染下一幀可能要數秒，與本測試其他依賴畫面的輪詢一樣給 20 秒
+    await expect.poll(async () => (await stageInfo(page))['sun-band-veil'].visible, { timeout: 20000 }).toBe(true);
     await page.getByTestId('lab-sun-band-white').click();
-    await expect.poll(async () => (await stageInfo(page))['sun-band-veil'].visible).toBe(false);
+    await expect(page.getByTestId('lab-sun')).toHaveAttribute('data-band', 'white');
+    await expect.poll(async () => (await stageInfo(page))['sun-band-veil'].visible, { timeout: 20000 }).toBe(false);
     // 改變活動區緯度：情境從頭重播
     await page.getByTestId('lab-sun-lat').focus();
     await page.keyboard.press('ArrowRight');
