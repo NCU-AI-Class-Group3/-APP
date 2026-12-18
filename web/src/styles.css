@@ -109,6 +109,8 @@ body,
 .ui-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
 .ui-chips button { border-radius: 99px; font-size: 12px; }
 .ui-chips button { min-height: 36px !important; padding: 4px 8px !important; }
+/* 等待 AI 回覆時，建議問題按鈕本來就停用：讓這一列讓位給「停止等待」列（兩列高度相同），面板不會多出一列而溢出（E-01）。 */
+.ui-ai-loading + .ui-chips { display: none; }
 .ui-chat-form { display: flex; gap: 8px; }
 .ui-chat-form input { flex: 1; min-width: 0; }
 
@@ -202,6 +204,7 @@ html[data-reduce-motion] * { transition: none !important; animation: none !impor
   .ui-right { padding-bottom: 4px; }
   .ui-ai-status { margin-bottom: 4px; }
   .ui-chips { margin: 4px 0; }
+  .ui-ai-loading button { min-height: 36px !important; }
 }
 
 /* ===== SpaceLab 入口（殼層樣式在 spacelab/spacelab.css，隨動態 chunk 載入） ===== */
