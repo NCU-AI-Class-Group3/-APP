@@ -5,6 +5,7 @@
 - app/ai/router.py /api/ai/* ... A
 - app/astro/router.py /api/bodies、/api/ephemeris ... C
 - app/rag/router.py /api/knowledge/* ................ C
+- app/assessment/router.py /api/assessment/* ........ 教學評量批改（Batch K2）
 資料格式定義於 app/schemas.py（A）。互動式 API 文件：啟動後開 /docs。
 """
 
@@ -23,6 +24,7 @@ from app import __version__
 from app.ai.body_limit import BodySizeLimitMiddleware
 from app.ai.router import CHAT_PATH
 from app.ai.router import router as ai_router
+from app.assessment.router import router as assessment_router
 from app.astro.router import router as astro_router
 from app.config import get_settings
 from app.rag.router import router as rag_router
@@ -72,7 +74,7 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
-    for router in (core_router, ai_router, astro_router, rag_router):
+    for router in (core_router, ai_router, astro_router, rag_router, assessment_router):
         app.include_router(router, prefix="/api")
     if (WEB_DIST / "index.html").is_file():
         app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="frontend")

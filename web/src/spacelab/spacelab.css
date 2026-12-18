@@ -198,3 +198,13 @@ html[data-sl-stage] .ui-root { display: none; }
 /* 實驗內的分組（例如「加入一次 CME」） */
 .sl-fieldset { border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; padding: 8px 10px 4px; margin: 10px 0; min-width: 0; }
 .sl-fieldset > legend { padding: 0 6px; font-size: 0.86rem; color: #ffb39a; }
+/* 評量批改（Batch K2） */
+.sl-quiz li[data-result='correct'] textarea { border-color: #4fd08a; }
+.sl-quiz li[data-result='incorrect'] textarea, .sl-quiz li[data-result='unit_missing'] textarea, .sl-quiz li[data-result='unit_mismatch'] textarea { border-color: #ff9a7a; }
+.sl-quiz .sl-badge { margin-left: 8px; }
+.sl-grade-correct { color: #7be3aa; }
+.sl-grade-incorrect, .sl-grade-unit_missing, .sl-grade-unit_mismatch { color: #ffb199; }
+.sl-grade-needs_review { color: #ffe2a3; }
+.sl-grade { border-left: 3px solid var(--sl-line); padding: 4px 10px; margin-top: 6px; background: var(--sl-panel-2); }
+.sl-grade p { margin: 2px 0; }
+.sl-progress { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: 13px; margin: 8px 0; }

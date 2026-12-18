@@ -1,0 +1,156 @@
+[
+ {
+  "file": "web/public/textures/mercury.jpg",
+  "source": "https://www.solarsystemscope.com/textures/download/2k_mercury.jpg",
+  "size": [
+   2048,
+   1024
+  ],
+  "bytes": 464251,
+  "sha256": "20ce6fb122b97eb85ab503e4a369c3fbbbd7bdacf68fca5900aaca28c012fb5c",
+  "sourceSha256": "5a5c80607f643496bac9a631e71957def35ed788895f18b678ac849c2b38e48a"
+ },
+ {
+  "file": "web/public/textures/venus_surface.jpg",
+  "source": "https://www.solarsystemscope.com/textures/download/2k_venus_surface.jpg",
+  "size": [
+   1024,
+   512
+  ],
+  "bytes": 104849,
+  "sha256": "c6c9ab3fadf02791354c3577f9a902295bfc199bcda1fe1955758f9d7fb57d55",
+  "sourceSha256": "dbe5db1c794a8ab4cbf7dd6bf193540c400fc833ce1e6cc399318aa68026278b"
+ },
+ {
+  "file": "web/public/textures/venus_atmosphere.jpg",
+  "source": "https://www.solarsystemscope.com/textures/download/2k_venus_atmosphere.jpg",
+  "size": [
+   2048,
+   1024
+  ],
+  "bytes": 95675,
+  "sha256": "80851798d047cb40abd8b3603b29bc03959528a7be8ca84721b3174596e103b7",
+  "sourceSha256": "225012ad4911730605c4e189ca2a3bf674fce50cc48aab4102b936b47d6991ac"
+ },
+ {
+  "file": "web/public/textures/earth_day.jpg",
+  "source": "https://www.solarsystemscope.com/textures/download/8k_earth_daymap.jpg",
+  "size": [
+   4096,
+   2048
+  ],
+  "bytes": 714603,
+  "sha256": "9b779373855ffed8886688ff5ccdd63d7fd28c41ac63a47f3e29d7b21cdb9aed",
+  "sourceSha256": "88ab060b6e7d241cfc590c69f528fab2b3247b738d40124cb590999a6fe44abc"
+ },
+ {
+  "file": "web/public/textures/earth_night.jpg",
+  "source": "https://www.solarsystemscope.com/textures/download/2k_earth_nightmap.jpg",
+  "size": [
+   2048,
+   1024
+  ],
+  "bytes": 113585,
+  "sha256": "aabe4d9e32ef697d06b69333eba4545fedad238b498f8165b21b10f791ac1dee",
+  "sourceSha256": "c16fd1bc096ab91a5c5265c6ff9847c43f489f2e2ee790ccdbcbd03251cf3a5a"
+ },
+ {
+  "file": "web/public/textures/earth_clouds.jpg",
+  "source": "https://www.solarsystemscope.com/textures/download/2k_earth_clouds.jpg",
+  "size": [
+   2048,
+   1024
+  ],
+  "bytes": 583408,
+  "sha256": "e404f4736d2ecaf277be5715863e6df4156c66ca629bd4c40f80c0e317257c63",
+  "sourceSha256": "fffd7f68d41b37274822150e54a6ef605af1d3ec35624d9f628c3b896bfa42ed"
+ },
+ {
+  "file": "web/public/textures/moon.jpg",
+  "source": "https://www.solarsystemscope.com/textures/download/2k_moon.jpg",
+  "size": [
+   2048,
+   1024
+  ],
+  "bytes": 585089,
+  "sha256": "b42da0bc4c7ac1453e73ca6da8efc3df0cded8b631a4f1e91ed22c4f9e57dee9",
+  "sourceSha256": "2764ba6535ea0481a062846ee033cc7a909dae05b31a8fd13f3e98f3a7fd92bd"
+ },
+ {
+  "file": "web/public/textures/mars.jpg",
+  "source": "https://www.solarsystemscope.com/textures/download/2k_mars.jpg",
+  "size": [
+   2048,
+   1024
+  ],
+  "bytes": 300229,
+  "sha256": "5073f777a1f7eb9bf43e1ccdbe4af17198f2ac362208df829cb04f0db18156c6",
+  "sourceSha256": "2d187f3e77a98eaa8cea5f4cc722f633c122ef170b9e94ace6b5fb6cbc3f8e01"
+ },
+ {
+  "file": "web/public/textures/jupiter.jpg",
+  "source": "https://www.solarsystemscope.com/textures/download/2k_jupiter.jpg",
+  "size": [
+   2048,
+   1024
+  ],
+  "bytes": 217150,
+  "sha256": "22f6d8a86e6d84ff153f550cdd7c1f223e398bbf2c48e5482f5e5f01bb50b9af",
+  "sourceSha256": "b0f04d005350252636b0e3396fc592548cbd9e9126b269d32d5c6abd4b0e4f2b"
+ },
+ {
+  "file": "web/public/textures/saturn.jpg",
+  "source": "https://www.solarsystemscope.com/textures/download/2k_saturn.jpg",
+  "size": [
+   2048,
+   1024
+  ],
+  "bytes": 88937,
+  "sha256": "6b16480b7d52444c601c1c715c75e9e29dba71ee6adf9b633229ab204859bc44",
+  "sourceSha256": "54a900ca9bf7ab62e70f862852759abdf342e6d6436a95a2fe9ebdb6bcd3bbac"
+ },
+ {
+  "file": "web/public/textures/uranus.jpg",
+  "source": "https://www.solarsystemscope.com/textures/download/2k_uranus.jpg",
+  "size": [
+   2048,
+   1024
+  ],
+  "bytes": 23247,
+  "sha256": "af838bb1749433a079b4a4dc1cdc6d2acbd0b026c56d11928d6f41fa4d95a69f",
+  "sourceSha256": "d15239d46f82d3ea13d2b260b5b29b2a382f42f2916dae0694d0387b1204a09d"
+ },
+ {
+  "file": "web/public/textures/neptune.jpg",
+  "source": "https://www.solarsystemscope.com/textures/download/2k_neptune.jpg",
+  "size": [
+   2048,
+   1024
+  ],
+  "bytes": 44079,
+  "sha256": "92dad449aa5dc33d06f8f25fcc49d8f7274c044c1aff1cbd5f378523acacb1d1",
+  "sourceSha256": "cb42ea82709741d28b0af44d8b283cbc6dbd0c521a7f0e1e1e010ade00977df6"
+ },
+ {
+  "file": "web/public/textures/stars_milky_way.jpg",
+  "source": "https://www.solarsystemscope.com/textures/download/8k_stars_milky_way.jpg",
+  "size": [
+   4096,
+   2048
+  ],
+  "bytes": 232397,
+  "sha256": "5275898682cd57c1f95d66fe06fdefa007d786f5c9dc16515215eb6f3434b19f",
+  "sourceSha256": "1fd005ddd6d53364cc5106e0121b83fd3bca236b1503f6b51f5501d9d51eafaf"
+ },
+ {
+  "file": "web/public/textures/saturn_ring.png",
+  "source": "https://www.solarsystemscope.com/textures/download/2k_saturn_ring_alpha.png",
+  "size": [
+   2048,
+   125
+  ],
+  "bytes": 10436,
+  "sha256": "acfda2902f212c7d3f3fb8cee5ca19322fd86f18f0cd6ae069ad6ef422b02a23",
+  "sourceSha256": "4b0644b2f3ef259fd0bfaedd9dc52f9e7d9738f65f50363e8c4dd19f650d7334"
+ }
+]

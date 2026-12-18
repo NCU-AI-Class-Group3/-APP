@@ -14,6 +14,21 @@
 
 模擬時間使用儒略日 TDB，狀態向量採日心 ICRF。精度與驗證範圍只適用於明確列出的比較基準及日期；超出範圍的結果可能是未經驗證的外推，應以介面警告為準。展示用近似軌道不應解讀為高精度星曆或觀測值。
 
+## 擴充天體目錄（衛星、矮行星、小行星、彗星）
+
+27 顆衛星、5 顆矮行星、5 顆小行星與 4 顆彗星的軌道要素取自 NASA/JPL Horizons API（幾何吻切要素，ICRF，曆元 2026-01-01 TDB）；半徑、自轉週期取自 Horizons 物件資料頁與 JPL Small-Body Database。位置以二體 Kepler 傳播計算，屬**近似**：適合視覺化與教學，不可作為星曆。鬩神星、妊神星、鳥神星在 JPL 資料中沒有半徑，畫面使用示意尺寸並在介面標示。
+
+小行星帶、木星特洛伊群與古柏帶畫面上的點是**統計生成族群**（依已發表的分布特徵抽樣，含 Kirkwood 空隙），不是真實目錄天體；「真實稀疏」模式只顯示目錄中的真實天體。
+
+- [JPL Horizons API](https://ssd-api.jpl.nasa.gov/doc/horizons.html) — 軌道要素與衛星物理資料（擷取日 2026-12-18）。
+- [JPL Small-Body Database API](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) — 小天體直徑、自轉週期（擷取日 2026-12-18）。
+
+## 天體表面貼圖
+
+太陽系八大行星、月球、土星環與銀河背景使用 [Solar System Scope](https://www.solarsystemscope.com/textures/) 提供的貼圖，授權為 **Creative Commons Attribution 4.0 International（CC BY 4.0）**。原站說明：貼圖以 NASA 的高程與影像資料為基礎（Messenger、Viking、Cassini、Hubble、Blue Marble），色彩略為加強飽和，未測繪區域以相稱的虛構地形補齊。本網站將部分貼圖縮小並重新壓縮（JPEG）。
+
+其餘衛星、矮行星、小行星與彗核的外觀為**程序化示意**，只表現各天體可辨識的特徵，不是實測地圖。雲的流動、氣體行星的帶狀風、極光橢圓、彗尾形狀、土星北極六角形同樣是教學示意；大氣層厚度經視覺放大。
+
 ## 主要公開來源
 
 - [NAIF generic kernels：PCK 與 GM 常數](https://naif.jpl.nasa.gov/naif/data.html) — 天體形狀、自轉及重力參數；依各筆資料列出的聲明與致謝要求使用。

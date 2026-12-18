@@ -1,0 +1,1816 @@
+{
+ "_meta": {
+  "generator": "server/scripts/build_body_registry.py",
+  "catalogGeneratedAt": "2026-12-18T12:15:25Z",
+  "counts": {
+   "catalogBodies": 50,
+   "byKind": {
+    "star": 1,
+    "planet": 8,
+    "moon": 27,
+    "dwarf-planet": 5,
+    "asteroid": 5,
+    "comet": 4
+   }
+  },
+  "scienceLevels": "textured＝以實測影像為底的貼圖；procedural＝程序化示意（concept）；軌道皆為 approx"
+ },
+ "bodies": [
+  {
+   "id": "sun",
+   "name": {
+    "en": "Sun",
+    "zhTW": "太陽"
+   },
+   "kind": "star",
+   "parentId": null,
+   "meanRadiusKm": 695700.0,
+   "massKg": 1.98841e+30,
+   "rotationPeriodHours": 609.119878,
+   "orbit": {
+    "model": "astronomy-engine 2.1.19（VSOP87／ELP 截斷解析理論）",
+    "frame": "ICRF, heliocentric",
+    "provenance": "ephemeris-approx",
+    "precision": "與 JPL Horizons DE441 比對 ≤ 19.4″（1850–2150，見 horizonsRegression.test.ts）"
+   },
+   "dataSources": [
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc"
+   ],
+   "modelTier": "sun-procedural-concept",
+   "visual": "程序化電漿表面與大氣（SunVisual；示意）",
+   "texture": "",
+   "textureLicense": ""
+  },
+  {
+   "id": "mercury",
+   "name": {
+    "en": "Mercury",
+    "zhTW": "水星"
+   },
+   "kind": "planet",
+   "parentId": "sun",
+   "meanRadiusKm": 2439.7731,
+   "massKg": 3.301001e+23,
+   "rotationPeriodHours": 1407.507502,
+   "orbit": {
+    "model": "astronomy-engine 2.1.19（VSOP87／ELP 截斷解析理論）",
+    "frame": "ICRF, heliocentric",
+    "provenance": "ephemeris-approx",
+    "precision": "與 JPL Horizons DE441 比對 ≤ 19.4″（1850–2150，見 horizonsRegression.test.ts）"
+   },
+   "dataSources": [
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+    "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+   ],
+   "modelTier": "textured",
+   "visual": "MESSENGER 影像為底的貼圖＋近距程序化坑洞（示意）；無大氣。",
+   "texture": "web/public/textures/mercury.jpg",
+   "textureLicense": "Solar System Scope textures, CC BY 4.0 (https://www.solarsystemscope.com/textures/)"
+  },
+  {
+   "id": "venus",
+   "name": {
+    "en": "Venus",
+    "zhTW": "金星"
+   },
+   "kind": "planet",
+   "parentId": "sun",
+   "meanRadiusKm": 6051.8,
+   "massKg": 4.867306e+24,
+   "rotationPeriodHours": 5832.443616,
+   "orbit": {
+    "model": "astronomy-engine 2.1.19（VSOP87／ELP 截斷解析理論）",
+    "frame": "ICRF, heliocentric",
+    "provenance": "ephemeris-approx",
+    "precision": "與 JPL Horizons DE441 比對 ≤ 19.4″（1850–2150，見 horizonsRegression.test.ts）"
+   },
+   "dataSources": [
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+    "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+   ],
+   "modelTier": "textured",
+   "visual": "雲頂外觀貼圖＋超旋轉流動（示意）；可切換雷達地表教學視覺化。",
+   "texture": "web/public/textures/venus_atmosphere.jpg",
+   "textureLicense": "Solar System Scope textures, CC BY 4.0 (https://www.solarsystemscope.com/textures/)"
+  },
+  {
+   "id": "earth",
+   "name": {
+    "en": "Earth",
+    "zhTW": "地球"
+   },
+   "kind": "planet",
+   "parentId": "sun",
+   "meanRadiusKm": 6371.0004,
+   "massKg": 5.972168e+24,
+   "rotationPeriodHours": 23.934471,
+   "orbit": {
+    "model": "astronomy-engine 2.1.19（VSOP87／ELP 截斷解析理論）",
+    "frame": "ICRF, heliocentric",
+    "provenance": "ephemeris-approx",
+    "precision": "與 JPL Horizons DE441 比對 ≤ 19.4″（1850–2150，見 horizonsRegression.test.ts）"
+   },
+   "dataSources": [
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+    "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+   ],
+   "modelTier": "textured",
+   "visual": "Blue Marble 系列為底的日／夜／雲貼圖；雲流動、極光橢圓為示意；大氣為解析近似、高度經視覺放大。",
+   "texture": "web/public/textures/earth_day.jpg",
+   "textureLicense": "Solar System Scope textures, CC BY 4.0 (https://www.solarsystemscope.com/textures/)"
+  },
+  {
+   "id": "mars",
+   "name": {
+    "en": "Mars",
+    "zhTW": "火星"
+   },
+   "kind": "planet",
+   "parentId": "sun",
+   "meanRadiusKm": 3389.5136,
+   "massKg": 6.416909e+23,
+   "rotationPeriodHours": 24.622962,
+   "orbit": {
+    "model": "astronomy-engine 2.1.19（VSOP87／ELP 截斷解析理論）",
+    "frame": "ICRF, heliocentric",
+    "provenance": "ephemeris-approx",
+    "precision": "與 JPL Horizons DE441 比對 ≤ 19.4″（1850–2150，見 horizonsRegression.test.ts）"
+   },
+   "dataSources": [
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+    "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+   ],
+   "modelTier": "textured",
+   "visual": "Viking 影像為底的貼圖（含極冠、峽谷、火山）；稀薄大氣與沙塵色為示意。",
+   "texture": "web/public/textures/mars.jpg",
+   "textureLicense": "Solar System Scope textures, CC BY 4.0 (https://www.solarsystemscope.com/textures/)"
+  },
+  {
+   "id": "jupiter",
+   "name": {
+    "en": "Jupiter",
+    "zhTW": "木星"
+   },
+   "kind": "planet",
+   "parentId": "sun",
+   "meanRadiusKm": 69911.3084,
+   "massKg": 1.898125e+27,
+   "rotationPeriodHours": 9.92492,
+   "orbit": {
+    "model": "astronomy-engine 2.1.19（VSOP87／ELP 截斷解析理論）",
+    "frame": "ICRF, heliocentric",
+    "provenance": "ephemeris-approx",
+    "precision": "與 JPL Horizons DE441 比對 ≤ 19.4″（1850–2150，見 horizonsRegression.test.ts）"
+   },
+   "dataSources": [
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+    "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+   ],
+   "modelTier": "textured",
+   "visual": "Cassini／Hubble 影像為底的貼圖；帶狀噴流剪切為示意風速。",
+   "texture": "web/public/textures/jupiter.jpg",
+   "textureLicense": "Solar System Scope textures, CC BY 4.0 (https://www.solarsystemscope.com/textures/)"
+  },
+  {
+   "id": "saturn",
+   "name": {
+    "en": "Saturn",
+    "zhTW": "土星"
+   },
+   "kind": "planet",
+   "parentId": "sun",
+   "meanRadiusKm": 58231.993,
+   "massKg": 5.683174e+26,
+   "rotationPeriodHours": 10.656222,
+   "orbit": {
+    "model": "astronomy-engine 2.1.19（VSOP87／ELP 截斷解析理論）",
+    "frame": "ICRF, heliocentric",
+    "provenance": "ephemeris-approx",
+    "precision": "與 JPL Horizons DE441 比對 ≤ 19.4″（1850–2150，見 horizonsRegression.test.ts）"
+   },
+   "dataSources": [
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+    "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+   ],
+   "modelTier": "textured",
+   "visual": "Cassini 影像為底的貼圖；環的徑向結構取自貼圖，環影與行星影為幾何計算；北極六角形為程序化示意。",
+   "texture": "web/public/textures/saturn.jpg",
+   "textureLicense": "Solar System Scope textures, CC BY 4.0 (https://www.solarsystemscope.com/textures/)"
+  },
+  {
+   "id": "uranus",
+   "name": {
+    "en": "Uranus",
+    "zhTW": "天王星"
+   },
+   "kind": "planet",
+   "parentId": "sun",
+   "meanRadiusKm": 25362.1545,
+   "massKg": 8.680987e+25,
+   "rotationPeriodHours": 17.24,
+   "orbit": {
+    "model": "astronomy-engine 2.1.19（VSOP87／ELP 截斷解析理論）",
+    "frame": "ICRF, heliocentric",
+    "provenance": "ephemeris-approx",
+    "precision": "與 JPL Horizons DE441 比對 ≤ 19.4″（1850–2150，見 horizonsRegression.test.ts）"
+   },
+   "dataSources": [
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+    "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+   ],
+   "modelTier": "textured",
+   "visual": "貼圖為底的淡青色大氣；自轉軸依 IAU 方向（約 98° 傾角）；細環位置為程序化示意。",
+   "texture": "web/public/textures/uranus.jpg",
+   "textureLicense": "Solar System Scope textures, CC BY 4.0 (https://www.solarsystemscope.com/textures/)"
+  },
+  {
+   "id": "neptune",
+   "name": {
+    "en": "Neptune",
+    "zhTW": "海王星"
+   },
+   "kind": "planet",
+   "parentId": "sun",
+   "meanRadiusKm": 24622.1895,
+   "massKg": 1.024093e+26,
+   "rotationPeriodHours": 15.9663,
+   "orbit": {
+    "model": "astronomy-engine 2.1.19（VSOP87／ELP 截斷解析理論）",
+    "frame": "ICRF, heliocentric",
+    "provenance": "ephemeris-approx",
+    "precision": "與 JPL Horizons DE441 比對 ≤ 19.4″（1850–2150，見 horizonsRegression.test.ts）"
+   },
+   "dataSources": [
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+    "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+   ],
+   "modelTier": "textured",
+   "visual": "Voyager 2 影像為底的貼圖（色彩較飽和；Irwin et al. 2024 指出真實色較接近天王星的淡藍綠）；暗斑與環為示意。",
+   "texture": "web/public/textures/neptune.jpg",
+   "textureLicense": "Solar System Scope textures, CC BY 4.0 (https://www.solarsystemscope.com/textures/)"
+  },
+  {
+   "id": "moon",
+   "name": {
+    "en": "Moon",
+    "zhTW": "月球"
+   },
+   "kind": "moon",
+   "parentId": "earth",
+   "meanRadiusKm": 1737.4,
+   "massKg": 7.345789e+22,
+   "rotationPeriodHours": 655.719881,
+   "orbit": {
+    "model": "astronomy-engine 2.1.19（VSOP87／ELP 截斷解析理論）",
+    "frame": "ICRF, heliocentric",
+    "provenance": "ephemeris-approx",
+    "precision": "與 JPL Horizons DE441 比對 ≤ 19.4″（1850–2150，見 horizonsRegression.test.ts）"
+   },
+   "dataSources": [
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc"
+   ],
+   "modelTier": "textured",
+   "visual": "LRO 影像為底的貼圖＋近距程序化坑洞（示意）；潮汐鎖定朝向地球。",
+   "texture": "web/public/textures/moon.jpg",
+   "textureLicense": "Solar System Scope textures, CC BY 4.0 (https://www.solarsystemscope.com/textures/)"
+  },
+  {
+   "id": "phobos",
+   "name": {
+    "en": "Phobos",
+    "zhTW": "福波斯（火衛一）"
+   },
+   "kind": "moon",
+   "parentId": "mars",
+   "meanRadiusKm": 11.058,
+   "radiusNote": null,
+   "triaxialRadiiKm": [
+    13.1,
+    11.1,
+    9.3
+   ],
+   "gmKm3S2": null,
+   "rotationPeriodHours": 7.659527,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=mars",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 9378.360705148247,
+    "eccentricity": 0.01548776609879642,
+    "inclinationDeg": 38.18340357087061,
+    "periodDays": 0.3191469682226682,
+    "meanMotionDegPerDay": 1128.8449208135016,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27401%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40499%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：三軸半徑取自 JPL；坑洞與溝槽為示意。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "deimos",
+   "name": {
+    "en": "Deimos",
+    "zhTW": "得摩斯（火衛二）"
+   },
+   "kind": "moon",
+   "parentId": "mars",
+   "meanRadiusKm": 6.203,
+   "radiusNote": null,
+   "triaxialRadiiKm": [
+    7.8,
+    6.0,
+    5.1
+   ],
+   "gmKm3S2": null,
+   "rotationPeriodHours": 30.302019,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=mars",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 23458.84729116863,
+    "eccentricity": 0.0003461459833628002,
+    "inclinationDeg": 35.68959560455944,
+    "periodDays": 1.262584141213995,
+    "meanMotionDegPerDay": 285.1619472260345,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27402%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40499%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：三軸半徑取自 JPL。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "io",
+   "name": {
+    "en": "Io",
+    "zhTW": "埃歐（木衛一）"
+   },
+   "kind": "moon",
+   "parentId": "jupiter",
+   "meanRadiusKm": 1821.49,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 42.512382,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=jupiter",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 422029.0430144048,
+    "eccentricity": 0.003987940112020895,
+    "inclinationDeg": 25.50412610832513,
+    "periodDays": 1.771349240669349,
+    "meanMotionDegPerDay": 203.48895526011373,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27501%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40599%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：硫質黃橙地表、火山沉積環與發光熱點。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "europa",
+   "name": {
+    "en": "Europa",
+    "zhTW": "歐羅巴（木衛二）"
+   },
+   "kind": "moon",
+   "parentId": "jupiter",
+   "meanRadiusKm": 1560.8,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 85.288647,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=jupiter",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 671309.8917590381,
+    "eccentricity": 0.009286177417310755,
+    "inclinationDeg": 25.24783842514324,
+    "periodDays": 3.553693619514128,
+    "meanMotionDegPerDay": 101.37474173712481,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27502%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40599%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：明亮冰殼與紅褐色線狀裂紋。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "ganymede",
+   "name": {
+    "en": "Ganymede",
+    "zhTW": "甘尼米德（木衛三）"
+   },
+   "kind": "moon",
+   "parentId": "jupiter",
+   "meanRadiusKm": 2631.2,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 171.826581,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=jupiter",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 1070853.599143667,
+    "eccentricity": 0.002185745104694443,
+    "inclinationDeg": 25.6389928416865,
+    "periodDays": 7.159440854660109,
+    "meanMotionDegPerDay": 50.317626884024534,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27503%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40599%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：暗區／亮區與溝槽地形。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "callisto",
+   "name": {
+    "en": "Callisto",
+    "zhTW": "卡利斯托（木衛四）"
+   },
+   "kind": "moon",
+   "parentId": "jupiter",
+   "meanRadiusKm": 2410.3,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 400.544352,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=jupiter",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 1882639.567900412,
+    "eccentricity": 0.007346750444366292,
+    "inclinationDeg": 25.24292074838334,
+    "periodDays": 16.68934798453414,
+    "meanMotionDegPerDay": 21.571119294799285,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27504%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40599%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：暗色、遍布撞擊坑的古老地表。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "mimas",
+   "name": {
+    "en": "Mimas",
+    "zhTW": "米瑪斯（土衛一）"
+   },
+   "kind": "moon",
+   "parentId": "saturn",
+   "meanRadiusKm": 198.8,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 22.736704,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=saturn",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 186022.5784661981,
+    "eccentricity": 0.02040121733131113,
+    "inclinationDeg": 7.716143454489035,
+    "periodDays": 0.9473626846678375,
+    "meanMotionDegPerDay": 381.9945591241629,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27601%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：撞擊坑密布的冰質地表。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動取自 Horizons 資料頁的平均公轉週期 0.9424218 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
+  },
+  {
+   "id": "enceladus",
+   "name": {
+    "en": "Enceladus",
+    "zhTW": "恩克拉多斯（土衛二）"
+   },
+   "kind": "moon",
+   "parentId": "saturn",
+   "meanRadiusKm": 252.3,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 32.98903,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=saturn",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 238411.4081938834,
+    "eccentricity": 0.005043359335948436,
+    "inclinationDeg": 6.46727386671675,
+    "periodDays": 1.374542926111927,
+    "meanMotionDegPerDay": 262.73191565137813,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27602%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：高反照率冰面與藍色裂縫；南極噴流為示意。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動取自 Horizons 資料頁的平均公轉週期 1.370218 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
+  },
+  {
+   "id": "tethys",
+   "name": {
+    "en": "Tethys",
+    "zhTW": "特提斯（土衛三）"
+   },
+   "kind": "moon",
+   "parentId": "saturn",
+   "meanRadiusKm": 536.3,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 45.400093,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=saturn",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 294975.0557038069,
+    "eccentricity": 0.0011169562627565,
+    "inclinationDeg": 5.370894268279615,
+    "periodDays": 1.891670541734287,
+    "meanMotionDegPerDay": 190.6977976770502,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27603%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "dione",
+   "name": {
+    "en": "Dione",
+    "zhTW": "狄俄涅（土衛四）"
+   },
+   "kind": "moon",
+   "parentId": "saturn",
+   "meanRadiusKm": 562.5,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 65.768644,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=saturn",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 377653.4968512183,
+    "eccentricity": 0.001639905272472106,
+    "inclinationDeg": 6.441232686712748,
+    "periodDays": 2.740360166108996,
+    "meanMotionDegPerDay": 131.53495815544142,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27604%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：撞擊坑與明亮冰崖條紋。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動取自 Horizons 資料頁的平均公轉週期 2.736915 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
+  },
+  {
+   "id": "rhea",
+   "name": {
+    "en": "Rhea",
+    "zhTW": "瑞亞（土衛五）"
+   },
+   "kind": "moon",
+   "parentId": "saturn",
+   "meanRadiusKm": 764.5,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 108.482112,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=saturn",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 527213.6518835826,
+    "eccentricity": 0.0008829075806850464,
+    "inclinationDeg": 6.461347668263815,
+    "periodDays": 4.520087989635922,
+    "meanMotionDegPerDay": 79.69004107274394,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27605%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "titan",
+   "name": {
+    "en": "Titan",
+    "zhTW": "泰坦（土衛六）"
+   },
+   "kind": "moon",
+   "parentId": "saturn",
+   "meanRadiusKm": 2575.5,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=saturn",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 1221941.307027245,
+    "eccentricity": 0.0288120138307629,
+    "inclinationDeg": 6.34524803020833,
+    "periodDays": 15.94747487366855,
+    "meanMotionDegPerDay": 22.57701442940892,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27606%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：濃密橙色霧霾遮蔽地表；大氣殼層高度為視覺放大。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "平均運動取自 Horizons 資料頁的平均公轉週期 15.945421 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
+  },
+  {
+   "id": "iapetus",
+   "name": {
+    "en": "Iapetus",
+    "zhTW": "伊阿珀托斯（土衛八）"
+   },
+   "kind": "moon",
+   "parentId": "saturn",
+   "meanRadiusKm": 734.5,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 1902.648204,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=saturn",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 3558935.329615884,
+    "eccentricity": 0.02905377097729711,
+    "inclinationDeg": 15.19836735710286,
+    "periodDays": 79.2770084810398,
+    "meanMotionDegPerDay": 4.537936847538028,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27608%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：前導半球暗、後隨半球亮的雙色外觀。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "miranda",
+   "name": {
+    "en": "Miranda",
+    "zhTW": "米蘭達（天衛五）"
+   },
+   "kind": "moon",
+   "parentId": "uranus",
+   "meanRadiusKm": 235.68,
+   "radiusNote": null,
+   "triaxialRadiiKm": [
+    240.0,
+    234.2,
+    232.9
+   ],
+   "gmKm3S2": null,
+   "rotationPeriodHours": 33.939005,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=uranus",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 129879.1750652312,
+    "eccentricity": 0.001330623238450948,
+    "inclinationDeg": 76.70958503730013,
+    "periodDays": 1.414125194557792,
+    "meanMotionDegPerDay": 254.69270383548013,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27705%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：破碎的溝槽地形。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "ariel",
+   "name": {
+    "en": "Ariel",
+    "zhTW": "艾瑞爾（天衛一）"
+   },
+   "kind": "moon",
+   "parentId": "uranus",
+   "meanRadiusKm": 578.898,
+   "radiusNote": null,
+   "triaxialRadiiKm": [
+    581.1,
+    577.9,
+    577.7
+   ],
+   "gmKm3S2": null,
+   "rotationPeriodHours": 60.497094,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=uranus",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 190940.6708409703,
+    "eccentricity": 0.0006105421542073853,
+    "inclinationDeg": 74.81689233168906,
+    "periodDays": 2.520712243033187,
+    "meanMotionDegPerDay": 142.83560416532168,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27701%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "umbriel",
+   "name": {
+    "en": "Umbriel",
+    "zhTW": "烏姆柏里厄爾（天衛二）"
+   },
+   "kind": "moon",
+   "parentId": "uranus",
+   "meanRadiusKm": 584.7,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 99.477288,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=uranus",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 266006.0070594631,
+    "eccentricity": 0.00415190055130992,
+    "inclinationDeg": 74.80796280416736,
+    "periodDays": 4.144887018078707,
+    "meanMotionDegPerDay": 86.86888803209084,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27702%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：暗色地表。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "titania",
+   "name": {
+    "en": "Titania",
+    "zhTW": "泰坦妮亞（天衛三）"
+   },
+   "kind": "moon",
+   "parentId": "uranus",
+   "meanRadiusKm": 788.9,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 208.934859,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=uranus",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 436267.4927458271,
+    "eccentricity": 0.002459184123346811,
+    "inclinationDeg": 74.86673181988321,
+    "periodDays": 8.705619119716374,
+    "meanMotionDegPerDay": 41.35142685505724,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27703%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "oberon",
+   "name": {
+    "en": "Oberon",
+    "zhTW": "奧伯龍（天衛四）"
+   },
+   "kind": "moon",
+   "parentId": "uranus",
+   "meanRadiusKm": 761.4,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 323.268295,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=uranus",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 583607.3843453097,
+    "eccentricity": 0.002100459071123287,
+    "inclinationDeg": 75.00258947059311,
+    "periodDays": 13.46951229188631,
+    "meanMotionDegPerDay": 26.739483511706094,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27704%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "triton",
+   "name": {
+    "en": "Triton",
+    "zhTW": "崔頓（海衛一）"
+   },
+   "kind": "moon",
+   "parentId": "neptune",
+   "meanRadiusKm": 1352.6,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 141.049967,
+   "tidallyLocked": true,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=neptune",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 354766.2435893574,
+    "eccentricity": 0.0001383435154514518,
+    "inclinationDeg": 110.6332407681966,
+    "periodDays": 5.87708195580139,
+    "meanMotionDegPerDay": 61.255805263711345,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27801%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40899%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：粉紅色南極冰冠與哈密瓜皮地形（示意）。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動取自 Horizons 資料頁的平均公轉週期 5.876994 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
+  },
+  {
+   "id": "nereid",
+   "name": {
+    "en": "Nereid",
+    "zhTW": "涅瑞伊得（海衛二）"
+   },
+   "kind": "moon",
+   "parentId": "neptune",
+   "meanRadiusKm": 170.0,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=neptune",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 5509318.292099177,
+    "eccentricity": 0.7456081047631674,
+    "inclinationDeg": 27.44122537576877,
+    "periodDays": 359.70004000494,
+    "meanMotionDegPerDay": 0.999695913697118,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27802%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40899%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意；形狀未知。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "proteus",
+   "name": {
+    "en": "Proteus",
+    "zhTW": "普羅透斯（海衛八）"
+   },
+   "kind": "moon",
+   "parentId": "neptune",
+   "meanRadiusKm": 208.0,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=neptune",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 117674.0032001364,
+    "eccentricity": 0.0005788860249296507,
+    "inclinationDeg": 47.58487009557778,
+    "periodDays": 1.122831015871741,
+    "meanMotionDegPerDay": 320.7655604709908,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27808%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40899%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：不規則外形。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "平均運動取自 Horizons 資料頁的平均公轉週期 1.122315 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
+  },
+  {
+   "id": "pluto",
+   "name": {
+    "en": "Pluto",
+    "zhTW": "冥王星"
+   },
+   "kind": "dwarf-planet",
+   "parentId": "sun",
+   "meanRadiusKm": 1188.3,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 153.2935,
+   "tidallyLocked": null,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=sun",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 5926960866.430536,
+    "eccentricity": 0.2474542943747517,
+    "inclinationDeg": 23.43443747631572,
+    "periodDays": 91087.41914378021,
+    "meanMotionDegPerDay": 0.003952247230012577,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27999%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=134340&phys-par=1"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：紅褐地表與明亮氮冰盆地（位置示意）。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  },
+  {
+   "id": "charon",
+   "name": {
+    "en": "Charon",
+    "zhTW": "凱倫（冥衛一）"
+   },
+   "kind": "moon",
+   "parentId": "pluto",
+   "meanRadiusKm": 606.0,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=pluto",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 19595.76088803902,
+    "eccentricity": 0.0001601818057312582,
+    "inclinationDeg": 96.2434865536982,
+    "periodDays": 6.387220048720281,
+    "meanMotionDegPerDay": 56.36253131643146,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27901%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：灰色地表與暗紅色北極區。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "平均運動取自 Horizons 資料頁的平均公轉週期 6.387222 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
+  },
+  {
+   "id": "nix",
+   "name": {
+    "en": "Nix",
+    "zhTW": "尼克斯（冥衛二）"
+   },
+   "kind": "moon",
+   "parentId": "pluto",
+   "meanRadiusKm": 18.0,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=pluto",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 49368.35521886818,
+    "eccentricity": 0.1274098194728368,
+    "inclinationDeg": 96.23532720439268,
+    "periodDays": 27.05498980094338,
+    "meanMotionDegPerDay": 13.30623307008037,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27902%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：不規則小天體／彗核。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  },
+  {
+   "id": "hydra",
+   "name": {
+    "en": "Hydra",
+    "zhTW": "許德拉（冥衛三）"
+   },
+   "kind": "moon",
+   "parentId": "pluto",
+   "meanRadiusKm": 18.5,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=pluto",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 51472.76037290772,
+    "eccentricity": 0.2514716521478252,
+    "inclinationDeg": 95.96503177956929,
+    "periodDays": 28.80318063317803,
+    "meanMotionDegPerDay": 12.49861966929168,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27903%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：不規則小天體／彗核。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  },
+  {
+   "id": "kerberos",
+   "name": {
+    "en": "Kerberos",
+    "zhTW": "科伯羅司（冥衛四）"
+   },
+   "kind": "moon",
+   "parentId": "pluto",
+   "meanRadiusKm": 6.0,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=pluto",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 55947.71037300626,
+    "eccentricity": 0.1422156170046711,
+    "inclinationDeg": 96.7112345276739,
+    "periodDays": 32.63985514826703,
+    "meanMotionDegPerDay": 11.02946071190251,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27904%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：不規則小天體／彗核。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  },
+  {
+   "id": "styx",
+   "name": {
+    "en": "Styx",
+    "zhTW": "斯堤克斯（冥衛五）"
+   },
+   "kind": "moon",
+   "parentId": "pluto",
+   "meanRadiusKm": 5.2,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=pluto",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 92174.9529676938,
+    "eccentricity": 0.5233746436407637,
+    "inclinationDeg": 96.2408388523835,
+    "periodDays": 69.02304868388646,
+    "meanMotionDegPerDay": 5.215649074684273,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27905%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：不規則小天體／彗核。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  },
+  {
+   "id": "ceres",
+   "name": {
+    "en": "Ceres",
+    "zhTW": "穀神星"
+   },
+   "kind": "dwarf-planet",
+   "parentId": "sun",
+   "meanRadiusKm": 469.7,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": 62.6284,
+   "rotationPeriodHours": 9.07417,
+   "tidallyLocked": null,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=sun",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 413721487.1842388,
+    "eccentricity": 0.07960223186188,
+    "inclinationDeg": 27.19173966030742,
+    "periodDays": 1679.857429776275,
+    "meanMotionDegPerDay": 0.2143039008065971,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%271%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1&phys-par=1"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  },
+  {
+   "id": "eris",
+   "name": {
+    "en": "Eris",
+    "zhTW": "鬩神星"
+   },
+   "kind": "dwarf-planet",
+   "parentId": "sun",
+   "meanRadiusKm": null,
+   "radiusNote": "JPL 未提供；畫面使用示意尺寸並標示",
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 25.9,
+   "tidallyLocked": null,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=sun",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 10170255812.90302,
+    "eccentricity": 0.4372260575656668,
+    "inclinationDeg": 64.00349123207259,
+    "periodDays": 204742.5576178051,
+    "meanMotionDegPerDay": 0.001758305670245731,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27136199%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136199&phys-par=1"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意；JPL 未提供半徑，尺寸為示意值。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "半徑無法自動解析；前端以最小可見尺寸顯示，並標示無資料。"
+   ]
+  },
+  {
+   "id": "haumea",
+   "name": {
+    "en": "Haumea",
+    "zhTW": "妊神星"
+   },
+   "kind": "dwarf-planet",
+   "parentId": "sun",
+   "meanRadiusKm": null,
+   "radiusNote": "JPL 未提供；畫面使用示意尺寸並標示",
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 3.9154,
+   "tidallyLocked": null,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=sun",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 6435136630.820028,
+    "eccentricity": 0.1955063354406029,
+    "inclinationDeg": 24.8270598125258,
+    "periodDays": 103049.7558627071,
+    "meanMotionDegPerDay": 0.00349345805806301,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27136108%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136108&phys-par=1"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意；JPL 未提供半徑，尺寸為示意值（真實外形為拉長的橢球，未建模）。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "半徑無法自動解析；前端以最小可見尺寸顯示，並標示無資料。"
+   ]
+  },
+  {
+   "id": "makemake",
+   "name": {
+    "en": "Makemake",
+    "zhTW": "鳥神星"
+   },
+   "kind": "dwarf-planet",
+   "parentId": "sun",
+   "meanRadiusKm": null,
+   "radiusNote": "JPL 未提供；畫面使用示意尺寸並標示",
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 22.8266,
+   "tidallyLocked": null,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=sun",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 6810141928.580535,
+    "eccentricity": 0.1601130462351029,
+    "inclinationDeg": 39.97949745942697,
+    "periodDays": 112187.5214664479,
+    "meanMotionDegPerDay": 0.003208913035017585,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27136472%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136472&phys-par=1"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意；JPL 未提供半徑，尺寸為示意值。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": [
+    "半徑無法自動解析；前端以最小可見尺寸顯示，並標示無資料。"
+   ]
+  },
+  {
+   "id": "vesta",
+   "name": {
+    "en": "Vesta",
+    "zhTW": "灶神星"
+   },
+   "kind": "asteroid",
+   "parentId": "sun",
+   "meanRadiusKm": 261.385,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": 17.2882844,
+   "rotationPeriodHours": 5.3421276322,
+   "tidallyLocked": null,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=sun",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 353282201.3859497,
+    "eccentricity": 0.09017810677937681,
+    "inclinationDeg": 22.76829818315165,
+    "periodDays": 1325.5403295471,
+    "meanMotionDegPerDay": 0.2715873609994213,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%274%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=4&phys-par=1"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  },
+  {
+   "id": "pallas",
+   "name": {
+    "en": "Pallas",
+    "zhTW": "智神星"
+   },
+   "kind": "asteroid",
+   "parentId": "sun",
+   "meanRadiusKm": 256.5,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": 13.63,
+   "rotationPeriodHours": 7.8132214,
+   "tidallyLocked": null,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=sun",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 414367434.3752317,
+    "eccentricity": 0.2306536251941565,
+    "inclinationDeg": 11.98357106865431,
+    "periodDays": 1683.793130442169,
+    "meanMotionDegPerDay": 0.2138029865375819,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%272%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2&phys-par=1"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  },
+  {
+   "id": "eros",
+   "name": {
+    "en": "Eros",
+    "zhTW": "愛神星"
+   },
+   "kind": "asteroid",
+   "parentId": "sun",
+   "meanRadiusKm": 8.42,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": 0.0004463,
+   "rotationPeriodHours": 5.27,
+   "tidallyLocked": null,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=sun",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 218142938.6515684,
+    "eccentricity": 0.2228676636398718,
+    "inclinationDeg": 30.78814981821369,
+    "periodDays": 643.1644742602255,
+    "meanMotionDegPerDay": 0.5597324081279144,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27433%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=433&phys-par=1"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：拉長的不規則外形（非 NEAR 形狀模型）。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  },
+  {
+   "id": "bennu",
+   "name": {
+    "en": "Bennu",
+    "zhTW": "貝努"
+   },
+   "kind": "asteroid",
+   "parentId": "sun",
+   "meanRadiusKm": 0.2422,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": 4.8904e-09,
+   "rotationPeriodHours": 4.296061,
+   "tidallyLocked": null,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=sun",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 168445707.4564958,
+    "eccentricity": 0.203694590837364,
+    "inclinationDeg": 29.46926144374078,
+    "periodDays": 436.4155645947023,
+    "meanMotionDegPerDay": 0.8249018348700069,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27101955%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=101955&phys-par=1"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：暗色碎石堆（非 OSIRIS-REx 形狀模型）。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  },
+  {
+   "id": "ryugu",
+   "name": {
+    "en": "Ryugu",
+    "zhTW": "龍宮"
+   },
+   "kind": "asteroid",
+   "parentId": "sun",
+   "meanRadiusKm": 0.448,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": 3e-08,
+   "rotationPeriodHours": 7.63262,
+   "tidallyLocked": null,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=sun",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 178158427.5126801,
+    "eccentricity": 0.191066697591621,
+    "inclinationDeg": 22.2231035259349,
+    "periodDays": 474.7006922215996,
+    "meanMotionDegPerDay": 0.7583726038300043,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27162173%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=162173&phys-par=1"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：暗色碎石堆（非 Hayabusa2 形狀模型）。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  },
+  {
+   "id": "halley",
+   "name": {
+    "en": "1P/Halley",
+    "zhTW": "哈雷彗星"
+   },
+   "kind": "comet",
+   "parentId": "sun",
+   "meanRadiusKm": 5.5,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": null,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=sun",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 2671655325.581791,
+    "eccentricity": 0.967961854875671,
+    "inclinationDeg": 159.2662427866624,
+    "periodDays": 27566.4569844382,
+    "meanMotionDegPerDay": 0.01305934963652482,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27DES%3D1P%3BCAP%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1P&phys-par=1"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：不規則小天體／彗核。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  },
+  {
+   "id": "hale-bopp",
+   "name": {
+    "en": "C/1995 O1 (Hale-Bopp)",
+    "zhTW": "海爾－博普彗星"
+   },
+   "kind": "comet",
+   "parentId": "sun",
+   "meanRadiusKm": 30.0,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": null,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=sun",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 26950876213.25732,
+    "eccentricity": 0.9949126551461109,
+    "inclinationDeg": 94.4291516536557,
+    "periodDays": 883221.5210663691,
+    "meanMotionDegPerDay": 0.0004075987636321965,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27DES%3DC%2F1995%20O1%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=C%2F1995+O1&phys-par=1"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：不規則小天體／彗核。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  },
+  {
+   "id": "churyumov-gerasimenko",
+   "name": {
+    "en": "67P/Churyumov-Gerasimenko",
+    "zhTW": "楚留莫夫－格拉希門克彗星（67P）"
+   },
+   "kind": "comet",
+   "parentId": "sun",
+   "meanRadiusKm": 1.7,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": 6.622e-07,
+   "rotationPeriodHours": 12.76129,
+   "tidallyLocked": null,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=sun",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 517423212.4884118,
+    "eccentricity": 0.6496988103385752,
+    "inclinationDeg": 26.64878448729666,
+    "periodDays": 2349.520132886516,
+    "meanMotionDegPerDay": 0.1532227772646153,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27DES%3D67P%3BCAP%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=67P&phys-par=1"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：不規則小天體／彗核。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  },
+  {
+   "id": "encke",
+   "name": {
+    "en": "2P/Encke",
+    "zhTW": "恩克彗星"
+   },
+   "kind": "comet",
+   "parentId": "sun",
+   "meanRadiusKm": 2.4,
+   "radiusNote": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 11.083,
+   "tidallyLocked": null,
+   "orbit": {
+    "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
+    "frame": "ICRF, center=sun",
+    "epochJdTdb": 2461041.5,
+    "semiMajorAxisKm": 331809339.9395048,
+    "eccentricity": 0.847231387485917,
+    "inclinationDeg": 33.98334962927542,
+    "periodDays": 1206.544151168135,
+    "meanMotionDegPerDay": 0.2983728358812731,
+    "provenance": "ephemeris-approx",
+    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+   },
+   "dataSources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27DES%3D2P%3BCAP%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2P&phys-par=1"
+   ],
+   "modelTier": "procedural",
+   "visual": "程序化示意：不規則小天體／彗核。",
+   "texture": "",
+   "textureLicense": "",
+   "notes": []
+  }
+ ],
+ "statisticalPopulations": [
+  {
+   "id": "main-belt",
+   "label": "主小行星帶",
+   "class": "statistical（統計生成，非真實目錄）",
+   "count": 14000,
+   "basis": "a 2.15–3.26 AU 三峰混合、Kirkwood 空隙（4:1、3:1、5:2、7:3、2:1）、e／i Rayleigh 分布；固定種子"
+  },
+  {
+   "id": "jupiter-trojans",
+   "label": "木星特洛伊群 L4／L5",
+   "class": "statistical",
+   "count": 2400,
+   "basis": "平均黃經＝木星 ±60°（高斯散布），以木星平均運動共轉；L4:L5 = 3:2"
+  },
+  {
+   "id": "kuiper-belt",
+   "label": "古柏帶與離散盤",
+   "class": "concept（概念分布）",
+   "count": 5000,
+   "basis": "冥族 39.4 AU、古典帶 42–48 AU、離散盤 q 33–38 AU"
+  }
+ ],
+ "notModelled": [
+  "Oort Cloud（歐特雲）",
+  "黃道光／行星際塵埃",
+  "日球層頂／終端震波的幾何圖層（僅在 SpaceLab 太陽風實驗以數值讀數呈現）",
+  "星座與座標格線圖層",
+  "Hyperion、Phoebe 等未列入的衛星"
+ ]
+}

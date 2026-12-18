@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { SOURCES, SUN_CONSTANTS, aurora, interior, physics } from '../../science';
 import { useUiStore } from '../../ui/uiStore';
+import { AssessmentQuiz } from '../education/AssessmentQuiz';
 import { LEARNING_LEVEL_LABEL, loadAssessmentStems, loadEduContent, type AssessmentStem, type EduContent, type LearningLevel } from '../education/content';
 import { EXPERIMENT_BINDINGS, PAGES, bindingFor, type PageId } from '../education/registry';
 import { answer, type TutorAnswer } from '../education/tutor';
@@ -86,7 +87,6 @@ export function CoursesPage() {
   const level = useLabStore((s) => s.learningLevel);
   const progress = useLabStore((s) => s.progress);
   const mark = useLabStore((s) => s.markExperiment);
-  const saveAnswer = useLabStore((s) => s.saveAnswer);
   const [moduleId, setModuleId] = useState('M1');
   const [stems, setStems] = useState<readonly AssessmentStem[] | null>(null);
   useEffect(() => {
@@ -103,7 +103,6 @@ export function CoursesPage() {
   const eqs = content.equations.filter((e) => (lv && lv.equation_ids.length ? lv.equation_ids : level === 'basic' ? [] : m.equation_ids).includes(e.id));
   const terms = content.glossary.filter((t) => m.glossary_ids.includes(t.id));
   const lessons = content.lessons.filter((l) => m.lesson_ids.includes(l.id));
-  const myStems = (stems ?? []).filter((s) => s.module_id === m.id && (level === 'derivation' || s.difficulty !== 'derivation') && (level !== 'basic' || s.difficulty === 'basic'));
   return (
     <div className="sl-page">
       <div className="sl-controls">
@@ -169,19 +168,7 @@ export function CoursesPage() {
           })}
         </Card>
       ))}
-      <Card title={`評量（${myStems.length} 題；${LEARNING_LEVEL_LABEL[level]}）`}>
-        <Notice>題目只含題幹：為避免公開教師答案，本平台<strong>不含答案與評分規準</strong>，也不自動評分。作答只儲存在本機瀏覽器，供自我檢核或交給教師依評分規準批閱。</Notice>
-        {stems === null ? <p className="sl-dim" role="status">載入題目…</p> : myStems.length === 0 ? <p className="sl-dim">此層級沒有題目。</p> : (
-          <ol className="sl-quiz">
-            {myStems.map((s) => (
-              <li key={s.id}>
-                <label htmlFor={`q-${s.id}`}>{s.prompt} <small className="sl-dim">（{s.id}・{s.difficulty}）</small></label>
-                <textarea id={`q-${s.id}`} rows={2} maxLength={2000} defaultValue={progress.answers[s.id] ?? ''} onBlur={(e) => saveAnswer(s.id, e.target.value)} placeholder="在此作答（離開欄位時自動儲存於本機）" />
-              </li>
-            ))}
-          </ol>
-        )}
-      </Card>
+      <AssessmentQuiz stems={stems} moduleId={m.id} level={level} />
     </div>
   );
 }
