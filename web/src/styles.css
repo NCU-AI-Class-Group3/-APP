@@ -206,6 +206,7 @@ html[data-reduce-motion] * { transition: none !important; animation: none !impor
 
 /* ===== SpaceLab 入口（殼層樣式在 spacelab/spacelab.css，隨動態 chunk 載入） ===== */
 .sl-launcher { position: fixed; z-index: 6; top: calc(var(--topbar-h) + 14px); left: 50%; transform: translateX(-50%); font: inherit; font-weight: 600; color: #04121a; background: linear-gradient(90deg, #ffb703, #4cc9f0); border: 0; border-radius: 99px; padding: 8px 18px; min-height: 40px; cursor: pointer; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
+.sl-enter { top: calc(var(--topbar-h) + 62px); background: #4cc9f0; }
 .sl-launcher:focus-visible { outline: none; box-shadow: var(--focus); }
 .sl-loading { position: fixed; z-index: 20; right: 16px; top: 72px; background: var(--c-bg-1); color: var(--c-text); border: 1px solid var(--c-line); border-radius: 8px; padding: 8px 14px; }
 html[data-spacelab='docked'] .ui-right, html[data-spacelab='docked'] .ui-hint { display: none; }

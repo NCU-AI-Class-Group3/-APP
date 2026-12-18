@@ -127,6 +127,161 @@ test.describe('SpaceLab 實驗', () => {
   });
 });
 
+/** 讀取掛在正式場景上的實驗圖層（名稱 → 是否可見、繪製數量、第一個頂點）。 */
+const stageInfo = (page) =>
+  page.evaluate(() => {
+    const root = window.__ASTRO_SCENE__?.getBodyGroup('sun')?.parent;
+    if (!root) return null;
+    const out = {};
+    root.traverse((o) => {
+      if (!/^(wind|mag)-|^spacelab-stage/.test(o.name) || !o.geometry) return;
+      const g = o.geometry;
+      const count = Number.isFinite(g.drawRange.count) ? g.drawRange.count : (g.index?.count ?? g.attributes.position?.count ?? 0);
+      out[o.name] = { visible: o.visible, count, x0: g.attributes.position?.array[0] ?? null };
+    });
+    return out;
+  });
+const labReadout = (page, root, label) => page.locator(`${root} .sl-readout`, { hasText: label }).locator('.sl-mono');
+
+test.describe('SpaceLab 沉浸式動態實驗（Batch D）', () => {
+  test('太陽風：粒子隨時間流動，暫停不漂移，溫度與密度改變場景，收合面板與 2D 降級', async ({ page }) => {
+    const errors = await open(page, { qs: '#/lab/solar-wind' });
+    await expect(page.getByTestId('lab-wind')).toHaveAttribute('data-ready', 'true', { timeout: 20000 });
+    await expect(shell(page)).toHaveClass(/sl-docked/);
+    await expect(page.getByTestId('sl-transport')).toBeVisible();
+    await expect(page.getByTestId('sl-timenote')).toContainText('1.5 小時');
+    // 場景上真的有粒子在畫，而且位置隨時間改變
+    await expect.poll(async () => (await stageInfo(page))?.['wind-particles-points']?.count ?? 0, { timeout: 20000 }).toBeGreaterThan(1000);
+    const a = await stageInfo(page);
+    await expect.poll(async () => (await stageInfo(page))['wind-particles-points'].x0).not.toBe(a['wind-particles-points'].x0);
+    expect(a['wind-spiral'].count).toBeGreaterThan(100);
+    // 暫停：時間與粒子都不動
+    await page.getByTestId('sl-play').click();
+    await expect(page.getByTestId('sl-transport')).toHaveAttribute('data-playing', 'false');
+    await page.waitForTimeout(400);
+    const t1 = await page.getByTestId('sl-time').innerText();
+    const p1 = (await stageInfo(page))['wind-particles-points'].x0;
+    await page.waitForTimeout(900);
+    expect(await page.getByTestId('sl-time').innerText()).toBe(t1);
+    expect((await stageInfo(page))['wind-particles-points'].x0).toBe(p1);
+    await page.getByTestId('sl-play').click();
+    await expect(page.getByTestId('sl-transport')).toHaveAttribute('data-playing', 'true');
+    // 溫度升高：臨界半徑內縮、1 AU 風速變快（動畫與讀數共用同一份參數）
+    const rc = async () => Number(await labReadout(page, '#lab-wind', '臨界半徑').innerText());
+    const v1 = async () => Number(await labReadout(page, '#lab-wind', '1 AU 風速').innerText());
+    const rc0 = await rc();
+    const v0 = await v1();
+    await page.getByTestId('lab-wind-temp').focus();
+    for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowRight');
+    expect(await rc()).toBeLessThan(rc0);
+    expect(await v1()).toBeGreaterThan(v0);
+    // 下方圖表的滑桿是同一個值，並顯示被追蹤電漿團的游標
+    await expect(page.getByTestId('wind-temp')).toHaveValue(await page.getByTestId('lab-wind-temp').inputValue());
+    await expect(page.getByTestId('sl-fold')).toContainText('被追蹤的電漿團');
+    // 密度升高：畫面上的電漿團變多
+    const n0 = (await stageInfo(page))['wind-particles-points'].count;
+    await page.getByTestId('lab-wind-density').focus();
+    for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowRight');
+    await expect.poll(async () => (await stageInfo(page))['wind-particles-points'].count).toBeGreaterThan(n0 * 1.5);
+    // 關閉粒子圖層
+    await page.getByTestId('lab-wind-particles').uncheck();
+    await expect.poll(async () => (await stageInfo(page))['wind-particles-points'].count).toBe(0);
+    await page.getByTestId('lab-wind-particles').check();
+    // 收合面板：場景與播放列仍在
+    await page.getByTestId('sl-panel-toggle').click();
+    await expect(shell(page)).toBeHidden();
+    await expect(page.getByTestId('sl-transport')).toBeVisible();
+    await expect.poll(async () => (await stageInfo(page))['wind-particles-points'].count).toBeGreaterThan(1000);
+    await page.getByTestId('sl-panel-toggle').click();
+    await expect(shell(page)).toBeVisible();
+    // 2D 降級：圖層全部釋放，回到整頁版面，圖表仍可用
+    await page.getByTestId('sl-flat-toggle').click();
+    await expect(shell(page)).toHaveClass(/sl-full/);
+    await expect(page.getByTestId('lab-wind')).toHaveCount(0);
+    await expect(page.getByTestId('sl-transport')).toHaveCount(0);
+    await expect.poll(async () => Object.keys(await stageInfo(page)).length).toBe(0);
+    await expect(page.getByTestId('wind-temp')).toBeVisible();
+    await page.getByTestId('sl-flat-toggle').click();
+    await expect(page.getByTestId('lab-wind')).toHaveAttribute('data-ready', 'true', { timeout: 20000 });
+    // 離開頁面：資源釋放
+    await page.evaluate(() => (location.hash = '#/lab/home'));
+    await expect.poll(async () => Object.keys(await stageInfo(page)).length).toBe(0);
+    expect(errors.filter(backendNoise)).toEqual([]);
+  });
+
+  test('磁層：選取地球 →「觀察磁層」；前緣抵達後才內縮；拖曳時間可重現；北向 IMF 內縮較少', async ({ page }) => {
+    const errors = await open(page);
+    await page.locator('.ui-list li[data-id=earth]').click();
+    await expect(page.getByTestId('spacelab-enter')).toHaveText('觀察磁層');
+    await page.getByTestId('spacelab-enter').click();
+    await expect(shell(page)).toHaveAttribute('data-page', 'magnetosphere');
+    await expect(page.getByTestId('lab-magneto')).toHaveAttribute('data-ready', 'true', { timeout: 20000 });
+    const r0 = async () => Number(await labReadout(page, '#lab-magneto', '磁層頂日下點').innerText());
+    await expect(page.getByTestId('lab-mag-phase')).toContainText('平靜');
+    await expect.poll(r0, { timeout: 20000 }).toBeGreaterThan(10);
+    await expect.poll(async () => (await stageInfo(page))?.['mag-wind-points']?.count ?? 0, { timeout: 20000 }).toBeGreaterThan(1500);
+    const quiet = await stageInfo(page);
+    expect(quiet['mag-magnetopause'].visible).toBe(true);
+    expect(quiet['mag-field'].count).toBeGreaterThan(500);
+    expect(quiet['mag-aurora'].count).toBeGreaterThan(100);
+    // 增壓段已出發但尚未抵達：邊界不變
+    await page.getByTestId('sl-seek').fill('13');
+    await expect(page.getByTestId('sl-transport')).toHaveAttribute('data-playing', 'false');
+    await expect(page.getByTestId('lab-mag-phase')).toContainText('接近中');
+    await expect.poll(r0).toBeGreaterThan(10);
+    // 抵達後：磁層頂內縮到同步軌道附近，粒子變密
+    await page.getByTestId('sl-seek').fill('30');
+    await expect(page.getByTestId('lab-mag-phase')).toContainText('增壓中');
+    await expect.poll(r0).toBeLessThan(7.5);
+    const south = await r0();
+    const comp = await stageInfo(page);
+    expect(comp['mag-wind-points'].count).toBeGreaterThan(quiet['mag-wind-points'].count * 1.5);
+    // 暫停中：時間不漂移
+    const t1 = await page.getByTestId('sl-time').innerText();
+    await page.waitForTimeout(800);
+    expect(await page.getByTestId('sl-time').innerText()).toBe(t1);
+    // 倒回：回到平靜（確定性重算）；再拖回同一時刻得到相同結果
+    await page.getByTestId('sl-seek').fill('4');
+    await expect(page.getByTestId('lab-mag-phase')).toContainText('平靜');
+    await expect.poll(r0).toBeGreaterThan(10);
+    await page.getByTestId('sl-seek').fill('30');
+    await expect.poll(r0).toBe(south);
+    // 改成北向 IMF：情境重播；同一時刻內縮較少
+    await page.getByRole('button', { name: '強烈增壓但北向 IMF' }).click();
+    await expect(page.getByTestId('sl-transport')).toHaveAttribute('data-playing', 'true');
+    await page.getByTestId('sl-seek').fill('30');
+    await expect.poll(r0).toBeGreaterThan(south + 0.3);
+    // 重播與離開
+    await page.getByTestId('lab-mag-replay').click();
+    await expect(page.getByTestId('sl-transport')).toHaveAttribute('data-playing', 'true');
+    await page.getByTestId('sl-close').click();
+    await expect(shell(page)).toHaveCount(0);
+    await expect.poll(async () => Object.keys(await stageInfo(page)).length).toBe(0);
+    await expect(page.locator('.ui-root')).toBeVisible();
+    expect(errors.filter(backendNoise)).toEqual([]);
+  });
+
+  test('選取太陽時提供「太陽風實驗」入口；鍵盤可操作播放列', async ({ page }) => {
+    await open(page);
+    await expect(page.getByTestId('spacelab-enter')).toHaveCount(0);
+    await page.locator('.ui-list li[data-id=sun]').click();
+    await expect(page.getByTestId('spacelab-enter')).toHaveText('太陽風實驗');
+    await page.getByTestId('spacelab-enter').focus();
+    await page.keyboard.press('Enter');
+    await expect(shell(page)).toHaveAttribute('data-page', 'solar-wind');
+    await expect(page.getByTestId('lab-wind')).toHaveAttribute('data-ready', 'true', { timeout: 20000 });
+    await page.getByTestId('sl-play').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('sl-transport')).toHaveAttribute('data-playing', 'false');
+    await page.getByTestId('sl-rate').selectOption('0.25');
+    await page.getByTestId('sl-replay').click();
+    await expect(page.getByTestId('sl-transport')).toHaveAttribute('data-playing', 'true');
+    // 播放列的按鍵不會傳到場景（例如空白鍵、WASD）
+    await page.getByTestId('sl-seed').fill('7');
+    await expect(page.getByTestId('sl-seed')).toHaveValue('7');
+  });
+});
+
 test.describe('SpaceLab 無障礙（axe，僅限 SpaceLab 殼層）', () => {
   for (const id of ['home', 'interior', 'solar-wind', 'magnetosphere', 'aurora-ionosphere', 'space-weather', 'courses', 'sources', 'assistant', 'settings']) {
     test(`${id} 無 serious／critical 違規`, async ({ page }) => {

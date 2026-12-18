@@ -1,4 +1,5 @@
 import { Suspense, lazy, memo, useEffect } from 'react';
+import { useAppStore } from '../app/store';
 import { useRouteStore } from './routeStore';
 import type { LabScene } from './scene';
 
@@ -13,6 +14,7 @@ export const SpaceLabHost = memo(function SpaceLabHost({ scene }: { scene: LabSc
   const page = useRouteStore((s) => s.page);
   const open = useRouteStore((s) => s.open);
   const sync = useRouteStore((s) => s.syncFromHash);
+  const sel = useAppStore((s) => s.selectedId);
 
   useEffect(() => {
     const onHash = (): void => sync(window.location.hash);
@@ -25,6 +27,11 @@ export const SpaceLabHost = memo(function SpaceLabHost({ scene }: { scene: LabSc
       {page === null && (
         <button type="button" className="sl-launcher" onClick={() => open('home')} data-testid="spacelab-launcher">
           SpaceLab 實驗室
+        </button>
+      )}
+      {page === null && (sel === 'earth' || sel === 'sun') && (
+        <button type="button" className="sl-launcher sl-enter" onClick={() => open(sel === 'earth' ? 'magnetosphere' : 'solar-wind')} data-testid="spacelab-enter">
+          {sel === 'earth' ? '觀察磁層' : '太陽風實驗'}
         </button>
       )}
       {page !== null && (

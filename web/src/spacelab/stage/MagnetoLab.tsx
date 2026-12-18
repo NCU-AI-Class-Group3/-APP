@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useAppStore } from '../../app/store';
-import type { AuroraLayer, GlowLineLayer, ParticleLayer, RevolvedSurfaceLayer } from '../../render/visuals/labLayers';
-import { magnetopause } from '../../science';
-import { buildTrappedParticle } from '../earthField';
 import type { LabScene } from '../scene';
 import { useLabClock } from '../sim/labClock';
-import { AURORA_HEIGHT_EXAGGERATION, DEFAULT_MAGNETO, MAG_CAPACITY, MAG_DURATION_S, MAG_TIME_COMPRESSION, MagnetoSim, PrecipitationSim, auroraGeometry, boundaryTimeline, type MagnetoPhase, type WindState } from '../sim/magnetoSim';
+import { AURORA_HEIGHT_EXAGGERATION, DEFAULT_MAGNETO, MAG_DURATION_S, MAG_TIME_COMPRESSION, MagnetoSim, PrecipitationSim, boundaryTimeline, type MagnetoPhase, type WindState } from '../sim/magnetoSim';
 import { Card, LineChart, ModelCard, Notice, Readout, Readouts, Segmented, Slider, Toggle } from '../ui';
 import { CameraDirector, sideYaw } from './director';
+import { DRIFT_PLAY_S, MagnetoView, defaultTracks } from './magnetoView';
 import { useMagnetoLab, useStageUi, type MagnetoShot } from './stageStore';
 import { useStage, type Controller } from './useStage';
 
@@ -24,36 +22,7 @@ const PRESETS: readonly { label: string; storm: WindState }[] = [
   { label: '溫和增壓', storm: { densityCm3: 10, speedKmS: 480, bzNt: -3 } },
   { label: '強烈增壓但北向 IMF', storm: { densityCm3: 20, speedKmS: 650, bzNt: 8 } },
 ];
-const TRAIL = 90;
-/** 捕獲粒子播放：一圈漂移約對應的動畫秒數（與太陽風的時間壓縮不同，介面上分開標示）。 */
-const DRIFT_PLAY_S = 26;
-
-interface Track {
-  readonly points: Float32Array;
-  readonly count: number;
-  readonly color: readonly [number, number, number];
-  readonly loops: boolean;
-}
-
-function track(species: 'proton' | 'electron', energyEv: number, l: number, pitchDeg: number, color: readonly [number, number, number]): Track {
-  const d = buildTrappedParticle({ species, energyEv, l, pitchDeg });
-  const segs = d.stats.segments;
-  const points = new Float32Array((segs + 1) * 3);
-  for (let i = 0; i < segs; i += 1) points.set(d.positions.subarray(i * 6, i * 6 + 3), i * 3);
-  if (segs > 0) points.set(d.positions.subarray((segs - 1) * 6 + 3, segs * 6), segs * 3);
-  return { points, count: segs + 1, color, loops: d.stats.end !== 'stopped' };
-}
-
 interface Layers {
-  wind: ParticleLayer;
-  field: GlowLineLayer;
-  orbit: GlowLineLayer;
-  mp: RevolvedSurfaceLayer;
-  bs: RevolvedSurfaceLayer;
-  trapped: ParticleLayer;
-  rain: ParticleLayer;
-  aurora: AuroraLayer;
-  air: RevolvedSurfaceLayer;
   director: CameraDirector;
 }
 
@@ -78,7 +47,7 @@ export function MagnetoLab({ scene }: { scene: LabScene }) {
   const sim = useMemo(() => new MagnetoSim(params, seed), [params, seed]);
   const rain = useMemo(() => new PrecipitationSim(900, seed), [seed]);
   const timeline = useMemo(() => boundaryTimeline(params), [params]);
-  const tracks = useMemo<Track[]>(() => [track('proton', 1e7, 3, 60, [0.3, 1.25, 0.55]), track('proton', 1e7, 4, 32, [1.2, 1.1, 0.3]), track('proton', 1e7, 3, 4, [1.3, 0.5, 0.9])], []);
+  const tracks = useMemo(defaultTracks, []);
   const liveRef = useRef({ sim, rain, tracks, showWind, showField, showBoundaries, showTrapped, showAurora });
   liveRef.current = { sim, rain, tracks, showWind, showField, showBoundaries, showTrapped, showAurora };
 
@@ -100,113 +69,20 @@ export function MagnetoLab({ scene }: { scene: LabScene }) {
     if (!handle) return undefined;
     const a = handle.anchor('earth', 'sun');
     if (!a) return undefined;
-    const L = handle.layers;
-    const made: Layers = {
-      wind: handle.stage.add(new L.ParticleLayer(a, MAG_CAPACITY, 'mag-wind', { trails: true, minPx: 1.4, maxPx: 9 })),
-      field: handle.stage.add(new L.GlowLineLayer(a, 'mag-field')),
-      orbit: handle.stage.add(new L.GlowLineLayer(a, 'mag-geo-orbit', { flowSpeed: 0.05, flowScale: 40 })),
-      mp: handle.stage.add(new L.RevolvedSurfaceLayer(a, 'mag-magnetopause', 72, 64, [1.0, 0.72, 0.18], { opacity: 0.02, rim: 0.3, flow: 2.2, order: 4 })),
-      bs: handle.stage.add(new L.RevolvedSurfaceLayer(a, 'mag-bowshock', 64, 64, [1.0, 0.38, 0.3], { opacity: 0.012, rim: 0.2, flow: 3.0, order: 4 })),
-      trapped: handle.stage.add(new L.ParticleLayer(a, TRAIL * 3, 'mag-trapped', { trails: true, minPx: 1.8, maxPx: 30 })),
-      rain: handle.stage.add(new L.ParticleLayer(a, 900, 'mag-precipitation', { trails: true, minPx: 1.2, maxPx: 14 })),
-      aurora: handle.stage.add(new L.AuroraLayer(a, 'mag-aurora')),
-      air: handle.stage.add(new L.RevolvedSurfaceLayer(a, 'mag-atmosphere', 40, 56, [0.35, 0.62, 1.0], { opacity: 0.0, rim: 0.55, order: 2 })),
-      director: new CameraDirector(handle.controller),
-    };
-    layers.current = made;
-    made.air.setProfile(() => 1.02, Math.PI);
-    // 同步軌道（6.6 R_E）參考圈
-    const ring = new Float32Array(180 * 6);
-    const ringC = new Float32Array(180 * 8);
-    const ringF = new Float32Array(180 * 2);
-    for (let i = 0; i < 180; i += 1) {
-      const p0 = (i / 180) * Math.PI * 2;
-      const p1 = ((i + 1) / 180) * Math.PI * 2;
-      ring.set([6.6 * Math.cos(p0), 6.6 * Math.sin(p0), 0, 6.6 * Math.cos(p1), 6.6 * Math.sin(p1), 0], i * 6);
-      ringC.set([0.6, 1.0, 0.6, 0.5, 0.6, 1.0, 0.6, 0.5], i * 8);
-      ringF.set([i / 180, (i + 1) / 180], i * 2);
-    }
-    made.orbit.setSegments({ positions: ring, rgba: ringC, flow: ringF });
-
-    let shape = -1;
-    let shapeWait = 0;
-    let auroraAct = -1;
+    const view = new MagnetoView(handle, a);
+    const director = new CameraDirector(handle.controller);
+    layers.current = { director };
     let uiClock = 0;
-    let simRef: MagnetoSim | null = null;
     handle.stage.onFrame = (dt) => {
       useLabClock.getState().tick(dt);
       const t = useLabClock.getState().t;
       const s = liveRef.current;
-      if (simRef !== s.sim) {
-        simRef = s.sim;
-        shape = -1;
-        auroraAct = -1;
-      }
-      s.sim.advanceTo(t);
-      made.wind.commit(s.showWind ? s.sim.write(made.wind) : 0, 0.5);
-
-      shapeWait -= dt;
-      if (shape !== s.sim.shapeVersion && shapeWait <= 0) {
-        shape = s.sim.shapeVersion;
-        shapeWait = 0.1;
-        const mp = s.sim.magnetopause;
-        const bow = s.sim.bowShockStandoffRe;
-        made.mp.setProfile((th) => magnetopause.magnetopauseRadiusRe(mp, th), (150 * Math.PI) / 180);
-        made.bs.setProfile((th) => magnetopause.bowShockRadiusRe(bow, th), (128 * Math.PI) / 180);
-        made.field.setSegments(s.sim.fieldLineSegments());
-      }
-      made.mp.object.visible = s.showBoundaries;
-      made.bs.object.visible = s.showBoundaries;
-      made.mp.time = t;
-      made.bs.time = t;
-      const arrival = s.sim.arrivalS;
-      const pulse = arrival !== null ? Math.max(0, 1 - (t - arrival) / 2.5) * (t >= arrival ? 1 : 0) : 0;
-      made.mp.pulse = pulse * 2.2;
-      made.bs.pulse = pulse * 3;
-      made.field.object.visible = s.showField && made.field.segmentCount > 0;
-      made.orbit.object.visible = s.showField;
-      made.orbit.time = t;
-
-      // 捕獲粒子：沿 Boris 積分結果播放（頭亮尾暗）
-      let k = 0;
-      if (s.showTrapped) {
-        for (const tr of s.tracks) {
-          if (tr.count < 4) continue;
-          const span = tr.loops ? tr.count : tr.count + 240;
-          const head = Math.floor(((t / DRIFT_PLAY_S) * s.tracks[0]!.count) % span);
-          for (let j = 0; j < TRAIL; j += 1) {
-            let idx = head - j * 2;
-            if (tr.loops) idx = ((idx % tr.count) + tr.count) % tr.count;
-            const gone = idx < 0 || idx >= tr.count - 1;
-            const ii = gone ? 0 : idx;
-            const w = k * 3;
-            made.trapped.position.set(tr.points.subarray(ii * 3, ii * 3 + 3), w);
-            made.trapped.tail.set(tr.points.subarray(Math.max(0, ii - 2) * 3, Math.max(0, ii - 2) * 3 + 3), w);
-            made.trapped.color.set(tr.color, w);
-            const f = 1 - j / TRAIL;
-            made.trapped.size[k] = j === 0 ? 0.3 : 0.06 + 0.1 * f;
-            made.trapped.alpha[k] = gone ? 0 : j === 0 ? 1 : 0.75 * f * f;
-            k += 1;
-          }
-        }
-      }
-      made.trapped.commit(k, 0.9);
-
-      const act = s.sim.activity;
-      if (Math.abs(act - auroraAct) > 0.03) {
-        auroraAct = act;
-        made.aurora.setGeometry(auroraGeometry(act));
-      }
-      made.aurora.object.visible = s.showAurora;
-      made.aurora.time = t;
-      made.aurora.setState(0.55 + 2.4 * act, act);
-      made.rain.commit(s.showAurora ? s.rain.write(t, act, made.rain) : 0, 0.8);
-
-      made.director.update(dt);
+      const act = view.update(t, dt, s);
+      director.update(dt);
       uiClock += dt;
       if (uiClock > 0.2) {
         uiClock = 0;
-        useMagnetoLab.getState().set({ live: { phase: s.sim.phase, standoffRe: s.sim.magnetopause.standoffRe, bowShockRe: s.sim.bowShockStandoffRe, pressureNPa: s.sim.dynamicPressureNPa, bzNt: s.sim.bzNt, activity: act, arrivalS: arrival, particles: s.sim.particleCount } });
+        useMagnetoLab.getState().set({ live: { phase: s.sim.phase, standoffRe: s.sim.magnetopause.standoffRe, bowShockRe: s.sim.bowShockStandoffRe, pressureNPa: s.sim.dynamicPressureNPa, bzNt: s.sim.bzNt, activity: act, arrivalS: s.sim.arrivalS, particles: s.sim.particleCount } });
       }
     };
     return () => {
