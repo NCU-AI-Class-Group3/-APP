@@ -43,3 +43,34 @@
 ## 5. 未納入世界層的項目
 
 見 `REMAINING_WORK.md`。重點：太陽本體（V-01…V-05）沒有重做；太陽風／CME／磁層／極光的視覺升級（Batch H）沒有做，仍是 Batch D 的版本；沒有體積雲、體積環、地形位移。
+
+---
+
+# E–L 09:00 輪增補（2026-12-19）：事件、磁層與助教共用同一份世界狀態
+
+## 6. 世界狀態快照
+
+- `web/src/world/worldState.ts`：`worldSnapshot()`／`sceneForTutor()` 由 store、相機、世界事件 store 組出一份快照（頁面、焦點、時間、倍率、尺度、相機模式、事件 id／進度／參數／畫面讀值、A／B 對照）。助教的每次請求、收藏、E2E 都讀同一份。
+- 沒有第二套時間或相機：事件以 `startJdTdb` 錨定在世界時間上；主世界中事件時間軸位置＝f(世界時間 − 起點)（`world/eventTime.ts`，起始段、DBM 傳播段、磁層響應段的時間壓縮各不相同）。實驗頁開啟時由實驗時鐘驅動，離開時重新錨定起點，所以世界時間不會被改動、事件從同一刻接續。
+
+## 7. 本輪新增模組
+
+| 檔案 | 職責 | 依賴 three |
+|---|---|---|
+| `web/src/world/worldEvent.ts` | 世界事件 store：參數、A／B 對照（`timePolicy` keep／replay）、畫面讀值 | 否 |
+| `web/src/world/eventTime.ts` | 事件時間 ↔ 物理時間 | 否 |
+| `web/src/world/eventRuntime.ts` | 主世界事件執行期：時間驅動、跟隨前緣、來源活動區、極區視角、磁層讀值（`boundaryTimeline`） | 否（只用型別與相機 rig） |
+| `web/src/world/visuals/eventVisual.ts` | CME 前緣球冠殼層、來源活動區亮斑（示意） | 是 |
+| `web/src/world/visuals/magnetoVisual.ts` | 地球磁層頂（Shue 形狀）、偶極磁力線、極光橢圓（示意；數值來自事件模型） | 是 |
+| `web/src/world/FlightPad.tsx` | 螢幕六自由度飛行面板 | 否（React） |
+| `web/src/assistant/*` | 學習助教：API、意圖解析、允許清單動作、離線降級、進度、面板 | 否 |
+| `server/app/tutor/*` | 場景事實重算、概念卡、公式計算器、出題與批改、本機模型與查核 | — |
+
+寫入 Three.js 的位置全部取自該幀 `FrameModel.bodies[].renderPosition`（相機相對）；自由飛行的相機位置與渲染位置同為 Three.js 軸向的場景單位。
+
+## 8. 降級與限制
+
+- 軟體渲染最小路徑：不畫 CME 殼層、來源活動區與磁層；事件時間、HUD 讀值、助教與對照照常運作（E2E 走這條路徑）。
+- 事件固定朝向地球；來源活動區畫在日面上朝向地球的位置（與日面貼圖上的黑子無對應）。
+- 磁層：偶極軸與自轉軸對齊（實際差約 9°）、沒有磁尾拉伸與電流片、磁層頂張開係數固定；展示尺度下隨地球放大，與地月距離不成比例。超過約 45 個地球半徑不畫。
+- 主世界沒有粒子尺度的太陽風／磁層動畫（仍在實驗頁）；太陽內部剖面仍只在實驗頁。

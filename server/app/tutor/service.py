@@ -459,19 +459,29 @@ class TutorService:
                 data = json.loads(result.text)
                 sufficient, answer, used = data["sufficient"], data["answer"], data["used"]
             except (ValueError, KeyError, TypeError):
+                holder["why"] = "invalid"
                 raise bad from None
             if not isinstance(sufficient, bool) or not isinstance(answer, str) or not isinstance(used, list):
+                holder["why"] = "invalid"
                 raise bad
             if not sufficient or not answer.strip():
+                holder["why"] = "insufficient"
                 raise bad
             ids = [u.strip("[]") for u in used if isinstance(u, str)]
             ids = [u for u in dict.fromkeys(ids) if u in valid_ids]
-            if not ids or not numbers_are_grounded(answer, grounded):
+            # 查核未過的細項只記類別（不記內容），供介面說明與評估統計
+            if not ids:
+                holder["why"], holder["detail"] = "ungrounded", "no-valid-id"
+                raise bad
+            if not numbers_are_grounded(answer, grounded):
+                holder["why"], holder["detail"] = "ungrounded", "number"
                 raise bad
             if re.search(r"我(已經|已|幫你)(暫停|切換|飛|執行|調整|設定)|我看到|從畫面(上)?看", answer):
+                holder["why"], holder["detail"] = "ungrounded", "claim"
                 raise bad
             # 實體查核：回答提到的天體必須出現在事實、段落或問題裡（防止把上一輪對話的天體搬過來）
             if set(bodies_in(answer)) - allowed_bodies:
+                holder["why"], holder["detail"] = "ungrounded", "entity"
                 raise bad
             holder["answer"], holder["used"] = answer.strip()[:1500], ids
 
@@ -495,7 +505,11 @@ class TutorService:
             return holder["answer"], holder["used"], outcome.result, None
         if not called:
             return None  # 沒有任何可用的本機模型：純規則式，不算降級失敗
-        return None, [], None, next((a.reason for a in called if a.reason), "unavailable")
+        reason = next((a.reason for a in called if a.reason), "unavailable")
+        if reason == "invalid-response" and "why" in holder:
+            reason = holder["why"]
+            logger.info("tutor llm answer rejected: %s/%s", reason, holder.get("detail", "-"))
+        return None, [], None, reason
 
     def status(self) -> dict[str, Any]:
         s = self._settings

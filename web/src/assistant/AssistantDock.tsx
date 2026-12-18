@@ -56,7 +56,7 @@ const STATUS_LABEL: Readonly<Record<AskResponse['status'], string>> = { answered
 const MODEL_STATE: Readonly<Record<string, string>> = { ready: '就緒', warming: '載入中（這段時間先用規則式回答）', cold: '尚未載入（先用規則式回答）', failed: '無法使用（改用規則式）', off: '未設定（規則式）' };
 const GRADE_LABEL: Readonly<Record<QuizGrade['result'], string>> = { correct: '答對了', incorrect: '還不對', unit_missing: '少了單位', unit_mismatch: '單位不對', unparseable: '看不懂這個答案' };
 const FAIL_REASON: Readonly<Record<string, string>> = { offline: '連不上本機後端', timeout: '後端回應逾時', http: '後端回報錯誤', invalid: '後端回應格式不正確', aborted: '已取消' };
-const MODEL_SKIP: Readonly<Record<string, string>> = { unavailable: '本機模型還在載入', 'deterministic-comparison': '對照數值逐項對應，不經模型改寫', 'deterministic-calc': '代入計算逐項對應，不經模型改寫', timeout: '本機模型逾時', ungrounded: '模型回答未通過查核，已改用規則式', invalid: '模型回答未通過查核，已改用規則式' };
+const MODEL_SKIP: Readonly<Record<string, string>> = { unavailable: '本機模型還在載入', 'deterministic-comparison': '對照數值逐項對應，不經模型改寫', 'deterministic-calc': '代入計算逐項對應，不經模型改寫', timeout: '本機模型逾時', ungrounded: '模型回答未通過查核，已改用規則式', invalid: '模型回答格式不符，已改用規則式', insufficient: '模型判斷依據不足，已改用規則式', 'invalid-response': '模型回答未通過查核，已改用規則式' };
 const STARTERS =['它現在離太陽多遠？', '地球磁層現在受到這次事件影響了嗎？', '只把行星際磁場 Bz 改成北向，其他條件一樣，跟剛才有什麼差別？', '飛到木衛二', '出一題考考我'];
 
 let seq = 0;
