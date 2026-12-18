@@ -13,7 +13,12 @@ import type { ParticleBuffers } from './windSim';
  *    磁力線由既有勢場模型追蹤；沿磁環流動的電漿是示意（流速、方向未建模）。
  */
 export const SUN_DAYS_PER_S = 6;
-export const SUN_DURATION_S = 40;
+/** 纏繞與浮現段的長度（動畫秒）；之後是爆發段（慢動作示意，時間不按比例）。 */
+export const SUN_BUILD_S = 40;
+export const SUN_ERUPT_S = 7;
+export const SUN_DURATION_S = SUN_BUILD_S + SUN_ERUPT_S;
+export const PROMINENCE_START_DAY = 150;
+export const PROMINENCE_CAPACITY = 520;
 export const EMERGE_START_DAY = 70;
 export const EMERGE_END_DAY = 150;
 const DEG = Math.PI / 180;
@@ -139,6 +144,22 @@ export class LoopFlow {
     out[o + 2] = z * s;
   }
 
+  /** 磁環 li 上弧長參數 u（0–1）處的位置（含浮現高度與較差自轉落後）。 */
+  sample(li: number, u: number, days: number, out: Float32Array, o: number): void {
+    const l = this.loops[li]!;
+    this.place(l, Math.min(l.count - 1, Math.max(0, Math.round(u * (l.count - 1)))), emergence(days), days, out, o);
+  }
+
+  /** 南半球活動區中最高的幾條磁環（日珥懸掛處）；依環頂高度由高到低。 */
+  tallestSouthLoops(count: number): number[] {
+    const tops = this.loops.map((l, i) => {
+      let m = 0;
+      for (let k = 0; k < l.count; k += 1) m = Math.max(m, Math.hypot(l.points[k * 3]!, l.points[k * 3 + 1]!, l.points[k * 3 + 2]!));
+      return { i, m, south: l.latDeg < 0 };
+    });
+    return tops.filter((t) => t.south).sort((a, b) => b.m - a.m).slice(0, count).map((t) => t.i);
+  }
+
   segments(days: number): LineBatch {
     const e = emergence(days);
     let total = 0;
@@ -187,5 +208,108 @@ export class LoopFlow {
       }
     });
     return k;
+  }
+}
+
+/**
+ * 日珥（概念示意）：較冷、較密的電漿懸在磁環頂部；質量隨時間累積，部分沿磁環兩腳滑落（日冕雨）。
+ * 爆發（erupt 0→1）時整團向外拋出並變淡。粒子位置沿既有勢場磁環取樣；累積速率、滑落與拋出都不是模型。
+ */
+export class Prominence {
+  private readonly loops: number[];
+  private readonly u0: Float32Array;
+  private readonly phase: Float32Array;
+  private readonly rain: Float32Array;
+  constructor(private readonly flow: LoopFlow, seed: number) {
+    this.loops = flow.tallestSouthLoops(4);
+    const rand = seededRandom(seed ^ 0x3c6ef372);
+    this.u0 = new Float32Array(PROMINENCE_CAPACITY);
+    this.phase = new Float32Array(PROMINENCE_CAPACITY);
+    this.rain = new Float32Array(PROMINENCE_CAPACITY);
+    for (let i = 0; i < PROMINENCE_CAPACITY; i += 1) {
+      this.u0[i] = 0.5 + (rand() + rand() - 1) * 0.16; // 集中在環頂
+      this.phase[i] = rand();
+      this.rain[i] = rand() < 0.16 ? (rand() < 0.5 ? -1 : 1) : 0;
+    }
+  }
+
+  /** 日珥質量（0–1）：從 PROMINENCE_START_DAY 起逐漸累積。 */
+  static mass(days: number): number {
+    const u = Math.min(1, Math.max(0, (days - PROMINENCE_START_DAY) / 70));
+    return u * u * (3 - 2 * u);
+  }
+
+  /** 爆發方向（單位向量）：最高磁環的環頂方向；沒有磁環時回傳 +X。 */
+  axis(days: number): [number, number, number] {
+    if (this.loops.length === 0) return [1, 0, 0];
+    const p = new Float32Array(3);
+    this.flow.sample(this.loops[0]!, 0.5, Math.max(days, EMERGE_END_DAY), p, 0);
+    const n = Math.hypot(p[0]!, p[1]!, p[2]!);
+    return [p[0]! / n, p[1]! / n, p[2]! / n];
+  }
+
+  write(tS: number, days: number, erupt: number, out: ParticleBuffers, offset = 0): number {
+    if (this.loops.length === 0) return 0;
+    const n = Math.round(PROMINENCE_CAPACITY * Prominence.mass(days) * (erupt >= 1 ? 0 : 1));
+    const lift = 1 + 5 * erupt * erupt;
+    for (let i = 0; i < n; i += 1) {
+      const k = offset + i;
+      const w = k * 3;
+      const li = this.loops[i % this.loops.length]!;
+      let u = this.u0[i]! + 0.02 * Math.sin(tS * 0.9 + this.phase[i]! * 6.283);
+      if (this.rain[i] !== 0 && erupt <= 0) u = 0.5 + this.rain[i]! * 0.5 * ((tS * 0.07 + this.phase[i]!) % 1); // 日冕雨：沿磁環滑向足點
+      this.flow.sample(li, u, days, out.position, w);
+      this.flow.sample(li, u - 0.03 * (this.rain[i] || 1), days, out.tail, w);
+      for (let a = 0; a < 3; a += 1) {
+        out.position[w + a] = out.position[w + a]! * lift;
+        out.tail[w + a] = out.tail[w + a]! * (lift - 0.04 * erupt);
+      }
+      out.color[w] = 1.5;
+      out.color[w + 1] = 0.25;
+      out.color[w + 2] = 0.45;
+      out.size[k] = 0.02;
+      out.alpha[k] = 0.85 * (1 - erupt);
+    }
+    return n;
+  }
+}
+
+/** 爆發段的 CME 前緣距離（R☉，示意）：前 12% 只有閃焰；之後向外加速。 */
+export function eruptionFront(erupt: number): number | null {
+  if (!(erupt > 0.12)) return null;
+  return 1.05 + 7.5 * ((Math.min(1, erupt) - 0.12) / 0.88) ** 1.5;
+}
+
+/** 閃焰亮度（0–1，示意光變）：快速上升、較慢衰減。 */
+export function eruptionFlare(erupt: number): number {
+  if (!(erupt > 0)) return 0;
+  return erupt < 0.1 ? erupt / 0.1 : Math.exp(-(erupt - 0.1) / 0.22);
+}
+
+/** 把以 +X 為軸寫入的粒子（位置與拖尾）轉到以 `axis` 為軸。 */
+export function rotateToAxis(out: ParticleBuffers, count: number, axis: readonly [number, number, number]): void {
+  const [ax, ay, az] = axis;
+  // 與 axis 垂直的兩個單位向量
+  const ref = Math.abs(az) < 0.9 ? [0, 0, 1] : [0, 1, 0];
+  let bx = ay * ref[2]! - az * ref[1]!;
+  let by = az * ref[0]! - ax * ref[2]!;
+  let bz = ax * ref[1]! - ay * ref[0]!;
+  const bn = Math.hypot(bx, by, bz);
+  bx /= bn;
+  by /= bn;
+  bz /= bn;
+  const cx = ay * bz - az * by;
+  const cy = az * bx - ax * bz;
+  const cz = ax * by - ay * bx;
+  for (const buf of [out.position, out.tail]) {
+    for (let i = 0; i < count; i += 1) {
+      const w = i * 3;
+      const x = buf[w]!;
+      const y = buf[w + 1]!;
+      const z = buf[w + 2]!;
+      buf[w] = x * ax + y * bx + z * cx;
+      buf[w + 1] = x * ay + y * by + z * cy;
+      buf[w + 2] = x * az + y * bz + z * cz;
+    }
   }
 }

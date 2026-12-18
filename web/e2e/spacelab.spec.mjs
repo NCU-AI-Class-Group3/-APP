@@ -134,7 +134,7 @@ const stageInfo = (page) =>
     if (!root) return null;
     const out = {};
     root.traverse((o) => {
-      if (!/^(wind|mag|event|interior|iono)-|^sun-(winding|loop)|^spacelab-stage/.test(o.name) || !o.geometry) return;
+      if (!/^(wind|mag|event|interior|iono)-|^sun-(winding|loop|prominence|cme|band)|^spacelab-stage/.test(o.name) || !o.geometry) return;
       const g = o.geometry;
       const count = Number.isFinite(g.drawRange.count) ? g.drawRange.count : (g.index?.count ?? g.attributes.position?.count ?? 0);
       out[o.name] = { visible: o.visible, count, x0: g.attributes.position?.array[0] ?? null };
@@ -372,6 +372,26 @@ test.describe('SpaceLab 沉浸式動態實驗（Batch D）：日地事件與極�
     const p1 = (await stageInfo(page))['sun-loop-plasma-points'].x0;
     await page.waitForTimeout(700);
     expect((await stageInfo(page))['sun-loop-plasma-points'].x0).toBe(p1);
+    // 第 228 天：日珥已在環頂累積，尚未爆發
+    await page.getByTestId('sl-seek').fill('38');
+    await expect.poll(async () => (await stageInfo(page))['sun-prominence-points'].count, { timeout: 20000 }).toBeGreaterThan(100);
+    expect((await stageInfo(page))['sun-cme-points'].count).toBe(0);
+    await expect(page.getByTestId('lab-sun')).toHaveAttribute('data-erupt', '0.00');
+    // 爆發段（慢動作示意）：CME 粒子雲出現；文案標示為示意
+    await page.getByTestId('sl-seek').fill('44');
+    await expect(page.getByTestId('lab-sun-phase')).toContainText('示意');
+    await expect.poll(async () => (await stageInfo(page))['sun-cme-points'].count, { timeout: 20000 }).toBeGreaterThan(1000);
+    // 關閉示意爆發：同一時刻沒有 CME
+    await page.getByTestId('lab-sun-eruption').uncheck();
+    await expect.poll(async () => (await stageInfo(page))['sun-cme-points'].count).toBe(0);
+    await page.getByTestId('lab-sun-eruption').check();
+    // 波段示意：合成外觀，必須標示非觀測影像
+    expect((await stageInfo(page))['sun-band-veil'].visible).toBe(false);
+    await page.getByTestId('lab-sun-band-halpha').click();
+    await expect(page.getByTestId('lab-sun-band-note')).toContainText('非觀測影像');
+    await expect.poll(async () => (await stageInfo(page))['sun-band-veil'].visible).toBe(true);
+    await page.getByTestId('lab-sun-band-white').click();
+    await expect.poll(async () => (await stageInfo(page))['sun-band-veil'].visible).toBe(false);
     // 改變活動區緯度：情境從頭重播
     await page.getByTestId('lab-sun-lat').focus();
     await page.keyboard.press('ArrowRight');

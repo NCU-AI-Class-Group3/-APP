@@ -220,7 +220,7 @@ export class RevolvedSurfaceLayer implements LabLayer {
   private readonly material: THREE.ShaderMaterial;
   private readonly pos: Float32Array;
 
-  constructor(anchor: LabAnchor, name: string, private readonly nTheta: number, private readonly nPhi: number, color: readonly [number, number, number], opts: { opacity?: number; rim?: number; flow?: number; order?: number } = {}) {
+  constructor(anchor: LabAnchor, name: string, private readonly nTheta: number, private readonly nPhi: number, color: readonly [number, number, number], opts: { opacity?: number; rim?: number; flow?: number; order?: number; solid?: boolean } = {}) {
     const verts = (nTheta + 1) * (nPhi + 1);
     this.pos = new Float32Array(verts * 3);
     const uv = new Float32Array(verts * 2);
@@ -238,7 +238,10 @@ export class RevolvedSurfaceLayer implements LabLayer {
     this.geometry.setIndex(idx);
     this.material = new THREE.ShaderMaterial({
       ...additive,
-      side: THREE.DoubleSide,
+      // solid：一般混色的不透明罩（例如把日面壓暗成某個波段的合成外觀）；只畫正面
+      ...(opts.solid ? { blending: THREE.NormalBlending } : {}),
+      defines: opts.solid ? { SOLID: 1 } : {},
+      side: opts.solid ? THREE.FrontSide : THREE.DoubleSide,
       uniforms: { uColor: { value: new THREE.Vector3(...color) }, uOpacity: { value: opts.opacity ?? 0.1 }, uRim: { value: opts.rim ?? 0.5 }, uFlow: { value: opts.flow ?? 0 }, uTime: { value: 0 }, uPulse: { value: 0 } },
       vertexShader: `${LOGDEPTH_V}
         varying vec3 vN; varying vec3 vV; varying vec2 vUv;
@@ -259,7 +262,11 @@ export class RevolvedSurfaceLayer implements LabLayer {
           float a = uOpacity * (1.0 + uPulse) + uRim * f;
           a *= mix(1.0, 0.55 + 0.45 * band * streak, step(0.001, uFlow));
           a *= smoothstep(1.0, 0.86, vUv.x);
+          #ifdef SOLID
+          gl_FragColor = vec4(uColor * (1.0 + uRim * f * 3.0), clamp(uOpacity, 0.0, 1.0));
+          #else
           gl_FragColor = vec4(uColor * a, a);
+          #endif
         }`,
     });
     this.object = new THREE.Mesh(this.geometry, this.material);
@@ -293,6 +300,12 @@ export class RevolvedSurfaceLayer implements LabLayer {
 
   set time(t: number) {
     this.material.uniforms.uTime!.value = t;
+  }
+
+  setColor(color: readonly [number, number, number], opacity: number, rim?: number): void {
+    (this.material.uniforms.uColor!.value as THREE.Vector3).set(color[0], color[1], color[2]);
+    this.material.uniforms.uOpacity!.value = opacity;
+    if (rim !== undefined) this.material.uniforms.uRim!.value = rim;
   }
 
   /** 額外亮度（0–1），例如壓力前緣抵達時的短暫增亮。 */

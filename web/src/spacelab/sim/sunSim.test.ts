@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { leadingPolarity, shearLagDeg } from '../../science';
-import { EMERGE_END_DAY, EMERGE_START_DAY, LOOP_PARTICLES_PER_LINE, LoopFlow, emergence, lagTurns, windingSegments } from './sunSim';
+import { EMERGE_END_DAY, EMERGE_START_DAY, LOOP_PARTICLES_PER_LINE, LoopFlow, PROMINENCE_CAPACITY, PROMINENCE_START_DAY, Prominence, emergence, eruptionFlare, eruptionFront, lagTurns, rotateToAxis, windingSegments } from './sunSim';
 import type { ParticleBuffers } from './windSim';
 
 const lonOf = (p: Float32Array, o: number): number => (Math.atan2(p[o + 1]!, p[o]!) * 180) / Math.PI;
@@ -72,5 +72,65 @@ describe('活動區磁環與電漿流動（示意）', () => {
     const full = f.segments(200).positions;
     const maxR = (p: Float32Array): number => { let m = 0; for (let i = 0; i < p.length; i += 3) m = Math.max(m, Math.hypot(p[i]!, p[i + 1]!, p[i + 2]!)); return m; };
     expect(maxR(half)).toBeLessThan(maxR(full));
+  });
+});
+
+describe('日珥與爆發（概念示意）', () => {
+  const buffers = (n: number): ParticleBuffers => ({ position: new Float32Array(n * 3), tail: new Float32Array(n * 3), color: new Float32Array(n * 3), size: new Float32Array(n), alpha: new Float32Array(n) });
+  it('日珥質量隨時間累積；粒子懸在南半球活動區磁環上、集中在環頂附近', () => {
+    const flow = new LoopFlow(18, 25, 3);
+    const prom = new Prominence(flow, 3);
+    const o = buffers(PROMINENCE_CAPACITY);
+    expect(Prominence.mass(PROMINENCE_START_DAY)).toBe(0);
+    expect(prom.write(1, PROMINENCE_START_DAY, 0, o)).toBe(0);
+    const half = prom.write(1, PROMINENCE_START_DAY + 35, 0, o);
+    const full = prom.write(1, 240, 0, o);
+    expect(half).toBeGreaterThan(50);
+    expect(full).toBe(PROMINENCE_CAPACITY);
+    expect(half).toBeLessThan(full);
+    let high = 0;
+    for (let i = 0; i < full; i += 1) {
+      const r = Math.hypot(o.position[i * 3]!, o.position[i * 3 + 1]!, o.position[i * 3 + 2]!);
+      expect(r).toBeGreaterThan(1);
+      expect(o.position[i * 3 + 2]!).toBeLessThan(0.05); // 南半球
+      if (r > 1.08) high += 1;
+    }
+    expect(high).toBeGreaterThan(full * 0.5);
+    const ax = prom.axis(240);
+    expect(Math.hypot(...ax)).toBeCloseTo(1, 9);
+    expect(ax[2]).toBeLessThan(0);
+  });
+  it('爆發：先閃焰後拋出；日珥被抬升並變淡，結束時消失', () => {
+    expect(eruptionFront(0)).toBeNull();
+    expect(eruptionFront(0.1)).toBeNull();
+    expect(eruptionFront(0.5)!).toBeGreaterThan(1.05);
+    expect(eruptionFront(1)!).toBeCloseTo(8.55, 6);
+    expect(eruptionFront(1)!).toBeGreaterThan(eruptionFront(0.5)!);
+    expect(eruptionFlare(0)).toBe(0);
+    expect(eruptionFlare(0.1)).toBeCloseTo(1, 9);
+    expect(eruptionFlare(0.9)).toBeLessThan(0.05);
+    const prom = new Prominence(new LoopFlow(18, 25, 3), 3);
+    const a = buffers(PROMINENCE_CAPACITY);
+    const b = buffers(PROMINENCE_CAPACITY);
+    prom.write(2, 240, 0, a);
+    const n = prom.write(2, 240, 0.6, b);
+    expect(n).toBe(PROMINENCE_CAPACITY);
+    const r = (o: ParticleBuffers, i: number): number => Math.hypot(o.position[i * 3]!, o.position[i * 3 + 1]!, o.position[i * 3 + 2]!);
+    expect(r(b, 5)).toBeGreaterThan(r(a, 5) * 2);
+    expect(b.alpha[5]!).toBeLessThan(a.alpha[5]!);
+    expect(prom.write(2, 240, 1, b)).toBe(0);
+  });
+  it('rotateToAxis：+X 轉到指定軸，長度不變', () => {
+    const o = buffers(2);
+    o.position.set([2, 0, 0, 0, 1, 0]);
+    o.tail.set([1, 0, 0, 0, 0, 3]);
+    const axis: [number, number, number] = [0, 0.6, -0.8];
+    rotateToAxis(o, 2, axis);
+    expect(o.position[0]).toBeCloseTo(0, 5);
+    expect(o.position[1]).toBeCloseTo(1.2, 5);
+    expect(o.position[2]).toBeCloseTo(-1.6, 5);
+    expect(Math.hypot(o.position[3]!, o.position[4]!, o.position[5]!)).toBeCloseTo(1, 5);
+    expect(o.position[3]! * axis[0] + o.position[4]! * axis[1] + o.position[5]! * axis[2]).toBeCloseTo(0, 5);
+    expect(Math.hypot(o.tail[3]!, o.tail[4]!, o.tail[5]!)).toBeCloseTo(3, 5);
   });
 });
