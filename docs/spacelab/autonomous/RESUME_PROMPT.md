@@ -1,19 +1,34 @@
-# 接手提示（Batch E–L 09:00 輪，進行中檢查點 2026-12-19 01:50 +08:00）
+# 接手提示（E–L 09:00 輪收尾，2026-12-19T04:06:25+08:00）
 
-> 本輪開工 2026-12-19 00:49:50 +08:00，**絕對截止 2026-12-19 09:00 +08:00（不順延）**；08:20 後只做可驗證的必要修正，08:45 起只寫報告與收尾。
-> 任務書重點：E（統一世界、六自由度）與 K（場景感知助教、評量、進度）最高且要在同一流程運作；F/G/H/L 為 P0；I/J 為 P1；N–R 為缺陷修正。全部只在本機，不 push、不開 PR。
+把這段交給接手的開發者或 Agent。入口文件是 `docs/spacelab/autonomous/E_TO_L_0900_FINAL_REPORT.md`。
 
-本輪已提交（由舊到新）：`59899b8` 後端助教 → `49c42eb` 六自由度＋世界層事件物件＋M-13 → `9d50f86` 世界狀態快照／飛行面板／收藏 → `f3aae5b` 助教面板（web/src/assistant）＋對照確定性回答＋pytest。
+- 工作樹 `C:\Users\user\Desktop\AstroMap-SpaceLab-Integrated`，分支 `feature/spacelab-autonomous-full`，受測程式碼 `dd1dc18`。**全部只在本機：沒有 push、沒有 PR。**
+- 狀態：IMPLEMENTATION PARTIAL、RELEASE_BLOCKED。未完成項與優先順序在 `REMAINING_WORK.md`，缺陷在 `DEFECT_REGISTER.md`（本輪為 `EL-` 編號）。
+- 不要做：改 A10 門檻（首屏主 chunk gzip ≤276.9 kB，目前 276.06）、刪除或放寬測試、把題庫或評估集放進前端或 Git、讀取或用 K3 test 集調整、覆蓋 `batch-e-evidence`／`batch-m-evidence`／`el-20261219-0900` 的既有目錄、啟用雲端模型、動 `:5183` 的外部程序。
 
-目前可用的實測路徑：
-- 後端（接本機 Ollama qwen3.5:4b，不用雲端）：`.claude/launch.json` 的 `api-ai`（:8000，`server/scripts/run_local_ai.py`）。
-- 前端 dev：`web-k`（:5194，`--bypass-lock`＋依埠號隔離的 Vite 快取；:5183 是外部程序，不要動）。**這個 dev server 的檔案監看偶爾不會更新，改完程式若畫面沒變就重啟 `web-k`。**
-- 真實 Chrome（RTX 4050）情境腳本（在 `web/e2e` 執行）：
-  `node C:/Users/user/Desktop/SpaceLab-Resources/scripts/el-flight.mjs http://localhost:5194 <outDir>`（情境 A：六自由度）
-  `node C:/Users/user/Desktop/SpaceLab-Resources/scripts/el-tutor.mjs http://localhost:5194 <outDir> [--video]`（情境 B／C／F：助教、對照、出題、進度；最近一次 24/24，證據 `SpaceLab-Resources/handoff/el-20261219-0900/0210-dev-tutor/`）
-- 已跑：pytest 412 通過（含新 `tests/test_tutor.py` 26 項）；`src/assistant` Vitest 16 通過；typecheck 通過。**尚未跑**：完整 Vitest、production build（A10）、完整 E2E 兩輪、效能、K3 評估集。
+## 啟動（`.claude/launch.json`）
 
-尚未做（詳見 REMAINING_WORK.md，收尾時更新）：事件物件在主世界的可見前緣與跟隨、M-09 太陽波段開關、V-02…V-05、N2、N3 更正註記、H/J/G/I/F/L 其餘項目。
+- `api-ai`（:8000）：後端＋本機 Ollama `qwen3.5:4b`（不用雲端）。後端沒有自動重載，改了 `server/` 要重啟。
+- `web-k`（:5194）：前端 dev。檔案監看偶爾不更新，改完畫面沒變就重啟。
+- `web-el-prod`（:4184）：production 預覽，讀工作樹外的建置輸出。先建置：
+  `cd web; npx vite build --outDir C:/Users/user/Desktop/SpaceLab-Resources/build/el-0900/dist --emptyOutDir`
+
+## 檢查指令
+
+- `cd web; npx tsc --noEmit; npx vitest run`（742 項）
+- `cd server; .\.venv\Scripts\python.exe -m pytest -q`（425 項）
+- 完整 E2E（約 18 分鐘一輪，SwiftShader 最小路徑，自帶 dev server）：
+  `cd web/e2e; $env:SPACELAB_E2E_PORT=5185; npx playwright test -c playwright.spacelab.config.mjs --workers=1 --reporter=line`
+- 實機實走（在 `web/e2e` 執行；已安裝 Chrome、可見視窗、RTX 4050），腳本在 `C:\Users\user\Desktop\SpaceLab-Resources\scripts\`：
+  - `el-journey.mjs <baseUrl> <outDir> [--video]`：核心旅程（需要 dev server 的測試掛鉤）
+  - `el-tutor.mjs`：助教情境 B／C／F（dev）；`el-flight.mjs`：六自由度；`el-magneto.mjs`：磁層、極區、來源活動區（dev 或 production）
+  - `batch-m-perf.mjs`、`el-perf-world.mjs <baseUrl> <outFile> <high|ultra> [--ai]`、`batch-m-stability.mjs`：效能（production）。**量測時不要同時執行任何其他指令**，本輪第一次量測就被自己的指令干擾。
+  - `k3_eval.py`：K3 dev（用 `http://127.0.0.1:8000`，不要用 `localhost`）
+- Windows 注意：長指令先寫成檔案再執行；Python 加 `-X utf8`。
+
+## 建議的下一步
+
+依 `REMAINING_WORK.md` 的優先順序：先查效能停頓（EL-14、EL-17），再安排 K3 獨立人工評分。
 
 ---
 

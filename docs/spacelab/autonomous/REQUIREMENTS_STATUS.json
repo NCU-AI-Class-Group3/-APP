@@ -550,10 +550,10 @@
    "id": "H-1",
    "batch": "E-L:H",
    "title": "太陽風／CME／磁層／極光／太陽內部視覺升級",
-   "implementation": "PENDING",
-   "verification": "NOT_RUN",
-   "evidence": "—",
-   "note": "未做"
+   "implementation": "CANDIDATE_READY",
+   "verification": "PASS",
+   "evidence": "E_TO_L_0900_FINAL_REPORT.md",
+   "note": "只有主世界的示意幾何（CME 殼層、磁層頂、磁力線、極光橢圓）與讀值；粒子尺度視覺升級未做"
   },
   {
    "id": "I-1",
@@ -570,8 +570,8 @@
    "title": "八個教學模組與世界層連動、觀測資料",
    "implementation": "PENDING",
    "verification": "NOT_RUN",
-   "evidence": "—",
-   "note": "未做"
+   "evidence": "E_TO_L_0900_FINAL_REPORT.md",
+   "note": "未做（助教概念卡涵蓋 M1–M8，不是模組綁定）"
   },
   {
    "id": "K-1",
@@ -579,8 +579,8 @@
    "title": "AI 助教場景感知（保留離線）",
    "implementation": "IMPLEMENTED",
    "verification": "PASS",
-   "evidence": "sceneExplain.test.ts；world.spec.mjs",
-   "note": "只有離線場景解說"
+   "evidence": "E_TO_L_0900_FINAL_REPORT.md",
+   "note": "場景感知助教：pytest 39 項（test_tutor.py）、E2E assistant.spec 8 項、實機 24／24。教師題庫批改未接進助教面板"
   },
   {
    "id": "K-2",
@@ -588,17 +588,17 @@
    "title": "評量：自動批改、數值容許誤差、單位檢查、解析、迷思提示、進度、錯題複習；答案不暴露於前端",
    "implementation": "IMPLEMENTED",
    "verification": "PASS",
-   "evidence": "test_assessment.py；assessment.spec.mjs；DECISIONS D-58",
-   "note": "簡答題為保守判定；選項為二選一"
+   "evidence": "E_TO_L_0900_FINAL_REPORT.md",
+   "note": "助教面板內的練習、提示階梯、進度、錯題本；帳號與教師報表沒有"
   },
   {
    "id": "K-3",
    "batch": "E-L:K",
    "title": "AI 評估集",
-   "implementation": "PENDING",
-   "verification": "NOT_RUN",
-   "evidence": "—",
-   "note": "未執行"
+   "implementation": "IMPLEMENTED",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "E_TO_L_0900_FINAL_REPORT.md",
+   "note": "dev 集已跑；語義通過率需獨立人工評分；test 集未動。見 K_EVAL_RESULTS.md"
   },
   {
    "id": "L-1",
@@ -635,8 +635,63 @@
    "verification": "PASS",
    "evidence": "VALIDATION_REPORT.md",
    "note": "第 1 輪 106／0、第 2 輪 106／0（通過／失敗）"
+  },
+  {
+   "id": "EL-E2",
+   "batch": "EL0900:E",
+   "title": "六自由度自由飛行（滾轉、防穿透、退出恢復、螢幕面板）",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "sixDof.test.ts、assistant.spec、el-flight（production）",
+   "note": "跨尺度深度精度未獨立驗證"
+  },
+  {
+   "id": "EL-E1",
+   "batch": "EL0900:E",
+   "title": "事件、磁層與助教共用同一份世界狀態與時間",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "assistant.spec「日地事件在主世界」、el-journey 18／18、el-magneto 8／8",
+   "note": "主世界沒有太陽內部剖面與粒子尺度動畫"
+  },
+  {
+   "id": "EL-PERF",
+   "batch": "EL0900:驗收",
+   "title": "RTX 4050 效能與穩定性",
+   "implementation": "IMPLEMENTED",
+   "verification": "FAIL",
+   "evidence": "PERFORMANCE_MATRIX.json el_0900",
+   "note": "太陽 High 首 30 秒 P99 18.2 ms；10 分鐘漂移 −18.18%；其餘量測場景符合"
+  },
+  {
+   "id": "EL-E2E",
+   "batch": "EL0900:驗收",
+   "title": "完整 E2E 兩輪連續",
+   "implementation": "IMPLEMENTED",
+   "verification": "PASS",
+   "evidence": "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\handoff\\el-20261219-0900\\0345-e2e-final-dd1dc18",
+   "note": "第 1 輪 114／114（17.1 分）、第 2 輪 114／114（18.3 分），連續通過，無失敗、無 flaky、無跳過（`dd1dc18`，SwiftShader 最小路徑）"
+  },
+  {
+   "id": "EL-A5",
+   "batch": "EL0900:驗收",
+   "title": "人工視覺驗收",
+   "implementation": "PENDING",
+   "verification": "MANUAL_REVIEW_REQUIRED",
+   "evidence": "",
+   "note": "未進行；沒有自評"
+  },
+  {
+   "id": "EL-QA",
+   "batch": "EL0900:驗收",
+   "title": "QA Toolkit 收據",
+   "implementation": "BLOCKED",
+   "verification": "BLOCKED",
+   "evidence": "",
+   "note": "沒有合法收據"
   }
  ],
  "batch_d_updated_local": "2026-12-18T17:52:31+08:00",
- "batch_e_l_updated_local": "2026-12-18T22:02:58+08:00"
+ "batch_e_l_updated_local": "2026-12-18T22:02:58+08:00",
+ "el_0900_updated_local": "2026-12-19T04:06:25+08:00"
 }

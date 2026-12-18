@@ -521,5 +521,244 @@
    "其他場景未量"
   ],
   "evidence": "batch-m-evidence/20261219-0006-stability-36a54d9/"
+ },
+ "el_0900": {
+  "updated_local": "2026-12-19T04:06:25+08:00",
+  "code_sha": "dd1dc18",
+  "environment": "RTX 4050 Laptop、production build（vite preview :4184）、已安裝 Chrome 可見前景視窗、1920x1080、DPR 1、vsync（約 165 Hz）",
+  "thresholds": {
+   "high": "≥60 FPS、P95 ≤14 ms、P99 ≤16.7 ms",
+   "ultra": "≥30 FPS、P95 ≤28 ms",
+   "stability": "10 分鐘漂移 ≤10%"
+  },
+  "runs_3x30s": [
+   {
+    "scene": "sun-near",
+    "quality": "high",
+    "meanFps": [
+     148.3,
+     157.2,
+     157.2
+    ],
+    "p95ms": [
+     12.1,
+     7.1,
+     6.8
+    ],
+    "p99ms": [
+     18.2,
+     12.2,
+     12.2
+    ],
+    "verdict": "FAIL（第 1 次 P99 超標；兩次獨立量測都重現）"
+   },
+   {
+    "scene": "saturn-near",
+    "quality": "high",
+    "meanFps": [
+     159.9,
+     161.8,
+     159.8
+    ],
+    "p95ms": [
+     7.5,
+     6.4,
+     6.9
+    ],
+    "p99ms": [
+     12.2,
+     12.1,
+     12.2
+    ],
+    "verdict": "PASS"
+   },
+   {
+    "scene": "moon-near",
+    "quality": "high",
+    "meanFps": [
+     160.3,
+     161.7,
+     159.7
+    ],
+    "p95ms": [
+     6.6,
+     6.2,
+     6.8
+    ],
+    "p99ms": [
+     12.1,
+     12.1,
+     12.2
+    ],
+    "verdict": "PASS"
+   },
+   {
+    "scene": "earth-pole-magnetosphere-storm",
+    "quality": "high",
+    "meanFps": [
+     164.7,
+     162.6,
+     162.8
+    ],
+    "p95ms": [
+     6.2,
+     7.0,
+     6.5
+    ],
+    "p99ms": [
+     6.7,
+     12.0,
+     11.9
+    ],
+    "verdict": "PASS"
+   },
+   {
+    "scene": "cme-front-follow",
+    "quality": "high",
+    "meanFps": [
+     162.2,
+     163.0,
+     163.7
+    ],
+    "p95ms": [
+     7.2,
+     6.8,
+     6.3
+    ],
+    "p99ms": [
+     12.1,
+     10.9,
+     9.4
+    ],
+    "verdict": "PASS"
+   },
+   {
+    "scene": "sun-near",
+    "quality": "ultra",
+    "meanFps": [
+     80.5,
+     92.2,
+     92.2
+    ],
+    "p95ms": [
+     24.1,
+     15.0,
+     12.3
+    ],
+    "verdict": "PASS"
+   },
+   {
+    "scene": "saturn-near",
+    "quality": "ultra",
+    "meanFps": [
+     161.4,
+     164.1,
+     162.0
+    ],
+    "p95ms": [
+     6.8,
+     6.2,
+     6.2
+    ],
+    "verdict": "PASS"
+   },
+   {
+    "scene": "earth-pole-magnetosphere-storm",
+    "quality": "ultra",
+    "meanFps": [
+     139.0,
+     133.6,
+     113.5
+    ],
+    "p95ms": [
+     6.8,
+     7.2,
+     12.0
+    ],
+    "stutters50ms": [
+     21,
+     27,
+     48
+    ],
+    "maxMs": [
+     503.1,
+     466.7,
+     630.3
+    ],
+    "verdict": "門檻數值 PASS；有長停頓（EL-14）"
+   },
+   {
+    "scene": "cme-front-follow",
+    "quality": "ultra",
+    "meanFps": [
+     146.9,
+     160.5,
+     151.4
+    ],
+    "p95ms": [
+     6.9,
+     7.8,
+     6.6
+    ],
+    "stutters50ms": [
+     14,
+     2,
+     9
+    ],
+    "maxMs": [
+     515.2,
+     66.7,
+     739.3
+    ],
+    "verdict": "門檻數值 PASS；有長停頓（EL-14）"
+   }
+  ],
+  "ai_plus_3d": {
+   "scene": "earth-pole-magnetosphere-storm",
+   "quality": "high",
+   "meanFps": [
+    161.4,
+    161.9,
+    152.7
+   ],
+   "p95ms": [
+    8.0,
+    7.7,
+    8.1
+   ],
+   "p99ms": [
+    12.2,
+    12.1,
+    12.2
+   ],
+   "maxMs": [
+    21.7,
+    21.6,
+    606.0
+   ],
+   "requests": 98,
+   "llm": 19,
+   "insufficient": 5,
+   "timeout": 1,
+   "rules_while_rewarming": 73,
+   "latencyMs": {
+    "p50": 12,
+    "p95": 3629,
+    "max": 20098
+   }
+  },
+  "stability_10min": {
+   "scene": "sun-near",
+   "quality": "high",
+   "driftPct_first_vs_last_minute": -18.18,
+   "verdict": "FAIL（|漂移| > 10%；第 1 分鐘 59 次 >50 ms 停頓，第 8 分鐘 34 次、最長 370 ms）",
+   "contextLost": false
+  },
+  "not_measured": "其餘天體、Medium／Low、uncapped、AMD 740M、行動裝置",
+  "evidence": [
+   "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\handoff\\el-20261219-0900\\0315-prod-perf（第一次，量測期間有其他指令干擾）",
+   "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\handoff\\el-20261219-0900\\0325-prod-perf-quiet",
+   "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\handoff\\el-20261219-0900\\0340-prod-stability"
+  ]
  }
 }
