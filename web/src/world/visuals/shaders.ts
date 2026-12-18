@@ -131,10 +131,13 @@ void main(){
   float foot = length(fwidth(vPosL));
   float near = uDetail*(1.0-smoothstep(0.0008,0.004,foot));
   float micro = 0.0;
+#ifndef WORLD_LOW
   if(near>0.01){
     micro = craterField(vPosL*90.0+uSeed,0.55)*0.6 + craterField(vPosL*300.0+uSeed*2.0,0.5)*0.35 + (fbm3(vPosL*900.0)-0.5)*0.3;
     alb *= 1.0 + near*micro*0.35;
   }
+
+#endif
   vec3 N = bumpNormal(normalize(vNrmW), vPosW, (h*uBump + near*micro*0.012)*uRadius, 1.0);
   vec3 V = normalize(-vPosW);
   float ndl = dot(N,uSunDir);
@@ -157,8 +160,12 @@ uniform vec3 uPole;        // 自轉軸（世界座標）
 uniform float uCloudShift; // 雲相對地表的經向漂移（uv）
 uniform float uAurora;
 float cloudAt(vec2 uv){
+#ifdef WORLD_LOW
+  return texture2D(uClouds, uv + vec2(uCloudShift,0.0)).r;
+#else
   vec2 w = vec2(fbm3(vec3(uv*14.0,uTime*0.012)), fbm3(vec3(uv*14.0+7.7,uTime*0.012)))-0.5;
   return texture2D(uClouds, uv + vec2(uCloudShift,0.0) + w*0.006).r;
+#endif
 }
 void main(){
   #include <logdepthbuf_fragment>
@@ -179,7 +186,7 @@ void main(){
   float diff = max(dot(N,uSunDir),0.0)*dayF;
   float sh = eclipse(vPosW-uCenter);
   vec3 H = normalize(uSunDir+V);
-  float spec = pow(max(dot(Ng,H),0.0), 260.0)*0.9 + pow(max(dot(Ng,H),0.0), 40.0)*0.06;
+  float spec = pow(max(dot(Ng,H),0.0), 320.0)*0.55 + pow(max(dot(Ng,H),0.0), 40.0)*0.05;
   float fres = pow(clamp(1.0-dot(Ng,V),0.0,1.0), 5.0);
   vec3 ground = day*(diff*(1.0-0.55*cloudShadow*smoothstep(0.2,0.7,cloudShadow)) + uAmbient);
   ground += water*(spec*vec3(1.0,0.95,0.85) + fres*vec3(0.25,0.4,0.6)*0.35)*dayF*(1.0-cloud);
@@ -192,6 +199,7 @@ void main(){
   col += lights*vec3(1.0,0.82,0.55)*1.4*(1.0-smoothstep(-0.12,0.06,ndlG))*(1.0-0.8*cloud);
   // 極光橢圓（概念示意）：以地磁極為中心、餘緯約 23° 的環，只在夜側明顯
   vec3 pl = normalize(vPosL);
+#ifndef WORLD_LOW
   for(int hemi=0; hemi<2; hemi++){
     vec3 mp = normalize(vec3(0.0478, 0.9868, 0.1543)) * (hemi==0 ? 1.0 : -1.0); // IGRF-13 2020 偶極軸約 80.7°N、72.7°W
     float colat = acos(clamp(dot(pl,mp),-1.0,1.0)) + (fbm3(pl*5.0+uTime*0.01+float(hemi)*3.0)-0.5)*0.09;
@@ -201,6 +209,8 @@ void main(){
     float rays = 0.55+0.45*vnoise(vec3(ang*140.0, colat*8.0, uTime*0.25));
     col += mix(vec3(0.1,1.0,0.4), vec3(0.7,0.2,0.6), smoothstep(0.42,0.50,colat)*0.5)*ring*smoothstep(0.25,0.7,folds)*rays*uAurora*(1.0-smoothstep(-0.25,0.15,ndlG))*0.75;
   }
+
+#endif
 ${FRAG_TAIL}`;
 
 /** 氣體／冰巨行星與金星雲頂：貼圖＋依緯度的帶狀流動（雙相位混合，無接縫）。風速分布為示意。 */
@@ -220,7 +230,11 @@ vec3 flowTex(vec2 uv, float lat){
   float jet = sin(lat*uBands) + 0.35*sin(lat*uBands*2.3+1.3);
   float rate = 0.02;
   float ph = fract(uTime*rate), ph2 = fract(uTime*rate+0.5);
+#ifdef WORLD_LOW
+  vec2 turb = vec2(0.0);
+#else
   vec2 turb = (vec2(fbm3(vec3(uv*vec2(28.0,14.0),uTime*0.02)), fbm3(vec3(uv*vec2(28.0,14.0)+3.1,uTime*0.02)))-0.5)*uTurb;
+#endif
   vec3 c1 = texture2D(uMap, uv + vec2(jet*uFlow*(ph-0.5),0.0) + turb*ph).rgb;
   vec3 c2 = texture2D(uMap, uv + vec2(jet*uFlow*(ph2-0.5),0.0) + turb*ph2).rgb;
   return mix(c1,c2,abs(2.0*ph-1.0));
@@ -289,9 +303,14 @@ void main(){
   float n1 = fbm(p*2.2*s+uSeed);
   float n2 = fbm(p*7.0*s+uSeed*3.0);
   vec3 alb = mix(uColA, uColB, smoothstep(0.35,0.65,n1*0.7+n2*0.3));
+#ifdef WORLD_LOW
+  float n3 = 0.5;
+#else
   float n3 = fbm(p*24.0*s+uSeed*7.0);
+#endif
   alb *= 0.78+0.44*n3;
   float h = n1*0.5+n2*0.2+n3*0.08;
+#ifndef WORLD_LOW
   if(uFeat.x>0.0){
     float c = craterField(p*5.0*s+uSeed,0.45)*1.0 + craterField(p*13.0*s+uSeed*2.0,0.5)*0.55 + craterField(p*34.0*s+uSeed*5.0,0.55)*0.3;
     float foot = length(fwidth(p));
@@ -299,6 +318,9 @@ void main(){
     h += c*uFeat.x*0.5;
     alb *= 1.0 + c*uFeat.x*0.22;
   }
+
+#endif
+#ifndef WORLD_LOW
   if(uFeat.y>0.0){
     vec3 q = p*3.0*s + (vec3(fbm3(p*2.0+3.0),fbm3(p*2.0+9.0),fbm3(p*2.0+17.0))-0.5)*1.6;
     float l1 = 1.0-abs(vnoise(q*2.0+uSeed)-0.5)*2.0;
@@ -307,7 +329,10 @@ void main(){
     alb = mix(alb, uColC, clamp(lines*uFeat.y,0.0,0.85));
     h -= lines*0.15*uFeat.y;
   }
+
+#endif
   vec3 emis = vec3(0.0);
+#ifndef WORLD_LOW
   if(uFeat.z>0.0){
     vec3 ip=floor(p*6.0), fp=fract(p*6.0);
     for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) for(int k=-1;k<=1;k++){
@@ -321,6 +346,8 @@ void main(){
       emis += vec3(1.6,0.45,0.08)*smoothstep(0.03,0.0,d)*uFeat2.z*(0.6+0.4*sin(uTime*0.7+o.x*40.0));
     }
   }
+
+#endif
   if(uFeat.w>0.0){
     float lead = smoothstep(-0.25,0.35, p.x + (n1-0.5)*0.6);
     alb = mix(alb, uColC, lead*uFeat.w);

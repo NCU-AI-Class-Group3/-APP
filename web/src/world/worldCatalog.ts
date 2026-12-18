@@ -50,7 +50,6 @@ function toBody(b: (typeof raw.bodies)[number]): WorldBody {
   };
   const radiusKm = typeof b.meanRadiusKm === 'number' ? b.meanRadiusKm : null;
   const tri = Array.isArray(b.triaxialRadiiKm) && b.triaxialRadiiKm.length === 3 ? (b.triaxialRadiiKm as unknown as [number, number, number]) : undefined;
-  const heliocentric = b.parentId === 'sun';
   return {
     id: b.id,
     name: b.name,
@@ -60,8 +59,7 @@ function toBody(b: (typeof raw.bodies)[number]): WorldBody {
     meanRadiusKm: radiusKm ?? PLACEHOLDER_RADIUS_KM,
     ...(typeof b.gmKm3S2 === 'number' ? { gmKm3S2: b.gmKm3S2 } : {}),
     ...(typeof b.rotationPeriodHours === 'number' ? { rotationPeriodHours: b.rotationPeriodHours } : {}),
-    // 只有繞日天體才提供公轉週期（場景的軌道線以日心取樣；衛星的軌道線由 world 圖層另外繪製）
-    ...(heliocentric ? { orbitalPeriodDays: el.periodDays } : {}),
+    // 不提供 orbitalPeriodDays：擴充天體的軌道線由 world 圖層依要素繪製（只在聚焦／選取時顯示，避免預設畫面佈滿線條）
     color: COLORS[b.id] ?? (b.kind === 'comet' ? '#9fd8ff' : '#a9a39a'),
     sources: b.sources as readonly DataSource[],
     provenance: 'ephemeris-approx',

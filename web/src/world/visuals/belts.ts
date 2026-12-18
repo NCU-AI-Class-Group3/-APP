@@ -127,6 +127,8 @@ export function makeKuiper(count: number, seed = 39448): BeltPopulation {
   return { id: 'kuiper-belt', label: '古柏帶與離散盤（概念分布）', kind: 'concept-kuiper', count, ...data, color: [0.55, 0.65, 0.8], opacity: 0.55 };
 }
 
-export function makeBeltPopulations(jupiterLonJ2000Rad: number): BeltPopulation[] {
-  return [makeMainBelt(14000), makeTrojans(2400, jupiterLonJ2000Rad), makeKuiper(5000)];
+/** `density`：點數倍率（低階畫質用較少的點）。 */
+export function makeBeltPopulations(jupiterLonJ2000Rad: number, density = 1): BeltPopulation[] {
+  const n = (x: number) => Math.max(200, Math.round(x * density));
+  return [makeMainBelt(n(14000)), makeTrojans(n(2400), jupiterLonJ2000Rad), makeKuiper(n(5000))];
 }

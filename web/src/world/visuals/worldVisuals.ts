@@ -70,8 +70,10 @@ export class WorldVisuals {
   private readonly moonOrbitLines = new Map<BodyId, THREE.Line>();
   private readonly textures = new Map<string, THREE.Texture>();
   private readonly owned: Array<{ dispose(): void }> = [];
-  private readonly sphere = new THREE.SphereGeometry(1, 160, 80);
-  private readonly lumpSphere = new THREE.SphereGeometry(1, 96, 48);
+  private readonly sphere: THREE.SphereGeometry;
+  private readonly lumpSphere: THREE.SphereGeometry;
+  /** 低階路徑：軟體渲染（SwiftShader／llvmpipe）或 Low 畫質——關閉程序化坑洞、雲擾動與極光，降低網格與族群點數。 */
+  readonly low: boolean;
   private populations: Array<BeltPopulation & { points: THREE.Points; mat: THREE.ShaderMaterial }> = [];
   private sky: THREE.Mesh | null = null;
   private timeS = 0;
@@ -81,14 +83,19 @@ export class WorldVisuals {
   private readonly spin = new THREE.Quaternion();
   private readonly yAxis = new THREE.Vector3(0, 1, 0);
   /** 每幀統計（驗證與除錯用）。 */
-  stats = { upgraded: 0, texturesLoaded: 0, texturesFailed: 0, comets: 0, populationPoints: 0 };
+  stats = { low: false, upgraded: 0, texturesLoaded: 0, texturesFailed: 0, comets: 0, populationPoints: 0 };
 
   constructor(
     private readonly controller: RenderSceneController,
     private readonly provider: EphemerisProvider,
     private readonly baseUrl: string,
   ) {
+    const rendererName = String(window.__ASTRO_DEBUG__?.renderer ?? '');
+    this.low = /swiftshader|llvmpipe|software|basic render/i.test(rendererName) || controller.getInternals().quality === 'low' || new URLSearchParams(window.location.search).has('worldLow');
+    this.sphere = new THREE.SphereGeometry(1, this.low ? 48 : 160, this.low ? 24 : 80);
+    this.lumpSphere = new THREE.SphereGeometry(1, this.low ? 40 : 96, this.low ? 20 : 48);
     this.owned.push(this.sphere, this.lumpSphere);
+    this.stats.low = this.low;
     this.buildSky();
     this.buildPopulations();
     controller.frameHook = (m, dt) => this.frame(m, dt);
@@ -177,7 +184,7 @@ export class WorldVisuals {
   private makeMaterial(body: CelestialBody, style: BodyStyle, seed: number): THREE.ShaderMaterial {
     const u = this.commonUniforms();
     (u['uSeed'] as THREE.IUniform).value = seed;
-    const defines: Record<string, string> = {};
+    const defines: Record<string, string> = this.low ? { WORLD_LOW: '' } : {};
     let frag = PROC_FRAG;
     const v3 = (a: readonly number[] | undefined, d: readonly number[]) => new THREE.Vector3(...((a ?? d) as [number, number, number]));
     const v4 = (a: readonly number[] | undefined, d: readonly number[]) => new THREE.Vector4(...((a ?? d) as [number, number, number, number]));
@@ -277,7 +284,7 @@ export class WorldVisuals {
     this.stats.upgraded = this.upgraded.size;
 
     if (body.kind === 'comet') this.addComet(body.id);
-    if (wb && body.kind === 'moon') this.addMoonOrbit(body.id);
+    if (wb) this.addMoonOrbit(body.id);
   }
 
   private addComet(id: BodyId): void {
@@ -333,7 +340,7 @@ export class WorldVisuals {
   private addMoonOrbit(id: BodyId): void {
     const wb = findWorldBody(id);
     if (!wb) return;
-    const pts = sampleOrbitRelativeKm(wb.elements, 180, wb.basis);
+    const pts = sampleOrbitRelativeKm(wb.elements, wb.elements.eccentricity > 0.5 ? 720 : 240, wb.basis);
     const arr = new Float32Array(pts.length * 3);
     pts.forEach((p, i) => {
       const t = eclipticToThreeAxes(icrfToEcliptic(p));
@@ -376,7 +383,7 @@ export class WorldVisuals {
     } catch {
       /* 沒有木星（測試用星曆）：相位取 0 */
     }
-    for (const pop of makeBeltPopulations(jupLon)) {
+    for (const pop of makeBeltPopulations(jupLon, this.low ? 0.15 : 1)) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pop.count * 3), 3));
       geo.setAttribute('aOrbit', new THREE.BufferAttribute(pop.orbit, 4));
@@ -489,7 +496,7 @@ export class WorldVisuals {
     }
 
     this.updateComets(byId, sunPos, cfg.kmPerUnit, int.sizeCss.h || 800);
-    this.updateMoonOrbits(byId, immersive);
+    this.updateMoonOrbits(byId, immersive, model, cfg.kmPerUnit);
     this.updatePopulations(sunPos, cfg.kmPerUnit, jd, real);
 
     // 選取環：天體在畫面上已有可辨識大小時不再顯示（會遮擋天體）；沉浸／電影模式一律隱藏
@@ -569,22 +576,27 @@ export class WorldVisuals {
     }
   }
 
-  private updateMoonOrbits(byId: Map<BodyId, FrameBody>, immersive: boolean): void {
+  private updateMoonOrbits(byId: Map<BodyId, FrameBody>, immersive: boolean, model: FrameModel, kmPerUnit: number): void {
     const show = this.settings.moonOrbits && !immersive && this.controller.getState().orbitsVisible;
     for (const [id, line] of this.moonOrbitLines) {
       const wb = findWorldBody(id);
       const fb = byId.get(id);
       const parent = wb ? byId.get(wb.elements.centerId) : undefined;
-      if (!show || !wb || !fb || !parent) {
+      // 只在「該天體或其母星」為焦點／選取時顯示，避免預設畫面佈滿線條
+      const relevant = wb && [model.focusId, model.selectedId].some((x) => x === id || (x === wb.elements.centerId && x !== 'sun'));
+      if (!show || !relevant || !wb || !fb || !parent) {
         line.visible = false;
         continue;
       }
-      // 以「目前的場景距離／目前的真實距離」為比例：真實尺度與展示尺度（衛星距離放大）都能對上衛星位置
-      const dUnits = Math.hypot(fb.renderPosition.x - parent.renderPosition.x, fb.renderPosition.y - parent.renderPosition.y, fb.renderPosition.z - parent.renderPosition.z);
-      const el = wb.elements;
-      const dKm = Math.max(1, el.semiMajorAxisKm * (1 - el.eccentricity * el.eccentricity) / (1 + el.eccentricity * Math.cos(this.trueAnomaly(wb, fb, parent))));
       line.position.set(parent.renderPosition.x, parent.renderPosition.y, parent.renderPosition.z);
-      line.scale.setScalar(dUnits / dKm);
+      if (wb.elements.centerId === 'sun') line.scale.setScalar(1 / kmPerUnit);
+      else {
+        // 衛星：以「目前的場景距離／目前的真實距離」為比例，真實尺度與展示尺度（衛星距離放大）都能對上衛星位置
+        const dUnits = Math.hypot(fb.renderPosition.x - parent.renderPosition.x, fb.renderPosition.y - parent.renderPosition.y, fb.renderPosition.z - parent.renderPosition.z);
+        const el = wb.elements;
+        const dKm = Math.max(1, (el.semiMajorAxisKm * (1 - el.eccentricity * el.eccentricity)) / (1 + el.eccentricity * Math.cos(this.trueAnomaly(wb, fb, parent))));
+        line.scale.setScalar(dUnits / dKm);
+      }
       line.visible = true;
     }
   }
