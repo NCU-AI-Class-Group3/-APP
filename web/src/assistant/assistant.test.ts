@@ -45,6 +45,9 @@ describe('意圖解析（自然語言 → 允許清單動作）', () => {
     expect(parseIntent('啟動一個朝向地球的教學 CME', ctx)?.action).toEqual({ type: 'eventStart' });
     expect(parseIntent('跟著 CME 前進', ctx)?.action).toEqual({ type: 'eventFollow', on: true });
     expect(parseIntent('停止跟隨', ctx)?.action).toEqual({ type: 'eventFollow', on: false });
+    expect(parseIntent('回到同一個活動區', ctx)?.action).toEqual({ type: 'eventView', target: 'source' });
+    expect(parseIntent('沿著磁力線飛到極區', ctx)?.action).toEqual({ type: 'eventView', target: 'pole' });
+    expect(parseIntent('極區為什麼有極光', ctx)?.action ?? null).toBeNull();
   });
   it('一般提問不會被當成指令', () => {
     for (const q of ['CME 事件是什麼？', '月球離地球多遠？', '為什麼 Bz 南向時極光比較強？', '地球磁層現在受到這次事件影響了嗎？', '它繞著誰轉？', '現在的 Kp 指數是多少？', '什麼是自由飛行？']) expect(parseIntent(q, ctx)).toBeNull();

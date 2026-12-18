@@ -157,6 +157,7 @@ export function WorldHud({ api }: { api: WorldApi }) {
                 <button type="button" aria-pressed={ev.following} onClick={() => api.event.follow(!ev.following)} data-testid="world-event-follow">{ev.following ? '停止跟隨' : '跟隨 CME 前緣'}</button>
                 <button type="button" onClick={() => api.event.seek(26)} data-testid="world-event-before">移到抵達前並暫停</button>
                 <button type="button" onClick={() => api.event.gotoSource()} data-testid="world-event-source">回到來源活動區</button>
+                <button type="button" onClick={() => api.event.gotoPole()} data-testid="world-event-pole">飛到地球極區上空</button>
                 <button type="button" onClick={() => dispatch({ type: 'setTimeRate', daysPerSecond: 1 / 24 })} data-testid="world-event-rate">1 秒＝1 小時</button>
                 <button type="button" onClick={() => api.event.clear()} data-testid="world-event-clear">結束事件</button>
               </div>

@@ -24,10 +24,12 @@ const OVAL_SEG = 128;
 /** 超過這個距離（地球半徑）就不畫，避免遠看時一團線條。 */
 const FAR_RE = 150;
 
-const POLE = ((): THREE.Vector3 => {
+/** 地球自轉軸（北極方向）在 Three.js 軸向的單位向量。 */
+export const EARTH_POLE_THREE = ((): THREE.Vector3 => {
   const t = eclipticToThreeAxes(icrfToEcliptic(vec3(0, 0, 1)));
   return new THREE.Vector3(t.x, t.y, t.z).normalize();
 })();
+const POLE = EARTH_POLE_THREE;
 
 const shueRadius = (r0: number, cosTheta: number): number => r0 * Math.pow(2 / Math.max(0.05, 1 + cosTheta), SHUE_ALPHA);
 

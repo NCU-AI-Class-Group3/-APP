@@ -25,6 +25,7 @@ export type Action =
   | { readonly type: 'setDisplayMode'; readonly mode: 'immersive' | 'cinematic' | 'science' | 'teaching' }
   | { readonly type: 'eventStart' }
   | { readonly type: 'eventFollow'; readonly on: boolean }
+  | { readonly type: 'eventView'; readonly target: 'source' | 'pole' }
   | { readonly type: 'eventSeek'; readonly stage: EventStageId }
   | { readonly type: 'eventParam'; readonly key: EventParamKey; readonly value: number }
   | { readonly type: 'compare'; readonly key: EventParamKey; readonly value: number }
@@ -80,6 +81,8 @@ export function parseAction(raw: unknown, env: ActionEnv): Action | string {
       return raw.mode === 'immersive' || raw.mode === 'cinematic' || raw.mode === 'science' || raw.mode === 'teaching' ? { type: 'setDisplayMode', mode: raw.mode } : '沒有這個顯示模式';
     case 'eventStart':
       return { type: 'eventStart' };
+    case 'eventView':
+      return raw.target === 'source' || raw.target === 'pole' ? { type: 'eventView', target: raw.target } : '視角目標只有來源活動區與極區';
     case 'eventFollow':
       return typeof raw.on === 'boolean' ? { type: 'eventFollow', on: raw.on } : { type: 'eventFollow', on: true };
     case 'eventSeek': {
@@ -137,6 +140,8 @@ export function describeAction(a: Action, env: ActionEnv): string {
       return `切換成${MODE_LABEL[a.mode]}模式`;
     case 'eventStart':
       return '在主世界啟動朝向地球的教學 CME';
+    case 'eventView':
+      return a.target === 'source' ? '飛到這次事件的來源活動區上空' : '飛到地球極區上空（磁力線匯聚、極光橢圓）';
     case 'eventFollow':
       return a.on ? '跟隨 CME 前緣飛行' : '停止跟隨 CME';
     case 'eventSeek':
@@ -185,7 +190,7 @@ interface WorldLike {
   setMode(m: 'immersive' | 'cinematic' | 'science' | 'teaching'): void;
   cameraMode(): 'orbit' | 'free';
   setCameraMode(m: 'orbit' | 'free'): void;
-  readonly event: { start(): void; seek(tS: number, pause?: boolean): void; follow(on: boolean): void; info(): { tS: number; stageLabel: string; frontRsun: number | null; etaHours: number; following: boolean } | null };
+  readonly event: { start(): void; seek(tS: number, pause?: boolean): void; follow(on: boolean): void; gotoSource(): void; gotoPole(): void; info(): { tS: number; stageLabel: string; frontRsun: number | null; etaHours: number; following: boolean; standoffRe: number; activity: number } | null };
 }
 const world = (): WorldLike | undefined => (typeof window === 'undefined' ? undefined : (window as unknown as { __ASTRO_WORLD__?: WorldLike }).__ASTRO_WORLD__);
 
@@ -286,6 +291,17 @@ export function execute(a: Action, env: ActionEnv): ActionResult {
       w.event.start();
       const now = useWorldEvent.getState();
       return { ok: now.startJdTdb !== null, message: `${had ? '已重新' : '已'}在主世界啟動教學 CME（事件 ${now.id}），起點是目前的世界時間；前緣固定朝向地球，依 DBM 前進。這是教學情境，不是預報。` };
+    }
+    case 'eventView': {
+      const w = world();
+      if (!w) return { ok: false, message: '世界層尚未載入，無法移動視角。' };
+      if (a.target === 'source' && ev.startJdTdb === null) return { ok: false, message: '目前沒有進行中的日地事件，所以沒有來源活動區；先啟動教學 CME。' };
+      if (route.page !== null) route.close();
+      if (a.target === 'source') w.event.gotoSource();
+      else w.event.gotoPole();
+      const ok = w.cameraMode() === 'free';
+      const info = w.event.info();
+      return { ok, message: a.target === 'source' ? '已飛到來源活動區上空（日面上朝向地球的亮斑；位置是教學簡化）。事件與時間都沒有改變。' : `已飛到地球北極區上空的夜側：磁力線在這裡匯聚，綠色光帶是極光橢圓（示意）${info ? `；目前磁層頂日下點 ${info.standoffRe.toFixed(2)} R_E、極光活動度 ${info.activity.toFixed(2)}` : ''}。時間沒有改變，Esc 退出飛行。` };
     }
     case 'eventFollow': {
       const w = world();

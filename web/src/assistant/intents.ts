@@ -108,6 +108,8 @@ export function parseIntent(raw: string, ctx: IntentContext): Intent | null {
 
   // 在主世界啟動／跟隨日地事件
   if (/(啟動|開始|發動|來一[次個]|觸發|選).{0,10}(cme|日冕物質拋射|日地事件|教學事件|事件)/i.test(text) && !/(什麼|為什麼|如何)/.test(text)) return mk({ type: 'eventStart' });
+  if (/(回到?|飛到|飛回|去|看).{0,6}(來源|同一個?|那個|原本的?|爆發的?|噴發的?)活動區/.test(text)) return mk({ type: 'eventView', target: 'source' });
+  if (/(飛到|飛去|飛向|去|帶我去|帶我到|到|沿著?磁力線).{0,12}(極區|北極上空|極光橢圓|極光區|極光帶)/.test(text)) return mk({ type: 'eventView', target: 'pole' });
   if (/(停止|不要|取消)跟(隨|著)/.test(text)) return mk({ type: 'eventFollow', on: false });
   if (/(跟隨|跟著|追上|追著|跟上).{0,6}(cme|前緣|它|日冕物質拋射|事件)/i.test(text)) return mk({ type: 'eventFollow', on: true });
 

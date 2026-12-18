@@ -6,7 +6,7 @@ import { EVENT_DURATION_S, planEvent, type EventPlan } from '../spacelab/sim/eve
 import { boundaryTimeline } from '../spacelab/sim/magnetoSim';
 import { arrivalHours, eventHours, eventTs } from './eventTime';
 import { EventVisual } from './visuals/eventVisual';
-import { MagnetoVisual } from './visuals/magnetoVisual';
+import { EARTH_POLE_THREE, MagnetoVisual } from './visuals/magnetoVisual';
 import { useWorldEvent, type WorldEventParams } from './worldEvent';
 
 /**
@@ -57,6 +57,8 @@ export interface WorldEventApi {
   follow(on: boolean): void;
   /** 自由飛行到事件的來源活動區上空。 */
   gotoSource(): void;
+  /** 自由飛行到地球北極區上空（夜側、磁力線匯聚處），可看到極光橢圓；沒有事件時也可用。 */
+  gotoPole(): void;
   info(): WorldEventInfo | null;
 }
 
@@ -65,6 +67,7 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
   const visual = opts.minimal ? null : new EventVisual(controller.getInternals().scene);
   const magneto = opts.minimal ? null : new MagnetoVisual(controller.getInternals().scene);
   let sourcePending = false;
+  let polePending = false;
   let boundary: { plan: EventPlan; rows: ReturnType<typeof boundaryTimeline> } | null = null;
   const rig = controller.getCameraRig();
   let planKey: { params: WorldEventParams; dist: number } | null = null;
@@ -160,6 +163,12 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
       }
       opts.notify();
     },
+    gotoPole() {
+      following = false;
+      if (controller.getState().mode !== 'free') opts.enterFree();
+      polePending = true;
+      opts.notify();
+    },
     gotoSource() {
       if (useWorldEvent.getState().startJdTdb === null) return;
       following = false;
@@ -185,6 +194,25 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
         const m = boundaryAt(currentPlan(), ev.startJdTdb === null ? 0 : ev.tS);
         magneto.update(earthB.renderPosition, sunB.renderPosition, earthB.radiusUnits, m.standoffRe, m.activity, timeS);
       }
+    }
+    if (polePending && model.mode === 'free' && sunB && earthB) {
+      // 北極上空 2.2 R_E、偏向夜側 1.6 R_E：磁力線在這裡匯聚，極光橢圓的夜側最亮
+      polePending = false;
+      const e = earthB.renderPosition;
+      const s = sunB.renderPosition;
+      const P = EARTH_POLE_THREE;
+      const D = Math.hypot(s.x - e.x, s.y - e.y, s.z - e.z) || 1;
+      const sd = { x: (s.x - e.x) / D, y: (s.y - e.y) / D, z: (s.z - e.z) / D };
+      const k = sd.x * P.x + sd.y * P.y + sd.z * P.z;
+      const nx = -(sd.x - k * P.x);
+      const ny = -(sd.y - k * P.y);
+      const nz = -(sd.z - k * P.z);
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      const R = earthB.radiusUnits;
+      const cam = rig.fly.positionUnits;
+      const earthW = { x: cam.x + e.x, y: cam.y + e.y, z: cam.z + e.z };
+      rig.fly.positionUnits = { x: earthW.x + (P.x * 2.2 + (nx / nl) * 1.6) * R, y: earthW.y + (P.y * 2.2 + (ny / nl) * 1.6) * R, z: earthW.z + (P.z * 2.2 + (nz / nl) * 1.6) * R };
+      rig.fly.lookToward(earthW);
     }
     if (ev.startJdTdb === null) {
       visual?.hide();
