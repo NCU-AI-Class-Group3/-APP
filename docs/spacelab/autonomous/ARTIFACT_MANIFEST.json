@@ -473,7 +473,7 @@
   "教師答案、評分規準、AI 評估集（dev／test）"
  ],
  "batch_d": {
-  "updated_local": "2026-12-18T16:49:44+08:00",
+  "updated_local": "2026-12-18T16:49:56+08:00",
   "tested_code_sha": "96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1",
   "in_repo": [
    "docs/spacelab/autonomous/BATCH_D_REPORT.md",
@@ -842,6 +842,11 @@
      "file": "e2e-windcme-96e5310-x3.log",
      "bytes": 763,
      "sha256": "4aea2acda69dd294eaed27813a93dbb9135368c262405939188c202566347255"
+    },
+    {
+     "file": "qa-verify-96e5310.txt",
+     "bytes": 249,
+     "sha256": "cb7ab86c27809fd5594fa0fba10e35a2f0b0e1d2b383089b84ca5685b4c9b5a2"
     },
     {
      "file": "reg-763f62d-build.log",

@@ -1,9 +1,9 @@
 # 驗證報告（Batch D 最終）
 
-- 產生時間：2026-12-18T16:49:44+08:00（Asia/Taipei）
+- 產生時間：2026-12-18T16:49:56+08:00（Asia/Taipei）
 - 分支：`feature/spacelab-autonomous-full`
 - 受測程式碼版本：`96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1`
-- HEAD（產生本檔時）：`96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1`；受測版本之後 web／server／shared／tests 的變更檔數：0（僅文件提交）
+- HEAD（產生本檔時）：`ad43d0eb054a6c04592b903ce279879a564fb6c0`；受測版本之後 web／server／shared／tests 的變更檔數：0（僅文件提交）
 - 本檔由 `SpaceLab-Resources/scripts/write_state_batch_d.py` 依記錄檔產生；記錄檔在儲存庫外的 `SpaceLab-Resources/handoff/integrated-evidence/`。
 - PASS 僅指所列自動化檢查通過，不含獨立人工驗收；E2E 使用軟體渲染，不是 GPU 效能或畫質證據。
 
@@ -19,7 +19,7 @@
 | 後端 pytest | `server/.venv` `python -m pytest -q` | **PASS** | 366 通過、0 失敗（基準 366） |
 | Playwright E2E（chromium、SwiftShader、單工） | `playwright.spacelab.config.mjs --workers=1`，凍結匯出 | **FAIL** | 95 通過、2 失敗（基準 85/88；本輪新增測試後總數增加） |
 | 真實前後端煙霧測試 | `tests/smoke`（FastAPI＋Vite） | **PASS** | 9 通過、0 失敗（基準 9/9） |
-| QA Toolkit v1.0.1-compat `verify` | `qa.py verify` | **NOT_RUN** | 未執行；沒有合法的效能／人工收據，未自行填造 |
+| QA Toolkit v1.0.1-compat `verify` | `qa.py verify` | **BLOCKED** | overall=BLOCKED；於 HEAD ad43d0e（受測程式碼 96e5310 之後僅文件提交）執行；22 項未通過（NOT_RUN 1、BLOCKED 21）；首要原因：缺少 evidence/manifest.json（沒有合法收據）。輸出：qa-run/Run-batchD/verify.out；沒有合法的效能／人工收據，未自行填造 |
 | A2 High 1080p（≥60 FPS、P95 ≤14 ms、P99 ≤16.7 ms，3 輪×30 s） | RTX 4050、可見視窗、生產建置 | **NOT_RUN** | 本機 WebGL 為 AMD Radeon 740M 整合顯示卡、預覽窗格被節流；環境無效，未量測、未據此最佳化 |
 | A3 Ultra 1080p（≥30 FPS、P95 ≤28 ms） | 同上 | **NOT_RUN** | 同上 |
 | A4 10 分鐘穩定性 | 同上 | **NOT_RUN** | 同上 |

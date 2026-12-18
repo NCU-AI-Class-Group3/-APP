@@ -203,7 +203,7 @@
  ],
  "api_cost": "unknown（無法觀測；未呼叫任何付費 API、未啟動子代理）",
  "batch_d": {
-  "updated_local": "2026-12-18T16:49:44+08:00",
+  "updated_local": "2026-12-18T16:49:56+08:00",
   "started_local": "2026-12-18T14:19:00+08:00",
   "deadline_local": "2026-12-18T19:00:00+08:00",
   "base_sha": "03089885ef1055122fb5fea216d8b575ad92d267",
@@ -227,7 +227,8 @@
    "f5ac316 feat(spacelab): 太陽風 CME 前緣、黑子演化；快轉預算與幀長成正比",
    "a7b277f chore(spacelab): 移除兩個檔尾多餘空行（git diff --check）",
    "617e4da test(spacelab): 太陽風 CME 測試在暫停後等畫面更新再取基準值；Batch D 報告與文件",
-   "96e5310 chore(docs): 移除 DECISIONS 檔尾多餘空行"
+   "96e5310 chore(docs): 移除 DECISIONS 檔尾多餘空行",
+   "ad43d0e docs(spacelab): Batch D 最終狀態、驗證報告與證據清單（受測版本 96e5310）"
   ],
   "events": [
    {

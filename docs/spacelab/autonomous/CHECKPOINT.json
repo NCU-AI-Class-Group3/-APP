@@ -104,10 +104,10 @@
  ],
  "note": "本檔隨文件提交；提交後的 HEAD 會比 head_when_written 新一個（或數個）只含文件的提交。最終 HEAD 以 git log 與儲存庫外的 FINAL_SHA.txt 為準。",
  "batch_d": {
-  "updated_local": "2026-12-18T16:49:44+08:00",
+  "updated_local": "2026-12-18T16:49:56+08:00",
   "base_sha": "03089885ef1055122fb5fea216d8b575ad92d267",
   "tested_code_sha": "96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1",
-  "head_when_written": "96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1",
+  "head_when_written": "ad43d0eb054a6c04592b903ce279879a564fb6c0",
   "state": "CANDIDATE_READY",
   "release": "RELEASE_BLOCKED",
   "regression": {

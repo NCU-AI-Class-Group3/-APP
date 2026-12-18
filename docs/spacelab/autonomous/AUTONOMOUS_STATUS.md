@@ -1,8 +1,8 @@
 # 自主開發狀態（Batch D 最終）
 
-- 更新時間：2026-12-18T16:49:44+08:00
+- 更新時間：2026-12-18T16:49:56+08:00
 - 分支／工作樹：`feature/spacelab-autonomous-full`／`C:\Users\user\Desktop\AstroMap-SpaceLab-Integrated`
-- Base：`03089885ef1055122fb5fea216d8b575ad92d267`；受測程式碼版本：`96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1`；HEAD（產生本檔時）：`96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1`（最終 SHA 以 `SpaceLab-Resources/handoff/FINAL_SHA.txt` 為準）
+- Base：`03089885ef1055122fb5fea216d8b575ad92d267`；受測程式碼版本：`96e53102d9b9a4b93e4badfcba3b42be6b9f1fc1`；HEAD（產生本檔時）：`ad43d0eb054a6c04592b903ce279879a564fb6c0`（最終 SHA 以 `SpaceLab-Resources/handoff/FINAL_SHA.txt` 為準）
 - 實際工作時間：2 小時 30 分（14:19 → 16:49，Asia/Taipei；含等待測試的時間）
 - 候選判定：**CANDIDATE_READY**（Vitest 656/656、pytest 366、E2E 95 通過／2 失敗、smoke 9/9）
 - 發行判定：**RELEASE_BLOCKED**（RTX 4050 效能 A2／A3／A4 NOT_RUN、A5 未經人工評分、遠端 CI NOT_RUN、無獨立人工驗收）
