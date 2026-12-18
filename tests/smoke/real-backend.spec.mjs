@@ -167,7 +167,8 @@ test.describe('Phase 1 場景能力（A 的測試介面，正式 SceneController
     });
     expect(first).toMatchObject({ status: 'cancelled', reason: 'superseded' });
     expect(second).toMatchObject({ status: 'arrived', bodyId: 'mercury' });
-    const bad = await page.evaluate(() => window.__ASTRO_TEST__.run({ type: 'focus', bodyId: 'pluto' }));
+    // Batch E–L：冥王星已加入擴充目錄，不再是「未知天體」；改用目錄中不存在的 id（斷言不變）
+    const bad = await page.evaluate(() => window.__ASTRO_TEST__.run({ type: 'focus', bodyId: 'vulcan-not-a-body' }));
     expect(bad).toMatchObject({ status: 'rejected', reason: 'unknown-body' });
   });
 
