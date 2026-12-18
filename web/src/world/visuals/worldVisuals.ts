@@ -573,8 +573,12 @@ export class WorldVisuals {
       place(fx.ion, fromSun.clone(), Math.min(1.2, 0.55 * act) * auUnits, 0.5);
       const dustDir = fromSun.clone().multiplyScalar(0.82).addScaledVector(velDir, -0.42).normalize();
       place(fx.dust, dustDir, Math.min(0.7, 0.3 * act) * auUnits, 1.0);
-      (fx.ion.material as THREE.ShaderMaterial).uniforms['uGain']!.value = Math.min(1.2, act) * 0.9;
-      (fx.dust.material as THREE.ShaderMaterial).uniforms['uGain']!.value = Math.min(1.2, act) * 0.75;
+      // 相機進入彗髮（真實半徑約 10⁵ km）後淡出彗髮與彗尾：加法混合的薄霧從內部看會把整個畫面洗白，
+      // 也會露出彗尾平面與彗核相交的硬邊。保留 2% 作為「身在彗髮中」的薄霧。
+      const dCam = p.length() || 1;
+      const inside = 0.02 + 0.98 * smooth01((dCam / (2e5 / kmPerUnit) - 0.3) / 2);
+      (fx.ion.material as THREE.ShaderMaterial).uniforms['uGain']!.value = Math.min(1.2, act) * 0.9 * inside;
+      (fx.dust.material as THREE.ShaderMaterial).uniforms['uGain']!.value = Math.min(1.2, act) * 0.75 * inside;
       (fx.ion.material as THREE.ShaderMaterial).uniforms['uTime']!.value = this.timeS;
       (fx.dust.material as THREE.ShaderMaterial).uniforms['uTime']!.value = this.timeS;
       const d = p.length() || 1;
@@ -582,7 +586,7 @@ export class WorldVisuals {
       const comaUnits = Math.max((2e5 / kmPerUnit) * Math.min(1, act), unitsPerPx * 14 * Math.min(1, act * 3));
       fx.coma.position.copy(p);
       fx.coma.scale.setScalar(Math.max(comaUnits, 1e-9));
-      (fx.coma.material as THREE.SpriteMaterial).opacity = Math.min(1, act * 1.5);
+      (fx.coma.material as THREE.SpriteMaterial).opacity = Math.min(1, act * 1.5) * inside;
       fx.coma.visible = act > 0.003;
     }
   }
