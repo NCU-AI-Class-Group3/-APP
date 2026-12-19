@@ -33,7 +33,7 @@ describe('多步驟指令：先回答、再飛往母行星、最後回到出發�
 
 const snap = (over: Partial<WorldSnapshot>): WorldSnapshot => ({
   schema: 2, version: 1, page: 'world', mode: null, jdTdb: 2461394, utcIso: '2026-12-19T12:00:00', daysPerSecond: 0, paused: true, focusId: 'earth', focusName: '地球', parentId: 'sun', selectedId: null,
-  previousFocusIds: [], scaleMode: 'display', frame: 'ICRF', centerId: 'sun', focusSunDistanceKm: 1.4717e8, focusParentDistanceKm: null, camera: null, event: null, comparison: null, positionsKm: {}, layers: [], sunBand: null, learningLevel: 'basic', moduleId: null, ...over,
+  previousFocusIds: [], scaleMode: 'display', frame: 'ICRF', centerId: 'sun', focusSunDistanceKm: 1.4717e8, focusParentDistanceKm: null, camera: null, event: null, comparison: null, positionsKm: {}, layers: [], sunBand: null, sun: null, learningLevel: 'basic', moduleId: null, ...over,
 });
 
 describe('後端離線時的距離問題', () => {

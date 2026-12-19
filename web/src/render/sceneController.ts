@@ -373,6 +373,11 @@ export class RenderSceneController implements SceneController {
     return this.bodyObjects.get(id)?.group ?? null;
   }
 
+  /** 太陽視覺（供延遲載入的觀測圖層掛載；尚未建立回傳 null）。 */
+  getSunVisual(): SunVisual | null {
+    return [...this.visuals.values()][0] ?? null;
+  }
+
   /** 活動區（示意佈局）的日面座標：供科學層在同一位置建立雙極磁場（緯度／經度，度；SUN_BODY）。 */
   getSunActiveRegions(): { id: number; latitudeDeg: number; longitudeDeg: number }[] {
     const sun = [...this.visuals.values()][0];

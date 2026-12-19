@@ -11,6 +11,7 @@ import { useAppStore } from '../app/store';
 import { isPageId, type PageId } from '../spacelab/pageIds';
 import { useRouteStore } from '../spacelab/routeStore';
 import { useLabClock } from '../spacelab/sim/labClock';
+import type { WorldSunApi } from '../world/sunRuntime';
 import { EVENT_PARAM_LIMITS, checkEventParam, isEventParamKey, useWorldEvent, type EventParamKey } from '../world/worldEvent';
 
 export type Action =
@@ -24,6 +25,9 @@ export type Action =
   | { readonly type: 'setCameraMode'; readonly mode: 'orbit' | 'free' }
   | { readonly type: 'setDisplayMode'; readonly mode: 'immersive' | 'cinematic' | 'science' | 'teaching' }
   | { readonly type: 'eventStart' }
+  | { readonly type: 'sunBand'; readonly band: 'white' | 'halpha' | 'euv' }
+  | { readonly type: 'sunCutaway'; readonly on: boolean }
+  | { readonly type: 'sunRegion'; readonly op: 'select' | 'goto' | 'launch'; readonly regionId?: string }
   | { readonly type: 'eventFollow'; readonly on: boolean }
   | { readonly type: 'eventView'; readonly target: 'source' | 'pole' }
   | { readonly type: 'eventSeek'; readonly stage: EventStageId }
@@ -39,6 +43,7 @@ export type EventStageId = (typeof EVENT_STAGE_IDS)[number];
 /** 各階段在事件時間軸上的位置（動畫秒；與 spacelab/sim/eventSim.ts 的 LAUNCH 6／TRANSIT 22 相同，Vitest 交叉檢查）。 */
 export const EVENT_STAGE_T: Readonly<Record<EventStageId, number>> = { flare: 0, transit: 6.5, 'before-arrival': 26, arrival: 28.5, response: 38, aurora: 51 };
 const STAGE_LABEL: Readonly<Record<EventStageId, string>> = { flare: '閃焰與 CME 起始', transit: 'CME 行星際傳播', 'before-arrival': 'CME 抵達地球之前', arrival: 'CME 抵達地球', response: '磁層響應', aurora: '粒子沉降與極光' };
+const SUN_BAND_LABEL = { white: '白光', halpha: 'Hα', euv: 'EUV（極紫外）' } as const;
 const MODE_LABEL = { immersive: '沉浸', cinematic: '電影', science: '科學', teaching: '教學' } as const;
 const TIME_RATE_MAX = 4000;
 
@@ -81,6 +86,15 @@ export function parseAction(raw: unknown, env: ActionEnv): Action | string {
       return raw.mode === 'immersive' || raw.mode === 'cinematic' || raw.mode === 'science' || raw.mode === 'teaching' ? { type: 'setDisplayMode', mode: raw.mode } : '沒有這個顯示模式';
     case 'eventStart':
       return { type: 'eventStart' };
+    case 'sunBand':
+      return raw.band === 'white' || raw.band === 'halpha' || raw.band === 'euv' ? { type: 'sunBand', band: raw.band } : '觀測模式只有白光、Hα 與 EUV';
+    case 'sunCutaway':
+      return typeof raw.on === 'boolean' ? { type: 'sunCutaway', on: raw.on } : '剖面只能開或關';
+    case 'sunRegion': {
+      if (raw.op !== 'select' && raw.op !== 'goto' && raw.op !== 'launch') return '活動區的操作只有選取、飛過去與啟動 CME';
+      if (raw.regionId === undefined) return { type: 'sunRegion', op: raw.op };
+      return typeof raw.regionId === 'string' && /^AR-[0-9]{2}$/.test(raw.regionId) ? { type: 'sunRegion', op: raw.op, regionId: raw.regionId } : '活動區編號格式是 AR-01';
+    }
     case 'eventView':
       return raw.target === 'source' || raw.target === 'pole' ? { type: 'eventView', target: raw.target } : '視角目標只有來源活動區與極區';
     case 'eventFollow':
@@ -140,6 +154,12 @@ export function describeAction(a: Action, env: ActionEnv): string {
       return `切換成${MODE_LABEL[a.mode]}模式`;
     case 'eventStart':
       return '在主世界啟動朝向地球的教學 CME';
+    case 'sunBand':
+      return `把主世界的太陽切到${SUN_BAND_LABEL[a.band]}（合成外觀）`;
+    case 'sunCutaway':
+      return a.on ? '在主世界展開太陽內部剖面' : '關閉太陽內部剖面';
+    case 'sunRegion':
+      return a.op === 'launch' ? `從活動區 ${a.regionId ?? '（目前選取的）'} 啟動教學 CME` : a.op === 'goto' ? `飛到活動區 ${a.regionId ?? '（目前選取的）'} 上空` : `選取活動區 ${a.regionId ?? ''}`;
     case 'eventView':
       return a.target === 'source' ? '飛到這次事件的來源活動區上空' : '飛到地球極區上空（磁力線匯聚、極光橢圓）';
     case 'eventFollow':
@@ -191,6 +211,7 @@ interface WorldLike {
   cameraMode(): 'orbit' | 'free';
   setCameraMode(m: 'orbit' | 'free'): void;
   readonly event: { start(): void; seek(tS: number, pause?: boolean): void; follow(on: boolean): void; gotoSource(): void; gotoPole(): void; info(): { tS: number; stageLabel: string; frontRsun: number | null; etaHours: number; following: boolean; standoffRe: number; activity: number } | null };
+  readonly sun: WorldSunApi;
 }
 const world = (): WorldLike | undefined => (typeof window === 'undefined' ? undefined : (window as unknown as { __ASTRO_WORLD__?: WorldLike }).__ASTRO_WORLD__);
 
@@ -291,6 +312,45 @@ export function execute(a: Action, env: ActionEnv): ActionResult {
       w.event.start();
       const now = useWorldEvent.getState();
       return { ok: now.startJdTdb !== null, message: `${had ? '已重新' : '已'}在主世界啟動教學 CME（事件 ${now.id}），起點是目前的世界時間；前緣固定朝向地球，依 DBM 前進。這是教學情境，不是預報。` };
+    }
+    case 'sunBand': {
+      const w = world();
+      if (!w) return { ok: false, message: '世界層尚未載入，無法切換太陽觀測模式。' };
+      if (route.page !== null) route.close();
+      const before = w.sun.band();
+      w.sun.setBand(a.band);
+      const far = useAppStore.getState().focusId !== 'sun' ? '（你目前不在太陽附近；說「帶我去太陽」就能看到。）' : '';
+      return { ok: w.sun.band() === a.band, message: `太陽現在以${SUN_BAND_LABEL[a.band]}顯示：這是程序化合成的假色外觀，不是儀器影像；相機、時間與選取的活動區都沒變。${far}`, undo: { label: '改回原本的觀測模式', run: () => world()?.sun.setBand(before) } };
+    }
+    case 'sunCutaway': {
+      const w = world();
+      if (!w) return { ok: false, message: '世界層尚未載入，無法操作剖面。' };
+      if (route.page !== null) route.close();
+      w.sun.setCutaway({ on: a.on });
+      const p = w.sun.probe();
+      return { ok: w.sun.cutaway().on === a.on, message: a.on ? `已在主世界展開太陽內部剖面（同一顆太陽、同一台相機）。探針在 r = ${p.rOverR.toFixed(2)} R☉，位於${p.zoneLabel}；讀值是 Model S 標準太陽模型內插，切面顏色是示意。` : '已關閉剖面；相機、時間、觀測模式與選取的活動區都沒變。', undo: { label: a.on ? '關閉剖面' : '重新展開剖面', run: () => world()?.sun.setCutaway({ on: !a.on }) } };
+    }
+    case 'sunRegion': {
+      const w = world();
+      if (!w) return { ok: false, message: '世界層尚未載入，無法操作活動區。' };
+      const id = a.regionId ?? w.sun.selectedRegion()?.id ?? null;
+      const r = id ? w.sun.regions().find((x) => x.id === id) : undefined;
+      if (!id) return { ok: false, message: '目前沒有選取活動區。先說「選 AR-01」，或在太陽觀測面板選一個。' };
+      if (!r) return { ok: false, message: `找不到活動區 ${id}；目前有 ${w.sun.regions().map((x) => x.id).join('、')}。` };
+      if (route.page !== null) route.close();
+      const geo = r.visibleFromEarth ? `在面向地球的半球，離日面中央 ${r.earthAngleDeg.toFixed(0)}°` : '此刻在太陽背面';
+      if (a.op === 'select') {
+        w.sun.selectRegion(id);
+        return { ok: w.sun.selectedRegion()?.id === id, message: `已選取活動區 ${id}（${geo}）。白光的黑子、Hα 的譜斑、EUV 的磁環足點都是這同一區。` };
+      }
+      if (a.op === 'goto') {
+        w.sun.gotoRegion(id);
+        return { ok: w.sun.selectedRegion()?.id === id, message: `正在飛到活動區 ${id} 上空（${geo}）。` };
+      }
+      w.sun.launchFrom(id);
+      const now = useWorldEvent.getState();
+      const hits = now.source?.hitsEarth ?? true;
+      return { ok: now.startJdTdb !== null && now.source?.regionId === id, message: `已從活動區 ${id} 啟動教學 CME（事件 ${now.id}）：噴發方向離日地連線 ${(now.source?.earthAngleDeg ?? 0).toFixed(0)}°，${hits ? '會掃過地球，可以跟著前緣到地球' : '不會掃過地球——這是「太陽有爆發、地球沒事」的對照，磁層維持平靜'}。教學情境，不是預報。` };
     }
     case 'eventView': {
       const w = world();

@@ -48,6 +48,9 @@ export interface WorldSnapshot {
     readonly params: WorldEventParams;
     readonly startJdTdb: number | null;
     readonly earthDistanceRsun: number | null;
+    readonly sourceRegionId: string | null;
+    readonly earthAngleDeg: number | null;
+    readonly hitsEarth: boolean;
     readonly clientStandoffRe: number | null;
     readonly clientStage: string | null;
     readonly synced: boolean | null;
@@ -57,8 +60,16 @@ export interface WorldSnapshot {
   readonly positionsKm: Readonly<Record<string, readonly [number, number, number]>>;
   readonly layers: readonly string[];
   readonly sunBand: string | null;
+  /** 主世界太陽觀測：剖面是否開啟、探針讀值（Model S 內插）、選取的活動區與它相對地球的幾何。 */
+  readonly sun: SunSceneState | null;
   readonly learningLevel: 'basic' | 'advanced' | 'derivation';
   readonly moduleId: string | null;
+}
+
+export interface SunSceneState {
+  readonly cutaway: boolean;
+  readonly probe: { readonly rOverR: number; readonly zone: string; readonly temperatureK: number; readonly densityGCm3: number } | null;
+  readonly region: { readonly id: string; readonly latitudeDeg: number; readonly longitudeDeg: number; readonly earthAngleDeg: number; readonly visibleFromEarth: boolean; readonly hitsEarth: boolean } | null;
 }
 
 interface Runtime {
@@ -67,6 +78,7 @@ interface Runtime {
   readonly mode: () => string;
   readonly layers: () => string[];
   readonly sunBand: () => string | null;
+  readonly sun?: () => SunSceneState;
 }
 
 let runtime: Runtime | null = null;
@@ -201,12 +213,13 @@ export function worldSnapshot(extraIds: readonly string[] = []): WorldSnapshot {
     focusParentDistanceKm: pos && par && parentId !== 'sun' ? dist(pos, par) : null,
     camera: camState ? { mode: camState.mode, altitudeKm: near && near.id === app.focusId ? near.surfaceKm : null, nearestId: near?.id ?? null, nearestDistanceKm: near?.surfaceKm ?? null, rollDeg: flight ? Math.round(flight.rollDeg * 10) / 10 : null } : null,
     event: hasEvent
-      ? { id: ev.id, tS: Math.round(ev.tS * 100) / 100, playing: ev.playing, params: ev.params, startJdTdb: ev.startJdTdb, earthDistanceRsun: ev.earthDistanceRsun, clientStandoffRe: ev.live?.standoffRe ?? null, clientStage: ev.live?.stage ?? null, synced: ev.live?.synced ?? null }
+      ? { id: ev.id, tS: Math.round(ev.tS * 100) / 100, playing: ev.playing, params: ev.params, startJdTdb: ev.startJdTdb, earthDistanceRsun: ev.earthDistanceRsun, sourceRegionId: ev.source?.regionId ?? null, earthAngleDeg: ev.source?.earthAngleDeg ?? null, hitsEarth: ev.source?.hitsEarth ?? true, clientStandoffRe: ev.live?.standoffRe ?? null, clientStage: ev.live?.stage ?? null, synced: ev.live?.synced ?? null }
       : null,
     comparison: ev.comparison ? { changedKey: ev.comparison.changedKey, tS: Math.round(ev.tS * 100) / 100, active: ev.comparison.active, aEventId: ev.comparison.a.eventId, bEventId: ev.comparison.b.eventId, a: { label: ev.comparison.a.label, params: ev.comparison.a.params }, b: { label: ev.comparison.b.label, params: ev.comparison.b.params } } : null,
     positionsKm,
     layers: r?.layers() ?? [],
     sunBand: r?.sunBand() ?? null,
+    sun: r?.sun?.() ?? null,
     learningLevel: useLabStore.getState().learningLevel,
     moduleId: PAGE_MODULE[page] ?? null,
   };
@@ -245,11 +258,20 @@ export function sceneForTutor(s: WorldSnapshot = worldSnapshot()): Record<string
     if (s.event.clientStandoffRe !== null) e.clientStandoffRe = s.event.clientStandoffRe;
     if (s.event.clientStage) e.clientStage = s.event.clientStage;
     if (s.event.synced !== null) e.synced = s.event.synced;
+    if (s.event.sourceRegionId) e.sourceRegionId = s.event.sourceRegionId;
+    if (s.event.earthAngleDeg !== null) e.earthAngleDeg = s.event.earthAngleDeg;
+    if (!s.event.hitsEarth) e.hitsEarth = false;
     out.event = e;
   }
   if (s.comparison) out.comparison = s.comparison;
   if (Object.keys(s.positionsKm).length > 0) out.positionsKm = s.positionsKm;
-  if (s.sunBand) out.sunBand = s.sunBand;
+  if (s.sunBand && (s.focusId === 'sun' || s.sunBand !== 'white' || s.sun?.cutaway || s.sun?.region)) out.sunBand = s.sunBand;
+  if (s.sun && (s.sun.cutaway || s.sun.region)) {
+    const sun: Record<string, unknown> = { cutaway: s.sun.cutaway };
+    if (s.sun.probe) sun.probe = s.sun.probe;
+    if (s.sun.region && Number.isFinite(s.sun.region.earthAngleDeg)) sun.region = s.sun.region;
+    out.sun = sun;
+  }
   if (s.moduleId) out.moduleId = s.moduleId;
   return out;
 }

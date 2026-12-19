@@ -55,6 +55,34 @@ class EventSnapshot(_Model):
     client_standoff_re: float | None = Field(default=None, alias="clientStandoffRe", ge=1, le=40)
     client_stage: str | None = Field(default=None, max_length=16)
     synced: bool | None = None
+    #: 來源活動區（主世界太陽上的持續 ID）與噴發方向離日地連線的角度；`hits_earth`＝這個角度是否小於半張角（前端幾何，直線徑向傳播）
+    source_region_id: str | None = Field(default=None, max_length=16, pattern=r"^AR-[0-9]{2}$")
+    earth_angle_deg: float | None = Field(default=None, ge=0, le=180)
+    hits_earth: bool = True
+
+
+class SunProbe(_Model):
+    r_over_r: float = Field(alias="rOverR", ge=0, le=1)
+    zone: Literal["core", "radiative", "convective"]
+    temperature_k: float = Field(alias="temperatureK", ge=1e3, le=3e7)
+    density_g_cm3: float = Field(alias="densityGCm3", ge=0, le=300)
+
+
+class SunRegion(_Model):
+    id: str = Field(max_length=16, pattern=r"^AR-[0-9]{2}$")
+    latitude_deg: float = Field(ge=-90, le=90)
+    longitude_deg: float = Field(ge=-360, le=360)
+    earth_angle_deg: float = Field(ge=0, le=180)
+    visible_from_earth: bool = True
+    hits_earth: bool = False
+
+
+class SunObservation(_Model):
+    """主世界太陽的觀測狀態（前端送來）：剖面、探針讀值（前端以 Model S 內插）、選取的活動區。"""
+
+    cutaway: bool = False
+    probe: SunProbe | None = None
+    region: SunRegion | None = None
 
 
 class ComparisonRun(_Model):
@@ -102,6 +130,7 @@ class SceneSnapshot(_Model):
     comparison: Comparison | None = None
     layers: list[str] = Field(default_factory=list, max_length=24)
     sun_band: str | None = Field(default=None, max_length=16)
+    sun: SunObservation | None = None
     learning_level: Literal["basic", "advanced", "derivation"] = "basic"
     module_id: str | None = Field(default=None, pattern=r"^M[1-8]$")
     experiment_id: str | None = Field(default=None, max_length=32)
@@ -325,6 +354,25 @@ def event_facts(e: EventSnapshot, prefix: str = "E") -> tuple[list[Fact], EventM
         Fact(f"{prefix}3", "DBM 傳播時間（20 R☉→地球）", f"{_n(m.transit_h, 1)} 小時；到達速度 {_n(m.arrival_speed_km_s, 0)} km/s；終點取{_earth_note(m)}", "model", "vrsnak2013", m.transit_h, "h"),
         Fact(f"{prefix}11", "事件時間（物理時間）", f"事件起點至此刻已過 {_n(m.elapsed_h, 1)} 小時；其中 20 R☉ 以內的示意段佔 {_n(m.launch_h, 1)} 小時（等速近似，不是模型），事件起點到抵達地球共 {_n(m.launch_h + m.transit_h, 1)} 小時" + ("" if m.arrived else f"，還要約 {_n(m.launch_h + m.transit_h - m.elapsed_h, 1)} 小時抵達"), "model", "vrsnak2013"),
     ]
+    miss = not e.hits_earth
+    if e.source_region_id or miss:
+        ang = f"噴發方向離日地連線 {_n(e.earth_angle_deg, 0)}°" if e.earth_angle_deg is not None else "噴發方向不朝地球"
+        src = f"來源是太陽上的活動區 {e.source_region_id}，" if e.source_region_id else ""
+        verdict = (f"大於半張角 {_n(p.half_width_deg, 0)}°，這次 CME 不會掃過地球：沒有抵達時刻，地球磁層維持平靜" if miss else f"小於半張角 {_n(p.half_width_deg, 0)}°，會掃過地球")
+        f.append(Fact(f"{prefix}12", "來源與方向", f"{src}{ang}，{verdict}（直線徑向傳播的教學簡化；真實 CME 會偏轉，是否命中要看日冕儀觀測與模式）", "state"))
+    if miss:
+        # 沒有掃過地球：DBM 時間只代表前緣走到「與地球相同日距」的時間；磁層、極光一律維持平靜值
+        f[2] = Fact(f"{prefix}3", "DBM 傳播時間（20 R☉→地球軌道距離）", f"{_n(m.transit_h, 1)} 小時走到與地球相同的日距（{_n(m.earth_rsun, 1)} R☉），但方向不對，不是抵達地球的時間", "model", "vrsnak2013", m.transit_h, "h")
+        f[3] = Fact(f"{prefix}11", "事件時間（物理時間）", f"事件起點至此刻已過 {_n(m.elapsed_h, 1)} 小時", "model", "vrsnak2013")
+        front = "尚未噴發（閃焰階段，示意動畫）" if m.front_rsun is None else (f"已越過地球軌道距離（{_n(m.earth_rsun, 1)} R☉），從地球旁邊錯過" if m.arrived else f"前緣在 {_n(m.front_rsun, 1)} R☉，沿自己的方向前進，不會經過地球")
+        f.append(Fact(f"{prefix}4", "CME 前緣", front, "model" if m.front_is_model else "concept", "vrsnak2013" if m.front_is_model else None))
+        f += [
+            Fact(f"{prefix}5", "假設的太陽風條件（這次沒有到達地球）", f"數密度 {_n(p.density_cm3, 0)} cm⁻³、IMF Bz = {_n(p.bz_nt, 0)} nT 是 CME 內的假設值；因為沒有掃過地球，它們不會作用在地球磁層上", "assumption"),
+            Fact(f"{prefix}7", "此刻的磁層", f"這次事件沒有掃過地球，磁層頂日下點維持平靜值約 {_n(m.quiet_standoff_re)} R_E（動壓 {_n(m.quiet_dp_npa)} nPa，Shue 1998）", "model", "shue1998", m.quiet_standoff_re, "R_E"),
+            Fact(f"{prefix}8", "極光與地磁活動（概念）", "沒有掃過地球，極光維持平靜狀態；這是「太陽上有爆發，但地球沒事」的對照——方向與張角決定會不會命中", "concept", "edu:M8"),
+            Fact(f"{prefix}L", "模型限制", "這是設定條件下的教學情境，不是預報：DBM 為一維常數阻力模型；是否命中只用「噴發方向與日地連線的夾角是否小於半張角」判斷，沒有考慮偏轉、側翼與激波", "limit"),
+        ]
+        return f, m
     if m.front_rsun is None:
         f.append(Fact(f"{prefix}4", "CME 前緣", "尚未噴發（閃焰階段，示意動畫）", "concept"))
     elif not m.front_is_model:
@@ -428,4 +476,16 @@ def scene_facts(s: SceneSnapshot) -> list[Fact]:
     if s.sun_band:
         band = {"white": "白光（可見光合成外觀）", "halpha": "Hα（色球，合成外觀）", "euv": "極紫外（日冕，合成外觀）"}.get(s.sun_band, s.sun_band)
         out.append(Fact("S4", "太陽觀測模式", f"{band}；畫面是程序化合成，不是儀器影像", "concept"))
+    if s.sun is not None:
+        zone = {"core": "核心（氫融合產生能量）", "radiative": "輻射層（能量以輻射擴散向外）", "convective": "對流層（能量以對流向外）"}
+        if s.sun.cutaway and s.sun.probe is not None:
+            pr = s.sun.probe
+            out.append(Fact("S5", "太陽內部剖面的探針", f"剖面已展開，探針在 r = {_n(pr.r_over_r, 2)} R☉，位於{zone[pr.zone]}；溫度約 {pr.temperature_k:.3g} K、密度約 {pr.density_g_cm3:.3g} g/cm³（Model S 標準太陽模型內插，是模型不是觀測；分層邊界取核心外緣 0.25 R☉、對流層底 0.713 R☉）", "model", "modelS1996", pr.temperature_k, "K"))
+        elif s.sun.cutaway:
+            out.append(Fact("S5", "太陽內部剖面", "剖面已展開：由內而外是核心、輻射層、對流層（切面顏色與動畫是示意）", "concept"))
+        if s.sun.region is not None:
+            rg = s.sun.region
+            side = f"在面向地球的半球，離日面中央 {_n(rg.earth_angle_deg, 0)}°" if rg.visible_from_earth else f"此刻在太陽背面（離日地連線 {_n(rg.earth_angle_deg, 0)}°），從地球看不到"
+            hit = "從這裡沿徑向噴發的教學 CME 會掃過地球" if rg.hits_earth else "從這裡沿徑向噴發的教學 CME 不會掃過地球"
+            out.append(Fact("S6", "選取的活動區", f"{rg.id}：{'北' if rg.latitude_deg >= 0 else '南'}緯 {_n(abs(rg.latitude_deg), 0)}°；{side}；{hit}。白光看到的黑子、Hα 的譜斑與 EUV 的磁環足點是同一個活動區（示意佈局，只隨太陽自轉）", "state"))
     return out

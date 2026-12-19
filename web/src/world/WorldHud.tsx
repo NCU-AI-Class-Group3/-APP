@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useAppStore } from '../app/store';
 import type { CelestialBody } from '../core/types';
 import { FLIGHT_CSS, FlightPad } from './FlightPad';
@@ -7,6 +7,9 @@ import { explainScene, sceneFacts } from './sceneExplain';
 import { TOURS } from './tours';
 import type { DisplayMode } from './visuals/worldVisuals';
 import { findWorldBody } from './worldCatalog';
+import { sunObserveActive, useSunObserve } from './sunObserveState';
+
+const SunPanel = lazy(() => import('./SunPanel'));
 
 /**
  * 探索介面（Batch E3/E4/L）：四種顯示模式、天體搜尋、觀察位置收藏、時間控制、族群密度、電影運鏡。
@@ -56,6 +59,8 @@ function useApi(api: WorldApi): number {
 export function WorldHud({ api }: { api: WorldApi }) {
   useApi(api);
   const [open, setOpen] = useState(false);
+  const [sunOpen, setSunOpen] = useState(false);
+  const sunActive = useSunObserve((s) => sunObserveActive(s));
   const [query, setQuery] = useState('');
   const [, force] = useState(0);
   const [explained, setExplained] = useState<{ id: string; lines: string[] } | null>(null);
@@ -102,6 +107,8 @@ export function WorldHud({ api }: { api: WorldApi }) {
   const clean = mode === 'immersive' || mode === 'cinematic';
   const free = api.cameraMode() === 'free';
   const ev = api.event.info();
+  // 太陽觀測入口：正在觀察太陽、有非預設的觀測狀態、或事件有來源活動區時出現；與探索面板互斥展開
+  const sunEntry = !clean && (focusId === 'sun' || sunActive || Boolean(ev?.sourceRegionId));
 
   return (
     <>
@@ -114,6 +121,11 @@ export function WorldHud({ api }: { api: WorldApi }) {
         </div>
       )}
       {free && <FlightPad api={api} />}
+      {sunOpen && sunEntry && (
+        <Suspense fallback={<section className="wh-panel" role="status">載入太陽觀測…</section>}>
+          <SunPanel api={api} onClose={() => setSunOpen(false)} />
+        </Suspense>
+      )}
       {open && (
         <section className="wh-panel" aria-label="世界探索" data-testid="world-panel">
           <h2>顯示模式</h2>
@@ -149,9 +161,9 @@ export function WorldHud({ api }: { api: WorldApi }) {
                 <span className="wh-tag">{ev.stageLabel}</span>
                 {ev.frontRsun === null ? 'CME 尚未噴發。' : `CME 前緣距太陽 ${ev.frontRsun.toFixed(1)} R☉（${(ev.frontAu ?? 0).toFixed(3)} AU）${ev.frontIsModel ? '' : '〔20 R☉ 以內為示意〕'}`}
                 {ev.speedKmS !== null && `，速度 ${Math.round(ev.speedKmS)} km/s`}
-                {ev.etaHours > 0 ? `；依 DBM 約 ${ev.etaHours.toFixed(1)} 小時後抵達地球。` : `；已抵達地球 ${(-ev.etaHours).toFixed(1)} 小時。`}
+                {!ev.hitsEarth ? '；這次噴發不會掃過地球，沒有抵達時刻。' : ev.etaHours > 0 ? `；依 DBM 約 ${ev.etaHours.toFixed(1)} 小時後抵達地球。` : `；已抵達地球 ${(-ev.etaHours).toFixed(1)} 小時。`}
                 <br />
-                事件開始後 {ev.hours.toFixed(1)} 小時・假設：初速 {ev.params.v0KmS} km/s、Bz {ev.params.bzNt > 0 ? '+' : ''}{ev.params.bzNt} nT、密度 {ev.params.densityCm3} cm⁻³・固定朝向地球・{scaleMode === 'real' ? '真實比例' : '展示比例（距離已壓縮，殼層位置依日地距離比例示意）'}
+                事件開始後 {ev.hours.toFixed(1)} 小時・假設：初速 {ev.params.v0KmS} km/s、Bz {ev.params.bzNt > 0 ? '+' : ''}{ev.params.bzNt} nT、密度 {ev.params.densityCm3} cm⁻³・{ev.sourceRegionId ? `來源 ${ev.sourceRegionId}（離日地連線 ${ev.earthAngleDeg.toFixed(0)}°，${ev.hitsEarth ? '會' : '不會'}掃過地球）` : '固定朝向地球（未指定來源活動區）'}・{scaleMode === 'real' ? '真實比例' : '展示比例（距離已壓縮，殼層位置依日地距離比例示意）'}
               </p>
               <div className="wh-row" style={{ marginTop: 6 }}>
                 <button type="button" aria-pressed={ev.following} onClick={() => api.event.follow(!ev.following)} data-testid="world-event-follow">{ev.following ? '停止跟隨' : '跟隨 CME 前緣'}</button>
@@ -169,6 +181,7 @@ export function WorldHud({ api }: { api: WorldApi }) {
           ) : (
             <div className="wh-row">
               <button type="button" onClick={() => api.event.start()} data-testid="world-event-start">從太陽啟動朝向地球的教學 CME</button>
+              <button type="button" onClick={() => { api.flyTo('sun'); setOpen(false); setSunOpen(true); }} data-testid="world-sun-open">到太陽選活動區、看三種波段與內部</button>
             </div>
           )}
 
@@ -227,7 +240,12 @@ export function WorldHud({ api }: { api: WorldApi }) {
           </ul>
         </section>
       )}
-      <button type="button" className="wh-toggle" aria-expanded={open} data-testid="world-toggle" onClick={() => (clean && !open ? api.setMode('science') : setOpen((o) => !o))}>
+      {sunEntry && !sunOpen && (
+        <button type="button" className="wh-toggle" style={{ marginRight: 8 }} aria-expanded={false} data-testid="sun-toggle" onClick={() => { setOpen(false); setSunOpen(true); }}>
+          ☀ 太陽觀測{sunActive ? '（使用中）' : ''}
+        </button>
+      )}
+      <button type="button" className="wh-toggle" aria-expanded={open} data-testid="world-toggle" onClick={() => { if (clean && !open) api.setMode('science'); else { setSunOpen(false); setOpen((o) => !o); } }}>
         {clean && !open ? '顯示介面' : open ? '收合探索面板' : '🌌 探索世界'}
       </button>
     </>

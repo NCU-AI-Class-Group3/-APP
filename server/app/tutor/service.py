@@ -140,6 +140,8 @@ EVENT_Q = re.compile(r"cme|日冕物質|拋射|事件|前緣|磁層|磁暴|極�
 COMPARE_Q = re.compile(r"差別|差異|不同|不一樣|比較|對照|差在|兩個情境|兩種情境|兩組|情境\s*[ab]\b|剛才那次|上一次|這次和|跟剛才|兩次|哪些數據|哪些資料支持")
 ATTR_Q = re.compile(r"多大|半徑|大小|直徑|多遠|距離|光行|光要|週期|一圈|公轉|自轉|質量|多重|幾顆|介紹|是什麼樣|簡介")
 WHY_Q = re.compile(r"為什麼|為何|怎麼|如何|是不是|是否|嗎[？?]?$|對嗎|正確嗎|差別|有何不同|代表|表示|原因|一定|能不能|可以.{0,6}嗎|會不會")
+#: 問主世界太陽此刻的觀測狀態：波段、剖面與探針、選取的活動區
+SUN_OBS_Q = re.compile(r"波段|白光|h\s*α|h-?alpha|euv|極紫外|假色|合成外觀|剖面|切面|這一層|哪一層|探針|活動區|這個黑子|這群黑子|我(現在)?看到的(太陽|顏色|亮)|畫面上的太陽", re.IGNORECASE)
 WHERE_Q = re.compile(r"(現在|目前).{0,6}(在哪|看的是|看什麼|是什麼時間|幾點|時間)|我(現在)?在(哪|看)|這是哪")
 
 SYSTEM = (
@@ -334,7 +336,11 @@ class TutorService:
                 facts.append(Fact("E0", "目前套用的情境", f"對照進行中，畫面與以下事件數值是情境 {'B' if on_b else 'A'}「{cur.label}」（IMF Bz {cur.params.bz_nt:+.0f} nT）；另一組是情境 {'A' if on_b else 'B'}「{other.label}」（IMF Bz {other.params.bz_nt:+.0f} nT），其數值不在這則回答內", "state"))
             if topic != "comparison":
                 topic = "event"
-                if re.search(r"極光", q):
+                if not s.event.hits_earth:
+                    lead = ["E12", "E7", "E8"] if re.search(r"極光|磁層|影響|壓縮|磁暴", q) else ["E12", "E4", "E7"]
+                elif re.search(r"來源|哪個活動區|哪一個活動區|從哪|方向|命中|掃過|會不會到", q) and s.event.source_region_id:
+                    lead = ["E12", "E4", "E3"]
+                elif re.search(r"極光", q):
                     lead = ["E8", "E5", "E7"]
                 elif re.search(r"多久|何時|什麼時候|幾小時|抵達|到達|到了|在哪|多遠|前緣|位置", q) and not re.search(r"磁層|影響", q):
                     lead = ["E4", "E3", "E11"]
@@ -363,6 +369,11 @@ class TutorService:
                 else:
                     lead = [f"{p}1", f"{p}2", f"{p}3", f"{p}5"]
         sf = scene_facts(s)
+        if topic in ("concept", "body") and SUN_OBS_Q.search(q) and any(f.id in ("S4", "S5", "S6") for f in sf):
+            # 問的是主世界太陽此刻的觀測狀態（波段、剖面、探針、活動區）：先講畫面上的那一項
+            topic = "sun"
+            order = ["S5", "S6", "S4"] if re.search(r"剖面|內部|這一層|哪一層|探針|溫度|密度|核心|輻射層|對流", q) else ["S6", "S4", "S5"] if re.search(r"活動區|黑子|AR", q) else ["S4", "S6", "S5"]
+            lead = [i for i in order if any(f.id == i for f in sf)]
         if WHERE_Q.search(q) and topic == "concept":
             topic = "where"
             lead = ["S1", "S2", "S3"]

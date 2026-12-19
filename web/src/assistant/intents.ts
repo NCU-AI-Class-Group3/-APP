@@ -113,6 +113,18 @@ export function parseIntent(raw: string, ctx: IntentContext): Intent | null {
     }
   }
 
+  // 主世界太陽：觀測模式、剖面、活動區（放在一般事件指令之前：「從這個活動區啟動 CME」不是朝向地球的預設事件）
+  const arId = /ar[-\s]?0?(\d{1,2})\b/i.exec(text);
+  const region = arId ? { regionId: `AR-${arId[1]!.padStart(2, '0')}` } : {};
+  if (/從.{0,10}活動區.{0,8}(啟動|發動|噴發|開始|觸發|來一)/.test(text) || (arId && /(啟動|發動|噴發|觸發).{0,8}(cme|日冕物質拋射|事件)/i.test(text))) return mk({ type: 'sunRegion', op: 'launch', ...region });
+  if (arId && /(飛到|飛去|去|帶我去|帶我到|回到)/.test(text)) return mk({ type: 'sunRegion', op: 'goto', ...region });
+  if (arId && /(選|選取|標示|看)/.test(text) && !/[?？]|嗎$/.test(text)) return mk({ type: 'sunRegion', op: 'select', ...region });
+  if (/(切|換|改|用|顯示|看).{0,8}(白光|可見光)/.test(text) && !/[?？]/.test(text)) return mk({ type: 'sunBand', band: 'white' });
+  if (/(切|換|改|用|顯示|看).{0,8}(h\s*α|h-?alpha|氫\s*α|氫阿爾法|色球)/i.test(text) && !/[?？]/.test(text)) return mk({ type: 'sunBand', band: 'halpha' });
+  if (/(切|換|改|用|顯示|看).{0,8}(euv|極紫外|日冕影像)/i.test(text) && !/[?？]/.test(text)) return mk({ type: 'sunBand', band: 'euv' });
+  if (/(關閉|關掉|收起|合上|關上).{0,8}(剖面|內部)/.test(text)) return mk({ type: 'sunCutaway', on: false });
+  if (/(展開|打開|開啟|切開|剖開|顯示).{0,8}(太陽)?(的)?(內部|剖面)/.test(text) && !/[?？]/.test(text)) return mk({ type: 'sunCutaway', on: true });
+
   // 在主世界啟動／跟隨日地事件
   if (/(啟動|開始|發動|來一[次個]|觸發|選).{0,10}(cme|日冕物質拋射|日地事件|教學事件|事件)/i.test(text) && !/(什麼|為什麼|如何)/.test(text)) return mk({ type: 'eventStart' });
   if (/(回到?|飛到|飛回|去|看).{0,6}(來源|同一個?|那個|原本的?|爆發的?|噴發的?)活動區/.test(text)) return mk({ type: 'eventView', target: 'source' });

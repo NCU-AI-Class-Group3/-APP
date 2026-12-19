@@ -142,7 +142,8 @@ def _event_or_default(s: SceneSnapshot | None, rng: random.Random) -> dict[str, 
     `ab`：1＝取材自進行中的 A／B 對照（bz_a、bz_b 為兩組原值，`cur`：0＝畫面是 A、1＝畫面是 B）；
     0＝只有單一情境（bz 為目前情境，另一組是題目假設的對照值，題幹不稱它為 A／B）。
     """
-    if s is not None and s.event is not None:
+    # 沒有掃過地球的事件不拿來出「抵達地球」的題（那些數值沒有作用在地球上）：改出變式題
+    if s is not None and s.event is not None and s.event.hits_earth:
         e = s.event.params
         m = event_model(e, s.event.t_s, s.event.earth_distance_rsun)
         base = {"n": e.density_cm3, "v": float(round(m.arrival_speed_km_s)), "bz": e.bz_nt, "v0": e.v0_km_s, "w": e.wind_km_s}

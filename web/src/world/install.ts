@@ -1,3 +1,5 @@
+import { installSunRuntime, type WorldSunApi } from './sunRuntime';
+import { useSunObserve } from './sunObserveState';
 import { installEventRuntime, type WorldEventApi } from './eventRuntime';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -8,7 +10,7 @@ import { SCALE_CONFIGS } from '../render/renderSpace';
 import { ease, shotAt, TOURS, GRAND_TOUR_ORDER, type Shot } from './tours';
 import { WorldVisuals, type DisplayMode } from './visuals/worldVisuals';
 import { findWorldBody, makeWorldProvider } from './worldCatalog';
-import { useWorldEvent, type WorldEventParams } from './worldEvent';
+import { useWorldEvent, type EventSource, type WorldEventParams } from './worldEvent';
 import { registerWorldRuntime, WORLD_STATE_SCHEMA } from './worldState';
 import { WorldHud } from './WorldHud';
 
@@ -29,7 +31,7 @@ export interface Bookmark {
   readonly schema?: number;
   readonly savedAtIso?: string;
   /** 收藏當時進行中的日地事件（參數與時間軸位置）；沒有事件則省略。 */
-  readonly event?: { readonly id: string; readonly tS: number; readonly params: WorldEventParams; readonly startJdTdb: number | null };
+  readonly event?: { readonly id: string; readonly tS: number; readonly params: WorldEventParams; readonly startJdTdb: number | null; readonly source?: EventSource | null; readonly earthDistanceRsun?: number | null };
 }
 
 /** 恢復收藏的方式：`now`＝只回到觀察位置、保留現在的世界時間；`then`＝連同當時的時間與日地事件一起恢復。 */
@@ -53,6 +55,8 @@ export interface WorldApi {
   readonly controller: RenderSceneController;
   /** 日地事件在主世界的操作（啟動、移動時間、跟隨前緣、讀值）。 */
   readonly event: WorldEventApi;
+  /** 主世界的太陽觀測（白光／Hα／EUV 合成外觀、內部剖面、活動區）。 */
+  readonly sun: WorldSunApi;
   removeBookmark(name: string): void;
   subscribe(fn: () => void): () => void;
 }
@@ -105,12 +109,14 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     st.dispatch({ type: 'focus', bodyId: s.bodyId });
   };
 
-  const eventRt = installEventRuntime(provider, controller, { minimal: visuals.minimal, enterFree: () => api.setCameraMode('free'), notify });
+  const sunRt = installSunRuntime(controller, { minimal: visuals.minimal, low: visuals.low, enterFree: () => api.setCameraMode('free'), notify, startEvent: (source) => eventRt.api.start(source) });
+  const eventRt = installEventRuntime(provider, controller, { minimal: visuals.minimal, enterFree: () => api.setCameraMode('free'), notify, regionDir: sunRt.regionDir });
   const api: WorldApi = {
     visuals,
     provider,
     controller,
     event: eventRt.api,
+    sun: sunRt.api,
     cameraMode: () => controller.getState().mode,
     setCameraMode(m) {
       api.stopTour();
@@ -162,7 +168,7 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
       const b: Bookmark = {
         name, focusId: st.focusId, scale: st.scaleMode, yawRad: rig.orbit.yawRad, pitchRad: rig.orbit.pitchRad, distRadii: rig.orbit.distanceUnits / radiusUnits(st.focusId, st.scaleMode), jdTdb: st.simTimeJdTdb,
         schema: WORLD_STATE_SCHEMA, savedAtIso: new Date().toISOString(),
-        ...(ev.startJdTdb !== null ? { event: { id: ev.id, tS: ev.tS, params: ev.params, startJdTdb: ev.startJdTdb } } : {}),
+        ...(ev.startJdTdb !== null ? { event: { id: ev.id, tS: ev.tS, params: ev.params, startJdTdb: ev.startJdTdb, source: ev.source, earthDistanceRsun: ev.earthDistanceRsun } } : {}),
       };
       const all = [...api.bookmarks().filter((x) => x.name !== name), b].slice(-20);
       try {
@@ -187,7 +193,7 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
         if (b.event) {
           const ev = useWorldEvent.getState();
           ev.setParams(b.event.params);
-          ev.sync({ tS: b.event.tS, startJdTdb: b.event.startJdTdb ?? b.jdTdb, playing: false });
+          ev.sync({ tS: b.event.tS, startJdTdb: b.event.startJdTdb ?? b.jdTdb, playing: false, source: b.event.source ?? null, ...(typeof b.event.earthDistanceRsun === 'number' ? { earthDistanceRsun: b.event.earthDistanceRsun } : {}) });
         }
       }
       if (st.scaleMode !== b.scale) st.dispatch({ type: 'setScale', mode: b.scale });
@@ -262,6 +268,7 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
         }
       }
     }
+    sunRt.frame(model, dt);
     eventRt.frame(model, dt);
     visualHook?.(model, dt);
   };
@@ -288,7 +295,17 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     controller,
     mode: () => visuals.settings.mode,
     layers: () => [visuals.settings.beltMode === 'teaching' ? 'belts-teaching' : 'belts-real', ...(visuals.settings.moonOrbits ? ['moon-orbits'] : []), ...(controller.getState().orbitsVisible ? ['orbits'] : []), ...(controller.getState().labelsVisible ? ['labels'] : [])],
-    sunBand: () => visuals.settings.sunBand ?? null,
+    sunBand: () => useSunObserve.getState().band,
+    sun: () => {
+      const st = useSunObserve.getState();
+      const r = sunRt.api.selectedRegion();
+      const p = sunRt.api.probe();
+      return {
+        cutaway: st.cutaway.on,
+        probe: st.cutaway.on ? { rOverR: p.rOverR, zone: p.zone, temperatureK: p.temperatureK, densityGCm3: p.densityGCm3 } : null,
+        region: r ? { id: r.id, latitudeDeg: r.latitudeDeg, longitudeDeg: r.longitudeDeg, earthAngleDeg: r.earthAngleDeg, visibleFromEarth: r.visibleFromEarth, hitsEarth: r.hitsEarth } : null,
+      };
+    },
   });
 
   return () => {
@@ -299,6 +316,7 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     root.unmount();
     host.remove();
     eventRt.dispose();
+    sunRt.dispose();
     visuals.dispose();
     controller.frameHook = null;
     provider.impl = provider.base;

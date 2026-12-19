@@ -44,6 +44,19 @@ export function checkEventParam(key: EventParamKey, value: number): string | nul
   return null;
 }
 
+/**
+ * 事件的來源與方向（從活動區啟動時才有）。CME 沿「噴發當下活動區的徑向」直線傳播（教學簡化：不偏轉、方向在慣性系中固定）；
+ * 該方向與日地連線的夾角小於半張角才會掃過地球。沒有來源＝固定朝向地球的教學事件。
+ */
+export interface EventSource {
+  readonly regionId: string;
+  /** 噴發方向：場景座標軸（Three.js 世界軸向）的單位向量；只是方向，不是位置。 */
+  readonly dirScene: readonly [number, number, number];
+  /** 噴發方向與「太陽→地球」的夾角（度）。 */
+  readonly earthAngleDeg: number;
+  readonly hitsEarth: boolean;
+}
+
 export interface EventLive {
   readonly stage: string;
   readonly frontRsun: number | null;
@@ -77,6 +90,7 @@ interface WorldEventState {
   /** 事件起點對應的世界時間（JD TDB）；尚未開啟過事件為 null。 */
   readonly startJdTdb: number | null;
   readonly earthDistanceRsun: number | null;
+  readonly source: EventSource | null;
   readonly live: EventLive | null;
   /** 事件舞台是否開啟（開啟時 tS 由實驗時鐘驅動）。 */
   readonly active: boolean;
@@ -91,7 +105,7 @@ interface WorldEventState {
   /** 還原成對照前的原情境 A，並結束對照。 */
   restore: () => void;
   reset: () => void;
-  sync: (p: Partial<Pick<WorldEventState, 'tS' | 'playing' | 'live' | 'earthDistanceRsun' | 'active' | 'startJdTdb'>>) => void;
+  sync: (p: Partial<Pick<WorldEventState, 'tS' | 'playing' | 'live' | 'earthDistanceRsun' | 'active' | 'startJdTdb' | 'source'>>) => void;
 }
 
 let seq = 0;
@@ -108,6 +122,7 @@ export const useWorldEvent = create<WorldEventState>()((set, get) => ({
   playing: false,
   startJdTdb: null,
   earthDistanceRsun: null,
+  source: null,
   live: null,
   active: false,
   comparison: null,

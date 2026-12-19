@@ -29,6 +29,8 @@ export class SunVisual implements BodyVisual {
   private geometry: THREE.SphereGeometry | null = null;
   private material: THREE.ShaderMaterial | null = null;
   private disposed = false;
+  /** 觀測模式對大氣（日冕、日珥）亮度的倍率；由世界層的太陽觀測設定（白光為 1）。 */
+  atmosphereGain = 1;
   /** 1＝接近真實米粒尺度；> 1 為教學放大（UI 須標示）。 */
   teachingMagnification = 1;
   /** 黑子／活動區的示意佈局（`concept`，決定性）。 */
@@ -134,6 +136,11 @@ export class SunVisual implements BodyVisual {
     if (this.mesh) this.atmosphere?.render(renderer, camera, this.mesh, internalW, internalH);
   }
 
+  /** 暫時換掉光球的幾何（內部剖面用缺一個楔形的球面）；傳 null 換回完整球面。幾何由呼叫端負責釋放。 */
+  setGeometryOverride(g: THREE.BufferGeometry | null): void {
+    if (this.mesh && this.geometry) this.mesh.geometry = g ?? this.geometry;
+  }
+
   /** 設定教學放大倍率（1–50）；回傳實際採用值。 */
   setTeachingMagnification(k: number): number {
     this.teachingMagnification = clampTeachingMagnification(k);
@@ -192,7 +199,7 @@ export class SunVisual implements BodyVisual {
     u['uDimming']!.value = dimming;
     // 太陽在畫面上的半徑（像素）：決定是否執行大氣 pass
     const radiusPx = (Math.asin(Math.min(1, apparent)) / Math.max(f.fovRad, 1e-6)) * f.viewportHeightPx;
-    this.atmosphere?.update([a, b, c], 1 - 0.3 * dimming, radiusPx);
+    this.atmosphere?.update([a, b, c], (1 - 0.3 * dimming) * this.atmosphereGain, radiusPx);
   }
 
   dispose(): void {

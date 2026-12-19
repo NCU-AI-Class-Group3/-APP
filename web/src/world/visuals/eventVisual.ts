@@ -98,8 +98,10 @@ export class EventVisual {
   }
 
   /** 來源活動區的位置與亮度（flare：0–1 的閃焰光變）；事件存在期間一直顯示，方便回到同一處。 */
-  updateSource(sun: { x: number; y: number; z: number }, earth: { x: number; y: number; z: number }, sunRadiusUnits: number, flare: number): void {
-    this.dir.set(earth.x - sun.x, earth.y - sun.y, earth.z - sun.z);
+  updateSource(sun: { x: number; y: number; z: number }, earth: { x: number; y: number; z: number }, sunRadiusUnits: number, flare: number, dirOverride?: { x: number; y: number; z: number } | null): void {
+    // 有指定來源活動區時，亮斑畫在該活動區此刻的位置（跟著太陽自轉）；否則畫在日面上朝向地球的那一點
+    if (dirOverride) this.dir.set(dirOverride.x, dirOverride.y, dirOverride.z);
+    else this.dir.set(earth.x - sun.x, earth.y - sun.y, earth.z - sun.z);
     if (!(this.dir.lengthSq() > 0) || !(sunRadiusUnits > 0)) {
       this.source.visible = false;
       return;

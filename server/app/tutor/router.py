@@ -93,6 +93,9 @@ class QuizResponse(_Model):
 def make_quiz(req: QuizRequest) -> QuizResponse:
     rng = random.Random(req.seed)
     scene = None if req.variant else req.scene
+    if scene is not None and scene.event is not None and not scene.event.hits_earth:
+        # 沒有掃過地球的事件：它的數值沒有作用在地球上，不拿來出「抵達地球」的場景題，改出獨立題目
+        scene = scene.model_copy(update={"event": None, "comparison": None})
     if req.template_id:
         tpl = next((t for t in quiz.TEMPLATES if t.id == req.template_id), None)
         if tpl is None:

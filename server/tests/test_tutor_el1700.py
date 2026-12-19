@@ -303,3 +303,67 @@ def test_variant_is_labelled_and_not_tied_to_the_experiment():
     assert "變式題" in q5["prompt"]
     plain = make({"templateId": "m5-pressure", "level": "advanced", "seed": 3})
     assert "變式題" not in plain["prompt"]
+
+
+# ---- 5. 主世界太陽：活動區、事件來源與未命中對照、剖面探針 ----------------------------
+
+
+def test_event_from_region_that_misses_earth_keeps_magnetosphere_quiet():
+    hit = scene(event=ev(45, sourceRegionId="AR-07", earthAngleDeg=18.5))
+    miss = scene(event=ev(45, sourceRegionId="AR-01", earthAngleDeg=69.7, hitsEarth=False))
+    rh = ask("CME 到地球了嗎？磁層受到什麼影響？", hit)
+    rm = ask("CME 到地球了嗎？磁層受到什麼影響？", miss)
+    # 命中：講穩定後被壓縮；未命中：明說不會掃過地球、磁層維持平靜值，且不出現壓縮後的數值
+    assert "AR-01" in rm["reply"] and "不會掃過地球" in rm["reply"]
+    m = event_model(EventParams.model_validate(PARAMS), 45, 211.54)
+    assert f"{m.quiet_standoff_re:.2f}".rstrip("0") in rm["reply"] or "平靜" in rm["reply"]
+    assert f"{m.storm_standoff_re:.2f}" not in rm["reply"]
+    assert "已抵達" not in rm["reply"] and "已通過地球" not in rm["reply"]
+    assert f"{m.storm_standoff_re:.2f}" in " ".join(f["text"] for f in rh["facts"])
+    e12 = next(f for f in rm["facts"] if f["id"] == "E12")
+    assert "70°" in e12["text"] and "40°" in e12["text"]
+
+
+def test_missing_event_does_not_claim_aurora_and_source_question_names_region():
+    miss = scene(event=ev(50, sourceRegionId="AR-01", earthAngleDeg=69.7, hitsEarth=False))
+    r = ask("現在極光會變強嗎？", miss)
+    assert "平靜" in r["reply"] and "增強並向低緯擴張" not in r["reply"]
+    hit = scene(event=ev(20, sourceRegionId="AR-07", earthAngleDeg=18.5))
+    r2 = ask("這個 CME 是從哪個活動區來的？會掃過地球嗎？", hit)
+    assert "AR-07" in r2["reply"] and "會掃過地球" in r2["reply"] and "不會掃過地球" not in r2["reply"]
+
+
+def test_quiz_does_not_take_numbers_from_an_event_that_missed_earth():
+    miss = scene(event=ev(45, sourceRegionId="AR-01", earthAngleDeg=69.7, hitsEarth=False), moduleId="M5")
+    q = make({"scene": miss, "moduleId": "M5", "templateId": "m5-pressure"})
+    assert q.get("sceneBased", False) is False and "contract" not in q["stamp"] and "你的對照實驗" not in q["prompt"]
+    # 相鄰反例：同一個事件若會掃過地球，仍然取材自場景
+    hit = scene(event=ev(45, sourceRegionId="AR-07", earthAngleDeg=18.5), moduleId="M5")
+    assert make({"scene": hit, "moduleId": "M5", "templateId": "m5-pressure"})["sceneBased"] is True
+
+
+def test_sun_probe_and_region_are_reported_from_scene_state():
+    sun = {"cutaway": True, "probe": {"rOverR": 0.5, "zone": "radiative", "temperatureK": 3.979e6, "densityGCm3": 1.353}, "region": {"id": "AR-07", "latitudeDeg": 17.0, "longitudeDeg": -49.0, "earthAngleDeg": 18.5, "visibleFromEarth": True, "hitsEarth": True}}
+    sc = scene("sun", sunBand="euv", sun=sun)
+    r = ask("探針現在在哪一層？溫度多少？", sc)
+    assert "輻射層" in r["reply"] and "3.98e+06" in r["reply"] and "0.50 R☉" in r["reply"] and "Model S" in r["reply"]
+    r2 = ask("我選的這個活動區從地球看得到嗎？", sc)
+    assert "AR-07" in r2["reply"] and "面向地球" in r2["reply"]
+    r3 = ask("現在是什麼波段？是真的影像嗎？", sc)
+    assert "極紫外" in r3["reply"] and "不是儀器影像" in r3["reply"]
+    # 相鄰反例：探針移到對流層，回答跟著變；關掉剖面後不再報探針
+    sun2 = {**sun, "probe": {"rOverR": 0.9, "zone": "convective", "temperatureK": 5.99e5, "densityGCm3": 0.0262}}
+    assert "對流層" in ask("探針現在在哪一層？", scene("sun", sunBand="euv", sun=sun2))["reply"]
+    r4 = ask("探針現在在哪一層？", scene("sun", sunBand="euv", sun={**sun, "cutaway": False, "probe": None}))
+    assert "3.98e+06" not in r4["reply"]
+
+
+def test_region_on_far_side_is_reported_as_not_visible():
+    sun = {"cutaway": False, "region": {"id": "AR-02", "latitudeDeg": -22.0, "longitudeDeg": 120.0, "earthAngleDeg": 158.0, "visibleFromEarth": False, "hitsEarth": False}}
+    r = ask("這個活動區從地球看得到嗎？", scene("sun", sun=sun))
+    assert "AR-02" in r["reply"] and "背面" in r["reply"] and "不會掃過地球" in r["reply"]
+
+
+def test_bad_region_id_is_rejected():
+    r = client.post("/api/tutor/ask", json={"question": "這個活動區？", "scene": scene("sun", sun={"cutaway": False, "region": {"id": "x; drop", "latitudeDeg": 0, "longitudeDeg": 0, "earthAngleDeg": 0}}), "history": [], "useModel": False})
+    assert r.status_code == 422

@@ -7,7 +7,7 @@ import { boundaryTimeline } from '../spacelab/sim/magnetoSim';
 import { arrivalHours, eventHours, eventTs } from './eventTime';
 import { EventVisual } from './visuals/eventVisual';
 import { EARTH_POLE_THREE, MagnetoVisual } from './visuals/magnetoVisual';
-import { useWorldEvent, type WorldEventParams } from './worldEvent';
+import { useWorldEvent, type EventSource, type WorldEventParams } from './worldEvent';
 
 /**
  * 日地事件在主世界的執行期（Batch E1／H）：讓事件成為世界的一部分，而不是只存在實驗頁。
@@ -46,11 +46,17 @@ export interface WorldEventInfo {
   readonly params: WorldEventParams;
   readonly following: boolean;
   readonly driver: 'world' | 'lab';
+  /** 來源活動區（從活動區啟動時）；固定朝向地球的教學事件為 null。 */
+  readonly sourceRegionId: string | null;
+  /** 噴發方向與日地連線的夾角（度）；固定朝向地球為 0。 */
+  readonly earthAngleDeg: number;
+  /** 這次 CME 會不會掃過地球；不會時磁層維持平靜、沒有抵達時刻。 */
+  readonly hitsEarth: boolean;
 }
 
 export interface WorldEventApi {
-  /** 以目前世界時間為起點，啟動朝向地球的教學事件（保留目前參數）。 */
-  start(): void;
+  /** 以目前世界時間為起點啟動教學事件（保留目前參數）。不給來源＝固定朝向地球；給來源＝沿該活動區的徑向傳播（可能不會掃過地球）。 */
+  start(source?: EventSource | null): void;
   clear(): void;
   /** 把世界時間移到事件時間軸的 tS（動畫秒）；預設同時暫停。 */
   seek(tS: number, pause?: boolean): void;
@@ -63,7 +69,7 @@ export interface WorldEventApi {
 }
 
 
-export function installEventRuntime(provider: EphemerisProvider, controller: RenderSceneController, opts: { minimal: boolean; enterFree: () => void; notify: () => void }) {
+export function installEventRuntime(provider: EphemerisProvider, controller: RenderSceneController, opts: { minimal: boolean; enterFree: () => void; notify: () => void; regionDir?: (regionId: string) => { x: number; y: number; z: number } | null }) {
   const visual = opts.minimal ? null : new EventVisual(controller.getInternals().scene);
   const magneto = opts.minimal ? null : new MagnetoVisual(controller.getInternals().scene);
   let sourcePending = false;
@@ -119,27 +125,30 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
     const stage = p.stageAt(ev.tS);
     const fr = p.frontRsun(ev.tS);
     const hours = eventHours(ev.tS, p);
+    const hits = ev.source?.hitsEarth ?? true;
+    const missed = !hits && stage.id !== 'flare' && stage.id !== 'transit';
     return {
-      id: ev.id, tS: ev.tS, stageId: stage.id, stageLabel: stage.label, hours,
+      id: ev.id, tS: ev.tS, stageId: stage.id, stageLabel: missed ? '前緣已越過地球軌道距離（沒有掃過地球）' : stage.label, hours,
       frontRsun: fr, frontAu: fr === null ? null : (fr * RSUN_KM) / AU_KM, frontIsModel: fr !== null && fr >= 20,
       speedKmS: p.frontSpeedKmS(ev.tS), earthDistanceRsun: planKey?.dist ?? AU_KM / RSUN_KM, etaHours: arrivalHours(p) - hours,
-      ...boundaryAt(p, ev.tS),
+      ...boundaryAt(p, hits ? ev.tS : 0),
       params: ev.params, following, driver: ev.active ? 'lab' : 'world',
+      sourceRegionId: ev.source?.regionId ?? null, earthAngleDeg: ev.source?.earthAngleDeg ?? 0, hitsEarth: hits,
     };
   };
 
   const api: WorldEventApi = {
-    start() {
+    start(source = null) {
       const app = useAppStore.getState();
       const ev = useWorldEvent.getState();
       seekLock = null;
-      ev.sync({ startJdTdb: app.simTimeJdTdb, tS: 0, playing: !app.paused, live: null, earthDistanceRsun: Math.round(earthDistanceRsun(app.simTimeJdTdb) * 100) / 100 });
+      ev.sync({ startJdTdb: app.simTimeJdTdb, tS: 0, playing: !app.paused, live: null, source, earthDistanceRsun: Math.round(earthDistanceRsun(app.simTimeJdTdb) * 100) / 100 });
       opts.notify();
     },
     clear() {
       following = false;
       seekLock = null;
-      useWorldEvent.getState().sync({ startJdTdb: null, tS: 0, playing: false, live: null });
+      useWorldEvent.getState().sync({ startJdTdb: null, tS: 0, playing: false, live: null, source: null });
       visual?.hide();
       opts.notify();
     },
@@ -197,7 +206,7 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
       // 沒有事件時是平靜太陽風（時間線起點）；實驗頁開啟時主世界被舞台蓋住，不必畫
       if (!sunB || !earthB || ev.active) magneto.hide();
       else {
-        const m = boundaryAt(currentPlan(), ev.startJdTdb === null ? 0 : ev.tS);
+        const m = boundaryAt(currentPlan(), ev.startJdTdb === null || ev.source?.hitsEarth === false ? 0 : ev.tS);
         magneto.update(earthB.renderPosition, sunB.renderPosition, earthB.radiusUnits, m.standoffRe, m.activity, timeS);
       }
     }
@@ -245,14 +254,21 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
     const fr = p.frontRsun(st.tS);
     const dist = planKey?.dist ?? AU_KM / RSUN_KM;
     const sun = model.bodies.find((b) => b.body.id === 'sun');
-    const earth = model.bodies.find((b) => b.body.id === 'earth');
-    if (!sun || !earth) return;
+    const earthBody = model.bodies.find((b) => b.body.id === 'earth');
+    if (!sun || !earthBody) return;
+    // 瞄準點：固定朝向地球的事件就是地球；從活動區啟動的事件是「噴發方向上、與地球同日距」的一點（方向在慣性系固定）
+    const src = st.source;
+    const sp = sun.renderPosition;
+    const ep = earthBody.renderPosition;
+    const De = Math.hypot(ep.x - sp.x, ep.y - sp.y, ep.z - sp.z);
+    const earth = { renderPosition: src ? { x: sp.x + src.dirScene[0] * De, y: sp.y + src.dirScene[1] * De, z: sp.z + src.dirScene[2] * De } : ep };
+    const hits = src?.hitsEarth ?? true;
     const fraction = (fr ?? 0) / dist;
     // 實驗頁開啟時主世界被舞台蓋住，不必畫
     if (visual) {
       if (st.active || fr === null) visual.hide();
       else visual.update(sun.renderPosition, earth.renderPosition, fraction, st.params.halfWidthDeg, timeS);
-      if (!st.active) visual.updateSource(sun.renderPosition, earth.renderPosition, sun.radiusUnits, p.flare(st.tS));
+      if (!st.active) visual.updateSource(sun.renderPosition, earth.renderPosition, sun.radiusUnits, p.flare(st.tS), src ? (opts.regionDir?.(src.regionId) ?? null) : null);
     }
     if (sourcePending && model.mode === 'free') {
       // 來源活動區上空：沿日地方向離日面約 1.6 個太陽半徑，略偏一側，看向活動區
@@ -260,7 +276,9 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
       const s = sun.renderPosition;
       const e = earth.renderPosition;
       const D = Math.hypot(e.x - s.x, e.y - s.y, e.z - s.z) || 1;
-      const u = { x: (e.x - s.x) / D, y: (e.y - s.y) / D, z: (e.z - s.z) / D };
+      // 來源活動區此刻的位置（跟著太陽自轉）；沒有指定來源時是日面上朝向地球的那一點
+      const now = src ? (opts.regionDir?.(src.regionId) ?? null) : null;
+      const u = now ?? { x: (e.x - s.x) / D, y: (e.y - s.y) / D, z: (e.z - s.z) / D };
       const sl = Math.hypot(u.z, u.x) || 1;
       const side = { x: -u.z / sl, y: 0, z: u.x / sl };
       const R = sun.radiusUnits;
@@ -318,7 +336,7 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
     if (key !== lastNotify) {
       lastNotify = key;
       // 主世界的畫面讀值（助教的場景快照會帶上）：與 HUD 顯示的是同一組數字
-      if (!st.active) st.sync({ live: { stage: p.stageAt(st.tS).id, frontRsun: fr, speedKmS: p.frontSpeedKmS(st.tS), ...boundaryAt(p, st.tS), synced: true } });
+      if (!st.active) st.sync({ live: { stage: p.stageAt(st.tS).id, frontRsun: fr, speedKmS: p.frontSpeedKmS(st.tS), ...boundaryAt(p, hits ? st.tS : 0), synced: true } });
       opts.notify();
     }
   };
