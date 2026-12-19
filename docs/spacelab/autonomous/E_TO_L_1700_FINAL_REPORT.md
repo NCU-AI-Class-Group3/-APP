@@ -173,7 +173,7 @@ production 實走發現、**本輪沒有修**的缺陷（發現時距截止不�
 
 ## 9. 啟動、體驗與人工驗收
 
-### 9.1 啟動（PowerShell，已在備用埠實測可啟動、可關閉）
+### 9.1 啟動（PowerShell，已在備用埠實測可啟動、可關閉；下列是含追加修正的 `80e153f` 建置，`b1b8a71` 的建置在 `build/el-1700/dist`）
 
 ```powershell
 cd C:\Users\user\Desktop\AstroMap-SpaceLab-Integrated
@@ -188,10 +188,10 @@ server\.venv\Scripts\python.exe server\scripts\run_local_ai.py --port 8000
 前端（另開一個 PowerShell 視窗；production 建置，/api 代理到 :8000）：
 
 ```powershell
-npm --prefix web run preview -- --outDir C:/Users/user/Desktop/SpaceLab-Resources/build/el-1700/dist --port 4185 --strictPort
+npm --prefix web run preview -- --outDir C:/Users/user/Desktop/SpaceLab-Resources/build/el-1700b/dist --port 4187 --strictPort
 ```
 
-網址：<http://localhost:4185>。關閉：兩個視窗各按 `Ctrl+C`。建置資料夾不存在時先執行 `npm --prefix web run build -- --outDir C:/Users/user/Desktop/SpaceLab-Resources/build/el-1700/dist`。
+網址：<http://localhost:4187>。關閉：兩個視窗各按 `Ctrl+C`。建置資料夾不存在時先執行 `npm --prefix web run build -- --outDir C:/Users/user/Desktop/SpaceLab-Resources/build/el-1700b/dist`。
 
 ### 9.2 五句可直接問助教的話
 
