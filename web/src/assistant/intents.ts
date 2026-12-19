@@ -77,6 +77,31 @@ function findBody(text: string, bodies: readonly BodyName[]): string | null {
   return best && AFTER_NAME.test(text.slice(best.end)) ? best.id : null;
 }
 
+/**
+ * 出題時使用者指定的主題：關鍵字 → 練習題模板（ID 與後端 `server/app/tutor/quiz.py` 的 TEMPLATES 相同，
+ * 由 intents.test 讀後端原始碼核對）。沒有關鍵字時只回模組（「M5」），都沒有就交給後端依場景挑題。
+ */
+export const QUIZ_TOPICS: readonly (readonly [RegExp, string])[] = [
+  [/動壓/, 'm5-pressure'],
+  [/日下點|磁層頂|shue/i, 'm5-standoff'],
+  [/L\s*殼|不變緯度/i, 'm5-lshell'],
+  [/bz|磁場方向|南向|北向/i, 'm6-bz'],
+  [/kp|G\s*尺度/i, 'm6-gscale'],
+  [/光行/, 'm1-light-time'],
+  [/wien|維恩|位移律/i, 'm2-wien'],
+  [/自轉/, 'm3-rotation'],
+  [/parker|螺旋/i, 'm4-parker-angle'],
+  [/臨界頻率|電離層/, 'm7-plasma'],
+  [/傳播時間|抵達時間|多久.{0,4}到/, 'm8-transit'],
+  [/閃焰/, 'm8-flare-cme'],
+];
+
+export function quizTopic(text: string): { templateId?: string; moduleId?: string } {
+  for (const [re, id] of QUIZ_TOPICS) if (re.test(text)) return { templateId: id };
+  const m = /M\s*([1-8])(?!\d)/i.exec(text);
+  return m ? { moduleId: `M${m[1]}` } : {};
+}
+
 export function parseIntent(raw: string, ctx: IntentContext): Intent | null {
   const text = raw.trim();
   if (!text || text.length > 200) return null;
@@ -88,7 +113,7 @@ export function parseIntent(raw: string, ctx: IntentContext): Intent | null {
     const m = /m\s*([1-8])/i.exec(text);
     return mk({ type: 'formal', ...(m ? { moduleId: `M${m[1]}` } : {}) }, false);
   }
-  if (/出.{0,3}題|考考我|考我|練習題|測驗我|再來一題|quiz/i.test(text)) return mk({ type: 'quiz' }, false);
+  if (/出(?!現|了|錯|來|去).{0,8}題|考考我|考我|練習題|測驗我|再來一題|quiz/i.test(text)) return mk({ type: 'quiz', ...quizTopic(text) }, false);
   if (/錯題本|我的進度|學習進度|掌握度/.test(text)) return mk({ type: 'review' }, false);
 
   // 對照還原

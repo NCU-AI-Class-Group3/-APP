@@ -269,7 +269,7 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
 
   const runAction = useCallback(
     async (a: Action, followUp: string | null): Promise<void> => {
-      if (a.type === 'quiz') return startQuiz(a.moduleId ? { moduleId: a.moduleId } : {});
+      if (a.type === 'quiz') return startQuiz(a.templateId ? { templateId: a.templateId } : a.moduleId ? { moduleId: a.moduleId } : {});
       if (a.type === 'formal') {
         setFormalModule(a.moduleId ?? worldSnapshot().moduleId ?? 'M5');
         setTab('quiz');

@@ -35,7 +35,7 @@ export type Action =
   | { readonly type: 'compare'; readonly key: EventParamKey; readonly value: number }
   | { readonly type: 'showRun'; readonly which: 'a' | 'b' }
   | { readonly type: 'restore' }
-  | { readonly type: 'quiz'; readonly moduleId?: string }
+  | { readonly type: 'quiz'; readonly moduleId?: string; readonly templateId?: string }
   | { readonly type: 'formal'; readonly moduleId?: string }
   | { readonly type: 'review' };
 
@@ -117,7 +117,11 @@ export function parseAction(raw: unknown, env: ActionEnv): Action | string {
     case 'restore':
       return { type: 'restore' };
     case 'quiz':
-      return typeof raw.moduleId === 'string' && /^M[1-8]$/.test(raw.moduleId) ? { type: 'quiz', moduleId: raw.moduleId } : { type: 'quiz' };
+      return {
+        type: 'quiz',
+        ...(typeof raw.moduleId === 'string' && /^M[1-8]$/.test(raw.moduleId) ? { moduleId: raw.moduleId } : {}),
+        ...(typeof raw.templateId === 'string' && /^m[1-8]-[a-z-]{2,24}$/.test(raw.templateId) ? { templateId: raw.templateId } : {}),
+      };
     case 'formal':
       return typeof raw.moduleId === 'string' && /^M[1-8]$/.test(raw.moduleId) ? { type: 'formal', moduleId: raw.moduleId } : { type: 'formal' };
     case 'review':

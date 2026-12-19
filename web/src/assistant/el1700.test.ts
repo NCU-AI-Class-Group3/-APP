@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { WorldSnapshot } from '../world/worldState';
-import { parseIntent, type IntentContext } from './intents';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { parseAction, type ActionEnv } from './actions';
+import { parseIntent, quizTopic, QUIZ_TOPICS, type IntentContext } from './intents';
 import { offlineAnswer } from './offline';
 import { masteryByConcept, wrongBook, type Attempt } from './progress';
 
@@ -73,5 +76,31 @@ describe('錯題本與掌握度：格式問題不是答錯', () => {
     ];
     expect(wrongBook(attempts)).toMatchObject([{ templateId: 'm5-pressure', wrongCount: 1, corrected: false }]);
     expect(wrongBook([...attempts, { ...base, submissionId: 'b3', result: 'correct', attempt: 1 }])[0]!.corrected).toBe(true);
+  });
+});
+
+describe('出題可指定主題（旅程 3：M5 動壓題、M6 磁場方向題）', () => {
+  const env: ActionEnv = { hasBody: () => true, bodyName: (id) => id, previousFocusId: () => null };
+  const act = (t: string): unknown => parseIntent(t, ctx)?.action ?? null;
+  it('「動壓」→ 動壓題模板；「磁場方向／Bz」→ Bz 題模板；只說模組 → 只帶模組', () => {
+    expect(act('出一題 M5 動壓的題目')).toEqual({ type: 'quiz', templateId: 'm5-pressure' });
+    expect(act('請出 M6 磁場方向題')).toEqual({ type: 'quiz', templateId: 'm6-bz' });
+    expect(act('出一題磁層頂日下點的題')).toEqual({ type: 'quiz', templateId: 'm5-standoff' });
+    expect(act('出一題 M5 的題目')).toEqual({ type: 'quiz', moduleId: 'M5' });
+    expect(act('考考我')).toEqual({ type: 'quiz' });
+  });
+  it('不是出題的句子不會被當成出題（原本「出現…問題」會誤判）', () => {
+    expect(act('南向 Bz 會出現什麼問題？')).not.toEqual(expect.objectContaining({ type: 'quiz' }));
+    expect(quizTopic('隨便一題')).toEqual({});
+    expect(quizTopic('M12 的題目')).toEqual({});
+  });
+  it('每個主題對應的模板 ID 都存在於後端題庫模板', () => {
+    const src = readFileSync(resolve(__dirname, '../../../server/app/tutor/quiz.py'), 'utf8');
+    const ids = new Set([...src.matchAll(/_tpl\("(m[1-8]-[a-z-]+)"/g)].map((m) => m[1]));
+    expect(ids.size).toBeGreaterThanOrEqual(12);
+    for (const [, id] of QUIZ_TOPICS) expect(ids.has(id), id).toBe(true);
+    // 動作解析：不合格式的模板 ID 被丟掉，不會原樣送到後端
+    expect(parseAction({ type: 'quiz', templateId: '../etc' }, env)).toEqual({ type: 'quiz' });
+    expect(parseAction({ type: 'quiz', templateId: 'm5-pressure', moduleId: 'M5' }, env)).toEqual({ type: 'quiz', moduleId: 'M5', templateId: 'm5-pressure' });
   });
 });

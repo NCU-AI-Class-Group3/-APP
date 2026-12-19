@@ -1,11 +1,11 @@
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import content from './education/data/content.json';
 import stems from './education/data/assessmentStems.json';
-import type { EduContent } from './education/content';
+import { loadAssessmentStems, loadEduContent, type EduContent } from './education/content';
 import { EXPERIMENT_BINDINGS, PAGES, bindingFor } from './education/registry';
 import { answer, tokens } from './education/tutor';
 import { useAppStore } from '../app/store';
@@ -148,6 +148,11 @@ describe('殼層與各頁（jsdom 煙霧測試；無 3D 控制器）', () => {
 
   // EL-15：原本 13 頁放在同一個測試裡依序渲染（單獨跑約 1 秒），完整套件平行執行時曾花到 5.35 秒，超過預設 5 秒而偶發失敗。
   // 改成每頁一個測試：斷言完全相同、各自適用預設時限；另外固定頁數，避免少測一頁沒人發現。
+  // 完整套件（75 個檔案平行）下，教材 JSON 的第一次動態 import 要等測試伺服器轉譯，曾超過下面 3 秒的等待而讓第一個
+  // 用到教材的頁面（courses）停在「載入中」。先在這裡把教材載好（時限另計），逐頁測試只量渲染本身。
+  beforeAll(async () => {
+    await Promise.all([loadEduContent(), loadAssessmentStems()]);
+  }, 60_000);
   it('頁面清單共 13 頁', () => {
     expect(PAGE_IDS.length).toBe(13);
   });
@@ -162,7 +167,7 @@ describe('殼層與各頁（jsdom 煙霧測試；無 3D 控制器）', () => {
     }
     expect(host.querySelector('[data-testid=sl-page-error]'), id).toBeNull();
     expect(host.querySelector('[data-testid=spacelab-shell]')?.getAttribute('data-page')).toBe(id);
-    expect(host.querySelector('.sl-main')!.textContent!.length, id).toBeGreaterThan(50);
+    expect(host.querySelector('.sl-main')!.textContent!.length, `${id}：${host.querySelector('.sl-main')!.textContent}`).toBeGreaterThan(50);
     for (const b of EXPERIMENT_BINDINGS.filter((x) => x.page === id)) expect(host.querySelector(`#${b.anchor}`), b.experimentId).not.toBeNull();
   });
 
