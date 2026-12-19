@@ -208,3 +208,11 @@ html[data-sl-stage] .ui-root { display: none; }
 .sl-grade { border-left: 3px solid var(--sl-line); padding: 4px 10px; margin-top: 6px; background: var(--sl-panel-2); }
 .sl-grade p { margin: 2px 0; }
 .sl-progress { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: 13px; margin: 8px 0; }
+/* 課程帶入的實驗引導列 */
+.sl-guide { border: 1px solid var(--sl-accent, #4cc9f0); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; background: rgba(76, 201, 240, 0.07); font-size: 13px; }
+.sl-guide header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+.sl-guide p { margin: 4px 0; }
+.sl-guide li[data-state="current"] { font-weight: 700; color: #fff; }
+.sl-guide li[data-state="done"] { opacity: 0.7; }
+.sl-guide-predict { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.sl-guide-predict input { background: #0b1420; color: #e6edf5; border: 1px solid #35506e; border-radius: 6px; padding: 6px 8px; font: inherit; }

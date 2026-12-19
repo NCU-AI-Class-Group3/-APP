@@ -3,6 +3,7 @@ import { SOURCES, SUN_CONSTANTS, aurora, interior, physics } from '../../science
 import { useUiStore } from '../../ui/uiStore';
 import { AssessmentQuiz } from '../education/AssessmentQuiz';
 import { LEARNING_LEVEL_LABEL, loadAssessmentStems, loadEduContent, type AssessmentStem, type EduContent, type LearningLevel } from '../education/content';
+import { useExperimentGuide } from '../education/guideStore';
 import { EXPERIMENT_BINDINGS, PAGES, bindingFor, type PageId } from '../education/registry';
 import { answer, type TutorAnswer } from '../education/tutor';
 import { useLabStore } from '../labStore';
@@ -87,7 +88,24 @@ export function CoursesPage() {
   const level = useLabStore((s) => s.learningLevel);
   const progress = useLabStore((s) => s.progress);
   const mark = useLabStore((s) => s.markExperiment);
-  const [moduleId, setModuleId] = useState('M1');
+  const guideId = useExperimentGuide((s) => s.experimentId);
+  // 記住上次看的模組（做完實驗回到課程時仍在同一個模組，而不是跳回 M1）
+  const [moduleId, setModuleIdRaw] = useState(() => {
+    try {
+      const v = sessionStorage.getItem('spacelab.course.module');
+      return v && /^M[1-8]$/.test(v) ? v : 'M1';
+    } catch {
+      return 'M1';
+    }
+  });
+  const setModuleId = (id: string): void => {
+    setModuleIdRaw(id);
+    try {
+      sessionStorage.setItem('spacelab.course.module', id);
+    } catch {
+      /* ignore */
+    }
+  };
   const [stems, setStems] = useState<readonly AssessmentStem[] | null>(null);
   useEffect(() => {
     let alive = true;
@@ -159,7 +177,8 @@ export function CoursesPage() {
                 {b.gaps.length > 0 && <Notice kind="warn">尚未完成：{b.gaps.join('；')}</Notice>}
                 {b.status === 'unavailable' ? <p className="sl-dim">紙筆替代：{x.fallback.instructions}</p> : (
                   <div className="sl-btnrow">
-                    <button type="button" className="sl-primary" onClick={() => goTo(b.page, b.anchor)}>開啟實驗</button>
+                    <button type="button" className="sl-primary" onClick={() => { useExperimentGuide.getState().start(id); goTo(b.page, b.anchor); }} data-testid="course-start-experiment" data-experiment={id}>{guideId === id ? '繼續實驗（接續步驟）' : '開始實驗（帶著步驟過去）'}</button>
+                    <button type="button" onClick={() => goTo(b.page, b.anchor)}>只開啟實驗頁</button>
                     <Toggle label="我已完成此實驗" checked={isDone} onChange={(v) => mark(id, v)} />
                   </div>
                 )}

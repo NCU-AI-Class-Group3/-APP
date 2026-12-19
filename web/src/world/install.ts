@@ -1,5 +1,6 @@
 import { installSunRuntime, type WorldSunApi } from './sunRuntime';
 import { useSunObserve } from './sunObserveState';
+import { setFlightPadCollapsed } from './FlightPad';
 import { installEventRuntime, type WorldEventApi } from './eventRuntime';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -109,8 +110,13 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     st.dispatch({ type: 'focus', bodyId: s.bodyId });
   };
 
-  const sunRt = installSunRuntime(controller, { minimal: visuals.minimal, low: visuals.low, enterFree: () => api.setCameraMode('free'), notify, startEvent: (source) => eventRt.api.start(source) });
-  const eventRt = installEventRuntime(provider, controller, { minimal: visuals.minimal, enterFree: () => api.setCameraMode('free'), notify, regionDir: sunRt.regionDir });
+  const guidedFree = (): void => {
+    // 由程式帶著飛：飛行面板收成一列，不擋住正在看的東西
+    setFlightPadCollapsed(true);
+    api.setCameraMode('free');
+  };
+  const sunRt = installSunRuntime(controller, { minimal: visuals.minimal, low: visuals.low, enterFree: guidedFree, notify, startEvent: (source) => eventRt.api.start(source) });
+  const eventRt = installEventRuntime(provider, controller, { minimal: visuals.minimal, enterFree: guidedFree, notify, regionDir: sunRt.regionDir });
   const api: WorldApi = {
     visuals,
     provider,

@@ -517,14 +517,19 @@ class TutorService:
         mode: Literal["llm", "rules"] = "rules"
         reply, used = rules_reply, rules_used
         if req.use_model and self._chain is not None and self._model_state in ("cold", "warming", "failed"):
+            # 分開說明「還在載入」與「上次載入失敗、正在重試」：兩者都先用規則式，但對使用者是不同的狀況
+            why = "unavailable" if self._model_state == "failed" else "warming"
             self.warm()
-            model = ModelOut(provider="rules", model=RULES_MODEL.model, fallback=True, fallback_reason="unavailable")
+            model = ModelOut(provider="rules", model=RULES_MODEL.model, fallback=True, fallback_reason=why)
         elif ctx.topic == "calc":
             # 代入計算的每個數字都要與算式一致：用確定性組句
             model = ModelOut(provider="rules", model=RULES_MODEL.model, fallback=True, fallback_reason="deterministic-calc")
         elif ctx.topic == "comparison" or (ctx.topic == "event" and s.comparison is not None):
             # 兩組情境的數值必須一一對應：用確定性組句，不經語言模型改寫
             model = ModelOut(provider="rules", model=RULES_MODEL.model, fallback=True, fallback_reason="deterministic-comparison")
+        elif ctx.topic == "sun":
+            # 畫面上的探針讀值、活動區幾何與觀測模式是狀態：逐項照實回報，不經語言模型改寫（實走時模型會漏掉數值）
+            model = ModelOut(provider="rules", model=RULES_MODEL.model, fallback=True, fallback_reason="deterministic-state")
         elif req.use_model and self._chain is not None:
             llm = self._try_llm(req, ctx)
             if llm is not None:

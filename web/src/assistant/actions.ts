@@ -207,6 +207,8 @@ export interface ActionResult {
   /** 執行後從世界狀態讀回的實際結果。 */
   readonly message: string;
   readonly undo?: { readonly label: string; run(): void };
+  /** 這個動作開始了一段飛行：面板據此追蹤並回報「已抵達」或「已取消」。 */
+  readonly flight?: { readonly targetId: string; readonly targetName: string };
 }
 
 interface WorldLike {
@@ -259,7 +261,8 @@ export function execute(a: Action, env: ActionEnv): ActionResult {
       if (now !== target) return { ok: false, message: `無法前往${env.bodyName(target)}（焦點仍是${env.bodyName(now)}）。` };
       return {
         ok: true,
-        message: `觀察對象已改為${env.bodyName(target)}，相機正在飛過去；世界時間沒有重設。`,
+        message: `已開始飛往${env.bodyName(target)}：觀察對象已改為${env.bodyName(target)}，相機正在飛過去；世界時間沒有重設。抵達或被取消時我會再告訴你。`,
+        flight: { targetId: target, targetName: env.bodyName(target) },
         undo: { label: `回到${env.bodyName(before)}`, run: () => (beforePage ? useRouteStore.getState().open(beforePage) : focusBody(before)) },
       };
     }

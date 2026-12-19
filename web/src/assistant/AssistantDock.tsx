@@ -4,7 +4,7 @@ import { loadEduContent, type EduContent } from '../spacelab/education/content';
 import { useLabStore } from '../spacelab/labStore';
 import { useRouteStore } from '../spacelab/routeStore';
 import { EVENT_PARAM_LIMITS, useWorldEvent } from '../world/worldEvent';
-import { previousFocusIds, sceneForTutor, worldSnapshot } from '../world/worldState';
+import { formatDistanceKm, previousFocusIds, sceneForTutor, worldSnapshot } from '../world/worldState';
 import { describeAction, execute, needsConfirm, parseAction, previewAction, type Action, type ActionEnv } from './actions';
 import './assistant.css';
 import FormalAssessment from './FormalAssessment';
@@ -61,7 +61,7 @@ const STATUS_LABEL: Readonly<Record<AskResponse['status'], string>> = { answered
 const MODEL_STATE: Readonly<Record<string, string>> = { ready: '就緒', warming: '載入中（這段時間先用規則式回答）', cold: '尚未載入（先用規則式回答）', failed: '無法使用（改用規則式）', off: '未設定（規則式）' };
 const GRADE_LABEL: Readonly<Record<QuizGrade['result'], string>> = { correct: '答對了', incorrect: '還不對', unit_missing: '少了單位', unit_mismatch: '單位不對', unparseable: '看不懂這個答案' };
 const FAIL_REASON: Readonly<Record<string, string>> = { offline: '連不上本機後端', timeout: '後端回應逾時', http: '後端回報錯誤', invalid: '後端回應格式不正確', aborted: '已取消' };
-const MODEL_SKIP: Readonly<Record<string, string>> = { 'deterministic-state': '距離與時刻由星曆直接計算，不經模型改寫', unavailable: '本機模型還在載入', 'deterministic-comparison': '對照數值逐項對應，不經模型改寫', 'deterministic-calc': '代入計算逐項對應，不經模型改寫', timeout: '本機模型逾時', ungrounded: '模型回答未通過查核，已改用規則式', invalid: '模型回答格式不符，已改用規則式', insufficient: '模型判斷依據不足，已改用規則式', 'invalid-response': '模型回答未通過查核，已改用規則式' };
+const MODEL_SKIP: Readonly<Record<string, string>> = { 'deterministic-state': '距離與時刻由星曆直接計算，不經模型改寫', warming: '本機模型還在載入，這一題先用規則式', unavailable: '本機模型目前無法使用，已改用規則式', 'deterministic-comparison': '對照數值逐項對應，不經模型改寫', 'deterministic-calc': '代入計算逐項對應，不經模型改寫', timeout: '本機模型逾時', ungrounded: '模型回答未通過查核，已改用規則式', invalid: '模型回答格式不符，已改用規則式', insufficient: '模型判斷依據不足，已改用規則式', 'invalid-response': '模型回答未通過查核，已改用規則式' };
 const STARTERS =['它現在離太陽多遠？', '地球磁層現在受到這次事件影響了嗎？', '只把行星際磁場 Bz 改成北向，其他條件一樣，跟剛才有什麼差別？', '飛到木衛二', '出一題考考我'];
 
 let seq = 0;
@@ -107,6 +107,49 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
   }, []);
 
   const push = useCallback((m: Msg) => setMsgs((list) => [...list, m].slice(-80)), []);
+  const pollRef = useRef<(() => void) | null>(null);
+  /**
+   * 飛行追蹤：動作只代表「已開始」。之後每 0.5 秒讀世界狀態——
+   * 觀察對象被改掉＝「已取消」；相機最近的天體就是目標且離表面距離穩定下來＝「已抵達」。同時間只追蹤最後一段飛行。
+   */
+  const flightRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const trackFlight = useCallback(
+    (targetId: string, targetName: string) => {
+      if (flightRef.current) clearInterval(flightRef.current);
+      let last = Number.NaN;
+      let stable = 0;
+      let ticks = 0;
+      const stop = (): void => {
+        if (flightRef.current) clearInterval(flightRef.current);
+        flightRef.current = null;
+      };
+      flightRef.current = setInterval(() => {
+        ticks += 1;
+        const snap = worldSnapshot();
+        if (snap.focusId !== targetId) {
+          stop();
+          push({ id: nextId(), kind: 'note', text: `飛往${targetName}的行程已取消：觀察對象現在是${snap.focusName}。之後的「它」指的是${snap.focusName}。` });
+          return;
+        }
+        const alt = snap.camera?.nearestId === targetId ? snap.camera.altitudeKm : null;
+        if (alt !== null && Number.isFinite(last) && Math.abs(alt - last) <= 0.004 * Math.max(alt, 1)) stable += 1;
+        else stable = 0;
+        if (alt !== null) last = alt;
+        if (stable >= 2) {
+          stop();
+          push({ id: nextId(), kind: 'note', text: `已抵達${targetName}（相機離表面約 ${alt !== null ? formatDistanceKm(alt) : '—'}${snap.scaleMode === 'display' ? '，展示尺度的畫面換算值' : ''}）。` });
+        } else if (ticks >= 60) {
+          stop();
+          push({ id: nextId(), kind: 'note', text: `飛往${targetName}超過 30 秒仍未穩定（可能正在自由飛行或時間快轉中）；觀察對象仍是${targetName}。` });
+        }
+      }, 500);
+    },
+    [push],
+  );
+  useEffect(() => () => { if (flightRef.current) clearInterval(flightRef.current); }, []);
+  const modelStateRef = useRef<string | null>(null);
+  /** 曾經降級（模型失敗、逾時或後端離線）且尚未通知恢復。 */
+  const degradedRef = useRef(false);
 
   // 開啟時：查模型狀態並開始暖機；教材（來源標題、離線檢索）延後載入
   useEffect(() => {
@@ -114,21 +157,36 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
     let on = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const poll = (): void => {
+      if (timer) clearTimeout(timer);
       void fetchTutorStatus().then((s) => {
         if (!on) return;
         setStatus(s ?? 'offline');
+        // 降級與恢復都要讓使用者知道：狀態改變時在對話裡留一行說明（不靠使用者自己注意標籤）
+        const now = !s ? 'offline' : s.modelConfigured ? s.modelState : 'off';
+        const was = modelStateRef.current;
+        modelStateRef.current = now;
+        if (now === 'failed' || now === 'offline') degradedRef.current = true;
+        if (was !== null && was !== now) {
+          if (now === 'ready' && degradedRef.current) push({ id: nextId(), kind: 'note', text: was === 'offline' ? '後端已恢復連線，本機模型就緒；之後的回答會再用模型整理。' : '本機模型已恢復，之後的回答會再用模型整理（依據仍是列出的事實）。' });
+          if (now === 'ready') degradedRef.current = false;
+          else if (now === 'failed') push({ id: nextId(), kind: 'note', text: '本機模型目前無法使用：回答改由規則式產生（依據相同，文字較制式）。我會每 20 秒自動重試，恢復時會通知你。' });
+          else if (now === 'offline' && was !== 'off') push({ id: nextId(), kind: 'note', text: '連不上本機後端：改用離線模式（只讀場景狀態與本機教材；無法出題、批改與正式評量）。恢復連線時會通知你。' });
+        }
         if (s && (s.modelState === 'warming' || s.modelState === 'cold')) timer = setTimeout(poll, 4000);
+        else if (s && s.modelConfigured && s.modelState === 'failed') timer = setTimeout(() => void warmTutor().then(poll), 20000);
         else if (!s) timer = setTimeout(poll, 15000);
       });
     };
+    pollRef.current = poll;
     void warmTutor().then(poll);
     loadEduContent().then((c) => on && setEdu(c), () => undefined);
     inputRef.current?.focus();
     return () => {
       on = false;
+      pollRef.current = null;
       if (timer) clearTimeout(timer);
     };
-  }, [open]);
+  }, [open, push]);
 
   useEffect(() => {
     const el = logRef.current;
@@ -160,9 +218,13 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
       setBusy(false);
       if (r.ok) {
         push({ id: nextId(), kind: 'bot', resp: r.data, question, auto });
+        // 這一題若因模型逾時或不可用而降級，立刻更新狀態列（不要停在舊的「就緒」）
+        if (r.data.model.fallback && r.data.model.fallbackReason === 'timeout') degradedRef.current = true;
+        if (r.data.model.fallback && (r.data.model.fallbackReason === 'timeout' || r.data.model.fallbackReason === 'unavailable' || r.data.model.fallbackReason === 'warming')) pollRef.current?.();
         return;
       }
       if (r.kind === 'aborted') return;
+      pollRef.current?.();
       setStatus('offline');
       const off = offlineAnswer(question, snap, edu, FAIL_REASON[r.kind] ?? r.kind);
       // 後端離線時由面板自己擋：不代答尚未交卷的正式評量題
@@ -210,6 +272,7 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
       if (a.type === 'review') return setTab('progress');
       const res = execute(a, env);
       push({ id: nextId(), kind: 'result', ok: res.ok, text: res.message, undo: res.undo ?? null, undone: false });
+      if (res.ok && res.flight) trackFlight(res.flight.targetId, res.flight.targetName);
       if (!res.ok) return;
       if (a.type === 'compare' || a.type === 'showRun' || a.type === 'restore' || a.type === 'eventParam') {
         setBusy(true);

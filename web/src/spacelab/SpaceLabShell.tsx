@@ -1,5 +1,6 @@
 import { Component, useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { useAppStore } from '../app/store';
+import { ExperimentGuide } from './education/ExperimentGuide';
 import { PAGES, type PageId } from './education/registry';
 import { useRouteStore } from './routeStore';
 import { AuroraIonospherePage } from './pages/AuroraIonospherePage';
@@ -150,6 +151,7 @@ export default function SpaceLabShell({ scene }: { scene: LabScene }) {
         ))}
       </nav>
       <main className="sl-main" ref={mainRef} tabIndex={-1} aria-label={meta.title}>
+        <ExperimentGuide page={page} />
         <PageBoundary page={page}>
           {page === 'home' && <HomePage />}
           {page === 'solar-system' && <ExplorePage scene={scene} />}

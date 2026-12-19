@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useAppStore } from '../app/store';
 import type { WorldApi } from './install';
 import { formatDistanceKm, nearestBody } from './worldState';
@@ -18,7 +18,27 @@ const HOLD: ReadonlyArray<{ key: string; label: string; aria: string; area: stri
   { key: 'c', label: '↻', aria: '向右滾轉（C）', area: 'rr' },
 ];
 
+/**
+ * 收合狀態（L：面板不遮擋場景）。由程式帶著飛（跟隨 CME、飛到活動區／極區）時自動收成一列，讓出畫面中央；
+ * 使用者自己進入自由飛行時展開。退出自由飛行後重設為展開。
+ */
+let collapsed = false;
+const subs = new Set<() => void>();
+export function setFlightPadCollapsed(v: boolean): void {
+  if (collapsed === v) return;
+  collapsed = v;
+  subs.forEach((f) => f());
+}
+const subscribe = (f: () => void): (() => void) => {
+  subs.add(f);
+  return () => subs.delete(f);
+};
+
 export const FLIGHT_CSS = `
+.wf-mini{position:fixed;z-index:30;left:50%;bottom:128px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);background:rgba(11,16,27,.88);border:1px solid #4cc9f0;border-radius:999px;padding:4px 6px 4px 12px;color:#d5deee;font-size:12px}
+.wf-mini button{min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid #2a3550;background:#141c2e;color:#e8eef8;font:inherit;cursor:pointer}
+.wf-mini button:focus-visible{outline:2px solid #ffb703;outline-offset:2px}
+@media (max-height:520px){.wf-mini{bottom:8px}}
 /* 固定在場景下緣中央：探索面板展開時也不會被擠出視窗（N：1280×720 時原本會超出上緣） */
 .wf-pad{position:fixed;z-index:30;left:50%;bottom:128px;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 200px);overflow-y:auto;background:rgba(11,16,27,.9);border:1px solid #4cc9f0;border-radius:12px;padding:10px 12px}
 @media (max-height:520px){.wf-pad{bottom:8px;max-height:calc(100vh - 16px)}}
@@ -37,6 +57,7 @@ export const FLIGHT_CSS = `
 export function FlightPad({ api }: { api: WorldApi }) {
   const [, tick] = useState(0);
   const [help, setHelp] = useState(false);
+  const mini = useSyncExternalStore(subscribe, () => collapsed, () => false);
   const c = api.controller;
   // 讀值每 250 ms 更新（不訂閱每幀）
   useEffect(() => {
@@ -44,6 +65,7 @@ export function FlightPad({ api }: { api: WorldApi }) {
     return () => {
       window.clearInterval(t);
       c.stopFlight();
+      setFlightPadCollapsed(false);
     };
   }, [c]);
   const f = c.getFlightState();
@@ -71,6 +93,15 @@ export function FlightPad({ api }: { api: WorldApi }) {
   });
   const rig = c.getCameraRig();
   const speed = (factor: number) => c.command({ type: 'setFlySpeedScale', scale: Math.min(10, Math.max(0.1, (f?.speedScale ?? 1) * factor)) });
+  if (mini) {
+    return (
+      <section className="wf-mini" aria-label="自由飛行控制（已收合）" data-testid="flight-pad-mini">
+        <span role="status" data-testid="flight-readout">自由飛行中{near ? `・最近：${near.name}` : ''}（鍵盤 WASD／EQ 仍可用）</span>
+        <button type="button" aria-expanded={false} onClick={() => setFlightPadCollapsed(false)} data-testid="flight-expand">展開控制</button>
+        <button type="button" onClick={() => api.setCameraMode('orbit')} data-testid="flight-exit" title="退出並回到進入前的視角（Esc）">退出飛行</button>
+      </section>
+    );
+  }
   return (
     <section className="wf-pad" aria-label="自由飛行控制" data-testid="flight-pad" data-roll={f ? f.rollDeg.toFixed(1) : ''} data-leveled={f?.leveled ? 'true' : 'false'}>
       <h2>自由飛行（六自由度）</h2>
@@ -87,6 +118,7 @@ export function FlightPad({ api }: { api: WorldApi }) {
         <button type="button" data-testid="flight-faster" onClick={() => speed(1.5)} aria-label="加速（=）">快</button>
         <button type="button" data-testid="flight-exit" onClick={() => api.setCameraMode('orbit')} title="退出並回到進入前的視角（Esc）">退出飛行</button>
         <button type="button" aria-expanded={help} onClick={() => setHelp((v) => !v)} data-testid="flight-help-toggle">操作說明</button>
+        <button type="button" aria-expanded onClick={() => setFlightPadCollapsed(true)} data-testid="flight-collapse" title="收成一列，不擋畫面">收合</button>
       </div>
       <p className="wf-read" role="status" data-testid="flight-readout">
         最近目標：{near ? <><strong>{near.name}</strong>，距表面 {formatDistanceKm(near.surfaceKm)}{display ? '（展示尺度：畫面換算值，非真實高度）' : ''}</> : '—'}
