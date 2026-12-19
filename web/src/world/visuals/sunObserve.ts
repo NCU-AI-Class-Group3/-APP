@@ -206,6 +206,49 @@ function halfDisc(phi: number, segments = 72): THREE.BufferGeometry {
   return g;
 }
 
+/**
+ * EUV 合成外觀的活動區日冕環（示意）：每個活動區一束細環，足點成對落在活動區兩側（代表兩個磁極性），
+ * 各環的足點間距、高度、方位與傾角都不同——避免「同心套索」的樣子。
+ * 回傳太陽本體座標（光球半徑 = 1）的折線點；純計算，沒有隨機數（同一輸入必得同一結果）。
+ * 形狀為教學示意，不是由磁場外推（如 PFSS）算出的。
+ */
+export function coronalLoopPoints(dirBody: readonly [number, number, number], radiusRad: number, index: number, count: number, segments = 20): number[][][] {
+  const n = Math.hypot(dirBody[0], dirBody[1], dirBody[2]) || 1;
+  const d: [number, number, number] = [dirBody[0] / n, dirBody[1] / n, dirBody[2] / n];
+  // 切平面基底：東西向（繞自轉軸 +Y）與南北向
+  let ex: [number, number, number] = [d[2], 0, -d[0]];
+  const el = Math.hypot(ex[0], ex[2]);
+  ex = el > 1e-6 ? [ex[0] / el, 0, ex[2] / el] : [1, 0, 0];
+  const ny: [number, number, number] = [d[1] * ex[2] - d[2] * ex[1], d[2] * ex[0] - d[0] * ex[2], d[0] * ex[1] - d[1] * ex[0]];
+  const frac = (x: number): number => x - Math.floor(x);
+  const rnd = (k: number): number => frac(Math.sin((index + 1) * 12.9898 + k * 78.233) * 43758.5453);
+  const loops: number[][][] = [];
+  const base = Math.max(0.035, radiusRad);
+  for (let j = 0; j < count; j += 1) {
+    const half = base * (0.55 + 0.75 * rnd(j * 3 + 1));
+    const height = half * (0.7 + 0.9 * rnd(j * 3 + 2));
+    // 大致東西向（活動區的前導／後隨黑子），各環偏轉 ±35°
+    const az = (rnd(j * 3 + 3) - 0.5) * 1.2;
+    const tilt = (rnd(j * 3 + 4) - 0.5) * 0.9;
+    const side = (rnd(j * 3 + 5) - 0.5) * base * 0.8;
+    const t: [number, number, number] = [ex[0] * Math.cos(az) + ny[0] * Math.sin(az), ex[1] * Math.cos(az) + ny[1] * Math.sin(az), ex[2] * Math.cos(az) + ny[2] * Math.sin(az)];
+    const b: [number, number, number] = [-ex[0] * Math.sin(az) + ny[0] * Math.cos(az), -ex[1] * Math.sin(az) + ny[1] * Math.cos(az), -ex[2] * Math.sin(az) + ny[2] * Math.cos(az)];
+    const pts: number[][] = [];
+    for (let i = 0; i <= segments; i += 1) {
+      const th = (i / segments) * Math.PI;
+      const a = half * Math.cos(th);
+      const h = height * Math.sin(th);
+      const lat = side + tilt * h;
+      const v = [d[0] + t[0] * a + b[0] * lat, d[1] + t[1] * a + b[1] * lat, d[2] + t[2] * a + b[2] * lat];
+      const vl = Math.hypot(v[0]!, v[1]!, v[2]!);
+      const r = 1.001 + h;
+      pts.push([(v[0]! / vl) * r, (v[1]! / vl) * r, (v[2]! / vl) * r]);
+    }
+    loops.push(pts);
+  }
+  return loops;
+}
+
 export class SunObserve {
   readonly regions: readonly RegionInfo[];
   private readonly overlay: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
@@ -215,6 +258,8 @@ export class SunObserve {
   /** 缺口後方看到的球殼內壁（示意：暗橙色），避免從缺口直接看穿成黑色。 */
   private readonly innerWall: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private readonly markerGroup = new THREE.Group();
+  private readonly loopGroup = new THREE.Group();
+  private readonly loopMaterial = new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   private readonly markers: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>[] = [];
   private cutGeometry: THREE.SphereGeometry | null = null;
   private cutKey = '';
@@ -282,6 +327,18 @@ export class SunObserve {
     }
     this.markerGroup.name = 'sun-observe-regions';
     sun.mesh.add(this.markerGroup);
+
+    // EUV 的活動區日冕環：細管，只在 EUV 模式顯示
+    const perRegion = low ? 2 : 4;
+    this.regions.forEach((r, i) => {
+      for (const pts of coronalLoopPoints(r.dirBody, r.radiusRad, i, perRegion, low ? 12 : 20)) {
+        const curve = new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(q[0], q[1], q[2])));
+        this.loopGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, low ? 12 : 24, 0.0016, 4, false), this.loopMaterial));
+      }
+    });
+    this.loopGroup.name = 'sun-observe-loops';
+    this.loopGroup.visible = false;
+    sun.mesh.add(this.loopGroup);
   }
 
   /** 核心外緣與對流層底（r/R☉）；由科學層的值設定，不在繪製層另訂常數。 */
@@ -293,6 +350,7 @@ export class SunObserve {
   setBand(band: SunBand): void {
     this.band = band;
     this.overlay.visible = band !== 'white';
+    this.loopGroup.visible = band === 'euv';
     this.overlay.material.uniforms['uBand']!.value = band === 'euv' ? 2 : 1;
     // 白光看 K 冕（示意）；Hα 是窄頻色球影像，日冕幾乎看不到；EUV 的日冕較亮
     this.sun.atmosphereGain = band === 'halpha' ? 0.3 : band === 'euv' ? 1.25 : 1;
@@ -382,8 +440,8 @@ export class SunObserve {
     return r ? Math.atan2(r.dirBody[2], -r.dirBody[0]) : null;
   }
 
-  stats(): { band: SunBand; overlayVisible: boolean; cutawayOpen: boolean; cutFaces: number; markersVisible: number; regions: number } {
-    return { band: this.band, overlayVisible: this.overlay.visible, cutawayOpen: this.cutGroup.visible, cutFaces: this.cutGroup.children.length, markersVisible: this.markerGroup.visible ? this.markers.filter((m) => m.visible).length : 0, regions: this.regions.length };
+  stats(): { band: SunBand; overlayVisible: boolean; cutawayOpen: boolean; cutFaces: number; markersVisible: number; regions: number; loops: number } {
+    return { band: this.band, overlayVisible: this.overlay.visible, cutawayOpen: this.cutGroup.visible, cutFaces: this.cutGroup.children.length, markersVisible: this.markerGroup.visible ? this.markers.filter((m) => m.visible).length : 0, regions: this.regions.length, loops: this.loopGroup.visible ? this.loopGroup.children.length : 0 };
   }
 
   dispose(): void {
@@ -405,5 +463,8 @@ export class SunObserve {
       m.material.dispose();
     }
     this.markerGroup.removeFromParent();
+    for (const m of this.loopGroup.children) (m as THREE.Mesh).geometry.dispose();
+    this.loopGroup.removeFromParent();
+    this.loopMaterial.dispose();
   }
 }

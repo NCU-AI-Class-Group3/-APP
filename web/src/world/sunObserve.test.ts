@@ -6,6 +6,7 @@ import { parseIntent, type IntentContext } from '../assistant/intents';
 import { angleDeg, buildRegions, regionGeometry, regionIdOf } from './activeRegions';
 import { SUN_BANDS, sunObserveActive, useSunObserve } from './sunObserveState';
 import { probeAt } from './sunRuntime';
+import { coronalLoopPoints } from './visuals/sunObserve';
 
 /** E–L 17:00 輪：主世界太陽的活動區持續 ID、事件方向幾何、觀測狀態與探針讀值。 */
 describe('活動區：持續 ID 與同一組黑子', () => {
@@ -131,5 +132,40 @@ describe('助教的太陽觀測指令', () => {
     expect(parseAction({ type: 'sunRegion', op: 'explode' }, env)).toBeTypeOf('string');
     expect(parseAction({ type: 'sunCutaway', on: 'yes' }, env)).toBeTypeOf('string');
     expect(parseAction({ type: 'sunRegion', op: 'goto', regionId: 'AR-07' }, env)).toEqual({ type: 'sunRegion', op: 'goto', regionId: 'AR-07' });
+  });
+});
+
+describe('EUV 活動區日冕環（示意幾何）', () => {
+  const dir: [number, number, number] = [0.6, 0.3, 0.74];
+  const loops = coronalLoopPoints(dir, 0.08, 2, 4);
+  const len = (p: number[]): number => Math.hypot(p[0]!, p[1]!, p[2]!);
+  const ang = (p: number[]): number => {
+    const n = Math.hypot(...dir);
+    return Math.acos(Math.min(1, (p[0]! * dir[0] + p[1]! * dir[1] + p[2]! * dir[2]) / (len(p) * n)));
+  };
+  it('兩個足點都落在光球上、在活動區附近；弧頂高於光球', () => {
+    expect(loops).toHaveLength(4);
+    for (const pts of loops) {
+      const a = pts[0]!;
+      const b = pts[pts.length - 1]!;
+      expect(len(a)).toBeCloseTo(1.001, 6);
+      expect(len(b)).toBeCloseTo(1.001, 6);
+      expect(ang(a)).toBeLessThan(0.08 * 2);
+      expect(ang(b)).toBeLessThan(0.08 * 2);
+      const apex = Math.max(...pts.map(len));
+      expect(apex).toBeGreaterThan(1.02);
+      expect(apex).toBeLessThan(1.25);
+      // 兩足點分開（不是一根直立的柱子）
+      expect(Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!)).toBeGreaterThan(0.05);
+    }
+  });
+  it('同一束裡各環高度不同（不是同心套索）；同一輸入結果相同；不同活動區不同', () => {
+    const apex = loops.map((pts) => Math.max(...pts.map(len)));
+    expect(new Set(apex.map((x) => x.toFixed(3))).size).toBeGreaterThan(2);
+    expect(coronalLoopPoints(dir, 0.08, 2, 4)).toEqual(loops);
+    expect(coronalLoopPoints(dir, 0.08, 3, 4)).not.toEqual(loops);
+  });
+  it('極區方向也不產生 NaN', () => {
+    for (const pts of coronalLoopPoints([0, 1, 0], 0.05, 0, 2)) for (const p of pts) expect(Number.isFinite(len(p))).toBe(true);
   });
 });

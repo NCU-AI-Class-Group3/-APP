@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { MagnetoVisual } from './magnetoVisual';
+import { MagnetoVisual, tailStretch } from './magnetoVisual';
 
 const shue = (r0: number, cosT: number): number => r0 * Math.pow(2 / Math.max(0.05, 1 + cosT), 0.58);
 
@@ -57,6 +57,36 @@ describe('MagnetoVisual（主世界磁層）', () => {
     let near = 0;
     for (let i = 0; i < 45 * 6; i += 3) near = Math.max(near, Math.hypot(a[i]!, a[i + 1]!, a[i + 2]!));
     expect(near).toBeGreaterThan(2.9);
+  });
+
+  it('夜側磁尾被拉長而日側不變長：夜側最遠點比日側遠，太陽風越強拉得越長；近地不拉', () => {
+    const { v, g } = make();
+    const lines = (g.children[1] as THREE.Group).children[0] as THREE.LineSegments;
+    const extent = (): { day: number; night: number } => {
+      const a = lines.geometry.getAttribute('position').array as Float32Array;
+      let day = 0;
+      let night = 0;
+      for (let i = 0; i < a.length; i += 3) {
+        day = Math.max(day, a[i]!);
+        night = Math.max(night, -a[i]!);
+      }
+      return { day, night };
+    };
+    v.update(earth, sun, 1, 10.9, 0, 0);
+    const quiet = extent();
+    // 未拉伸的偶極最遠只到 L = 8；夜側必須超過它，且明顯比日側遠（原本的錯誤：日夜對稱）
+    expect(quiet.night).toBeGreaterThan(8.5);
+    expect(quiet.night).toBeGreaterThan(quiet.day * 1.3);
+    v.update(earth, sun, 1, 6.5, 1, 0);
+    const storm = extent();
+    expect(storm.night).toBeGreaterThan(quiet.night + 1);
+    expect(storm.day).toBeLessThan(quiet.day);
+    // 倍率本身：近地為 0、單調、有上限
+    expect(tailStretch(2, 6.5)).toBe(0);
+    expect(tailStretch(3, 6.5)).toBe(0);
+    expect(tailStretch(6, 10.9)).toBeGreaterThan(tailStretch(4, 10.9));
+    expect(tailStretch(8, 6.5)).toBeCloseTo(1.4, 6);
+    expect(tailStretch(50, 2)).toBeLessThanOrEqual(1.4);
   });
 
   it('極光橢圓隨活動度向低緯擴張；離地球太遠或輸入無效時不畫', () => {

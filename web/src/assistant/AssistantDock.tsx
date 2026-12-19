@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useAppStore } from '../app/store';
+import { julianDateTdbToDate } from '../core/time';
+import { staleness, type Staleness } from './staleness';
 import { loadEduContent, type EduContent } from '../spacelab/education/content';
 import { useLabStore } from '../spacelab/labStore';
 import { useRouteStore } from '../spacelab/routeStore';
@@ -73,6 +75,8 @@ function SourceTag({ id, edu }: { id: string; edu: EduContent | null }) {
   return <span className="as-src">〔來源：{s.url ? <a href={s.url} target="_blank" rel="noreferrer noopener">{s.title}</a> : s.title}〕</span>;
 }
 
+const jdLabel = (jdTdb: number): string => julianDateTdbToDate(jdTdb).toISOString().slice(0, 10);
+
 export default function AssistantDock({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [tab, setTab] = useState<'chat' | 'quiz' | 'progress'>('chat');
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -92,6 +96,8 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
     formalRef.current = f;
   }, []);
   const focusId = useAppStore((s) => s.focusId);
+  // 以「天」為單位訂閱，時間流動時不會每幀重繪
+  const simDayJdTdb = useAppStore((s) => Math.floor(s.simTimeJdTdb * 2) / 2);
   const page = useRouteStore((s) => s.page) ?? 'world';
   const eventId = useWorldEvent((s) => (s.startJdTdb !== null ? s.id : ''));
   const level = useLabStore((s) => s.learningLevel);
@@ -369,7 +375,7 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
   if (!open) return null;
 
   const statusText = status === null ? '檢查後端…' : status === 'offline' ? '後端離線：離線模式（只讀場景狀態與本機教材）' : status.modelConfigured ? `本機模型 ${status.modelName}：${MODEL_STATE[status.modelState] ?? status.modelState}` : '規則式回答（未設定本機模型）';
-  const isStale = (r: AskResponse): boolean => r.sceneStamp.focusId !== focusId || r.sceneStamp.page !== page || (r.sceneStamp.eventId ?? '') !== eventId;
+  const staleKind = (r: AskResponse): Staleness => staleness(r.sceneStamp, { jdTdb: simDayJdTdb, focusId, page, eventId });
 
   return (
     <aside className="as-dock" aria-label="學習助教" data-testid="assistant-dock">
@@ -460,7 +466,8 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
                   </div>
                 );
               const r = m.resp;
-              const stale = isStale(r);
+              const sk = staleKind(r);
+              const stale = sk === 'scene';
               const used = r.facts.filter((f) => r.usedIds.includes(f.id));
               const shown = used.length > 0 ? used : r.facts.slice(0, 4);
               const sugg = m.id === lastBotId && !stale ? [...r.clarifyOptions, ...r.suggestions] : [];
@@ -477,6 +484,11 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
                     <div className="as-stale" data-testid="assistant-stale">
                       場景已改變：這則回答依據的是先前的場景（當時觀察對象：{env.bodyName(r.sceneStamp.focusId)}
                       {r.sceneStamp.page !== 'world' ? `，頁面：${r.sceneStamp.page}` : ''}）。
+                    </div>
+                  )}
+                  {sk === 'date' && r.facts.length > 0 && (
+                    <div className="as-stale" data-testid="assistant-stale-date">
+                      模擬日期已改變：這則回答的位置與距離是 {jdLabel(r.sceneStamp.jdTdb)} 當時的數值，現在的日期不同，請重新發問。
                     </div>
                   )}
                   <div className="as-reply" data-testid="assistant-reply">{r.reply}</div>

@@ -8,7 +8,7 @@ import { eclipticToThreeAxes } from '../../render/renderSpace';
  *
  * - **磁層頂**：Shue et al. (1998) 的形狀 r(θ) = r0 (2 / (1 + cos θ))^α，鼻尖朝向太陽；日下點距離 r0 由呼叫端傳入
  *   （與實驗頁同一套邊界計算）。α 固定取 0.58（典型值）——只有 r0 隨事件改變，磁尾張開程度不隨 Bz 改變。
- * - **磁力線**：中心偶極 r = L cos²λ；靠近磁層頂的部分被平滑壓進磁層頂以內（示意，不是 Tsyganenko 類模型，沒有磁尾拉伸）。
+ * - **磁力線**：中心偶極 r = L cos²λ；靠近磁層頂的部分被平滑壓進磁層頂以內（示意，不是 Tsyganenko 類模型，夜側有示意性的磁尾拉伸（非磁尾模型輸出））。
  *   偶極軸簡化為與地球自轉軸對齊（實際地磁軸與自轉軸約差 9°）。
  * - **極光橢圓**：南北各一圈，隨活動度向低緯擴張、變亮；夜側較亮。形狀與亮度是示意，不是 OVATION 類預報。
  *
@@ -83,6 +83,17 @@ void main() {
   vec3 col = mix(vec3(0.25, 1.0, 0.5), vec3(0.75, 0.35, 0.9), smoothstep(0.6, 1.0, vUv.y) * uAct * 0.6);
   gl_FragColor = vec4(col, b * uOpacity);
 }`;
+
+/**
+ * 夜側磁力線的拉伸倍率（示意）：離地 3 R_E 以內為 0，往外平滑增加；
+ * 日下點距離 r0 越小（磁層被壓得越扁）倍率越大。回傳「背日分量額外增加的比例」。
+ */
+export function tailStretch(rRe: number, standoffRe: number): number {
+  const w = Math.min(1, Math.max(0, (rRe - 3) / 5));
+  const smooth = w * w * (3 - 2 * w);
+  const drive = Math.min(1, Math.max(0, (10.9 - standoffRe) / 4.4));
+  return smooth * (0.7 + 0.7 * drive);
+}
 
 export class MagnetoVisual {
   private readonly group = new THREE.Group();
@@ -200,9 +211,13 @@ export class MagnetoVisual {
       const r = Math.hypot(x, y, z);
       const lim = 0.93 * shueRadius(r0, (x * sun.x + y * sun.y + z * sun.z) / r);
       const k = 1 / Math.pow(1 + Math.pow(r / lim, 6), 1 / 6);
-      a[i] = x * k;
-      a[i + 1] = y * k;
-      a[i + 2] = z * k;
+      // 夜側磁尾拉伸（示意）：背向太陽的分量依離地距離放大，近地（< 3 R_E）幾乎不變；
+      // 日下點越內縮（太陽風越強）拉得越長。倍率為教學示意，不是磁尾模型（如 Tsyganenko）的輸出。
+      const c = (x * sun.x + y * sun.y + z * sun.z) * k;
+      const t = c < 0 ? -c * tailStretch(r, r0) : 0;
+      a[i] = x * k - sun.x * t;
+      a[i + 1] = y * k - sun.y * t;
+      a[i + 2] = z * k - sun.z * t;
     }
     out.needsUpdate = true;
   }
