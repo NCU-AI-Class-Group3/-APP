@@ -6,7 +6,7 @@ import { parseIntent, type IntentContext } from '../assistant/intents';
 import { angleDeg, buildRegions, regionGeometry, regionIdOf } from './activeRegions';
 import { SUN_BANDS, sunObserveActive, useSunObserve } from './sunObserveState';
 import { probeAt } from './sunRuntime';
-import { coronalLoopPoints } from './visuals/sunObserve';
+import { coronalLoopPoints, loopTubes } from './visuals/sunObserve';
 
 /** E–L 17:00 輪：主世界太陽的活動區持續 ID、事件方向幾何、觀測狀態與探針讀值。 */
 describe('活動區：持續 ID 與同一組黑子', () => {
@@ -167,5 +167,23 @@ describe('EUV 活動區日冕環（示意幾何）', () => {
   });
   it('極區方向也不產生 NaN', () => {
     for (const pts of coronalLoopPoints([0, 1, 0], 0.05, 0, 2)) for (const p of pts) expect(Number.isFinite(len(p))).toBe(true);
+  });
+});
+
+describe('日冕環細管幾何（自組，不引入首屏沒用過的 three 類別）', () => {
+  it('頂點都在折線周圍 radius 以內、數量與索引正確、沒有 NaN', () => {
+    const loops = coronalLoopPoints([0.6, 0.3, 0.74], 0.08, 2, 3, 10);
+    const t = loopTubes(loops, 0.002, 4);
+    expect(t.positions.length).toBe(3 * 11 * 4 * 3);
+    expect(t.indices.length).toBe(3 * 10 * 4 * 6);
+    expect(Math.max(...t.indices)).toBe(3 * 11 * 4 - 1);
+    for (let v = 0; v < t.positions.length / 3; v += 1) {
+      const p = loops[Math.floor(v / 44)]![Math.floor((v % 44) / 4)]!;
+      const d = Math.hypot(t.positions[v * 3]! - p[0]!, t.positions[v * 3 + 1]! - p[1]!, t.positions[v * 3 + 2]! - p[2]!);
+      expect(d).toBeCloseTo(0.002, 9);
+    }
+  });
+  it('少於 3 個點的折線被略過', () => {
+    expect(loopTubes([[[0, 0, 1], [0, 1, 0]]], 0.01, 4)).toEqual({ positions: [], indices: [] });
   });
 });

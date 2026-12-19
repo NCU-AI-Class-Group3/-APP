@@ -249,6 +249,44 @@ export function coronalLoopPoints(dirBody: readonly [number, number, number], ra
   return loops;
 }
 
+/**
+ * 把多條折線各自包成細管（每個點一圈 sides 個頂點），回傳合併後的頂點與索引。
+ * 截面的兩個軸取「環所在平面的法向」與「切線 × 法向」，足點處切線接近徑向時也不會退化。
+ */
+export function loopTubes(loops: readonly (readonly (readonly number[])[])[], radius: number, sides: number): { positions: number[]; indices: number[] } {
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const sub = (a: readonly number[], b: readonly number[]): number[] => [a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!];
+  const cross = (a: readonly number[], b: readonly number[]): number[] => [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!];
+  const unit = (a: readonly number[]): number[] => { const l = Math.hypot(a[0]!, a[1]!, a[2]!) || 1; return [a[0]! / l, a[1]! / l, a[2]! / l]; };
+  for (const pts of loops) {
+    const n = pts.length;
+    if (n < 3) continue;
+    const base = positions.length / 3;
+    const first = pts[0]!;
+    const normal = unit(cross(sub(pts[n - 1]!, first), sub(pts[n >> 1]!, first)));
+    for (let i = 0; i < n; i += 1) {
+      const t = unit(sub(pts[Math.min(n - 1, i + 1)]!, pts[Math.max(0, i - 1)]!));
+      const m = unit(cross(t, normal));
+      const p = pts[i]!;
+      for (let k = 0; k < sides; k += 1) {
+        const a = (k / sides) * Math.PI * 2;
+        const c = Math.cos(a) * radius;
+        const sn = Math.sin(a) * radius;
+        positions.push(p[0]! + normal[0]! * c + m[0]! * sn, p[1]! + normal[1]! * c + m[1]! * sn, p[2]! + normal[2]! * c + m[2]! * sn);
+      }
+    }
+    for (let i = 0; i < n - 1; i += 1) {
+      for (let k = 0; k < sides; k += 1) {
+        const a = base + i * sides + k;
+        const b = base + i * sides + ((k + 1) % sides);
+        indices.push(a, b, a + sides, b, b + sides, a + sides);
+      }
+    }
+  }
+  return { positions, indices };
+}
+
 export class SunObserve {
   readonly regions: readonly RegionInfo[];
   private readonly overlay: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
@@ -259,6 +297,7 @@ export class SunObserve {
   private readonly innerWall: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private readonly markerGroup = new THREE.Group();
   private readonly loopGroup = new THREE.Group();
+  private loopCount = 0;
   private readonly loopMaterial = new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   private readonly markers: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>[] = [];
   private cutGeometry: THREE.SphereGeometry | null = null;
@@ -329,13 +368,17 @@ export class SunObserve {
     sun.mesh.add(this.markerGroup);
 
     // EUV 的活動區日冕環：細管，只在 EUV 模式顯示
+    // 自己組管狀幾何並合併成一個網格（一次繪製）：不用 TubeGeometry／CatmullRomCurve3，
+    // 因為 three 在首屏主 chunk，延遲 chunk 用到主 chunk 沒用過的類別會讓首屏變大（A10）。
     const perRegion = low ? 2 : 4;
-    this.regions.forEach((r, i) => {
-      for (const pts of coronalLoopPoints(r.dirBody, r.radiusRad, i, perRegion, low ? 12 : 20)) {
-        const curve = new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(q[0], q[1], q[2])));
-        this.loopGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, low ? 12 : 24, 0.0016, 4, false), this.loopMaterial));
-      }
-    });
+    const all: number[][][] = [];
+    this.regions.forEach((r, i) => all.push(...coronalLoopPoints(r.dirBody, r.radiusRad, i, perRegion, low ? 12 : 24)));
+    const tube = loopTubes(all, 0.0016, 4);
+    const lg = new THREE.BufferGeometry();
+    lg.setAttribute('position', new THREE.Float32BufferAttribute(tube.positions, 3));
+    lg.setIndex(tube.indices);
+    this.loopCount = all.length;
+    this.loopGroup.add(new THREE.Mesh(lg, this.loopMaterial));
     this.loopGroup.name = 'sun-observe-loops';
     this.loopGroup.visible = false;
     sun.mesh.add(this.loopGroup);
@@ -441,7 +484,7 @@ export class SunObserve {
   }
 
   stats(): { band: SunBand; overlayVisible: boolean; cutawayOpen: boolean; cutFaces: number; markersVisible: number; regions: number; loops: number } {
-    return { band: this.band, overlayVisible: this.overlay.visible, cutawayOpen: this.cutGroup.visible, cutFaces: this.cutGroup.children.length, markersVisible: this.markerGroup.visible ? this.markers.filter((m) => m.visible).length : 0, regions: this.regions.length, loops: this.loopGroup.visible ? this.loopGroup.children.length : 0 };
+    return { band: this.band, overlayVisible: this.overlay.visible, cutawayOpen: this.cutGroup.visible, cutFaces: this.cutGroup.children.length, markersVisible: this.markerGroup.visible ? this.markers.filter((m) => m.visible).length : 0, regions: this.regions.length, loops: this.loopGroup.visible ? this.loopCount : 0 };
   }
 
   dispose(): void {
