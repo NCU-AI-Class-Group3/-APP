@@ -38,12 +38,25 @@ export function offlineAnswer(question: string, s: WorldSnapshot, edu: EduConten
     if (a.matched) for (const [i, b] of a.blocks.slice(0, 3).entries()) passages.push({ id: `L${i + 1}`, title: b.title, text: b.text, kind: b.kind, sourceIds: [...b.sourceIds] });
   }
   const lines = [`（離線模式：${reason}。以下只列出我在瀏覽器裡讀得到的場景狀態與本機教材，沒有經過語言模型，也沒有重算物理模型。）`];
+  // 距離問題：離線時也先回答問的那件事（焦點到太陽／母體的星曆距離），而不是只列狀態
+  const asksDistance = /多遠|多少公里|幾公里|距離/.test(question) && !/cme|前緣|磁層/i.test(question);
+  let direct = false;
+  if (asksDistance) {
+    if (s.focusId === 'sun') lines.push('你現在觀察的就是太陽本身；請指定想問哪個天體到太陽的距離。');
+    else if (/母(行星|體|星)/.test(question) && s.focusParentDistanceKm !== null) {
+      lines.push(`${s.focusName}此刻（${s.utcIso.replace('T', ' ')} UTC，模擬時刻）距母天體 ${formatDistanceKm(s.focusParentDistanceKm)}（${s.focusParentDistanceKm.toExponential(3)} km；星曆計算的物理距離，與畫面縮放無關）。`);
+      direct = true;
+    } else if (s.focusSunDistanceKm !== null) {
+      lines.push(`${s.focusName}此刻（${s.utcIso.replace('T', ' ')} UTC，模擬時刻）距太陽 ${formatDistanceKm(s.focusSunDistanceKm)}（${s.focusSunDistanceKm.toExponential(3)} km；星曆計算的物理距離，與畫面縮放無關）。離線模式只能回答目前觀察對象的距離。`);
+      direct = true;
+    } else lines.push('離線模式讀不到這個天體此刻的星曆距離，無法回答；我不會用猜的。');
+  }
   lines.push(...facts.slice(0, 6).map((x) => `・${x.label}：${x.text}`));
   if (passages.length > 0) lines.push('本機教材中相關的段落：', ...passages.map((p) => `・${p.title}：${p.text}`));
   else lines.push('本機教材裡沒有找到與這個問題直接相關的段落；我不會憑印象補上答案。');
   return {
     reply: lines.join('\n'),
-    status: passages.length > 0 ? 'answered' : 'insufficient',
+    status: direct || passages.length > 0 ? 'answered' : 'insufficient',
     mode: 'offline',
     model: { provider: 'offline', model: '' },
     facts,

@@ -86,6 +86,8 @@ export function clearAttempts(storage: Pick<Storage, 'removeItem'> | undefined =
 function episodes(attempts: readonly Attempt[]): { a: Attempt; score: number }[] {
   const out: { a: Attempt; score: number }[] = [];
   for (const a of attempts) {
+    // 少寫或寫錯單位是格式提醒，不是概念答錯：不開新的一題，也不改變掌握度
+    if (a.result === 'unit_missing' || a.result === 'unit_mismatch') continue;
     // attempt===1 開新的一題；之後的作答更新同一題的結局
     const last = out[out.length - 1];
     const score = a.result === 'correct' ? (a.attempt === 1 && a.hintsSeen === 0 ? 1 : 0.6) : 0;
@@ -116,6 +118,8 @@ export function wrongBook(attempts: readonly Attempt[]): WrongItem[] {
       if (cur && a.attempt === 1) by.set(a.templateId, { ...cur, corrected: true });
       continue;
     }
+    // 只有「答錯」進錯題本；少寫單位、單位不符是格式提醒
+    if (a.result !== 'incorrect') continue;
     by.set(a.templateId, { templateId: a.templateId, moduleId: a.moduleId, conceptId: a.conceptId, title: a.title, wrongCount: (cur?.wrongCount ?? 0) + 1, lastIso: a.atIso, corrected: false });
   }
   return [...by.values()].sort((a, b) => Number(a.corrected) - Number(b.corrected) || b.lastIso.localeCompare(a.lastIso));

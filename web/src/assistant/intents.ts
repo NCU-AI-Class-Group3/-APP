@@ -14,12 +14,19 @@ export interface IntentContext {
   readonly hasEvent: boolean;
   readonly hasComparison: boolean;
   readonly bzNt: number;
+  /** 目前的觀察對象與它的母體（「帶我去母行星」「再回到剛才的位置」用）；沒有提供時這兩種說法不會被辨認。 */
+  readonly focusId?: string;
+  readonly parentId?: string | null;
 }
 
 export interface Intent {
   /** 尚未驗證的動作資料（交給 parseAction）。 */
   readonly action: Record<string, unknown>;
   readonly alsoAsk: boolean;
+  /** 提問在操作之前（「它繞誰轉？帶我去母行星」）：先依目前場景回答，再執行操作，否則「它」會變成新的目的地。 */
+  readonly askFirst?: boolean;
+  /** 第二步（「…再回到剛才的位置」）：第一步完成後以預覽呈現，使用者確認才執行。 */
+  readonly then?: Record<string, unknown>;
 }
 
 const QUESTION = /[?？]|什麼|為什麼|為何|怎麼|如何|差別|差異|不同|會怎樣|嗎|多少|哪/;
@@ -132,7 +139,8 @@ export function parseIntent(raw: string, ctx: IntentContext): Intent | null {
   if (dm && /(切|改|換|用|開)/.test(text)) return mk({ type: 'setDisplayMode', mode: { 沉浸: 'immersive', 電影: 'cinematic', 科學: 'science', 教學: 'teaching' }[dm[1] as '沉浸'] });
 
   // 回到上一個觀察對象
-  if (/回到?(剛才|剛剛|上一個|之前)的?(地方|視角|天體|位置|活動區)?$/.test(text.replace(/[。.!！]$/, ''))) return mk({ type: 'returnView' });
+  // 句子前面還有「帶我去…」時，「再回到剛才的位置」是第二步（見下方飛往天體），不是整句的意思
+  if (!GO.test(text) && /回到?(剛才|剛剛|上一個|之前)的?(地方|視角|天體|位置|活動區)?$/.test(text.replace(/[。.!！]$/, ''))) return mk({ type: 'returnView' });
 
   // 開啟頁面
   if (/(打開|開啟|進入|到)/.test(text) && /(頁|實驗|實驗室|動手)/.test(text)) {
@@ -144,8 +152,13 @@ export function parseIntent(raw: string, ctx: IntentContext): Intent | null {
   // 飛往天體
   const go = GO.exec(text);
   if (go) {
-    const id = findBody(text.slice(go.index + go[0].length), ctx.bodies);
-    if (id) return mk({ type: 'focus', bodyId: id });
+    const tail = text.slice(go.index + go[0].length);
+    const askFirst = alsoAsk && QUESTION.test(text.slice(0, go.index));
+    // 「帶我去母行星，再回到剛才的位置」：母行星＝目前觀察對象的母體；「剛才的位置」＝出發前的觀察對象
+    const back = /(再|然後|接著|之後|最後).{0,6}回到?(剛才|剛剛|原本|原來|之前|出發)的?(位置|地方|視角|天體|衛星)?/.test(tail) && ctx.focusId ? { then: { type: 'focus', bodyId: ctx.focusId } } : {};
+    if (/^(它的?|這顆的?)?(母行星|母體|母星|母天體)/.test(tail) && ctx.focusId) return { action: { type: 'focus', bodyId: ctx.parentId ?? '' }, alsoAsk, ...(askFirst ? { askFirst } : {}), ...back };
+    const id = findBody(tail, ctx.bodies);
+    if (id) return { action: { type: 'focus', bodyId: id }, alsoAsk, ...(askFirst ? { askFirst } : {}), ...back };
   }
   return null;
 }

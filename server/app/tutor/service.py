@@ -28,11 +28,12 @@ from app.ai.llm import LlmError, LlmRequest, LlmResult
 from app.ai.service import numbers_are_grounded
 from app.config import Settings
 from app.rag.knowledge import KnowledgeBase
-from app.tutor import calc, concepts, materials
+from app.tutor import calc, concepts, distance as dist, materials
 from app.tutor.scene import (
     KIND_LABEL,
     Fact,
     SceneSnapshot,
+    active_run,
     _Model,
     bodies_in,
     body_facts,
@@ -217,9 +218,13 @@ class TutorService:
 
     def _resolve(self, req: AskRequest) -> tuple[list[str], Suggestion | None, list[Suggestion]]:
         """回傳 (本題談到的天體, 需要澄清時的提示, 澄清選項)。"""
-        q = req.question
+        q = "？".join(dist.clauses(req.question)) or req.question
         s = req.scene
         named = [b for b in bodies_in(q) if b in catalog()]
+        if named and (PRONOUN.search(q) or PARENT_Q.search(q)) and not any(not dist._is_reference(q, b) for b in named):
+            # 「它…太陽…」：點名的只是參考端，主體仍是目前的觀察對象
+            cur, _ = dist.current_subject(s, self._last_subject(req))
+            return list(dict.fromkeys([cur or s.focus_id, *named])), None, []
         if named:
             return named, None, []
         if PREVIOUS.search(q):
@@ -234,8 +239,78 @@ class TutorService:
             if len(cands) > 1:
                 return [], Suggestion(type="focus", label="clarify"), [Suggestion(type="focus", label=body_name(b), body_id=b) for b in cands[:4]]
         if PRONOUN.search(q) or PARENT_Q.search(q):
-            return [s.selected_id or s.focus_id], None, []
+            cur, cands = dist.current_subject(s, self._last_subject(req))
+            if cur is None:
+                return [], Suggestion(type="focus", label="clarify-current"), [Suggestion(type="focus", label=body_name(b), body_id=b) for b in cands]
+            return [cur], None, []
         return [], None, []
+
+    @staticmethod
+    def _last_subject(req: AskRequest) -> str | None:
+        return next((t.focus_id for t in reversed(req.history) if t.focus_id and t.focus_id in catalog()), None)
+
+    @staticmethod
+    def _prev_question(req: AskRequest) -> str | None:
+        return next((t.content for t in reversed(req.history) if t.role == "user"), None)
+
+    # ---- 距離（確定性） --------------------------------------------------------
+
+    def _distance(self, req: AskRequest, clause: str, base: dict[str, Any]) -> AskResponse:
+        s = req.scene
+        ask = dist.parse(clause, s, self._last_subject(req), self._prev_question(req))
+        model = ModelOut(provider="rules", model=RULES_MODEL.model, fallback=True, fallback_reason="deterministic-state")
+        sf = scene_facts(s)
+
+        def out(reply: str, status: str, facts: list[Fact], used: list[str], subject: str | None = None, **kw: Any) -> AskResponse:
+            fo = [FactOut(id=f.id, label=f.label, text=f.text, kind=f.kind, kind_label=KIND_LABEL[f.kind], source_id=f.source_id) for f in [*sf, *facts]]
+            return AskResponse(reply=reply, status=status, mode="rules", model=model, facts=fo, used_ids=used, resolved_body_id=subject, limits=[f.text for f in facts if f.kind == "limit"], **kw, **base)  # type: ignore[arg-type]
+
+        if ask.clarify:
+            opts = [Suggestion(type="focus", label=body_name(b), body_id=b) for b in ask.clarify]
+            if ask.clarify_reason == "selected-vs-focus":
+                reply = f"你說的「它」有兩個可能：相機正在觀察的{body_name(s.focus_id)}，或你手動選取的{body_name(s.selected_id or s.focus_id)}。你想問哪一個？"
+            else:
+                reply = "我不確定你問的是哪個天體，請告訴我名稱，或先點選一個天體。"
+            return out(reply, "clarify", [], [], clarify_options=opts)
+        subject = ask.subject or s.focus_id
+        sn = body_name(subject)
+        if ask.clarify_reason == "subject-is-reference":
+            return out(f"你現在觀察的就是{sn}本身，所以「離太陽多遠」沒有答案。想知道哪個天體到太陽的距離？例如「地球離太陽多遠」，或先飛到那個天體再問。", "clarify", [], ["S1"], subject)
+        if ask.clarify_reason == "no-parent":
+            return out(f"{sn}沒有母行星：它{'是太陽系的中心天體' if subject == 'sun' else '直接繞太陽運行'}。" + ("" if subject == "sun" else "可以改問它到太陽的距離。"), "answered", body_facts(s, subject)[:1], ["B1"], subject)
+
+        if ask.kind == "camera":
+            cam = s.camera
+            if cam is None or cam.altitude_km is None:
+                return out("這個快照沒有相機高度的資料（相機高度只在太陽系主畫面提供），所以我無法告訴你離表面多高。", "insufficient", [], [], subject)
+            near = cam.nearest_id or s.focus_id
+            note = "目前是展示比例：天體被放大、距離被壓縮，這個高度是畫面上的相機位置換算出來的，不能當成物理量測；切到真實比例才有量測意義" if s.scale_mode == "display" else "目前是真實比例，這個高度可以當成相機到表面的實際距離"
+            other = "" if near == subject else f"（離相機最近的是{body_name(near)}，不是你問的{sn}）"
+            f = Fact("D0", "相機高度", f"相機距{body_name(near)}表面約 {dist.fmt_km(cam.altitude_km)}{other}；{note}", "state")
+            return out(f"你的相機現在距{body_name(near)}表面約 {dist.fmt_km(cam.altitude_km)}{other}。{note}。這是相機的位置，和天體之間的物理距離是兩回事。", "answered", [f], ["D0", "S3"], subject)
+
+        facts: list[Fact] = []
+        for i, ref in enumerate(ask.references):
+            f = dist.distance_fact(s, subject, ref, f"D{i + 1}")
+            if f is not None:
+                facts.append(f)
+        good = [f for f in facts if f.kind == "state"]
+        if not good:
+            refs = "、".join(body_name(r) for r in ask.references)
+            why = facts[0].text if facts else f"這個快照沒有{sn}或{refs}在此刻的星曆位置"
+            return out(f"我現在無法給出{sn}到{refs}的距離：{why}。我不會用猜的；可以先飛到{sn}（讓場景載入它的位置）再問一次。", "insufficient", facts, [], subject, suggestions=[Suggestion(type="focus", label=f"飛往{sn}", body_id=subject)] if subject != s.focus_id else [])
+        facts.append(Fact("DL", "距離的定義與精度", f"{dist.SCALE_NOTE}。{dist.precision_note(subject)}", "limit"))
+        lines = "；".join(f"到{body_name(r)} {f.text}" for r, f in zip(ask.references, facts) if f.kind == "state")
+        if ask.kind == "view":
+            reply = f"不會。{sn}此刻{lines}。{dist.SCALE_NOTE}。會改變的只有相機到天體的距離（畫面上看起來的大小）。"
+        else:
+            reply = f"{sn}此刻{lines}。時刻：{dist.when(s)}。{dist.SCALE_NOTE}。"
+            if s.learning_level != "basic":
+                reply += f"精度：{dist.precision_note(subject)}。"
+        used = [f.id for f in good] + ["S2", "DL"]
+        sugg = [Suggestion(type="focus", label=f"飛往{sn}", body_id=subject)] if subject != s.focus_id else []
+        resp = out(reply, "answered", facts, used, subject, suggestions=sugg)
+        return resp
 
     # ---- 事實與段落 ------------------------------------------------------------
 
@@ -246,7 +321,7 @@ class TutorService:
         lead: list[str] = []
         topic = "concept"
         if s.comparison is not None and COMPARE_Q.search(q):
-            facts += comparison_facts(s.comparison)
+            facts += comparison_facts(s.comparison, s.event)
             lead = [i for i in ("C5", "C2", "C3", "C4", "C6") if any(f.id == i for f in facts)]
             topic = "comparison"
         if s.event is not None and (EVENT_Q.search(q) or (topic == "concept" and s.page == "space-weather" and not bodies)):
@@ -254,7 +329,7 @@ class TutorService:
             facts += ef
             if s.comparison is not None:
                 # 對照進行中：明講畫面套用的是哪一組，避免把 B 的數值說成原情境
-                on_b = s.event.params == s.comparison.b.params
+                on_b = active_run(s.comparison, s.event) == "b"
                 cur, other = (s.comparison.b, s.comparison.a) if on_b else (s.comparison.a, s.comparison.b)
                 facts.append(Fact("E0", "目前套用的情境", f"對照進行中，畫面與以下事件數值是情境 {'B' if on_b else 'A'}「{cur.label}」（IMF Bz {cur.params.bz_nt:+.0f} nT）；另一組是情境 {'A' if on_b else 'B'}「{other.label}」（IMF Bz {other.params.bz_nt:+.0f} nT），其數值不在這則回答內", "state"))
             if topic != "comparison":
@@ -262,7 +337,7 @@ class TutorService:
                 if re.search(r"極光", q):
                     lead = ["E8", "E5", "E7"]
                 elif re.search(r"多久|何時|什麼時候|幾小時|抵達|到達|到了|在哪|多遠|前緣|位置", q) and not re.search(r"磁層|影響", q):
-                    lead = ["E4", "E3", "E1"]
+                    lead = ["E4", "E3", "E11"]
                 elif re.search(r"磁層|影響|壓縮|受到|變化|磁暴", q):
                     lead = ["E7", "E4", "E6"] if not m.arrived else ["E7", "E6", "E8"]
                 else:
@@ -367,9 +442,28 @@ class TutorService:
                 suggestions=[Suggestion(type="quiz", label="出一題同概念的練習題", module_id=s.module_id), Suggestion(type="review", label="看我的錯題本")], **base,
             ))
 
+        d_clause = None if calc.compute(req.question) else dist.distance_clause(req.question, self._prev_question(req))
+        if d_clause is not None:
+            resp = self._distance(req, d_clause, base)
+            # 同一句還問了「繞誰轉」：接著回答母體（目錄資料）
+            if resp.status == "answered" and resp.resolved_body_id and any(PARENT_Q.search(c) for c in dist.clauses(req.question) if c != d_clause):
+                bf = body_facts(s, resp.resolved_body_id)
+                if bf:
+                    b1 = bf[0]
+                    period = next((f for f in bf if f.id == "B3"), None)
+                    resp.reply += f"至於它繞誰轉：{body_name(resp.resolved_body_id)}是{b1.text}" + (f"，公轉週期 {period.text}" if period else "") + "。"
+                    resp.facts += [FactOut(id=f.id, label=f.label, text=f.text, kind=f.kind, kind_label=KIND_LABEL[f.kind], source_id=f.source_id) for f in ([b1, period] if period else [b1])]
+                    resp.used_ids += ["B1"] + (["B3"] if period else [])
+                    parent = (catalog().get(resp.resolved_body_id) or {}).get("parentId")
+                    if parent and parent != "sun":
+                        resp.suggestions = [*resp.suggestions, Suggestion(type="focus", label=f"飛往母行星{body_name(parent)}", body_id=parent)]
+            return done(resp)
+
         bodies, need_clarify, options = self._resolve(req)
         if need_clarify is not None:
             names = "、".join(o.label for o in options)
+            if need_clarify.label == "clarify-current":
+                return done(AskResponse(reply=f"你說的「它」有兩個可能：相機正在觀察的{options[0].label}，或你手動選取的{options[-1].label}。你想問哪一個？", status="clarify", mode="rules", model=RULES_MODEL, clarify_options=options, **base))
             return done(AskResponse(reply=f"你說的「剛才那個」可能是：{names}。你指的是哪一個？", status="clarify", mode="rules", model=RULES_MODEL, clarify_options=options, **base))
 
         ctx = self._context(req, bodies)
@@ -426,7 +520,7 @@ class TutorService:
         if ctx.topic == "event" and "E0" in by_id:
             lead = ["E0", *lead]
         if ctx.topic == "event" and "E10" in by_id and "E7" in lead:
-            lead = [*lead, "E10"]
+            lead.insert(lead.index("E7") + 1, "E10")
         for i, fid in enumerate(lead):
             f = by_id[fid]
             parts.append(f"{f.text}。" if i == 0 and ctx.topic in ("event", "comparison") and fid in ("E7", "E8", "C5") else f"{f.label}：{f.text}。")

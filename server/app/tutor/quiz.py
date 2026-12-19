@@ -20,10 +20,12 @@ from typing import Any, Callable
 
 from app.assessment.grader import convert, parse_quantity
 from app.tutor import physics as ph
-from app.tutor.scene import SceneSnapshot, bz_word, event_model
+from app.tutor.scene import SceneSnapshot, active_run, bz_word, event_model
 
 _SECRET = b"astromap-tutor-practice-v1"  # 練習題防改寫用；不是機密（見檔頭）
 REL_TOL = 0.02
+#: 事件契約版本：v2＝傳播終點取事件起始時刻的星曆日地距離（事件期間固定），A／B 身分隨快照明示
+EVENT_CONTRACT = "event-contract/2"
 
 
 @dataclass(frozen=True)
@@ -135,17 +137,26 @@ def _m4_build(p: dict[str, float]) -> Built:
 
 
 def _event_or_default(s: SceneSnapshot | None, rng: random.Random) -> dict[str, float]:
+    """事件題的參數。有對照實驗時鎖住 A、B 各自的 Bz 與「建題時畫面套用哪一組」；A、B 的身分不因目前顯示哪一組而交換。
+
+    `ab`：1＝取材自進行中的 A／B 對照（bz_a、bz_b 為兩組原值，`cur`：0＝畫面是 A、1＝畫面是 B）；
+    0＝只有單一情境（bz 為目前情境，另一組是題目假設的對照值，題幹不稱它為 A／B）。
+    """
     if s is not None and s.event is not None:
         e = s.event.params
         m = event_model(e, s.event.t_s, s.event.earth_distance_rsun)
-        return {"n": e.density_cm3, "v": float(round(m.arrival_speed_km_s)), "bz": e.bz_nt, "v0": e.v0_km_s, "w": e.wind_km_s}
-    return {"n": _pick(rng, [5.0, 10.0, 20.0, 30.0]), "v": _pick(rng, [400.0, 500.0, 650.0, 800.0]), "bz": _pick(rng, [-12.0, -5.0, 3.0, 8.0]), "v0": 1200.0, "w": 400.0}
+        base = {"n": e.density_cm3, "v": float(round(m.arrival_speed_km_s)), "bz": e.bz_nt, "v0": e.v0_km_s, "w": e.wind_km_s}
+        c = s.comparison
+        if c is not None:
+            base.update({"ab": 1.0, "bz_a": c.a.params.bz_nt, "bz_b": c.b.params.bz_nt, "cur": 1.0 if active_run(c, s.event) == "b" else 0.0})
+        return base
+    return {"n": _pick(rng, [5.0, 10.0, 20.0, 30.0]), "v": _pick(rng, [400.0, 500.0, 650.0, 800.0]), "bz": _pick(rng, [-12.0, -5.0, 3.0, 8.0]), "v0": 1200.0, "w": 400.0, "var": 1.0}
 
 
 def _m5_build(p: dict[str, float]) -> Built:
     dp = ph.dynamic_pressure_npa(p["n"], p["v"])
     return Built(
-        prompt=f"太陽風抵達地球時質子數密度 n = {p['n']:.0f} cm⁻³、速度 v = {p['v']:.0f} km/s。它的動壓 P = m_p n v² 是多少 nPa？（m_p = 1.673×10⁻²⁷ kg）",
+        prompt=("（變式題：數字與你的實驗不同。）" if p.get("var") else "") + f"太陽風抵達地球時質子數密度 n = {p['n']:.0f} cm⁻³、速度 v = {p['v']:.0f} km/s" + ("（你的對照實驗裡情境 A 與 B 的密度、速度相同，這一題兩組答案一樣）" if p.get("ab") else "") + "。它的動壓 P = m_p n v² 是多少 nPa？（m_p = 1.673×10⁻²⁷ kg）",
         kind="numeric", unit="npa", value=dp,
         hints=("全部換成 SI 單位再代入：n 用 m⁻³、v 用 m/s，算出來是 Pa。", f"n = {p['n']:.0f}×10⁶ m⁻³；v = {p['v']:.0f}×10³ m/s。", "1 Pa = 10⁹ nPa；最後乘上 10⁹。"),
         explanation=f"P = 1.673×10⁻²⁷ × {p['n']:.0f}×10⁶ × ({p['v']:.0f}×10³)² ≈ {dp * 1e-9:.3e} Pa ≈ {dp:.2f} nPa。動壓越大，磁層頂被推得越靠近地球（距離約正比於 P 的 −1/6 次方）。",
@@ -180,16 +191,30 @@ def _m5c_build(p: dict[str, float]) -> Built:
 
 
 def _m6_build(p: dict[str, float]) -> Built:
-    bz = p["bz"]
-    other = 8.0 if bz <= 0 else -12.0
-    south_is_a = bz < other
+    if p.get("ab"):
+        # 取材自進行中的對照：A 是原情境、B 是對照情境，與畫面目前顯示哪一組無關
+        bz_a, bz_b = p["bz_a"], p["bz_b"]
+        shown = "B" if p.get("cur") else "A"
+        setup = f"你剛才的對照實驗裡，情境 A（原情境）的 IMF Bz = {bz_a:+.0f} nT，情境 B（對照）的 Bz = {bz_b:+.0f} nT；兩次 CME 以相同的速度（{p['v']:.0f} km/s）與密度（{p['n']:.0f} cm⁻³）抵達地球，其他條件完全相同（建題時畫面顯示的是情境 {shown}）。"
+        name_a, name_b = "情境 A", "情境 B"
+    else:
+        bz_a = p["bz"]
+        bz_b = 8.0 if bz_a <= 0 else -12.0
+        if p.get("var"):
+            setup = f"（變式題：數字與你的實驗不同。）甲、乙兩次 CME 以相同的速度（{p['v']:.0f} km/s）與密度（{p['n']:.0f} cm⁻³）抵達地球。甲的 IMF Bz = {bz_a:+.0f} nT，乙的 Bz = {bz_b:+.0f} nT，其他條件完全相同。"
+            name_a, name_b = "甲", "乙"
+        else:
+            setup = f"目前情境的 CME 以 {p['v']:.0f} km/s、密度 {p['n']:.0f} cm⁻³ 抵達地球，IMF Bz = {bz_a:+.0f} nT。假設另有一次條件完全相同、只有 Bz 換成 {bz_b:+.0f} nT 的 CME（這一組是題目的假設，不是你做過的對照）。"
+            name_a, name_b = "目前情境", "假設的那一次"
+    south, north = (name_a, name_b) if bz_a < bz_b else (name_b, name_a)
+    lo, hi = min(bz_a, bz_b), max(bz_a, bz_b)
     return Built(
-        prompt=f"兩次 CME 以相同的速度（{p['v']:.0f} km/s）與密度（{p['n']:.0f} cm⁻³）抵達地球。A 的 IMF Bz = {bz:+.0f} nT，B 的 Bz = {other:+.0f} nT，其他條件完全相同。下列哪一項敘述正確？",
+        prompt=f"{setup}下列哪一項敘述正確？",
         kind="choice",
         options=("兩次的動壓相同，但 Bz 較偏南的那一次能量較易進入磁層、極光較強", "Bz 較偏北的那一次極光較強，因為北向磁場與地球磁場同向會加強磁層", "兩次的極光一樣強，因為速度和密度相同", "Bz 較偏南的那一次動壓比較大，所以磁層被壓得比較扁，極光才比較強"),
         correct=0,
         hints=("想想哪些量決定動壓（P = m_p n v²），哪些量決定能量能不能進入磁層。", "日側的地球磁場指向北；什麼方向的行星際磁場能和它重聯？", "動壓只看 n 和 v；Bz 南向時發生日側磁重聯。"),
-        explanation=f"動壓只由密度與速度決定，兩次相同。差別在 Bz：{'A' if south_is_a else 'B'}（{min(bz, other):+.0f} nT，{bz_word(min(bz, other))}）與日側地球磁場反平行，磁重聯有效、能量輸入大；另一個北向時耦合弱。這就是「CME 抵達不等於磁暴」。",
+        explanation=f"動壓只由密度與速度決定，兩次相同。差別在 Bz：{south}（{lo:+.0f} nT，{bz_word(lo)}）比{north}（{hi:+.0f} nT，{bz_word(hi)}）偏南，" + ("與日側地球磁場反平行，磁重聯有效、能量輸入大；北向的那一次耦合弱。" if lo < 0 else "但兩次都不是南向，耦合都弱，只是相對而言偏南的那一次略強。") + "這就是「CME 抵達不等於磁暴」。",
         option_feedback=("", "方向反了：日側地球磁場指向北，要「反向」（南向）的行星際磁場才容易重聯。", "速度與密度只決定動壓（壓縮程度）；能量能否進入磁層還要看 Bz 方向。", "動壓 P = m_p n v² 不含磁場，兩次動壓相同；差別來自磁重聯而不是壓縮。"),
     )
 

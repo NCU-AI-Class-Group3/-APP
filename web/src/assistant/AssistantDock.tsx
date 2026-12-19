@@ -56,7 +56,7 @@ const STATUS_LABEL: Readonly<Record<AskResponse['status'], string>> = { answered
 const MODEL_STATE: Readonly<Record<string, string>> = { ready: '就緒', warming: '載入中（這段時間先用規則式回答）', cold: '尚未載入（先用規則式回答）', failed: '無法使用（改用規則式）', off: '未設定（規則式）' };
 const GRADE_LABEL: Readonly<Record<QuizGrade['result'], string>> = { correct: '答對了', incorrect: '還不對', unit_missing: '少了單位', unit_mismatch: '單位不對', unparseable: '看不懂這個答案' };
 const FAIL_REASON: Readonly<Record<string, string>> = { offline: '連不上本機後端', timeout: '後端回應逾時', http: '後端回報錯誤', invalid: '後端回應格式不正確', aborted: '已取消' };
-const MODEL_SKIP: Readonly<Record<string, string>> = { unavailable: '本機模型還在載入', 'deterministic-comparison': '對照數值逐項對應，不經模型改寫', 'deterministic-calc': '代入計算逐項對應，不經模型改寫', timeout: '本機模型逾時', ungrounded: '模型回答未通過查核，已改用規則式', invalid: '模型回答格式不符，已改用規則式', insufficient: '模型判斷依據不足，已改用規則式', 'invalid-response': '模型回答未通過查核，已改用規則式' };
+const MODEL_SKIP: Readonly<Record<string, string>> = { 'deterministic-state': '距離與時刻由星曆直接計算，不經模型改寫', unavailable: '本機模型還在載入', 'deterministic-comparison': '對照數值逐項對應，不經模型改寫', 'deterministic-calc': '代入計算逐項對應，不經模型改寫', timeout: '本機模型逾時', ungrounded: '模型回答未通過查核，已改用規則式', invalid: '模型回答格式不符，已改用規則式', insufficient: '模型判斷依據不足，已改用規則式', 'invalid-response': '模型回答未通過查核，已改用規則式' };
 const STARTERS =['它現在離太陽多遠？', '地球磁層現在受到這次事件影響了嗎？', '只把行星際磁場 Bz 改成北向，其他條件一樣，跟剛才有什麼差別？', '飛到木衛二', '出一題考考我'];
 
 let seq = 0;
@@ -133,7 +133,10 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
       const ctrl = new AbortController();
       abortRef.current = ctrl;
       setBusy(true);
-      const snap = worldSnapshot();
+      // 提問當下凍結一份快照（焦點、選取、時間、事件與問題提到的天體位置）；之後場景繼續播放或改變，回答仍標示它依據的時刻
+      const low = question.toLowerCase();
+      const mentioned = bodyNames().filter((b) => b.names.some((n) => n.length >= 2 && low.includes(n.toLowerCase()))).map((b) => b.id);
+      const snap = worldSnapshot(mentioned.slice(0, 8));
       const history: HistoryTurn[] = [];
       for (const m of msgsRef.current) {
         if (m.kind === 'user') history.push({ role: 'user', content: m.text, focusId: m.focusId });
@@ -227,7 +230,19 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
       push({ id: nextId(), kind: 'user', text: q, focusId: useAppStore.getState().focusId });
       setText('');
       const ev = useWorldEvent.getState();
-      const intent = parseIntent(q, { bodies: bodyNames(), hasEvent: ev.startJdTdb !== null, hasComparison: ev.comparison !== null, bzNt: ev.params.bzNt });
+      const before = worldSnapshot();
+      const intent = parseIntent(q, { bodies: bodyNames(), hasEvent: ev.startJdTdb !== null, hasComparison: ev.comparison !== null, bzNt: ev.params.bzNt, focusId: before.focusId, parentId: before.parentId });
+      if (intent?.askFirst) {
+        // 先依「提問當下」的場景回答，再執行操作；第二步以預覽呈現，由使用者確認
+        void ask(q).then(() => {
+          const ok = propose(intent.action, null);
+          if (!ok || !intent.then) return;
+          const next = parseAction(intent.then, env);
+          if (typeof next === 'string') return;
+          push({ id: nextId(), kind: 'preview', action: next, lines: [`這是你要求的第二步：看完之後按「確認執行」，回到出發前觀察的${env.bodyName(before.focusId)}。`, '回到的是該天體的環繞視角（不是出發前確切的機位）；世界時間不會重設。'], followUp: null, state: 'pending' });
+        });
+        return;
+      }
       if (intent) {
         const ok = propose(intent.action, intent.alsoAsk ? q : null);
         if (ok || !intent.alsoAsk) return;
@@ -474,7 +489,7 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
             <section className="as-quiz" data-testid="quiz-card" data-template={qs.quiz.templateId} data-done={qs.done} data-attempt={qs.attempt}>
               <div className="as-meta">
                 <span className="as-tag">{qs.quiz.moduleId}</span>
-                <span className="as-tag">{qs.quiz.sceneBased ? '取材自目前場景' : '獨立題目'}</span>
+                <span className="as-tag" data-testid="quiz-origin">{qs.quiz.variant ? '變式題（數字與原實驗不同）' : qs.quiz.sceneBased ? '取材自建題時的場景' : '獨立題目'}</span>
                 {qs.quiz.sceneBased && qs.eventIdAtIssue !== null && qs.eventIdAtIssue !== eventId && <span className="as-tag as-warn">出題後情境已改變（以出題當時為準）</span>}
               </div>
               <h3>{qs.quiz.title}</h3>

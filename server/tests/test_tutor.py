@@ -58,7 +58,8 @@ def test_before_arrival_says_not_yet_and_suggests_next_step():
 def test_after_arrival_reports_recomputed_standoff():
     r = ask("地球磁層現在受到這次事件影響了嗎？", scene(event=event(45)))
     arrival = ph.dbm_arrival(1200, 400, 0.5e-7) if hasattr(ph, "dbm_arrival") else None
-    assert "已受" in r["reply"]
+    # 措辭區分「此刻」與「穩定後」（E–L 17:00 輪）：抵達後說明正在響應，數值標為穩定後的 Shue 值
+    assert "已抵達" in r["reply"] and "穩定後" in r["reply"]
     # 回答中的磁層頂數值必須等於後端自己用 Shue 公式重算的值（不採信前端傳來的數字）
     e6 = next(f for f in r["facts"] if f["id"] == "E6")
     assert "R_E" in e6["text"] and e6.get("sourceId") == "shue1998"
@@ -71,8 +72,13 @@ def test_client_numbers_are_not_trusted():
     r = ask("磁層現在被壓縮到多少？", sc)
     e7 = next(f for f in r["facts"] if f["id"] == "E7")
     assert "3.3" not in e7["text"]
+    # 3.3 R_E 不在平靜值與穩定值之間：與模型不相容的畫面讀值不採用，也不出現在回答裡（E–L 17:00 輪加嚴）
     e10 = next(f for f in r["facts"] if f["id"] == "E10")
-    assert "3.3" in e10["text"] and "不同" in e10["text"] and e10["kind"] == "state"
+    assert e10["kind"] == "limit" and "不採用" in e10["text"] and "3.3" not in r["reply"]
+    # 合理的畫面讀值（介於平靜值與穩定值之間）才標成「此刻的畫面讀值」，且與穩定值分開陳述
+    ok = ask("磁層現在被壓縮到多少？", scene(event={**event(45), "clientStandoffRe": 9.4, "clientStage": "response", "synced": True}))
+    e10 = next(f for f in ok["facts"] if f["id"] == "E10")
+    assert e10["kind"] == "state" and "9.40" in e10["text"] and "畫面讀值" in e10["text"]
 
 
 def comparison(t_s: float):

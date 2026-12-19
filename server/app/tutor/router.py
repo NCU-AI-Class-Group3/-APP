@@ -84,6 +84,8 @@ class QuizResponse(_Model):
     scene_based: bool
     #: 練習題（非正式評量）
     practice: bool = True
+    #: 變式題：同概念、數字與原實驗不同（不取材自目前場景）
+    variant: bool = False
     stamp: dict[str, Any] = {}
 
 
@@ -98,14 +100,26 @@ def make_quiz(req: QuizRequest) -> QuizResponse:
     else:
         tpl = quiz.choose(scene, req.module_id, req.level, req.exclude, rng, req.concept_id)
     params = tpl.params(scene, rng)
+    if not req.variant:
+        params.pop("var", None)  # 「變式」只在使用者要求同概念換數字時標示
     built = tpl.build(params)
     s = req.scene
-    stamp: dict[str, Any] = {} if s is None else {"v": s.version, "jd": s.jd_tdb, "focus": s.focus_id, "page": s.page, **({"event": s.event.id, "t": s.event.t_s} if s.event else {})}
     used_scene = scene is not None and tpl.scene_based and (scene.event is not None or tpl.id == "m1-light-time")
+    # 建題快照：題目鎖住的事件、A／B 身分與目前顯示、時間、終點距離與契約版本（批改只用 token 內的參數）
+    stamp: dict[str, Any] = {} if s is None else {"v": s.version, "jd": s.jd_tdb, "focus": s.focus_id, "page": s.page, **({"event": s.event.id, "t": s.event.t_s} if s.event else {})}
+    if s is not None and s.event is not None and used_scene:
+        stamp["contract"] = quiz.EVENT_CONTRACT
+        if s.event.earth_distance_rsun is not None:
+            stamp["earthRsun"] = s.event.earth_distance_rsun
+        if s.comparison is not None:
+            c = s.comparison
+            stamp["ab"] = {"a": c.a_event_id, "b": c.b_event_id, "shown": quiz.active_run(c, s.event), "key": c.changed_key}
+    if req.variant:
+        stamp["variant"] = True
     return QuizResponse(
         token=quiz.make_token(tpl.id, params, stamp), template_id=tpl.id, module_id=tpl.module_id, concept_id=tpl.concept_id, level=tpl.level,
         title=tpl.title, prompt=built.prompt, kind=built.kind, unit=quiz.UNIT_LABEL.get(built.unit, built.unit) if built.unit else None,
-        options=list(built.options), hint_count=len(built.hints), page=tpl.page, source_ids=list(tpl.source_ids), scene_based=used_scene, stamp=stamp,
+        options=list(built.options), hint_count=len(built.hints), page=tpl.page, source_ids=list(tpl.source_ids), scene_based=used_scene, variant=bool(req.variant), stamp=stamp,
     )
 
 

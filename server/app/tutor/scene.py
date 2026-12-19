@@ -49,6 +49,7 @@ class EventSnapshot(_Model):
     params: EventParams
     #: 事件起點對應的世界時間（JD TDB）
     start_jd_tdb: float | None = Field(default=None, ge=2.0e6, le=3.0e6)
+    #: 傳播終點的日地距離（R☉）：取樣政策為「事件起始時刻的星曆距離，事件期間固定」（事件契約 v2）
     earth_distance_rsun: float | None = Field(default=None, ge=150, le=300)
     #: 前端讀值（只用來比對是否同步，不作為答案依據）
     client_standoff_re: float | None = Field(default=None, alias="clientStandoffRe", ge=1, le=40)
@@ -66,6 +67,10 @@ class Comparison(_Model):
     a: ComparisonRun
     b: ComparisonRun
     t_s: float = Field(alias="tS", ge=0, le=ph.EVENT_DURATION_S)
+    #: 目前畫面套用的是哪一組（a／b）；題目與回答據此標示，不改變 A、B 的身分
+    active: Literal["a", "b"] | None = None
+    a_event_id: str | None = Field(default=None, max_length=64, pattern=r"^[A-Za-z0-9_.:-]+$")
+    b_event_id: str | None = Field(default=None, max_length=64, pattern=r"^[A-Za-z0-9_.:-]+$")
 
 
 class CameraSnapshot(_Model):
@@ -90,6 +95,8 @@ class SceneSnapshot(_Model):
     #: 目前焦點到太陽、到母體的距離（km；前端以星曆計算；後端視為 state）
     focus_sun_distance_km: float | None = Field(default=None, ge=0, le=1e11)
     focus_parent_distance_km: float | None = Field(default=None, ge=0, le=1e11)
+    #: 日心 ICRF 位置（km）：焦點、選取、最近觀察過與問題提到的天體在模擬時刻的星曆位置；後端用來算任意兩者的距離
+    positions_km: dict[str, tuple[float, float, float]] = Field(default_factory=dict, max_length=24)
     camera: CameraSnapshot | None = None
     event: EventSnapshot | None = None
     comparison: Comparison | None = None
@@ -191,6 +198,12 @@ class EventModel:
     storm_dp_npa: float
     arrived: bool
     earth_rsun: float
+    #: 20 R☉ 以內的示意段對應的物理時間（小時；以初速等速通過，僅供時間對應）
+    launch_h: float = 0.0
+    #: 事件起點至今的物理經過時間（小時）
+    elapsed_h: float = 0.0
+    #: True＝終點用的是快照提供的星曆日地距離；False＝沒有提供，退回 1 AU
+    earth_from_ephemeris: bool = False
 
     @property
     def standoff_now_re(self) -> float:
@@ -235,6 +248,9 @@ def event_model(p: EventParams, t_s: float, earth_rsun: float | None = None) -> 
         speed = ph.dbm_speed_km_s(p.v0_km_s, p.wind_km_s, gamma, sci_t)
         is_model = True
     arrived = stage not in ("flare", "transit")
+    launch_h = (ph.DBM_R0_RSUN - 1.1) * ph.RSUN_KM / p.v0_km_s / 3600
+    t2 = t1 + ph.EVENT_TRANSIT_S
+    elapsed_h = launch_h * t_s / t1 if t_s <= t1 else launch_h + (t_s - t1) * comp / 3600 if t_s <= t2 else launch_h + transit_s / 3600 + (t_s - t2) * ph.MAG_TIME_COMPRESSION / 3600
     hours_left = None if arrived else (transit_s - max(0.0, t_s - t1) * comp) / 3600 if t_s >= t1 else transit_s / 3600
     clamp = lambda x, a, b: min(b, max(a, x))  # noqa: E731
     quiet_v = clamp(p.wind_km_s, 250, 1200)
@@ -246,6 +262,7 @@ def event_model(p: EventParams, t_s: float, earth_rsun: float | None = None) -> 
         front_rsun=front, front_speed_km_s=speed, front_is_model=is_model, hours_to_arrival=hours_left,
         quiet_standoff_re=ph.shue_standoff_re(ph.QUIET_BZ_NT, q_dp), storm_standoff_re=ph.shue_standoff_re(p.bz_nt, s_dp),
         quiet_dp_npa=q_dp, storm_dp_npa=s_dp, arrived=arrived, earth_rsun=earth,
+        launch_h=launch_h, elapsed_h=elapsed_h, earth_from_ephemeris=earth_rsun is not None,
     )
 
 
@@ -261,13 +278,52 @@ def bz_word(bz: float) -> str:
     return "南向" if bz < 0 else "北向" if bz > 0 else "零"
 
 
+def _earth_note(m: EventModel) -> str:
+    au = m.earth_rsun / ph.AU_RSUN
+    if m.earth_from_ephemeris:
+        return f"事件起始時刻的星曆日地距離 {_n(m.earth_rsun, 2)} R☉（{_n(au, 4)} AU），事件期間固定"
+    return f"固定的 1 AU（{_n(m.earth_rsun, 2)} R☉；這個快照沒有提供星曆日地距離）"
+
+
+def client_now_re(e: EventSnapshot, m: EventModel) -> float | None:
+    """畫面此刻的磁層頂讀值（R_E）；只有在畫面與時間軸同步、階段一致時才視為「此刻」的讀值。"""
+    if e.client_standoff_re is None or e.synced is False or (e.client_stage and e.client_stage != m.stage):
+        return None
+    return e.client_standoff_re
+
+
+def _now_vs_steady(e: EventSnapshot, m: EventModel) -> str:
+    """模型能確定的部分：階段與「條件穩定後」的 Shue 值。此刻的瞬時值是畫面逐步響應模擬的讀值，另列為 E10。"""
+    t = f"事件時間 {_n(e.t_s, 1)} s"
+    if m.stage in ("response", "aurora"):
+        return f"此刻（{t}）CME 已抵達，磁層正在響應；待響應穩定後的 Shue 值是 {_n(m.storm_standoff_re)} R_E（比平靜值 {_n(m.quiet_standoff_re)} R_E 少 {_n(m.quiet_standoff_re - m.storm_standoff_re)} R_E）。這是穩定後的值，不是此刻的瞬時值"
+    if m.stage == "arrival":
+        return f"此刻（{t}）增壓的太陽風剛到地球附近，尚未越過弓形震波，磁層還沒有變化（仍在平靜值約 {_n(m.quiet_standoff_re)} R_E）；待響應穩定後的 Shue 值是 {_n(m.storm_standoff_re)} R_E"
+    return f"此刻（{t}）尚未受這次事件影響：磁層頂日下點仍在平靜值約 {_n(m.quiet_standoff_re)} R_E；CME 抵達並穩定後的 Shue 值會是 {_n(m.storm_standoff_re)} R_E"
+
+
+def now_reading_fact(e: EventSnapshot, m: EventModel, fid: str) -> Fact | None:
+    """畫面此刻的讀值（前端送來，後端沒有重算逐步響應）：只在落在平靜值與穩定值之間時引用，並標明是畫面讀值。"""
+    now = client_now_re(e, m)
+    if now is None:
+        return None
+    lo, hi = sorted((m.quiet_standoff_re, m.storm_standoff_re))
+    t = f"事件時間 {_n(e.t_s, 1)} s"
+    if not (lo - 0.6 <= now <= hi + 0.6):
+        return Fact(fid, "畫面讀值不一致", f"畫面送來的磁層頂讀值與模型不相容（不在平靜值與穩定值之間），不採用；以上以後端重算為準", "limit")
+    target = m.storm_standoff_re if m.stage in ("response", "aurora") else m.quiet_standoff_re
+    tail = "與穩定值一致" if abs(now - target) < 0.3 else "還在往穩定值移動——兩個數字不同是因為時間還沒到，不是算錯"
+    return Fact(fid, "此刻的畫面讀值", f"此刻（{t}）畫面的逐步響應模擬讀到磁層頂日下點約 {_n(now)} R_E，{tail}（畫面讀值；逐步響應的過程後端沒有重算）", "state", None, now, "R_E")
+
+
 def event_facts(e: EventSnapshot, prefix: str = "E") -> tuple[list[Fact], EventModel]:
     m = event_model(e.params, e.t_s, e.earth_distance_rsun)
     p = e.params
     f: list[Fact] = [
         Fact(f"{prefix}1", "事件與階段", f"事件 {e.id}，動畫時間 {_n(e.t_s, 1)} s／70 s，階段「{m.stage_label}」，{'播放中' if e.playing else '已暫停'}", "state"),
         Fact(f"{prefix}2", "CME 初速（20 R☉ 處）", f"{_n(p.v0_km_s, 0)} km/s；背景太陽風 {_n(p.wind_km_s, 0)} km/s；阻力參數 γ = {_n(p.gamma_e7, 2)}×10⁻⁷ km⁻¹", "assumption", "vrsnak2013"),
-        Fact(f"{prefix}3", "DBM 傳播時間（20 R☉→地球）", f"{_n(m.transit_h, 1)} 小時；到達速度 {_n(m.arrival_speed_km_s, 0)} km/s", "model", "vrsnak2013", m.transit_h, "h"),
+        Fact(f"{prefix}3", "DBM 傳播時間（20 R☉→地球）", f"{_n(m.transit_h, 1)} 小時；到達速度 {_n(m.arrival_speed_km_s, 0)} km/s；終點取{_earth_note(m)}", "model", "vrsnak2013", m.transit_h, "h"),
+        Fact(f"{prefix}11", "事件時間（物理時間）", f"事件起點至此刻已過 {_n(m.elapsed_h, 1)} 小時；其中 20 R☉ 以內的示意段佔 {_n(m.launch_h, 1)} 小時（等速近似，不是模型），事件起點到抵達地球共 {_n(m.launch_h + m.transit_h, 1)} 小時" + ("" if m.arrived else f"，還要約 {_n(m.launch_h + m.transit_h - m.elapsed_h, 1)} 小時抵達"), "model", "vrsnak2013"),
     ]
     if m.front_rsun is None:
         f.append(Fact(f"{prefix}4", "CME 前緣", "尚未噴發（閃焰階段，示意動畫）", "concept"))
@@ -280,32 +336,40 @@ def event_facts(e: EventSnapshot, prefix: str = "E") -> tuple[list[Fact], EventM
     f += [
         Fact(f"{prefix}5", "假設：抵達時的太陽風", f"數密度 {_n(p.density_cm3, 0)} cm⁻³、IMF Bz = {_n(p.bz_nt, 0)} nT（{bz_word(p.bz_nt)}）；DBM 不提供密度與磁場，這兩個是使用者設定的假設值", "assumption"),
         Fact(f"{prefix}6", "磁層頂日下點（Shue 1998）", f"平靜時 {_n(m.quiet_standoff_re)} R_E（動壓 {_n(m.quiet_dp_npa)} nPa）；CME 抵達後 {_n(m.storm_standoff_re)} R_E（動壓 {_n(m.storm_dp_npa)} nPa）", "model", "shue1998", m.storm_standoff_re, "R_E"),
-        Fact(f"{prefix}7", "此刻的磁層", (f"已受這次事件影響：磁層頂日下點被壓到約 {_n(m.storm_standoff_re)} R_E（比平靜時少 {_n(m.quiet_standoff_re - m.storm_standoff_re)} R_E）" if m.stage in ("response", "aurora") else "增壓的太陽風剛到地球附近，尚未越過弓形震波，磁層還沒有變化" if m.stage == "arrival" else f"尚未受這次事件影響：磁層頂日下點仍在平靜值約 {_n(m.quiet_standoff_re)} R_E"), "model", "shue1998"),
+        Fact(f"{prefix}7", "此刻與穩定後的磁層", _now_vs_steady(e, m), "model", "shue1998"),
         Fact(f"{prefix}8", "極光與地磁活動（概念）", ("Bz 為南向，日側磁重聯較容易發生，能量較易進入磁層，極光增強並向低緯擴張（概念示意，不輸出 Kp／Dst）" if p.bz_nt < 0 else "Bz 為北向，即使磁層被壓縮，能量耦合仍弱，極光變化不大——CME 抵達不等於磁暴") if m.arrived else "CME 還沒抵達，極光仍是平靜狀態；抵達後是否增強主要取決於 Bz 方向", "concept", "edu:M6"),
     ]
     if e.client_stage and e.client_stage != m.stage:
         f.append(Fact(f"{prefix}9", "同步狀態", f"畫面階段（{STAGE_LABEL.get(e.client_stage, e.client_stage)}）與時間軸重算的階段不同，畫面可能還在快轉追上；以上以時間軸重算為準", "limit"))
     elif e.synced is False:
         f.append(Fact(f"{prefix}9", "同步狀態", "畫面的磁層模擬還在追上時間軸（拖曳後快轉中）；以上以時間軸重算為準", "limit"))
-    if e.client_standoff_re is not None and e.client_stage == m.stage and e.synced is not False:
-        target = m.storm_standoff_re if m.stage in ("response", "aurora") else m.quiet_standoff_re
-        if abs(e.client_standoff_re - target) >= 0.3:
-            f.append(Fact(f"{prefix}10", "畫面上的即時模擬讀值", f"畫面中的磁層模擬此刻讀到磁層頂約 {_n(e.client_standoff_re, 1)} R_E，與公式的穩定值 {_n(target)} R_E 不同：畫面是隨時間逐步響應的模擬（太陽風參數漸變），公式值是條件穩定後的結果", "state", None, e.client_standoff_re, "R_E"))
-        else:
-            f.append(Fact(f"{prefix}10", "畫面上的即時模擬讀值", f"畫面中的磁層模擬此刻讀到磁層頂約 {_n(e.client_standoff_re, 1)} R_E，與公式值一致", "state", None, e.client_standoff_re, "R_E"))
+    nr = now_reading_fact(e, m, f"{prefix}10")
+    if nr is not None:
+        f.append(nr)
     f.append(Fact(f"{prefix}L", "模型限制", "這是設定條件下的教學情境，不是預報：DBM 為一維常數阻力模型（到達時間誤差實務上常達 ±10 小時）；磁層頂用 Shue 1998 經驗式；極光與活動度是概念示意", "limit"))
     return f, m
 
 
-def comparison_facts(c: Comparison) -> list[Fact]:
-    ma = event_model(c.a.params, c.t_s)
-    mb = event_model(c.b.params, c.t_s)
+def active_run(c: Comparison, e: EventSnapshot | None) -> str | None:
+    """畫面目前套用 A 還是 B：優先用快照明示的 active，其次用事件參數比對。"""
+    if c.active:
+        return c.active
+    if e is None:
+        return None
+    return "b" if e.params == c.b.params else "a" if e.params == c.a.params else None
+
+
+def comparison_facts(c: Comparison, e: EventSnapshot | None = None) -> list[Fact]:
+    # 兩組與一般事件問答用同一個終點距離（事件契約 v2），否則同一畫面會出現兩種傳播時間
+    earth = e.earth_distance_rsun if e is not None else None
+    ma = event_model(c.a.params, c.t_s, earth)
+    mb = event_model(c.b.params, c.t_s, earth)
     pa, pb = c.a.params, c.b.params
     changed = [k for k in type(pa).model_fields if getattr(pa, k) != getattr(pb, k)]
     names = {"v0_km_s": "CME 初速", "wind_km_s": "背景風速", "gamma_e7": "阻力參數", "half_width_deg": "半張角", "density_cm3": "數密度", "bz_nt": "IMF Bz"}
     same = "、".join(names[k] for k in names if k not in changed)
     facts = [
-        Fact("C1", "對照設定", f"A「{c.a.label}」與 B「{c.b.label}」只改了：{'、'.join(names[k] for k in changed) or '（沒有差異）'}；其餘（{same}）相同，比較時刻同為動畫時間 {_n(c.t_s, 1)} s", "state"),
+        Fact("C1", "對照設定", f"A「{c.a.label}」與 B「{c.b.label}」只改了：{'、'.join(names[k] for k in changed) or '（沒有差異）'}；其餘（{same}）相同，比較時刻同為動畫時間 {_n(c.t_s, 1)} s；傳播終點同為{_earth_note(ma)}", "state"),
         Fact("C2", "A 的條件與結果", f"Bz = {_n(pa.bz_nt, 0)} nT（{bz_word(pa.bz_nt)}）、密度 {_n(pa.density_cm3, 0)} cm⁻³、初速 {_n(pa.v0_km_s, 0)} km/s → DBM 傳播 {_n(ma.transit_h, 1)} h；抵達後磁層頂 {_n(ma.storm_standoff_re)} R_E、動壓 {_n(ma.storm_dp_npa)} nPa", "model", "shue1998"),
         Fact("C3", "B 的條件與結果", f"Bz = {_n(pb.bz_nt, 0)} nT（{bz_word(pb.bz_nt)}）、密度 {_n(pb.density_cm3, 0)} cm⁻³、初速 {_n(pb.v0_km_s, 0)} km/s → DBM 傳播 {_n(mb.transit_h, 1)} h；抵達後磁層頂 {_n(mb.storm_standoff_re)} R_E、動壓 {_n(mb.storm_dp_npa)} nPa", "model", "shue1998"),
         Fact("C4", "差值（B − A）", f"傳播時間差 {_n(mb.transit_h - ma.transit_h, 1)} h；動壓差 {_n(mb.storm_dp_npa - ma.storm_dp_npa)} nPa；磁層頂日下點差 {_n(mb.storm_standoff_re - ma.storm_standoff_re)} R_E", "model", "shue1998", mb.storm_standoff_re - ma.storm_standoff_re, "R_E"),
@@ -313,7 +377,10 @@ def comparison_facts(c: Comparison) -> list[Fact]:
     if not ma.arrived and not mb.arrived:
         facts.append(Fact("C6", "此刻的狀態", f"比較時刻（動畫時間 {_n(c.t_s, 1)} s）兩個情境的 CME 都還沒抵達地球，磁層頂都還在平靜值約 {_n(ma.quiet_standoff_re)} R_E；上面的差別是「抵達後」的模型結果，把時間移到抵達之後才會在畫面上看到", "model", "shue1998"))
     elif ma.stage in ("response", "aurora") and mb.stage in ("response", "aurora"):
-        facts.append(Fact("C6", "此刻的狀態", f"比較時刻（動畫時間 {_n(c.t_s, 1)} s）兩個情境的 CME 都已抵達，磁層正在響應：A 的磁層頂穩定值 {_n(ma.storm_standoff_re)} R_E、B 的 {_n(mb.storm_standoff_re)} R_E", "model", "shue1998"))
+        on = active_run(c, e)
+        nr = now_reading_fact(e, mb if on == "b" else ma, "x") if e is not None and on else None
+        now_text = f"；此刻畫面套用情境 {on.upper()}，逐步響應模擬讀到約 {_n(nr.value or 0)} R_E（畫面讀值，還沒穩定時會與穩定值不同）" if nr is not None and nr.kind == "state" and on else ""
+        facts.append(Fact("C6", "此刻與穩定後", f"比較時刻（動畫時間 {_n(c.t_s, 1)} s）兩個情境的 CME 都已抵達，磁層正在響應。待響應穩定後：A 的磁層頂 {_n(ma.storm_standoff_re)} R_E、B 的 {_n(mb.storm_standoff_re)} R_E{now_text}", "model", "shue1998"))
     if "bz_nt" in changed and len(changed) == 1:
         south, north = (c.a, c.b) if pa.bz_nt < pb.bz_nt else (c.b, c.a)
         facts.append(Fact("C5", "為什麼不同", f"兩次的 CME 速度、密度都一樣，所以到達時間與動壓相同；差別只在 Bz。「{south.label}」Bz 較偏南，日側磁重聯較有效，能量較易進入磁層、極光較強；「{north.label}」Bz 較偏北，耦合弱、極光變化小。Shue 模型中 Bz 也讓磁層頂位置差 {_n(abs(mb.storm_standoff_re - ma.storm_standoff_re))} R_E（南向時較靠近地球）", "concept", "edu:M6"))

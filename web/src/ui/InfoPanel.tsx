@@ -38,9 +38,25 @@ export function InfoPanel({ provider, flightStatus, flightDetail, onFly }: Props
   );
 }
 
+/** 「選取」是點選後在這裡看資料的對象；「正在觀察」是相機跟隨的對象。兩者可以不同，助教問「它」時以這兩者判斷。 */
+function UnselectedNote({ provider }: { provider: EphemerisProvider }) {
+  const focusId = useAppStore((s) => s.focusId);
+  let name = focusId;
+  try {
+    name = provider.getBody(focusId).name.zhTW;
+  } catch {
+    name = focusId;
+  }
+  return (
+    <div className="ui-state" data-testid="info-unselected" data-focus={focusId}>
+      尚未選取天體（相機正在觀察：{name}）。請從左側列表、搜尋或場景點選；向助教問「它」時，沒有選取就是指正在觀察的{name}。
+    </div>
+  );
+}
+
 function InfoBody({ provider, selectedId, jdTdb }: { provider: EphemerisProvider; selectedId: string | null; jdTdb: number }) {
   if (selectedId === null) {
-    return <div className="ui-state">尚未選取天體。請從左側列表、搜尋或場景點選。</div>;
+    return <UnselectedNote provider={provider} />;
   }
   let body: CelestialBody;
   let state: StateVector | null = null;

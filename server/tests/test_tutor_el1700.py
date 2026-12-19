@@ -1,0 +1,305 @@
+"""E–L 17:00 輪的四項審查問題回歸（距離指代、事件契約、A／B 身分、此刻與穩定值）。
+
+每一組都保留「原錯誤」的樣子並斷言新版不再出現；數值基準來自與程式解析解彼此獨立的 RK4 積分
+（web/src/world/fixtures/eventContract.json，TypeScript 測試讀同一份）或可手算的幾何距離。
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.tutor import physics as ph
+from app.tutor import quiz
+from app.tutor.scene import EventParams, event_model
+
+client = TestClient(app)
+AU = ph.AU_KM
+PARAMS = {"v0KmS": 1200, "windKmS": 400, "gammaE7": 0.5, "halfWidthDeg": 40, "densityCm3": 20, "bzNt": -12}
+FIXTURE = json.loads((Path(__file__).resolve().parents[2] / "web" / "src" / "world" / "fixtures" / "eventContract.json").read_text(encoding="utf-8"))
+
+# 日心位置（km）：刻意選容易手算的幾何。地球 0.9838 AU、火星 1.5 AU（與地球夾 90°）、木星 5.2 AU、木衛二在木星 +x 方向 671,000 km。
+POS = {
+    "earth": (0.9838 * AU, 0.0, 0.0),
+    "moon": (0.9838 * AU, 384400.0, 0.0),
+    "mars": (0.0, 1.5 * AU, 0.0),
+    "jupiter": (-5.2 * AU, 0.0, 0.0),
+    "europa": (-5.2 * AU + 671000.0, 0.0, 0.0),
+    "halley": (0.0, 0.0, 35.0 * AU),
+}
+
+
+def scene(focus="earth", **over):
+    base = {"version": 3, "page": "world", "jdTdb": 2461394.0, "utcIso": "2026-12-19T12:00:00", "focusId": focus, "paused": True, "learningLevel": "basic", "scaleMode": "display", "positionsKm": POS}
+    base.update(over)
+    return base
+
+
+def ask(question: str, sc: dict, history=None):
+    r = client.post("/api/tutor/ask", json={"question": question, "scene": sc, "history": history or [], "useModel": False})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def au_in(reply: str) -> list[float]:
+    return [float(x) for x in re.findall(r"(\d+\.\d+)\s*AU", reply)]
+
+
+# ---- 1. 距離、指代、焦點 -------------------------------------------------------------
+
+
+def old_check(r: dict) -> bool:
+    """上一輪 B1 的判定：有依據、不是離線就算過——保留下來證明它擋不住答非所問。"""
+    return r["status"] == "answered" and r["mode"] != "offline" and len(r["facts"]) > 0
+
+
+def strict_check(r: dict, subject: str, ref_name: str, au: float) -> bool:
+    return r.get("resolvedBodyId") == subject and ref_name in r["reply"] and any(abs(x - au) <= 5e-4 for x in au_in(r["reply"])) and "UTC" in r["reply"]
+
+
+def test_original_wrong_answer_passes_old_check_but_fails_strict_check():
+    wrong = {"reply": "太陽的類別與母體：恆星，太陽系的中心天體。", "status": "answered", "mode": "rules", "facts": [{}], "resolvedBodyId": "sun"}
+    assert old_check(wrong)
+    assert not strict_check(wrong, "earth", "太陽", 0.9838)
+
+
+def test_it_distance_to_sun_answers_for_focus_with_units_time_source():
+    r = ask("它現在離太陽多遠？", scene("earth"))
+    assert strict_check(r, "earth", "太陽", 0.9838), r["reply"]
+    assert r["reply"].startswith("地球") and "km" in r["reply"] and "光行時" in r["reply"] and "物理距離" in r["reply"]
+    assert "恆星，太陽系的中心天體" not in r["reply"]
+    d1 = next(f for f in r["facts"] if f["id"] == "D1")
+    assert d1["kind"] == "state" and d1["sourceId"] == "ephemeris"
+    # 1.4717e8 km（0.9838 × 149597870.7）
+    assert "1.472×10⁸ km" in r["reply"]
+
+
+@pytest.mark.parametrize(
+    ("focus", "q", "subject", "ref", "au"),
+    [
+        ("earth", "太陽離它有多遠？", "earth", "太陽", 0.9838),
+        ("mars", "它現在離太陽多遠", "mars", "太陽", 1.5),
+        ("earth", "火星離太陽多遠？", "mars", "太陽", 1.5),
+        ("earth", "火星現在離地球多遠？", "mars", "地球", math.hypot(0.9838, 1.5)),
+        ("halley", "這顆彗星離太陽多遠？", "halley", "太陽", 35.0),
+        ("europa", "它跟太陽的距離是多少？", "europa", "太陽", 5.2 - 671000 / AU),
+    ],
+)
+def test_distance_variants(focus, q, subject, ref, au):
+    r = ask(q, scene(focus))
+    assert strict_check(r, subject, ref, au), r["reply"]
+
+
+def test_follow_up_keeps_question_type_and_switches_subject():
+    """地球問完距離 → 飛到木衛二問「那它呢？它繞誰轉？帶我去母行星，再回到剛才的位置」。"""
+    hist = [{"role": "user", "content": "它現在離太陽多遠？", "focusId": "earth"}, {"role": "assistant", "content": "地球此刻到太陽 0.9838 AU", "focusId": "earth"}]
+    r = ask("那它呢？它繞誰轉？帶我去母行星，再回到剛才的位置", scene("europa", previousFocusIds=["earth"]), hist)
+    assert r["resolvedBodyId"] == "europa"
+    assert strict_check(r, "europa", "太陽", 5.2 - 671000 / AU), r["reply"]
+    assert "繞木星運行" in r["reply"]
+    # 操作子句不由後端執行，只以允許清單內的建議呈現
+    assert any(s["type"] == "focus" and s.get("bodyId") == "jupiter" for s in r["suggestions"])
+    assert "地球此刻" not in r["reply"]
+
+
+def test_follow_up_about_sun_distance_uses_conversation_subject():
+    hist = [{"role": "user", "content": "火星多大？", "focusId": "mars"}, {"role": "assistant", "content": "火星的平均半徑 3389.5 km", "focusId": "mars"}]
+    r = ask("那跟太陽的距離呢？", scene("mars"), hist)
+    assert strict_check(r, "mars", "太陽", 1.5), r["reply"]
+
+
+def test_parent_distance_in_km():
+    r = ask("現在離母行星幾公里？", scene("europa"))
+    assert r["resolvedBodyId"] == "europa" and "木星" in r["reply"] and "671,000 km" in r["reply"]
+    r = ask("月球現在離母行星幾公里", scene("earth"))
+    assert r["resolvedBodyId"] == "moon" and "384,400 km" in r["reply"]
+
+
+def test_selected_differs_from_focus_asks_instead_of_guessing():
+    r = ask("它離太陽多遠？", scene("earth", selectedId="mars"))
+    assert r["status"] == "clarify" and {o["bodyId"] for o in r["clarifyOptions"]} == {"earth", "mars"}
+    assert not au_in(r["reply"])
+    # 最近一輪對話談的是火星 → 不必再問
+    hist = [{"role": "assistant", "content": "火星…", "focusId": "mars"}]
+    assert strict_check(ask("它離太陽多遠？", scene("earth", selectedId="mars"), hist), "mars", "太陽", 1.5)
+
+
+def test_sun_focus_asks_what_body_instead_of_encyclopedia():
+    r = ask("它現在離太陽多遠？", scene("sun"))
+    assert r["status"] == "clarify" and "恆星，太陽系的中心天體" not in r["reply"] and not au_in(r["reply"])
+
+
+def test_missing_position_is_declined_not_invented():
+    r = ask("土衛六離太陽多遠？", scene("earth"))
+    assert r["status"] == "insufficient" and not au_in(r["reply"]) and "無法" in r["reply"]
+
+
+def test_implausible_client_position_is_rejected_by_catalog_orbit_bounds():
+    bad = {**POS, "europa": (-5.2 * AU + 9.0e7, 0.0, 0.0)}  # 距木星 9000 萬 km：遠超過目錄軌道（約 67 萬 km）
+    r = ask("現在離母行星幾公里？", scene("europa", positionsKm=bad))
+    assert r["status"] == "insufficient" and "不採用" in r["reply"]
+
+
+def test_camera_altitude_is_not_physical_distance():
+    sc = scene("earth", camera={"mode": "free", "altitudeKm": 12000.0, "nearestId": "earth"})
+    r = ask("我離它表面多高？", sc)
+    assert "12,000 km" in r["reply"] and "展示比例" in r["reply"] and not au_in(r["reply"])
+    r = ask("我離它表面多高？", scene("earth"))
+    assert r["status"] == "insufficient"
+
+
+def test_zooming_does_not_change_physical_distance_and_scale_mode_is_irrelevant():
+    r = ask("把畫面拉遠會改變這個數字嗎？", scene("earth"), [{"role": "user", "content": "它現在離太陽多遠？", "focusId": "earth"}])
+    assert r["reply"].startswith("不會") and any(abs(x - 0.9838) <= 5e-4 for x in au_in(r["reply"]))
+    a = ask("它現在離太陽多遠？", scene("earth", scaleMode="display"))
+    b = ask("它現在離太陽多遠？", scene("earth", scaleMode="real"))
+    assert au_in(a["reply"]) == au_in(b["reply"])
+
+
+def test_two_dates_give_two_distances():
+    jan = ask("它現在離太陽多遠？", scene("earth", jdTdb=2461044.5, utcIso="2026-01-04T00:00:00", positionsKm={"earth": (0.9833 * AU, 0, 0)}))
+    jul = ask("它現在離太陽多遠？", scene("earth", jdTdb=2461227.5, utcIso="2026-07-06T00:00:00", positionsKm={"earth": (0, 1.0167 * AU, 0)}))
+    assert au_in(jan["reply"])[0] == pytest.approx(0.9833, abs=5e-4) and "2026-01-04" in jan["reply"]
+    assert au_in(jul["reply"])[0] == pytest.approx(1.0167, abs=5e-4) and "2026-07-06" in jul["reply"]
+
+
+@pytest.mark.parametrize("q", ["為什麼離太陽越遠的行星公轉越慢？", "CME 前緣現在離地球多遠？", "距離太陽 1 AU、太陽風 400 km/s 的 Parker 螺旋角是多少？", "飛到木衛二"])
+def test_non_distance_questions_are_not_hijacked(q):
+    sc = scene("earth", event={"id": "evt-t", "tS": 15, "playing": False, "params": PARAMS})
+    r = ask(q, sc)
+    assert not any(f["id"] == "D1" for f in r["facts"]), r["reply"]
+
+
+# ---- 2. 事件契約：同一個事件只有一組傳播時間與動壓 ----------------------------------------
+
+
+@pytest.mark.parametrize("case", FIXTURE["cases"], ids=lambda c: c["name"])
+def test_event_model_matches_independent_rk4_fixture(case):
+    i, e, tol = case["input"], case["expected"], FIXTURE["tolerance"]
+    m = event_model(EventParams(v0_km_s=i["v0KmS"], wind_km_s=i["windKmS"], gammaE7=i["gammaE7"], half_width_deg=40, densityCm3=i["densityCm3"], bz_nt=-5), 40.0, i["earthDistanceRsun"])
+    assert m.transit_h == pytest.approx(e["transitHours"], abs=tol["transitHours"])
+    assert m.arrival_speed_km_s == pytest.approx(e["arrivalSpeedKmS"], abs=tol["arrivalSpeedKmS"])
+    # 動壓用未夾限的到達速度（事件模型對 250–1400 km/s 以外才夾限）
+    assert ph.dynamic_pressure_npa(i["densityCm3"], m.arrival_speed_km_s) == pytest.approx(e["dynamicPressureNPa"], abs=tol["dynamicPressureNPa"])
+    assert m.storm_dp_npa == pytest.approx(e["dynamicPressureNPa"], abs=tol["dynamicPressureNPa"])
+
+
+def ev(t_s, dist=211.54, **over):
+    return {"id": "evt-a", "tS": t_s, "playing": False, "params": {**PARAMS, **over.pop("params", {})}, "earthDistanceRsun": dist, **over}
+
+
+def cmp_scene(t_s, shown="b", bz_a=-12, bz_b=8, dist=211.54, **ev_over):
+    a = {**PARAMS, "bzNt": bz_a}
+    b = {**PARAMS, "bzNt": bz_b}
+    comparison = {"changedKey": "bzNt", "tS": t_s, "active": shown, "aEventId": "evt-a", "bEventId": "evt-b", "a": {"label": "原情境", "params": a}, "b": {"label": f"IMF Bz {bz_b:+d} nT", "params": b}}
+    e = {"id": f"evt-{shown}", "tS": t_s, "playing": False, "params": b if shown == "b" else a, "earthDistanceRsun": dist, **ev_over}
+    return scene("earth", event=e, comparison=comparison)
+
+
+def numbers(text: str, unit: str) -> set[str]:
+    return set(re.findall(rf"(\d+\.\d+)\s*{unit}", text))
+
+
+def test_event_answer_and_comparison_share_one_transit_time_and_pressure():
+    """原錯誤：同一畫面一般問答 60.9 h／7.77 nPa，對照 62.3 h／7.72 nPa（對照漏帶星曆日距，退回 1 AU）。"""
+    single = ask("CME 多久抵達？抵達後動壓多少？", scene("earth", event=ev(40)))
+    both = ask("這次對照的兩個情境，結果有什麼差別？", cmp_scene(40))
+    f1 = {f["id"]: f["text"] for f in single["facts"]}
+    f2 = {f["id"]: f["text"] for f in both["facts"]}
+    assert "60.9 小時" in f1["E3"] and "7.77 nPa" in f1["E6"]
+    assert "60.9 h" in f2["C2"] and "60.9 h" in f2["C3"] and "7.77 nPa" in f2["C2"] and "7.77 nPa" in f2["C3"]
+    assert "62.3" not in json.dumps(f2, ensure_ascii=False) and "7.72" not in json.dumps(f2, ensure_ascii=False)
+    # 終點距離與取樣政策寫在事實裡
+    assert "211.54 R☉" in f1["E3"] and "事件期間固定" in f1["E3"] and "211.54 R☉" in f2["C1"]
+
+
+def test_only_bz_changes_keeps_transit_and_pressure_identical():
+    f = {x["id"]: x["text"] for x in ask("兩個情境差在哪？", cmp_scene(45, bz_a=-7, bz_b=3, dist=216.3))["facts"]}
+    assert "傳播時間差 0.0 h；動壓差 0.00 nPa" in f["C4"]
+    assert numbers(f["C2"], "nPa") == numbers(f["C3"], "nPa")
+
+
+def test_without_ephemeris_distance_the_fallback_is_labelled_as_fixed_1au():
+    f = {x["id"]: x["text"] for x in ask("CME 多久抵達？", scene("earth", event={"id": "e", "tS": 10, "playing": False, "params": PARAMS}))["facts"]}
+    assert "62.3 小時" in f["E3"] and "固定的 1 AU" in f["E3"]
+
+
+def test_time_breakdown_separates_schematic_transit_total_and_remaining():
+    m = event_model(EventParams(**{"v0KmS": 1200, "windKmS": 400, "gammaE7": 0.5, "halfWidthDeg": 40, "densityCm3": 20, "bzNt": -12}), 17.0, 211.54)
+    assert m.launch_h == pytest.approx((20 - 1.1) * 695700 / 1200 / 3600, rel=1e-9)  # 3.044 h
+    assert m.elapsed_h == pytest.approx(m.launch_h + m.transit_h * 0.5, rel=1e-9)  # 傳播段走了一半
+    assert m.hours_to_arrival == pytest.approx(m.transit_h * 0.5, rel=1e-9)
+    f = {x["id"]: x["text"] for x in ask("CME 還要多久才到？", scene("earth", event=ev(17)))["facts"]}
+    assert "示意段" in f["E11"] and "30.4 小時抵達" in f["E11"]
+
+
+def test_now_and_steady_state_are_not_confused():
+    """原錯誤：t≈38 時畫面讀 10.28 R_E，回答卻說「此刻」被壓到穩定值。"""
+    r = ask("磁層現在被壓到哪裡？穩定後呢？", scene("earth", event=ev(38, clientStandoffRe=10.28, clientStage="response", synced=True)))
+    assert "此刻" in r["reply"] and "10.28 R_E" in r["reply"] and "穩定後" in r["reply"] and "6.91 R_E" in r["reply"]
+    assert not re.search(r"此刻[^。；]*被壓到約 6\.9", r["reply"])
+    # 沒有同步的畫面讀值：只給穩定值並明說不是瞬時值
+    r = ask("磁層現在被壓到哪裡？", scene("earth", event=ev(38, clientStandoffRe=10.28, clientStage="response", synced=False)))
+    assert "10.28" not in r["reply"] and "不是此刻的瞬時值" in r["reply"]
+    # 抵達前：此刻是平靜值，穩定值是未來
+    r = ask("磁層現在受影響了嗎？", scene("earth", event=ev(20)))
+    assert "尚未受這次事件影響" in r["reply"] and "會是 6.91 R_E" in r["reply"]
+
+
+# ---- 3. A／B 身分與建題快照 ----------------------------------------------------------
+
+
+def make(req: dict) -> dict:
+    r = client.post("/api/tutor/quiz", json=req)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def ab_in(prompt: str) -> tuple[float, float]:
+    m = re.search(r"情境 A（原情境）的 IMF Bz = ([+-]\d+) nT，情境 B（對照）的 Bz = ([+-]\d+) nT", prompt)
+    assert m, prompt
+    return float(m.group(1)), float(m.group(2))
+
+
+@pytest.mark.parametrize(("bz_a", "bz_b"), [(-12, 8), (8, -12), (-7, 3), (5, -19), (-1, 1), (2, 9)])
+@pytest.mark.parametrize("shown", ["a", "b"])
+def test_m6_question_keeps_a_and_b_whichever_run_is_shown(bz_a, bz_b, shown):
+    """原錯誤：畫面套用 B（+8）時題幹寫成 A＝+8、B＝−12。"""
+    q = make({"scene": cmp_scene(40, shown=shown, bz_a=bz_a, bz_b=bz_b), "templateId": "m6-bz", "level": "basic"})
+    assert ab_in(q["prompt"]) == (bz_a, bz_b)
+    assert f"建題時畫面顯示的是情境 {shown.upper()}" in q["prompt"]
+    assert q["sceneBased"] is True and q["variant"] is False
+    assert q["stamp"]["ab"] == {"a": "evt-a", "b": "evt-b", "shown": shown, "key": "bzNt"} and q["stamp"]["contract"] == quiz.EVENT_CONTRACT and q["stamp"]["earthRsun"] == 211.54
+    # 正解與畫面顯示哪一組無關；解析點名較偏南的那一組
+    g = client.post("/api/tutor/quiz/grade", json={"token": q["token"], "answer": "0", "attempt": 1, "submissionId": f"ab{abs(bz_a)}{abs(bz_b)}{shown}x"}).json()
+    assert g["result"] == "correct" and f"情境 {'A' if bz_a < bz_b else 'B'}（{min(bz_a, bz_b):+d} nT" in g["explanation"]
+
+
+def test_quiz_is_locked_to_snapshot_after_scene_changes():
+    q = make({"scene": cmp_scene(40, shown="b"), "templateId": "m5-pressure", "level": "advanced"})
+    assert "482 km/s" in q["prompt"] and "情境 A 與 B 的密度、速度相同" in q["prompt"]
+    # 之後場景換成別的事件，批改仍用 token 內的參數：7.77 nPa（211.54 R☉ 的到達速度 482 km/s）
+    g = client.post("/api/tutor/quiz/grade", json={"token": q["token"], "answer": "7.77 nPa", "attempt": 1, "submissionId": "lock-1"}).json()
+    assert g["result"] == "correct"
+    g = client.post("/api/tutor/quiz/grade", json={"token": q["token"], "answer": "7.2 nPa", "attempt": 1, "submissionId": "lock-2"}).json()
+    assert g["result"] == "incorrect"
+
+
+def test_single_event_question_does_not_call_the_hypothetical_run_b():
+    q = make({"scene": scene("earth", event=ev(40)), "templateId": "m6-bz", "level": "basic"})
+    assert "情境 A" not in q["prompt"] and "目前情境" in q["prompt"] and "題目的假設" in q["prompt"] and "-12 nT" in q["prompt"]
+
+
+def test_variant_is_labelled_and_not_tied_to_the_experiment():
+    q = make({"scene": cmp_scene(40), "templateId": "m6-bz", "level": "basic", "variant": True, "seed": 3})
+    assert q["variant"] is True and q["sceneBased"] is False and "變式題" in q["prompt"] and "情境 A" not in q["prompt"]
+    q5 = make({"scene": cmp_scene(40), "templateId": "m5-pressure", "level": "advanced", "variant": True, "seed": 3})
+    assert "變式題" in q5["prompt"]
+    plain = make({"templateId": "m5-pressure", "level": "advanced", "seed": 3})
+    assert "變式題" not in plain["prompt"]

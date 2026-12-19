@@ -152,6 +152,8 @@ export interface Quiz {
   readonly page?: string;
   readonly sourceIds: readonly string[];
   readonly sceneBased: boolean;
+  /** 變式題：同概念、數字與原實驗不同。 */
+  readonly variant: boolean;
   readonly stamp: Record<string, unknown>;
 }
 
@@ -160,7 +162,7 @@ function parseQuiz(v: unknown): Quiz | null {
   return {
     token: v.token, templateId: v.templateId, moduleId: v.moduleId, conceptId: str(v.conceptId) ? v.conceptId : '', level: str(v.level) ? v.level : 'basic', title: str(v.title) ? v.title : '', prompt: v.prompt, kind: v.kind,
     ...(str(v.unit) ? { unit: v.unit } : {}), options: arr(v.options).filter(str), hintCount: typeof v.hintCount === 'number' ? v.hintCount : 0, ...(str(v.page) ? { page: v.page } : {}),
-    sourceIds: arr(v.sourceIds).filter(str), sceneBased: v.sceneBased === true, stamp: isObj(v.stamp) ? v.stamp : {},
+    sourceIds: arr(v.sourceIds).filter(str), sceneBased: v.sceneBased === true, variant: v.variant === true, stamp: isObj(v.stamp) ? v.stamp : {},
   };
 }
 

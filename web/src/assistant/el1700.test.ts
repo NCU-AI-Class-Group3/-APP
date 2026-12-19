@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import type { WorldSnapshot } from '../world/worldState';
+import { parseIntent, type IntentContext } from './intents';
+import { offlineAnswer } from './offline';
+import { masteryByConcept, wrongBook, type Attempt } from './progress';
+
+/** E–L 17:00 輪回歸：多步驟指令、離線距離回答、格式錯誤不計入錯題本。 */
+const BODIES = [
+  { id: 'europa', names: ['木衛二', 'Europa'] },
+  { id: 'jupiter', names: ['木星', 'Jupiter'] },
+  { id: 'earth', names: ['地球', 'Earth'] },
+  { id: 'sun', names: ['太陽', 'Sun'] },
+];
+const ctx: IntentContext = { bodies: BODIES, hasEvent: false, hasComparison: false, bzNt: -12, focusId: 'europa', parentId: 'jupiter' };
+
+describe('多步驟指令：先回答、再飛往母行星、最後回到出發點', () => {
+  it('「那它呢？它繞誰轉？帶我去母行星，再回到剛才的位置」', () => {
+    const r = parseIntent('那它呢？它繞誰轉？帶我去母行星，再回到剛才的位置', ctx);
+    expect(r).toEqual({ action: { type: 'focus', bodyId: 'jupiter' }, alsoAsk: true, askFirst: true, then: { type: 'focus', bodyId: 'europa' } });
+  });
+  it('只有操作時不會先問；沒有母體時交給 parseAction 拒絕，不亂飛', () => {
+    expect(parseIntent('帶我去母行星', ctx)).toEqual({ action: { type: 'focus', bodyId: 'jupiter' }, alsoAsk: false });
+    expect(parseIntent('帶我去母行星', { ...ctx, focusId: 'sun', parentId: null })?.action).toEqual({ type: 'focus', bodyId: '' });
+  });
+  it('提問在操作之後（飛過去再問）維持原行為：先飛再問', () => {
+    expect(parseIntent('飛到木星，然後告訴我它多大？', ctx)).toEqual({ action: { type: 'focus', bodyId: 'jupiter' }, alsoAsk: true });
+  });
+  it('純提問不被當成指令', () => {
+    expect(parseIntent('它現在離太陽多遠？', ctx)).toBeNull();
+    expect(parseIntent('那跟太陽的距離呢', ctx)).toBeNull();
+  });
+});
+
+const snap = (over: Partial<WorldSnapshot>): WorldSnapshot => ({
+  schema: 2, version: 1, page: 'world', mode: null, jdTdb: 2461394, utcIso: '2026-12-19T12:00:00', daysPerSecond: 0, paused: true, focusId: 'earth', focusName: '地球', parentId: 'sun', selectedId: null,
+  previousFocusIds: [], scaleMode: 'display', frame: 'ICRF', centerId: 'sun', focusSunDistanceKm: 1.4717e8, focusParentDistanceKm: null, camera: null, event: null, comparison: null, positionsKm: {}, layers: [], sunBand: null, learningLevel: 'basic', moduleId: null, ...over,
+});
+
+describe('後端離線時的距離問題', () => {
+  it('先回答目前觀察對象的星曆距離（AU、km、時刻），不是只丟一段不相干的教材', () => {
+    const r = offlineAnswer('它現在離太陽多遠？', snap({}), null, '連不上本機後端');
+    expect(r.mode).toBe('offline');
+    expect(r.status).toBe('answered');
+    expect(r.reply).toContain('地球此刻（2026-12-19 12:00:00 UTC，模擬時刻）距太陽 0.984 AU');
+    expect(r.reply).toContain('1.472e+8 km');
+  });
+  it('觀察對象是太陽時請使用者指定；沒有距離資料時明說', () => {
+    expect(offlineAnswer('它離太陽多遠', snap({ focusId: 'sun', focusName: '太陽', focusSunDistanceKm: null }), null, 'x').reply).toContain('請指定');
+    const r = offlineAnswer('它離太陽多遠', snap({ focusSunDistanceKm: null }), null, 'x');
+    expect(r.status).toBe('insufficient');
+    expect(r.reply).toContain('無法回答');
+  });
+});
+
+describe('錯題本與掌握度：格式問題不是答錯', () => {
+  const base = { templateId: 'm5-pressure', moduleId: 'M5', conceptId: 'K-standoff', title: '太陽風動壓', hintsSeen: 0, revealed: false, atIso: '2026-12-19T04:00:00.000Z' };
+  it('少寫單位、單位不符不進錯題本，也不拉低掌握度', () => {
+    const attempts: Attempt[] = [
+      { ...base, submissionId: 'a1', result: 'unit_missing', attempt: 1 },
+      { ...base, submissionId: 'a2', result: 'unit_mismatch', attempt: 2 },
+      { ...base, submissionId: 'a3', result: 'correct', attempt: 3 },
+    ];
+    expect(wrongBook(attempts)).toEqual([]);
+    const m = masteryByConcept(attempts);
+    expect(m).toHaveLength(1);
+    expect(m[0]!.tries).toBe(1);
+    expect(m[0]!.mastery).toBeGreaterThan(0);
+  });
+  it('真的答錯仍然記入，換一題第一次就答對才算訂正', () => {
+    const attempts: Attempt[] = [
+      { ...base, submissionId: 'b1', result: 'incorrect', attempt: 1 },
+      { ...base, submissionId: 'b2', result: 'correct', attempt: 2, hintsSeen: 1 },
+    ];
+    expect(wrongBook(attempts)).toMatchObject([{ templateId: 'm5-pressure', wrongCount: 1, corrected: false }]);
+    expect(wrongBook([...attempts, { ...base, submissionId: 'b3', result: 'correct', attempt: 1 }])[0]!.corrected).toBe(true);
+  });
+});

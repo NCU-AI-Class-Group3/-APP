@@ -78,8 +78,8 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
   let prevFront: { x: number; y: number; z: number } | null = null;
   let prevFocus: { id: string; p: { x: number; y: number; z: number } } | null = null;
   let timeS = 0;
-  let distCheck = 0;
   let lastNotify = '';
+  let seekLock: { jd: number; tS: number; start: number; plan: EventPlan } | null = null;
 
   const earthDistanceRsun = (jd: number): number => {
     try {
@@ -132,11 +132,13 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
     start() {
       const app = useAppStore.getState();
       const ev = useWorldEvent.getState();
+      seekLock = null;
       ev.sync({ startJdTdb: app.simTimeJdTdb, tS: 0, playing: !app.paused, live: null, earthDistanceRsun: Math.round(earthDistanceRsun(app.simTimeJdTdb) * 100) / 100 });
       opts.notify();
     },
     clear() {
       following = false;
+      seekLock = null;
       useWorldEvent.getState().sync({ startJdTdb: null, tS: 0, playing: false, live: null });
       visual?.hide();
       opts.notify();
@@ -146,9 +148,13 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
       const ev = useWorldEvent.getState();
       if (ev.startJdTdb === null) ev.sync({ startJdTdb: app.simTimeJdTdb, earthDistanceRsun: Math.round(earthDistanceRsun(app.simTimeJdTdb) * 100) / 100 });
       const start = useWorldEvent.getState().startJdTdb ?? app.simTimeJdTdb;
-      const t = Math.min(EVENT_DURATION_S, Math.max(0, tS));
-      app.dispatch({ type: 'setTime', jdTdb: start + eventHours(t, currentPlan()) / 24 });
+      const t = Math.min(EVENT_DURATION_S, Math.max(0, Number.isFinite(tS) ? tS : 0));
+      // 先暫停、再定位：兩個動作之間世界時鐘不會多走；事件位置直接寫成目標值（不是由世界時間換算回來的近似值）
       if (pause) app.dispatch({ type: 'setPaused', paused: true });
+      const jd = start + eventHours(t, currentPlan()) / 24;
+      app.dispatch({ type: 'setTime', jdTdb: jd });
+      // 暫停期間鎖住這次定位：JD 是 float64（解析度約 40 µs），反算回事件時間會差到 1e-3 動畫秒；世界時間沒被別人改動前維持精確的目標值
+      seekLock = pause ? { jd: useAppStore.getState().simTimeJdTdb, tS: t, start, plan: currentPlan() } : null;
       useWorldEvent.getState().sync({ tS: t, playing: !pause });
       opts.notify();
     },
@@ -224,15 +230,13 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
     }
     timeS += Math.min(dtS, 0.1);
     if (!ev.active) {
-      // 日地距離隨地球公轉緩慢變化：約每 2 秒更新一次
-      distCheck -= dtS;
-      if (distCheck <= 0) {
-        distCheck = 2;
-        const d = Math.round(earthDistanceRsun(app.simTimeJdTdb) * 100) / 100;
-        if (ev.earthDistanceRsun === null || Math.abs(d - ev.earthDistanceRsun) > 0.05) ev.sync({ earthDistanceRsun: d });
-      }
+      // 事件契約 v2：傳播終點的日地距離在事件起始時刻取樣一次，事件期間固定。
+      // 以前每 2 秒依「目前世界時間」重新取樣——定位到抵達後，日距變了 0.03 R☉，傳播時間跟著變 50 秒，
+      // 抵達後 1 動畫秒只有 30 秒，事件位置就漂了 2 動畫秒以上（EL-16：seek(45) 讀回 47.4）。
+      if (ev.earthDistanceRsun === null) ev.sync({ earthDistanceRsun: Math.round(earthDistanceRsun(ev.startJdTdb) * 100) / 100 });
       const p = currentPlan();
-      const t = eventTs((app.simTimeJdTdb - ev.startJdTdb) * 24, p);
+      if (seekLock && (seekLock.jd !== app.simTimeJdTdb || seekLock.start !== ev.startJdTdb || seekLock.plan !== p)) seekLock = null;
+      const t = seekLock ? seekLock.tS : eventTs((app.simTimeJdTdb - ev.startJdTdb) * 24, p);
       const playing = !app.paused && t > 0 && t < EVENT_DURATION_S;
       if (Math.abs(t - ev.tS) > 0.02 || playing !== ev.playing) ev.sync({ tS: t, playing });
     }

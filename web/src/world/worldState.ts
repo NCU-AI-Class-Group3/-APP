@@ -52,7 +52,9 @@ export interface WorldSnapshot {
     readonly clientStage: string | null;
     readonly synced: boolean | null;
   } | null;
-  readonly comparison: { readonly changedKey: string; readonly tS: number; readonly a: { readonly label: string; readonly params: WorldEventParams }; readonly b: { readonly label: string; readonly params: WorldEventParams } } | null;
+  readonly comparison: { readonly changedKey: string; readonly tS: number; readonly active: 'a' | 'b'; readonly aEventId: string; readonly bEventId: string; readonly a: { readonly label: string; readonly params: WorldEventParams }; readonly b: { readonly label: string; readonly params: WorldEventParams } } | null;
+  /** 日心 ICRF 位置（km）：焦點、母體、選取、最近觀察過與呼叫端指定的天體；助教後端用來算任意兩者的物理距離。 */
+  readonly positionsKm: Readonly<Record<string, readonly [number, number, number]>>;
   readonly layers: readonly string[];
   readonly sunBand: string | null;
   readonly learningLevel: 'basic' | 'advanced' | 'derivation';
@@ -138,7 +140,7 @@ export function nearestBody(): { id: string; name: string; surfaceKm: number; ce
   return best;
 }
 
-export function worldSnapshot(): WorldSnapshot {
+export function worldSnapshot(extraIds: readonly string[] = []): WorldSnapshot {
   const app = useAppStore.getState();
   const page = useRouteStore.getState().page ?? 'world';
   const ev = useWorldEvent.getState();
@@ -163,6 +165,14 @@ export function worldSnapshot(): WorldSnapshot {
   if (key !== lastKey) {
     lastKey = key;
     version += 1;
+  }
+  const positionsKm: Record<string, readonly [number, number, number]> = {};
+  if (r && sun) {
+    for (const id of [app.focusId, parentId, app.selectedId, ...previousFocusIds(), ...extraIds, 'earth']) {
+      if (!id || id === 'sun' || positionsKm[id] || Object.keys(positionsKm).length >= 20 || !/^[a-z0-9-]{1,32}$/.test(id)) continue;
+      const p = stateKm(r.provider, id, app.simTimeJdTdb);
+      if (p && Number.isFinite(p.x + p.y + p.z)) positionsKm[id] = [p.x - sun.x, p.y - sun.y, p.z - sun.z];
+    }
   }
   let utcIso = '';
   try {
@@ -193,7 +203,8 @@ export function worldSnapshot(): WorldSnapshot {
     event: hasEvent
       ? { id: ev.id, tS: Math.round(ev.tS * 100) / 100, playing: ev.playing, params: ev.params, startJdTdb: ev.startJdTdb, earthDistanceRsun: ev.earthDistanceRsun, clientStandoffRe: ev.live?.standoffRe ?? null, clientStage: ev.live?.stage ?? null, synced: ev.live?.synced ?? null }
       : null,
-    comparison: ev.comparison ? { changedKey: ev.comparison.changedKey, tS: Math.round(ev.tS * 100) / 100, a: { label: ev.comparison.a.label, params: ev.comparison.a.params }, b: { label: ev.comparison.b.label, params: ev.comparison.b.params } } : null,
+    comparison: ev.comparison ? { changedKey: ev.comparison.changedKey, tS: Math.round(ev.tS * 100) / 100, active: ev.comparison.active, aEventId: ev.comparison.a.eventId, bEventId: ev.comparison.b.eventId, a: { label: ev.comparison.a.label, params: ev.comparison.a.params }, b: { label: ev.comparison.b.label, params: ev.comparison.b.params } } : null,
+    positionsKm,
     layers: r?.layers() ?? [],
     sunBand: r?.sunBand() ?? null,
     learningLevel: useLabStore.getState().learningLevel,
@@ -237,6 +248,7 @@ export function sceneForTutor(s: WorldSnapshot = worldSnapshot()): Record<string
     out.event = e;
   }
   if (s.comparison) out.comparison = s.comparison;
+  if (Object.keys(s.positionsKm).length > 0) out.positionsKm = s.positionsKm;
   if (s.sunBand) out.sunBand = s.sunBand;
   if (s.moduleId) out.moduleId = s.moduleId;
   return out;

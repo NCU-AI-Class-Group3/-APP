@@ -48,7 +48,8 @@ export function EventLab({ scene }: { scene: LabScene }) {
   const params: EventParams = useWorldEvent((s) => s.params);
   const eventId = useWorldEvent((s) => s.id);
   const comparison = useWorldEvent((s) => s.comparison);
-  const [earthR, setEarthR] = useState(AU_RSUN);
+  // 事件契約 v2：事件已有起始時刻的日地距離就沿用（主世界與實驗頁同一個傳播終點）；沒有才用畫面量到的距離
+  const [earthR, setEarthR] = useState(() => useWorldEvent.getState().earthDistanceRsun ?? AU_RSUN);
   const [live, setLive] = useState<Live | null>(null);
   const director = useRef<CameraDirector | null>(null);
   const plan = useMemo(() => planEvent(params, earthR), [params, earthR]);
@@ -110,6 +111,7 @@ export function EventLab({ scene }: { scene: LabScene }) {
       useLabClock.getState().tick(dt);
       const t = useLabClock.getState().t;
       const s = ref.current;
+      if (!measured && useWorldEvent.getState().earthDistanceRsun !== null) measured = true;
       if (!measured && sunG && earthG) {
         // 實際的日地距離（R☉）：讓 CME 前緣剛好在「抵達」時到達畫面上的地球
         const r = sunG.position.distanceTo(earthG.position) / (sunG.getObjectByName('sun')?.scale.x ?? Number.NaN);
