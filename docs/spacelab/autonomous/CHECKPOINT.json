@@ -1,15 +1,12 @@
 {
  "round": "el-20261219-1700",
  "run_id": "run-1133",
- "updated_at_taipei": "2026-12-19 13:36",
+ "updated_at_taipei": "2026-12-19T15:35:00+08:00",
  "hard_deadline_taipei": "2026-12-19 17:00",
  "branch": "feature/spacelab-autonomous-full",
  "start_sha": "adc825b",
  "candidate_sha": "b1b8a71eaff102437ac42231fdb2bfe1abf3d30d",
- "uncommitted": [
-  ".claude/launch.json（新增 web-el1700-prod 預覽設定，埠 4185）",
-  "docs/spacelab/autonomous/CHECKPOINT.json"
- ],
+ "uncommitted": "文件（本次提交後應為乾淨）",
  "commits": [
   "20cda7a 四項審查缺陷",
   "31c9b9d 主世界太陽",
@@ -22,13 +19,19 @@
   "b1b8a71 尺度切換＋自由飛行相機錨點修正（Smoke S9）"
  ],
  "checks": {
-  "tsc": "PASS @b1b8a71",
-  "vitest": "75 檔 824/824 @b1b8a71（本輪曾兩次出現 EL-15 courses 頁偶發失敗，已於 741575c 處理後連續 4 次全過）",
-  "pytest": "493 passed @741575c（之後無後端變更）",
-  "build": "PASS @b1b8a71，首屏主 chunk gzip 276.23 kB（上限 276.9）；輸出 SpaceLab-Resources/build/el-1700/dist",
-  "smoke": "@b714fd8 8/9（S9 FAIL：真缺陷，b1b8a71 修正）；@b1b8a71 執行中",
-  "e2e": "@b1b8a71 兩輪執行中（背景工作 b82j39pen，日誌在 handoff/…/run-1133/logs/e2e-round{1,2}-b1b8a71.log）",
-  "k3_dev": "rules 37 answered/3 no-data；llm 37/3，模型採用 13（上輪 15）；語義 NOT_EVALUATED；彙總 1250-k3-eval/summary.json"
+  "tsc": "PASS",
+  "vitest": "PASS 824/824",
+  "pytest": "PASS 493",
+  "build_a10": "PASS 276.23 kB",
+  "smoke": "PASS 9/9",
+  "e2e_round1": "PASS 114/114",
+  "e2e_round2": "FAIL 113/114（EL-25）",
+  "acceptance_A_F": "A PASS、B PASS、C FAIL(C1)、D FAIL(D2)、E FAIL(E3＋降級3)、F PASS(4 SKIP)",
+  "gpu": "場景矩陣 PASS；10 分鐘漂移 -7.68% PASS；32 圈 PASS；AI＋3D P99 FAIL",
+  "k3": "dev 已跑；語義 NOT_EVALUATED",
+  "qa_receipt": "BLOCKED",
+  "remote_ci": "NOT_RUN",
+  "manual_acceptance": "NOT_RUN"
  },
  "walkthroughs_dev": {
   "sun": "12/12（1220、1257）",
@@ -39,19 +42,14 @@
   "seek": "13/13（1155）"
  },
  "pending": [
-  "Smoke＋E2E 兩輪結果",
-  "production（:4185＋:8000）可見 Chrome 實走：sun、journeys（錄影）、course、seek、formal（假題庫 :8012／未配置 :8013）、degrade、magneto 新版、A–F",
-  "RTX 4050 量測：High、Ultra、太陽 High 10 分鐘、EL-14/17",
-  "文件與交接包"
+  "EL-26、EL-27、EL-28、EL-30（助教）",
+  "EL-25（E2E 時限裕度）",
+  "EL-29（頁面崩潰一次，未重現）",
+  "AI＋3D P99",
+  "I 批次",
+  "人工驗收"
  ],
- "running": {
-  "preview web-k": "dev :5194",
-  "preview api-ai": ":8000（真模型；含真教師題庫，實走不得對它交正式卷）",
-  "preview web-el1700-prod": ":4185（serverId c8ef57b5）",
-  "bash b2rqw50lu": ":8012 假題庫後端",
-  "bash b06lhat66": ":8013 未配置後端",
-  "bash b82j39pen": "Smoke＋E2E（自啟 :8010/:5180、:5185）"
- },
+ "running": "收尾：打包、關閉自啟程序、推送分支",
  "evidence_root": "C:/Users/user/Desktop/SpaceLab-Resources/handoff/el-20261219-1700/run-1133",
  "task_brief": "…/run-1133/TASK_BRIEF_FULL.txt（任務書全文）",
  "next": "E2E 跑完前不要改 web/src；寫 SpaceLab-Resources/scripts/el1700-af.mjs（A–F 驗收）與 el1700-magneto.mjs；之後在 :4185 逐一執行",
@@ -113,5 +111,6 @@
    "F/G/I/J/L 未做項"
   ],
   "next_action": "見 RESUME_PROMPT.md 與 E_TO_L_0900_FINAL_REPORT.md"
- }
+ },
+ "release_status": "RELEASE_BLOCKED"
 }

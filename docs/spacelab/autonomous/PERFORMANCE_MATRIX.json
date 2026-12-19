@@ -760,5 +760,275 @@
    "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\handoff\\el-20261219-0900\\0325-prod-perf-quiet",
    "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\handoff\\el-20261219-0900\\0340-prod-stability"
   ]
+ },
+ "el_1700": {
+  "updated_local": "2026-12-19T15:30:00+08:00",
+  "code_sha": "b1b8a71eaff102437ac42231fdb2bfe1abf3d30d",
+  "environment": "RTX 4050 Laptop、production build（vite preview :4185）、已安裝 Chrome 可見前景視窗、1920x1080、DPR 1、vsync（約 165 Hz）",
+  "thresholds": {
+   "high": "≥60 FPS、P95 ≤14 ms、P99 ≤16.7 ms",
+   "ultra": "≥30 FPS、P95 ≤28 ms",
+   "stability": "10 分鐘 |漂移| ≤10%"
+  },
+  "runs_3x30s": [
+   {
+    "scene": "sun-white",
+    "quality": "high",
+    "meanFps": [
+     138.4,
+     158.1,
+     157.7
+    ],
+    "p95ms": [
+     12.1,
+     6.5,
+     6.7
+    ],
+    "p99ms": [
+     12.2,
+     12.2,
+     12.2
+    ],
+    "longFramesOver50ms": 0,
+    "verdict": "PASS"
+   },
+   {
+    "scene": "sun-euv",
+    "quality": "high",
+    "meanFps": [
+     144.6,
+     144.5,
+     144.5
+    ],
+    "p95ms": [
+     12.1,
+     12.1,
+     12.1
+    ],
+    "p99ms": [
+     12.2,
+     12.2,
+     12.2
+    ],
+    "longFramesOver50ms": 0,
+    "verdict": "PASS"
+   },
+   {
+    "scene": "sun-halpha",
+    "quality": "high",
+    "meanFps": [
+     140.6,
+     140.5,
+     140.6
+    ],
+    "p95ms": [
+     12.1,
+     12.1,
+     12.1
+    ],
+    "p99ms": [
+     12.2,
+     12.2,
+     12.2
+    ],
+    "longFramesOver50ms": 0,
+    "verdict": "PASS"
+   },
+   {
+    "scene": "sun-cutaway",
+    "quality": "high",
+    "meanFps": [
+     162.6,
+     158.2,
+     158.1
+    ],
+    "p95ms": [
+     6.2,
+     6.5,
+     6.5
+    ],
+    "p99ms": [
+     12.1,
+     12.2,
+     12.2
+    ],
+    "longFramesOver50ms": 0,
+    "verdict": "PASS"
+   },
+   {
+    "scene": "earth-storm",
+    "quality": "high",
+    "meanFps": [
+     165,
+     165,
+     165
+    ],
+    "p95ms": [
+     6.2,
+     6.2,
+     6.2
+    ],
+    "p99ms": [
+     6.4,
+     6.3,
+     6.2
+    ],
+    "longFramesOver50ms": 0,
+    "verdict": "PASS"
+   },
+   {
+    "scene": "sun-white",
+    "quality": "ultra",
+    "meanFps": [
+     47.8,
+     47.8,
+     47.8
+    ],
+    "p95ms": [
+     24.3,
+     24.3,
+     24.3
+    ],
+    "p99ms": [
+     24.6,
+     24.6,
+     24.5
+    ],
+    "longFramesOver50ms": 0,
+    "verdict": "PASS"
+   },
+   {
+    "scene": "sun-cutaway",
+    "quality": "ultra",
+    "meanFps": [
+     88.7,
+     69.2,
+     66.1
+    ],
+    "p95ms": [
+     12.3,
+     18.2,
+     18.3
+    ],
+    "p99ms": [
+     24.3,
+     18.3,
+     18.3
+    ],
+    "longFramesOver50ms": 0,
+    "verdict": "PASS"
+   },
+   {
+    "scene": "earth-storm",
+    "quality": "ultra",
+    "meanFps": [
+     165,
+     165,
+     165
+    ],
+    "p95ms": [
+     6.2,
+     6.2,
+     6.2
+    ],
+    "p99ms": [
+     6.4,
+     6.3,
+     6.3
+    ],
+    "longFramesOver50ms": 0,
+    "verdict": "PASS"
+   }
+  ],
+  "ai_plus_3d": {
+   "scene": "pole",
+   "quality": "high",
+   "questions": 29,
+   "llmAnswers": 23,
+   "meanFps": [
+    157.4,
+    130.0,
+    130.8
+   ],
+   "p95ms": [
+    6.5,
+    12.2,
+    12.2
+   ],
+   "p99ms": [
+    12.2,
+    18.2,
+    18.1
+   ],
+   "maxMs": 24.4,
+   "stuttersOver50ms": 0,
+   "verdict": "FAIL（P99 > 16.7 ms）"
+  },
+  "stability_10min": {
+   "scene": "sun-white",
+   "quality": "high",
+   "fpsPerMinute": [
+    145.1,
+    157.0,
+    157.0,
+    157.2,
+    157.2,
+    157.2,
+    157.0,
+    157.2,
+    157.1,
+    157.2
+   ],
+   "driftPercent": -7.68,
+   "resources": {
+    "geometries": [
+     23,
+     23
+    ],
+    "textures": [
+     34,
+     34
+    ],
+    "programs": [
+     30,
+     30
+    ],
+    "jsHeapMB": [
+     17,
+     20
+    ]
+   },
+   "verdict": "PASS"
+  },
+  "cycle_32": {
+   "startFps": 165,
+   "endFps": 165,
+   "driftPercent": 0,
+   "resourcesAfterFirstCycle": {
+    "geometries": 49,
+    "textures": 43,
+    "programs": 39
+   },
+   "growthOver31Cycles": {
+    "geometries": 0,
+    "textures": 1,
+    "programs": 0,
+    "domNodes": 6
+   },
+   "verdict": "PASS"
+  },
+  "not_measured": [
+   "saturn-near",
+   "jupiter moons",
+   "main belt",
+   "comet",
+   "earth-orbit",
+   "medium／low 畫質",
+   "uncapped 模式",
+   "窄螢幕／2D",
+   ">10 分鐘",
+   "電池供電"
+  ],
+  "raw": "SpaceLab-Resources/handoff/el-20261219-1700/run-1133/1455-perf/"
  }
 }

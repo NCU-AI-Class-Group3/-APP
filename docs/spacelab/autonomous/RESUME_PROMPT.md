@@ -1,3 +1,60 @@
+# 接手提示（E–L 17:00 輪收尾，2026-12-19）
+
+> **15:35 補充（production 實走之後）**：受測版 `b1b8a71` 的實走另外發現 EL-25…EL-30（見 `DEFECT_REGISTER.md` 的「E–L 17:00 輪」）。下一輪最優先：EL-26（「改去…」導航動詞＋模型不得宣稱已執行）、EL-27（預測問句不產生動作）、EL-28（預覽在場景改變後失效）、EL-30（模型狀態機）；其次 AI＋3D 的 P99（18.2 ms）與 EL-25 的測試時限。這四個助教缺陷都有可重播的腳本：`SpaceLab-Resources\scripts\el1700-ade.mjs`（`--only=C,D,E`）與 `el1700-degrade.mjs`。
+
+把這段交給接手的開發者或 Agent。入口文件是 `docs/spacelab/autonomous/E_TO_L_1700_FINAL_REPORT.md`；逐步驗收表是 `E_TO_L_1700_ACCEPTANCE_A_TO_F.md`。
+
+- 工作樹 `C:\Users\user\Desktop\AstroMap-SpaceLab-Integrated`，分支 `feature/spacelab-autonomous-full`，受測程式碼 `b1b8a71`（其後只有文件與預覽設定的提交）。**全部只在本機：沒有 push、沒有 PR。**
+- 狀態：IMPLEMENTATION PARTIAL、RELEASE_BLOCKED。未完成項在 `REMAINING_WORK.md` 最上面一節，缺陷在 `DEFECT_REGISTER.md` 最後一節（R-01…04、EL-19…24）。
+- 不要做：改 A10 門檻（首屏主 chunk gzip ≤276.9 kB，目前 276.23）、刪除或放寬測試、把題庫或評估集放進前端或 Git、讀取或用 K3 test 集調整、覆寫 `SpaceLab-Resources\handoff\el-20261219-0900\` 或 `el-20261219-1700\` 的既有證據、停止不是自己啟動的程序（尤其 :5183 與既有 Ollama）。
+- **真教師題庫**在 `SpaceLab-Resources\assessment-keys-private\`，`.claude/launch.json` 的 `api-ai` 會載入它。**不要讀那個資料夾，也不要對 :8000 的正式評量交卷**；要測正式評量就用假題庫：
+  `python -X utf8 C:/Users/user/Desktop/SpaceLab-Resources/scripts/el1700-make-fake-bank.py web/src/spacelab/education/data/assessmentStems.json <輸出資料夾>`（題號取自公開題幹，答案與解析全是假的），再以 `server/scripts/run_local_ai.py --port 8012 --no-model --keys <輸出資料夾>` 啟動隔離後端。
+
+## 啟動（`.claude/launch.json`）
+
+- `api-ai`（:8000）：後端＋本機 Ollama `qwen3.5:4b`。後端沒有自動重載，改了 `server/` 要重啟。
+- `web-k`（:5194）：前端 dev。
+- `web-el1700-prod`（:4185）：本輪的 production 預覽，讀 `SpaceLab-Resources/build/el-1700/dist`。重建：
+  `cd web; npm run build -- --outDir C:/Users/user/Desktop/SpaceLab-Resources/build/el-1700/dist --emptyOutDir`
+  （`web-el-prod` :4184 是上輪 `dd1dc18` 的建置，留著當對照用。）
+
+## 檢查指令
+
+- `cd web; npx tsc --noEmit -p .; npx vitest run`（75 檔 824 項）
+- `cd server; .\.venv\Scripts\python.exe -m pytest -q`（493 項）
+- Smoke（真實前後端，自啟 :8010／:5180）：`cd tests/smoke; npx playwright test`（9 項）
+- 完整 E2E（約 20 分鐘一輪，SwiftShader 最小路徑，自帶 dev server）：
+  `cd web/e2e; $env:SPACELAB_E2E_PORT=5185; npx playwright test -c playwright.spacelab.config.mjs --workers=1 --reporter=line`
+  **跑的時候不要改 `web/src`，也不要同時做吃 CPU 的事。**
+- 可見 Chrome 實走（RTX 4050）：腳本在 `C:\Users\user\Desktop\SpaceLab-Resources\scripts\`。做法是把 `el-lib.mjs` 與要跑的腳本暫時複製到 `web/e2e`（需要那裡的 playwright），執行後刪掉。dev 與 production 都能跑：
+  - `el1700-sun.mjs <baseUrl> <outDir>`：太陽三波段、活動區、剖面、探針、從活動區啟動事件、未命中對照
+  - `el1700-journeys.mjs <baseUrl> <outDir> [--video] [--only=1,2,3]`：三條使用者旅程（真後端、真模型）
+  - `el1700-ade.mjs <baseUrl> <outDir> [--video] [--only=A,C,D,E]`：驗收情境 A、C、D、E
+  - `el1700-f.mjs <baseUrl> <outDir>`：情境 F（八模組 15 個實驗、鍵盤、窄螢幕）
+  - `el1700-course.mjs`、`el1700-seek.mjs`、`el1700-magneto.mjs`（修正版）
+  - `el1700-formal.mjs <baseUrl> <outDir> <假題庫埠> <未配置埠>`：正式評量（/api 轉到隔離後端）
+  - `el1700-degrade.mjs <baseUrl> <outDir> <python.exe> <run_local_ai.py>`：模型中斷、後端離線與恢復（自啟 TCP 轉送與隔離後端，結束自己關）
+  - `el1700-perf.mjs <baseUrl> <outFile> <vsync|uncapped> <plan> [--stability=10]`：效能。**量測時不要同時執行任何其他指令。**
+  - `el1700-acceptance-table.py <prodDir> <outMd> <sha>`：把上述結果檔整理成 A–F 逐步表
+- K3 dev：`k3_eval.py`（用 `http://127.0.0.1:8000`）。逐題輸出放工作樹外，不進交接包。
+
+## 這一輪學到、接手時容易踩到的事
+
+- **首屏大小**：`three` 在首屏主 chunk。延遲 chunk 只要用到主 chunk 沒用過的 three 類別（本輪是 `TubeGeometry`、`CatmullRomCurve3`）首屏就會變大。新增世界層視覺後一定要重建看 `index-*.js` 的 gzip。
+- **對數深度**：renderer 開了 `logarithmicDepthBuffer`，自訂 `ShaderMaterial` 要自己加 `logdepthbuf` 的四個 chunk，否則會被光球遮住。
+- **常駐掛載**：助教面板的正式評量元件不能隨分頁卸載（作答與防代答旗標會消失）；`.as-pane[hidden]{display:none}` 是必要的。
+- **Smoke 要跑**：上輪沒跑，所以沒發現 EL-19（切尺度後立刻自由飛行，相機被留在太陽旁）。
+- **Vitest 完整套件**：75 個檔案平行時，動態 import 的第一次載入可能很慢；需要教材的測試先在 `beforeAll` 載入。
+- 助教的確定性分流（距離、對照、公式、太陽觀測狀態、正式評量防代答）在 `server/app/tutor/service.py`；新增題型時先看那裡的順序，避免被前面的規則攔走。
+
+## 建議的下一步
+
+依 `REMAINING_WORK.md` 的優先順序：先安排獨立人工驗收（視覺與 K3 語義），再處理效能長停頓與首屏白光太陽。
+
+---
+
+（以下為上一輪原文，未改動）
+
 # 接手提示（E–L 09:00 輪收尾，2026-12-19T04:06:25+08:00）
 
 把這段交給接手的開發者或 Agent。入口文件是 `docs/spacelab/autonomous/E_TO_L_0900_FINAL_REPORT.md`。
