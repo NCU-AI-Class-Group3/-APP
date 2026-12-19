@@ -78,6 +78,8 @@ export class CameraController {
   private nextFlightId = 1;
   /** 自由飛行的隨動參考：上一幀焦點天體的位置。焦點天體移動（時間快轉、衛星公轉）時相機跟著平移，不會被甩開。 */
   private freeAnchor: { id: string; positionUnits: Vec3 } | null = null;
+  /** 最後一幀看到的焦點（兩種模式都更新；進自由飛行時當作錨點）。 */
+  private lastFocus: { id: string; positionUnits: Vec3 } | null = null;
   private events: FlightEvent[] = [];
 
   /** 目前進行中的飛行（供除錯／狀態回報）。 */
@@ -188,7 +190,9 @@ export class CameraController {
       const p = this.orbit.positionUnits();
       this.fly.positionUnits = add(p, this.panOffsetUnits);
       this.fly.setYawPitch(this.orbit.yawRad + Math.PI, -this.orbit.pitchRad);
-      this.freeAnchor = null;
+      // 錨點取環繞模式最後一幀的焦點位置：相機位置就是依那個位置算的。若設成 null，而焦點座標在下一幀前整體改變
+      //（同一瞬間切換尺度：展示尺度 → 真實尺度），相機會留在舊座標——真實尺度下那裡是太陽旁邊。
+      this.freeAnchor = this.lastFocus;
     }
     this.mode = mode;
   }
@@ -199,6 +203,7 @@ export class CameraController {
   }
 
   update(i: CameraFrameInput): CameraPose {
+    this.lastFocus = { id: i.focusId, positionUnits: i.focusPositionUnits };
     if (this.mode === 'free') {
       const scale = Math.min(MAX_SPEED_SCALE, Math.max(MIN_SPEED_SCALE, i.speedScale ?? 1));
       const speed = adaptiveSpeed(Math.max(i.nearestSurfaceUnits, 0)) * (i.boost ? 5 : 1) * scale;
