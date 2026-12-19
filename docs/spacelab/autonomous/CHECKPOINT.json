@@ -1,7 +1,7 @@
 {
  "round": "el-20261219-1700",
  "run_id": "run-1133",
- "updated_at_taipei": "2026-12-19T16:20:00+08:00",
+ "updated_at_taipei": "2026-12-19T16:41:00+08:00",
  "hard_deadline_taipei": "2026-12-19 17:00",
  "branch": "feature/spacelab-autonomous-full",
  "start_sha": "adc825b",
@@ -51,7 +51,7 @@
   "人工驗收",
   "80e153f 的 GPU 與 A/B/F 實走"
  ],
- "running": "收尾：打包、關閉自啟程序、推送分支",
+ "running": "收尾完成；自啟程序已關閉",
  "evidence_root": "C:/Users/user/Desktop/SpaceLab-Resources/handoff/el-20261219-1700/run-1133",
  "task_brief": "…/run-1133/TASK_BRIEF_FULL.txt（任務書全文）",
  "next": "E2E 跑完前不要改 web/src；寫 SpaceLab-Resources/scripts/el1700-af.mjs（A–F 驗收）與 el1700-magneto.mjs；之後在 :4185 逐一執行",
@@ -126,6 +126,11 @@
   "e2e_round2": "PASS 114/114",
   "prod_rerun_CDE": "22 PASS / 1 FAIL (D2, EL-32)",
   "prod_degrade": "11/11",
-  "not_rerun": "A、B、F、journeys、formal、GPU、K3"
+  "not_rerun": "formal、magneto、seek、course、10 分鐘穩定性、32 圈、AI＋3D、K3、錄影",
+  "prod_rerun_sun": "12/12",
+  "prod_rerun_journeys": "37/37",
+  "prod_rerun_A": "11/11",
+  "prod_rerun_F": "90 PASS / 0 FAIL / 4 SKIP",
+  "gpu_matrix_6_scenes": "PASS"
  }
 }

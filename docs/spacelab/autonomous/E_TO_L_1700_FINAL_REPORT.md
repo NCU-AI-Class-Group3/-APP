@@ -224,6 +224,8 @@ npm --prefix web run preview -- --outDir C:/Users/user/Desktop/SpaceLab-Resource
 
 `80e153f` 做過的檢查：tsc PASS；Vitest 831／831；pytest 495；build PASS、首屏主 chunk gzip 276.23 kB（A10 上限未動）；Smoke 9／9；**完整 E2E 第 1 輪 114／114（17.2 分）、第 2 輪 114／114（16.0 分）**；production（:4187＋重啟後的 :8000）可見 Chrome 重跑 C、D、E 共 22 PASS／1 FAIL（D2）與降級恢復 11／11。證據：`run-1133\logs\*-c2.log`、`*-80e153f.log`、`run-1133\1612-prod-80e153f\`。
 
-`80e153f` **沒有重做**的：A、B、F 的 production 實走、三條旅程、正式評量實走、GPU 量測（場景矩陣、10 分鐘、32 圈、AI＋3D）、K3。這些只有 `b1b8a71` 的結果；兩版之間的程式差異只在 `web/src/assistant/`（3 個檔）與 `server/app/tutor/service.py`（2 行），沒有動 3D 與世界層。
+16:18–16:39 又在 `80e153f` 的 production 建置補跑：太陽 12／12、三條旅程 37／37、A 11／11、F 90 PASS／0 FAIL／4 SKIP；GPU 場景矩陣（3 × 30 秒）太陽白光 High 157.9／157.4／157.1 FPS（P99 12.2 ms）、EUV High 144 FPS（P99 12.2）、剖面 High 164.9／158.6／158.0（P99 ≤12.2）、地球磁暴 High 165（P99 ≤6.4）、太陽白光 Ultra 47.8（P95 24.3；第 1 次有 3 幀超過 33 ms，最長 42.5 ms）、地球磁暴 Ultra 165，全部在門檻內、沒有超過 50 ms 的停頓（`run-1133\1612-prod-80e153f\`）。
+
+`80e153f` **沒有重做**的：正式評量實走、磁層／定位／課程三支單項實走、Hα 與剖面 Ultra 的幀時間、10 分鐘穩定性、32 圈循環、AI＋3D、K3、錄影。這些只有 `b1b8a71` 的結果；兩版之間的程式差異只在 `web/src/assistant/`（3 個檔）與 `server/app/tutor/service.py`，沒有動 3D 與世界層。
 
 修正後仍然開著的：EL-32（改道時舊導航沒有標示已取消）、EL-25（`b1b8a71` 第 2 輪的逾時在 `80e153f` 兩輪都沒有出現，時限裕度問題仍在）、EL-29、EL-31、EL-23（模型仍會說出與操作結果不符的話，例如操作已執行卻說「無法真正帶你去」）。RELEASE_STATUS 維持 **RELEASE_BLOCKED**。
