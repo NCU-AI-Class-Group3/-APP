@@ -63,3 +63,7 @@
   .as-dock { animation: as-in 0.16s ease-out; }
 }
 @keyframes as-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* 正式評量（常駐掛載；切到其他分頁時隱藏，作答狀態保留） */
+.as-pane[hidden] { display: none; }
+.as-formal-pane { border-top: 1px solid #24384f; }
+.as-formal-pane textarea { width: 100%; box-sizing: border-box; min-height: 52px; background: #0b1420; color: #e6edf5; border: 1px solid #35506e; border-radius: 8px; padding: 6px 8px; font: inherit; resize: vertical; }

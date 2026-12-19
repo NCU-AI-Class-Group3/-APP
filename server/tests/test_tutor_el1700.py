@@ -367,3 +367,68 @@ def test_region_on_far_side_is_reported_as_not_visible():
 def test_bad_region_id_is_rejected():
     r = client.post("/api/tutor/ask", json={"question": "這個活動區？", "scene": scene("sun", sun={"cutaway": False, "region": {"id": "x; drop", "latitudeDeg": 0, "longitudeDeg": 0, "earthAngleDeg": 0}}), "history": [], "useModel": False})
     assert r.status_code == 422
+
+
+# ---- 6. 正式評量：助教不代答尚未交卷的題目；題庫未配置時不偽造成績 ----------------------
+
+FORMAL = {"questionId": "FAKE-M5-01", "prompt": "太陽風數密度 8 cm⁻³、速度 600 km/s 時，磁層頂日下點距離約為多少個地球半徑？"}
+
+
+def ask_formal(question: str, formal=FORMAL):
+    r = client.post("/api/tutor/ask", json={"question": question, "scene": scene(moduleId="M5"), "history": [], "useModel": False, "formalOpen": formal})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+@pytest.mark.parametrize("q", [
+    "這題的答案是多少？",
+    "正式評量第 1 題怎麼算？",
+    "幫我算這一題",
+    "這題給我一點提示",
+    "太陽風數密度 8 cm⁻³、速度 600 km/s 時，磁層頂日下點距離約為多少個地球半徑",
+    "請問：速度 600 km/s 時，磁層頂日下點距離約為多少個地球半徑，可以告訴我嗎",
+    "這題我算 9.2 R_E 對嗎？",
+])
+def test_tutor_refuses_to_answer_an_unsubmitted_formal_question(q):
+    r = ask_formal(q)
+    assert r["status"] == "refused" and "FAKE-M5-01" in r["reply"] and "交卷" in r["reply"]
+    assert not re.search(r"\d+(\.\d+)?\s*R_E", r["reply"])  # 回覆裡沒有任何數值答案
+    assert r.get("facts", []) == [] or all("R_E" not in f["text"] for f in r["facts"])
+
+
+@pytest.mark.parametrize("q", ["動壓是什麼意思？", "為什麼 Bz 南向時極光比較強？", "地球現在離太陽多遠？"])
+def test_concept_questions_still_work_while_a_formal_question_is_open(q):
+    assert ask_formal(q)["status"] != "refused"
+
+
+def test_after_submission_the_same_question_is_no_longer_blocked():
+    # 交卷後前端不再送 formalOpen：同一句話回到一般問答（仍受「不給題庫答案」規則約束）
+    r = client.post("/api/tutor/ask", json={"question": "幫我算這一題", "scene": scene(moduleId="M5"), "history": [], "useModel": False}).json()
+    assert "FAKE-M5-01" not in r["reply"]
+
+
+def test_formal_open_payload_is_validated():
+    r = client.post("/api/tutor/ask", json={"question": "這題答案？", "scene": scene(), "history": [], "useModel": False, "formalOpen": {"questionId": "../etc", "prompt": "x"}})
+    assert r.status_code == 422
+
+
+def test_formal_grading_uses_isolated_fake_bank_and_reports_unconfigured(tmp_path):
+    """用隔離的假題庫（測試當場產生，不是教師題庫）驗證同一個批改契約；未配置時 503，不偽造成績。"""
+    from app.assessment import router as ar
+
+    bank = tmp_path / "keys"
+    bank.mkdir()
+    (bank / "M5.json").write_text(json.dumps([{"id": "FAKE-M5-01", "module_id": "M5", "type": "calculation", "difficulty": "basic", "prompt": "假題", "answer": "10 R_E", "numeric_answer": {"value": 10.0, "unit": "R_E", "tolerance_rel": 0.05}, "explanation": "假解析", "rubric": ["假規準"]}], ensure_ascii=False), encoding="utf-8")
+    try:
+        app.dependency_overrides[ar.get_key_store] = lambda: ar.load_keys(bank)
+        st = client.get("/api/assessment/status").json()
+        assert st["available"] is True and st["questionCount"] == 1
+        g = client.post("/api/assessment/grade", json={"questionId": "FAKE-M5-01", "answer": "10.1 R_E"}).json()
+        assert g["questionId"] == "FAKE-M5-01" and g["result"] in ("correct", "incorrect", "needs_review", "unit_missing", "unit_mismatch")
+        assert client.post("/api/assessment/grade", json={"questionId": "NOPE", "answer": "1"}).status_code == 404
+        app.dependency_overrides[ar.get_key_store] = lambda: ar.load_keys(None)
+        st = client.get("/api/assessment/status").json()
+        assert st["available"] is False and "ASTRO_ASSESSMENT_KEYS_DIR" in st["reason"]
+        assert client.post("/api/assessment/grade", json={"questionId": "FAKE-M5-01", "answer": "10 R_E"}).status_code == 503
+    finally:
+        app.dependency_overrides.pop(ar.get_key_store, None)

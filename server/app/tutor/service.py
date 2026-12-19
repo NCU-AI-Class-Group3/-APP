@@ -28,6 +28,7 @@ from app.ai.llm import LlmError, LlmRequest, LlmResult
 from app.ai.service import numbers_are_grounded
 from app.config import Settings
 from app.rag.knowledge import KnowledgeBase
+from app.tutor import formal
 from app.tutor import calc, concepts, distance as dist, materials
 from app.tutor.scene import (
     KIND_LABEL,
@@ -56,6 +57,13 @@ class Turn(_Model):
     focus_id: str | None = Field(default=None, max_length=32, pattern=r"^[a-z0-9-]+$")
 
 
+class FormalOpen(_Model):
+    """助教面板上開著、尚未交卷的正式評量題（題幹為公開內容；答案與規準不在這裡）。"""
+
+    question_id: str = Field(min_length=1, max_length=32, pattern=r"^[A-Za-z0-9_-]+$")
+    prompt: str = Field(min_length=1, max_length=600)
+
+
 class AskRequest(_Model):
     question: str = Field(min_length=1, max_length=600)
     scene: SceneSnapshot
@@ -63,6 +71,8 @@ class AskRequest(_Model):
     request_id: str | None = Field(default=None, max_length=64)
     #: false＝只用規則式（測試或使用者關閉模型）
     use_model: bool = True
+    #: 有值＝正式評量作答中：不得代答這一題（見 tutor/formal.py）
+    formal_open: FormalOpen | None = None
 
 
 class FactOut(_Model):
@@ -445,6 +455,13 @@ class TutorService:
         def done(resp: AskResponse) -> AskResponse:
             resp.latency_ms = int((time.monotonic() - t0) * 1000)
             return resp
+
+        if req.formal_open is not None and formal.is_formal_answer_request(req.question, req.formal_open.prompt):
+            return done(AskResponse(
+                reply=f"這是你正在作答、還沒交卷的正式評量題（{req.formal_open.question_id}），我不能代答、給這一題的提示或幫你確認答案——正式評量要看的是你自己的理解。你可以先交卷，交卷後批改結果與解析會顯示在評量區；或者問我背後的概念（不針對這一題），也可以先做一題同概念的練習題。",
+                status="refused", mode="rules", model=RULES_MODEL,
+                suggestions=[Suggestion(type="quiz", label="出一題同概念的練習題", module_id=s.module_id)], **base,
+            ))
 
         if ANSWER_LEAK.search(req.question):
             return done(AskResponse(

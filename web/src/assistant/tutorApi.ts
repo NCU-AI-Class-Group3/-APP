@@ -113,8 +113,8 @@ export interface HistoryTurn {
   readonly focusId?: string;
 }
 
-export async function askTutor(question: string, scene: Record<string, unknown>, history: readonly HistoryTurn[], opts: { signal?: AbortSignal; useModel?: boolean; requestId?: string } = {}): Promise<Result<AskResponse>> {
-  const body = { question: question.slice(0, 600), scene, history: history.slice(-8).map((t) => ({ role: t.role, content: t.content.slice(0, 2000), ...(t.focusId ? { focusId: t.focusId } : {}) })), useModel: opts.useModel ?? true, ...(opts.requestId ? { requestId: opts.requestId } : {}) };
+export async function askTutor(question: string, scene: Record<string, unknown>, history: readonly HistoryTurn[], opts: { signal?: AbortSignal; useModel?: boolean; requestId?: string; formalOpen?: { questionId: string; prompt: string } | null } = {}): Promise<Result<AskResponse>> {
+  const body = { question: question.slice(0, 600), scene, history: history.slice(-8).map((t) => ({ role: t.role, content: t.content.slice(0, 2000), ...(t.focusId ? { focusId: t.focusId } : {}) })), useModel: opts.useModel ?? true, ...(opts.requestId ? { requestId: opts.requestId } : {}), ...(opts.formalOpen ? { formalOpen: { questionId: opts.formalOpen.questionId, prompt: opts.formalOpen.prompt.slice(0, 600) } } : {}) };
   const r = await call('/tutor/ask', body, 26_000, opts.signal);
   if (!r.ok) return r;
   const data = parseAsk(r.data);

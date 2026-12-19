@@ -7,7 +7,12 @@ import { EVENT_PARAM_LIMITS, useWorldEvent } from '../world/worldEvent';
 import { previousFocusIds, sceneForTutor, worldSnapshot } from '../world/worldState';
 import { describeAction, execute, needsConfirm, parseAction, previewAction, type Action, type ActionEnv } from './actions';
 import './assistant.css';
+import FormalAssessment from './FormalAssessment';
+import { formalRefusal, isFormalAnswerRequest, type FormalOpen } from './formalGuard';
 import { parseIntent, type BodyName } from './intents';
+
+/** 各模組對應的實驗頁（與後端練習題模板的 page 一致）。 */
+const MODULE_PAGE: Readonly<Record<string, 'interior' | 'solar-lab' | 'solar-wind' | 'magnetosphere' | 'space-weather' | 'aurora-ionosphere'>> = { M1: 'interior', M2: 'solar-lab', M3: 'solar-lab', M4: 'solar-wind', M5: 'magnetosphere', M6: 'space-weather', M7: 'aurora-ionosphere', M8: 'space-weather' };
 import { offlineAnswer } from './offline';
 import { clearAttempts, loadAttempts, masteryByConcept, nextRecommendation, recordAttempt, wrongBook, type Attempt } from './progress';
 import { resolveSource } from './sources';
@@ -81,6 +86,11 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
   const [quizError, setQuizError] = useState('');
   const [attempts, setAttempts] = useState<Attempt[]>(() => loadAttempts());
   const [useModel, setUseModel] = useState(true);
+  const [formalModule, setFormalModule] = useState<string | null>(null);
+  const formalRef = useRef<FormalOpen | null>(null);
+  const onFormalOpen = useCallback((f: FormalOpen | null) => {
+    formalRef.current = f;
+  }, []);
   const focusId = useAppStore((s) => s.focusId);
   const page = useRouteStore((s) => s.page) ?? 'world';
   const eventId = useWorldEvent((s) => (s.startJdTdb !== null ? s.id : ''));
@@ -144,7 +154,8 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
       }
       // 最後一則 user 訊息就是這次的問題，不重複放進歷史
       if (!auto && history[history.length - 1]?.role === 'user') history.pop();
-      const r = await askTutor(question, sceneForTutor(snap), history, { signal: ctrl.signal, useModel });
+      const formalOpen = formalRef.current;
+      const r = await askTutor(question, sceneForTutor(snap), history, { signal: ctrl.signal, useModel, formalOpen });
       if (ctrl.signal.aborted) return;
       setBusy(false);
       if (r.ok) {
@@ -153,7 +164,9 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
       }
       if (r.kind === 'aborted') return;
       setStatus('offline');
-      push({ id: nextId(), kind: 'bot', resp: offlineAnswer(question, snap, edu, FAIL_REASON[r.kind] ?? r.kind), question, auto });
+      const off = offlineAnswer(question, snap, edu, FAIL_REASON[r.kind] ?? r.kind);
+      // 後端離線時由面板自己擋：不代答尚未交卷的正式評量題
+      push({ id: nextId(), kind: 'bot', resp: formalOpen && isFormalAnswerRequest(question, formalOpen.prompt) ? { ...off, reply: formalRefusal(formalOpen), status: 'refused', facts: [], passages: [], usedIds: [], suggestions: [] } : off, question, auto });
     },
     [edu, push, useModel],
   );
@@ -189,6 +202,11 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
   const runAction = useCallback(
     async (a: Action, followUp: string | null): Promise<void> => {
       if (a.type === 'quiz') return startQuiz(a.moduleId ? { moduleId: a.moduleId } : {});
+      if (a.type === 'formal') {
+        setFormalModule(a.moduleId ?? worldSnapshot().moduleId ?? 'M5');
+        setTab('quiz');
+        return;
+      }
       if (a.type === 'review') return setTab('progress');
       const res = execute(a, env);
       push({ id: nextId(), kind: 'result', ok: res.ok, text: res.message, undo: res.undo ?? null, undone: false });
@@ -483,7 +501,12 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
               {MODULES.map((id) => <option key={id} value={id}>{id}{edu ? ` ${edu.modules.find((x) => x.id === id)?.title ?? ''}` : ''}</option>)}
             </select>
           </div>
-          <p className="as-dim">練習題（非正式評量）：題目依場景或種子產生，由後端批改；答案與解析不在瀏覽器裡，答對或用完提示後才顯示。正式評量在「課程」頁。</p>
+          <p className="as-dim">練習題（非正式評量）：題目依場景或種子產生，由後端批改；答案與解析不在瀏覽器裡，答對或用完提示後才顯示。正式評量在下方或「課程」頁，兩處共用同一份成績。</p>
+          {formalModule === null && (
+            <div className="as-row">
+              <button type="button" onClick={() => setFormalModule(worldSnapshot().moduleId ?? 'M5')} data-testid="formal-open">進入正式評量（教師題庫批改）</button>
+            </div>
+          )}
           {quizError && <p className="as-stale" role="alert" data-testid="quiz-error">{quizError}</p>}
           {qs && (
             <section className="as-quiz" data-testid="quiz-card" data-template={qs.quiz.templateId} data-done={qs.done} data-attempt={qs.attempt}>
@@ -535,6 +558,18 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
               </div>
             </section>
           )}
+        </div>
+      )}
+
+      {formalModule !== null && (
+        <div className="as-pane as-formal-pane" hidden={tab !== 'quiz'} data-testid="formal-pane">
+          <FormalAssessment
+            key={formalModule}
+            moduleHint={formalModule}
+            onOpenChange={onFormalOpen}
+            onPractice={(m) => void startQuiz({ moduleId: m })}
+            onOpenLab={(m) => { const pg = MODULE_PAGE[m]; if (pg) void runAction({ type: 'openPage', page: pg }, null); }}
+          />
         </div>
       )}
 

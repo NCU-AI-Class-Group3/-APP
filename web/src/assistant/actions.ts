@@ -36,6 +36,7 @@ export type Action =
   | { readonly type: 'showRun'; readonly which: 'a' | 'b' }
   | { readonly type: 'restore' }
   | { readonly type: 'quiz'; readonly moduleId?: string }
+  | { readonly type: 'formal'; readonly moduleId?: string }
   | { readonly type: 'review' };
 
 export const EVENT_STAGE_IDS = ['flare', 'transit', 'before-arrival', 'arrival', 'response', 'aurora'] as const;
@@ -117,6 +118,8 @@ export function parseAction(raw: unknown, env: ActionEnv): Action | string {
       return { type: 'restore' };
     case 'quiz':
       return typeof raw.moduleId === 'string' && /^M[1-8]$/.test(raw.moduleId) ? { type: 'quiz', moduleId: raw.moduleId } : { type: 'quiz' };
+    case 'formal':
+      return typeof raw.moduleId === 'string' && /^M[1-8]$/.test(raw.moduleId) ? { type: 'formal', moduleId: raw.moduleId } : { type: 'formal' };
     case 'review':
       return { type: 'review' };
     default:
@@ -176,6 +179,8 @@ export function describeAction(a: Action, env: ActionEnv): string {
       return '還原成原本的情境';
     case 'quiz':
       return '出一題練習題';
+    case 'formal':
+      return '開啟正式評量（教師題庫批改）';
     case 'review':
       return '看我的錯題本與進度';
   }
@@ -426,6 +431,7 @@ export function execute(a: Action, env: ActionEnv): ActionResult {
       return { ok: now.comparison === null && now.id === c.a.eventId, message: `已還原成原情境（事件 ${now.id}，${EVENT_PARAM_LIMITS[c.changedKey].label} ${fmtParam(c.changedKey, now.params[c.changedKey])}）。`, undo: { label: '重新套用對照 B', run: () => void useWorldEvent.getState().compare(c.changedKey, c.b.params[c.changedKey]) } };
     }
     case 'quiz':
+    case 'formal':
     case 'review':
       // 由面板自己處理（出題、切到進度分頁）
       return { ok: true, message: '' };

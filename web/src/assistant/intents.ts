@@ -84,6 +84,10 @@ export function parseIntent(raw: string, ctx: IntentContext): Intent | null {
   const mk = (action: Record<string, unknown>, ask = alsoAsk): Intent => ({ action, alsoAsk: ask });
 
   // 練習與進度
+  if (/正式(評量|測驗|考試)|我要考試|開始評量|進入評量|教師題庫的?評量/.test(text) && !/(是什麼|為什麼|答案|解答)/.test(text)) {
+    const m = /m\s*([1-8])/i.exec(text);
+    return mk({ type: 'formal', ...(m ? { moduleId: `M${m[1]}` } : {}) }, false);
+  }
   if (/出.{0,3}題|考考我|考我|練習題|測驗我|再來一題|quiz/i.test(text)) return mk({ type: 'quiz' }, false);
   if (/錯題本|我的進度|學習進度|掌握度/.test(text)) return mk({ type: 'review' }, false);
 
