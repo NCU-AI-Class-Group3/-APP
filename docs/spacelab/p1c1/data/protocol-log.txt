@@ -1,0 +1,61 @@
+high d4 1 VALID {"frames":4470,"fpsAvg":149,"msAvg":6.71,"msP50":6.1,"msP95":12.1,"msP99":12.2,"msMax":30.4} gpu 6.63
+high d4 2 VALID {"frames":4486,"fpsAvg":149.6,"msAvg":6.68,"msP50":6.1,"msP95":12.1,"msP99":12.2,"msMax":13} gpu 6.63
+high d4 3 VALID {"frames":4478,"fpsAvg":149.3,"msAvg":6.7,"msP50":6.1,"msP95":12.1,"msP99":12.2,"msMax":12.9} gpu 6.63
+high d2.3 1 VALID {"frames":4457,"fpsAvg":148.6,"msAvg":6.73,"msP50":6.1,"msP95":12.1,"msP99":12.2,"msMax":18.2} gpu 6.70
+high d2.3 2 VALID {"frames":4428,"fpsAvg":147.6,"msAvg":6.77,"msP50":6.1,"msP95":12.1,"msP99":12.2,"msMax":30.5} gpu 6.73
+high d2.3 3 VALID {"frames":4423,"fpsAvg":147.4,"msAvg":6.78,"msP50":6.1,"msP95":12.1,"msP99":12.2,"msMax":30.2} gpu 6.73
+high d1.3 1 VALID {"frames":3127,"fpsAvg":104.3,"msAvg":9.59,"msP50":12,"msP95":12.2,"msP99":12.4,"msMax":24.3} gpu 9.43
+high d1.3 2 VALID {"frames":3126,"fpsAvg":104.2,"msAvg":9.59,"msP50":12,"msP95":12.2,"msP99":12.4,"msMax":24.3} gpu 9.43
+high d1.3 3 VALID {"frames":3128,"fpsAvg":104.3,"msAvg":9.59,"msP50":12,"msP95":12.2,"msP99":12.4,"msMax":24.3} gpu 9.43
+ultra d4 1 VALID {"frames":1538,"fpsAvg":51.3,"msAvg":19.5,"msP50":18.2,"msP95":24.3,"msP99":24.4,"msMax":25.1} gpu 19.37
+ultra d4 2 VALID {"frames":1538,"fpsAvg":51.3,"msAvg":19.5,"msP50":18.2,"msP95":24.3,"msP99":24.4,"msMax":24.8} gpu 19.37
+ultra d4 3 VALID {"frames":1538,"fpsAvg":51.3,"msAvg":19.5,"msP50":18.2,"msP95":24.3,"msP99":24.4,"msMax":42.5} gpu 19.37
+ultra d2.3 1 VALID {"frames":1719,"fpsAvg":57.4,"msAvg":17.43,"msP50":18.2,"msP95":18.3,"msP99":24.3,"msMax":30.3} gpu 17.31
+ultra d2.3 2 VALID {"frames":1719,"fpsAvg":57.3,"msAvg":17.44,"msP50":18.2,"msP95":18.3,"msP99":24.3,"msMax":24.4} gpu 17.32
+ultra d2.3 3 VALID {"frames":1720,"fpsAvg":57.4,"msAvg":17.43,"msP50":18.2,"msP95":18.3,"msP99":24.3,"msMax":24.4} gpu 17.32
+ultra d1.3 1 VALID {"frames":1811,"fpsAvg":60.4,"msAvg":16.56,"msP50":18.2,"msP95":18.3,"msP99":24.2,"msMax":24.9} gpu 16.40
+ultra d1.3 2 VALID {"frames":1810,"fpsAvg":60.4,"msAvg":16.56,"msP50":18.2,"msP95":18.3,"msP99":24.2,"msMax":36.4} gpu 16.41
+ultra d1.3 3 VALID {"frames":1811,"fpsAvg":60.4,"msAvg":16.55,"msP50":18.2,"msP95":18.3,"msP99":24.2,"msMax":24.5} gpu 16.40
+DONE
+high d4 1 VALID {"frames":4654,"fpsAvg":154.9,"msAvg":6.46,"msP50":0.6,"msP95":18.2,"msP99":102.8,"msMax":788} gpu 6.52
+high d4 2 VALID {"frames":4702,"fpsAvg":156.5,"msAvg":6.39,"msP50":0.7,"msP95":20.7,"msP99":199.2,"msMax":571.4} gpu 6.54
+high d4 3 VALID {"frames":4715,"fpsAvg":156.9,"msAvg":6.37,"msP50":0.8,"msP95":15.3,"msP99":204.3,"msMax":410.6} gpu 6.52
+high d2.3 1 VALID {"frames":4728,"fpsAvg":157.5,"msAvg":6.35,"msP50":0.8,"msP95":23.5,"msP99":133.3,"msMax":715.3} gpu 6.56
+high d2.3 2 VALID {"frames":4600,"fpsAvg":153.3,"msAvg":6.52,"msP50":0.8,"msP95":19.2,"msP99":211.7,"msMax":274} gpu 6.56
+high d2.3 3 VALID {"frames":4696,"fpsAvg":156.5,"msAvg":6.39,"msP50":0.7,"msP95":2.1,"msP99":120.1,"msMax":1221.7} gpu 6.57
+high d1.3 1 VALID {"frames":3268,"fpsAvg":108.9,"msAvg":9.18,"msP50":0.9,"msP95":37.3,"msP99":44.4,"msMax":144.7} gpu 9.42
+high d1.3 2 VALID {"frames":3279,"fpsAvg":109.3,"msAvg":9.15,"msP50":1,"msP95":38.7,"msP99":44.1,"msMax":88.4} gpu 9.41
+high d1.3 3 VALID {"frames":3310,"fpsAvg":110.3,"msAvg":9.07,"msP50":1,"msP95":39.4,"msP99":44.3,"msMax":96.4} gpu 9.43
+ultra d4 1 VALID {"frames":1608,"fpsAvg":53.3,"msAvg":18.76,"msP50":0.9,"msP95":84.6,"msP99":247,"msMax":782.9} gpu 19.33
+ultra d4 2 VALID {"frames":1642,"fpsAvg":54.6,"msAvg":18.32,"msP50":0.7,"msP95":12.2,"msP99":680.8,"msMax":971.8} gpu 19.35
+ultra d4 3 VALID {"frames":1591,"fpsAvg":52.9,"msAvg":18.9,"msP50":0.8,"msP95":83.6,"msP99":423,"msMax":921.4} gpu 19.35
+ultra d2.3 1 VALID {"frames":1844,"fpsAvg":60.9,"msAvg":16.42,"msP50":0.8,"msP95":70.5,"msP99":328.8,"msMax":959.2} gpu 17.27
+ultra d2.3 2 VALID {"frames":1847,"fpsAvg":61.5,"msAvg":16.26,"msP50":0.5,"msP95":15.5,"msP99":612,"msMax":821.9} gpu 17.28
+ultra d2.3 3 VALID {"frames":1873,"fpsAvg":61.4,"msAvg":16.28,"msP50":0.5,"msP95":15.1,"msP99":625.2,"msMax":839.3} gpu 17.28
+ultra d1.3 1 VALID {"frames":1914,"fpsAvg":63.5,"msAvg":15.75,"msP50":0.6,"msP95":14.5,"msP99":575.8,"msMax":683.7} gpu 16.38
+ultra d1.3 2 VALID {"frames":1937,"fpsAvg":63.7,"msAvg":15.7,"msP50":0.6,"msP95":16.5,"msP99":575.7,"msMax":665.5} gpu 16.36
+ultra d1.3 3 VALID {"frames":1936,"fpsAvg":64.2,"msAvg":15.57,"msP50":0.6,"msP95":69.1,"msP99":539.1,"msMax":809.3} gpu 16.36
+DONE
+high 60 s {"p95":13.6,"gpu":9.519,"clk":2670,"vram":467,"heap":16.2,"tex":28}
+high 120 s {"p95":12.2,"gpu":9.421,"clk":2670,"vram":476,"heap":13.9,"tex":28}
+high 180 s {"p95":12.2,"gpu":9.41,"clk":2670,"vram":467,"heap":14.3,"tex":28}
+high 240 s {"p95":12.2,"gpu":9.419,"clk":2670,"vram":476,"heap":13,"tex":28}
+high 300 s {"p95":12.2,"gpu":9.422,"clk":2670,"vram":467,"heap":12.2,"tex":28}
+high 360 s {"p95":12.2,"gpu":9.426,"clk":2670,"vram":467,"heap":12.2,"tex":28}
+high 420 s {"p95":12.2,"gpu":9.423,"clk":2670,"vram":467,"heap":18.1,"tex":28}
+high 480 s {"p95":12.2,"gpu":9.409,"clk":2670,"vram":467,"heap":23.6,"tex":28}
+high 540 s {"p95":12.2,"gpu":9.422,"clk":2670,"vram":476,"heap":14.1,"tex":28}
+high 600 s {"p95":12.2,"gpu":9.416,"clk":2670,"vram":467,"heap":14.4,"tex":28}
+SUMMARY {"frameP95FirstMin":13.5,"frameP95LastMin":12.2,"frameAvgFirstMin":10.002,"frameAvgLastMin":9.577,"driftAvgPct":-4.25,"gpuP95FirstMin":9.489,"gpuP95LastMin":9.417,"gpuDriftPct":-0.75,"vramStartMiB":476,"vramEndMiB":467,"vramMaxMiB":476,"heapStartMB":12.6,"heapEndMB":14.4,"heapMaxMB":23.6,"texturesMinMax":[28,28],"geometriesMinMax":[17,17],"programsMinMax":[22,22],"clockMinMaxMHz":[2670,2670],"powerMinMaxW":[76.87,83.16],"tempMaxC":74,"contextLost":0,"overall":{"frames":62395,"fpsAvg":103.9,"msAvg":9.62,"msP50":12,"msP95":12.3,"msP99":13.6,"msMax":32.2}}
+ultra 60 s {"p95":18.3,"gpu":16.403,"clk":2670,"vram":484,"heap":17.7,"tex":28}
+ultra 120 s {"p95":18.3,"gpu":16.39,"clk":2670,"vram":493,"heap":11.7,"tex":28}
+ultra 180 s {"p95":18.3,"gpu":16.395,"clk":2670,"vram":474,"heap":13,"tex":28}
+ultra 240 s {"p95":18.3,"gpu":16.389,"clk":2670,"vram":474,"heap":12.8,"tex":28}
+ultra 300 s {"p95":18.3,"gpu":16.394,"clk":2670,"vram":474,"heap":12,"tex":28}
+ultra 360 s {"p95":18.3,"gpu":16.399,"clk":2670,"vram":483,"heap":12.6,"tex":28}
+ultra 420 s {"p95":18.3,"gpu":16.4,"clk":2670,"vram":483,"heap":11.4,"tex":28}
+ultra 480 s {"p95":18.3,"gpu":16.391,"clk":2670,"vram":483,"heap":14.7,"tex":28}
+ultra 540 s {"p95":18.3,"gpu":16.398,"clk":2670,"vram":474,"heap":12.1,"tex":28}
+ultra 600 s {"p95":18.3,"gpu":16.382,"clk":2670,"vram":483,"heap":14.6,"tex":28}
+SUMMARY {"frameP95FirstMin":18.3,"frameP95LastMin":18.3,"frameAvgFirstMin":16.558,"frameAvgLastMin":16.552,"driftAvgPct":-0.04,"gpuP95FirstMin":16.403,"gpuP95LastMin":16.392,"gpuDriftPct":-0.07,"vramStartMiB":483,"vramEndMiB":483,"vramMaxMiB":493,"heapStartMB":16.5,"heapEndMB":14.6,"heapMaxMB":18.6,"texturesMinMax":[28,28],"geometriesMinMax":[17,17],"programsMinMax":[22,22],"clockMinMaxMHz":[2670,2670],"powerMinMaxW":[79.63,82.43],"tempMaxC":75,"contextLost":0,"overall":{"frames":36310,"fpsAvg":60.5,"msAvg":16.54,"msP50":18.1,"msP95":18.3,"msP99":18.6,"msMax":48.5}}
+{"series":[[0,16,28,22,18,519,{"w":960,"h":540}],[10,16,28,26,12,490,{"w":960,"h":540}],[20,16,28,26,12,478,{"w":960,"h":540}],[30,16,28,26,14,478,{"w":960,"h":540}],[40,16,28,26,16,478,{"w":960,"h":540}],[50,16,28,26,17,478,{"w":960,"h":540}],[60,16,28,26,14,478,{"w":960,"h":540}]],"low":[null,null,null,null,null,null],"reloads":[[28,391],[28,391],[28,469],[28,391],[28,391]]}

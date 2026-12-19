@@ -4,14 +4,137 @@
     {
       "name": "api",
       "runtimeExecutable": "server\\.venv\\Scripts\\python.exe",
-      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--app-dir", "server", "--host", "127.0.0.1", "--port", "8000"],
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--app-dir",
+        "server",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000"
+      ],
       "port": 8000
     },
     {
       "name": "web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "web", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "run",
+        "dev"
+      ],
       "port": 5173
+    },
+    {
+      "name": "web-e",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5193",
+        "--bypass-lock"
+      ],
+      "port": 5193
+    },
+    {
+      "name": "web-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "run",
+        "preview",
+        "--",
+        "--port",
+        "4183",
+        "--strictPort"
+      ],
+      "port": 4183
+    },
+    {
+      "name": "api-ai",
+      "runtimeExecutable": "server\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": [
+        "server\\scripts\\run_local_ai.py",
+        "--port",
+        "8000",
+        "--keys",
+        "C:\\Users\\user\\Desktop\\SpaceLab-Resources\\assessment-keys-private"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "web-k",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5194",
+        "--bypass-lock"
+      ],
+      "port": 5194
+    },
+    {
+      "name": "web-el-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "run",
+        "preview",
+        "--",
+        "--outDir",
+        "C:/Users/user/Desktop/SpaceLab-Resources/build/el-0900/dist",
+        "--port",
+        "4184",
+        "--strictPort"
+      ],
+      "port": 4184
+    },
+    {
+      "name": "web-el1700-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "run",
+        "preview",
+        "--",
+        "--outDir",
+        "C:/Users/user/Desktop/SpaceLab-Resources/build/el-1700/dist",
+        "--port",
+        "4185",
+        "--strictPort"
+      ],
+      "port": 4185
+    },
+    {
+      "name": "web-el1700b-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "run",
+        "preview",
+        "--",
+        "--outDir",
+        "C:/Users/user/Desktop/SpaceLab-Resources/build/el-1700b/dist",
+        "--port",
+        "4187",
+        "--strictPort"
+      ],
+      "port": 4187
     }
   ]
 }

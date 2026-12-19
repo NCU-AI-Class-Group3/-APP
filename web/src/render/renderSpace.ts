@@ -1,7 +1,7 @@
 import { icrfToEcliptic } from '../core/frames';
 import type { BodyId, CelestialBody, StateVector } from '../core/types';
 import { AU_KM } from '../core/units';
-import { add, scale, sub, vec3, type Vec3 } from '../core/vector';
+import { add, length, scale, sub, vec3, type Vec3 } from '../core/vector';
 
 /**
  * 科學座標 → 渲染座標的唯一轉換管線。
@@ -69,7 +69,13 @@ export function sceneWorldPosition(id: BodyId, mode: ScaleMode, lookup: BodyLook
   const parent = body.parentId ? lookup.getBody(body.parentId) : null;
   if (parent && parent.kind !== 'star' && cfg.satelliteDistanceFactor !== 1) {
     const parentEcl = icrfToEcliptic(lookup.getState(parent.id).positionKm);
-    const offsetUnits = scale(sub(helioEcl, parentEcl), cfg.satelliteDistanceFactor / cfg.kmPerUnit);
+    const rel = sub(helioEcl, parentEcl);
+    const dKm = length(rel);
+    let k = cfg.satelliteDistanceFactor / cfg.kmPerUnit;
+    // 近距衛星（火衛、土衛一…）放大後仍會落在母星的展示半徑內：以母星展示半徑的對數倍數為下限（示意，兩者皆隨距離遞增，順序不變）
+    const minUnits = cfg.radiusToUnits(parent) * (1.5 + 1.5 * Math.log10(Math.max(1, dKm / parent.meanRadiusKm)));
+    if (dKm > 0 && dKm * k < minUnits) k = minUnits / dKm;
+    const offsetUnits = scale(rel, k);
     return add(sceneWorldPosition(parent.id, mode, lookup), offsetUnits);
   }
   return scale(helioEcl, 1 / cfg.kmPerUnit);

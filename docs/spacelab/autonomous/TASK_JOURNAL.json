@@ -1,0 +1,558 @@
+{
+ "schema": "task-journal/1",
+ "updated_local": "2026-12-19T15:35:00+08:00",
+ "started_local": "2026-12-18T03:57:00+08:00",
+ "deadline_local": "2026-12-18T08:00:00+08:00",
+ "commits": [
+  {
+   "short": "17cb3ba",
+   "subject": "docs(spacelab): E-03 改列未解缺陷；C-6 驗證狀態改為 FAIL"
+  },
+  {
+   "short": "3ab7952",
+   "subject": "docs(spacelab): 記錄 E-03（E2E 偶發逾時）並修正 DECISIONS 檔尾空行"
+  },
+  {
+   "short": "9129658",
+   "subject": "test(spacelab): 日側壓縮 E2E；文件補 D-29 與模型限制"
+  },
+  {
+   "short": "56850b6",
+   "subject": "test(spacelab): memo 檢查改用靜態匯入"
+  },
+  {
+   "short": "72b35ae",
+   "subject": "feat(spacelab): 3D 磁層可選日側壓縮（Chapman–Ferraro 平面鏡像偶極，概念）"
+  },
+  {
+   "short": "c4fbaa1",
+   "subject": "docs(spacelab): 最終檢查點——回歸、E2E、煙霧與 QA 驗證（皆於 0dfaa16）"
+  },
+  {
+   "short": "0dfaa16",
+   "subject": "test(spacelab): 粒子軌跡 E2E；文件補 D-28、E-02 基準比對與模型限制"
+  },
+  {
+   "short": "58abe40",
+   "subject": "feat(spacelab): 3D 磁層圖層加入 Boris 積分的捕獲粒子軌跡"
+  },
+  {
+   "short": "24010fe",
+   "subject": "docs(spacelab): 最終報告草稿（FULL_AUTONOMOUS_DEVELOPMENT_REPORT）"
+  },
+  {
+   "short": "c1ac3f4",
+   "subject": "docs(spacelab): 檢查點——驗證報告、狀態、任務日誌、清單（由真實記錄產生）與新增決策／缺陷"
+  },
+  {
+   "short": "0eab7d7",
+   "subject": "perf(spacelab): SpaceLab 不再隨 App 每幀重繪；新增電漿基本量與馬赫數估算"
+  },
+  {
+   "short": "202333d",
+   "subject": "test(e2e): 磁層與 CME 3D 圖層、Dst 北向／南向對照"
+  },
+  {
+   "short": "99a2e5b",
+   "subject": "feat(spacelab): CME 前緣 3D 圖層（Drag-Based Model，隨模擬時間推進）"
+  },
+  {
+   "short": "3a889b1",
+   "subject": "feat(spacelab): Parker 螺旋 3D 圖層（以太陽為中心、其中一條磁力線通過地球）"
+  },
+  {
+   "short": "6c57b54",
+   "subject": "feat(spacelab): 地球磁層 3D 概念圖層（偶極磁力線、Shue 磁層頂、弓形震波）"
+  },
+  {
+   "short": "f45b587",
+   "subject": "docs(spacelab): 自主開發檢查點——決策、缺陷、需求狀態、使用指南、模型限制、整合說明"
+  },
+  {
+   "short": "8d1cf99",
+   "subject": "feat(spacelab): Parker 螺旋連接經度與高能粒子到達下限、黑子亮度對比"
+  },
+  {
+   "short": "b594f05",
+   "subject": "feat(spacelab): 南向 IMF → Dst 環電流注入—衰減模型與互動實驗"
+  },
+  {
+   "short": "dd8a6c6",
+   "subject": "feat(science): 梯度—曲率漂移週期與方向，並以 Boris 積分驗證"
+  },
+  {
+   "short": "8836bf4",
+   "subject": "feat(spacelab): 光球輻射模組（Planck、Wien、Stefan–Boltzmann、灰大氣臨邊昏暗）"
+  },
+  {
+   "short": "9c135c6",
+   "subject": "fix(spacelab): 焦點在殼層內時 Esc 無法關閉；新增 SpaceLab E2E"
+  },
+  {
+   "short": "24d6342",
+   "subject": "test(spacelab): 殼層、13 頁、教材公開安全性、實驗對照與離線助手測試"
+  },
+  {
+   "short": "fe989a2",
+   "subject": "feat(spacelab): 統一產品殼層與 13 頁實驗介面、太陽磁力線 3D 圖層、教材整合與離線課程助手"
+  },
+  {
+   "short": "9258ad5",
+   "subject": "feat(spacelab): 科學層擴充——太陽內部 Model S、Parker 太陽風、地球偶極／Shue 磁層頂、Boris 粒子、電離層、極光、太空天氣"
+  },
+  {
+   "short": "32b8da7",
+   "subject": "merge: 整合 P1D 科學層（56cdd7d）至 P1C.1 渲染基準（87e2026）建立 SpaceLab 統一候選"
+  },
+  {
+   "short": "56cdd7d",
+   "subject": "fix(spacelab): 整合 P1D 獨立科學審查 Patch——積分器邊界、Joy 球面幾何、參考系與數值回歸測試"
+  },
+  {
+   "short": "bd5beb4",
+   "subject": "feat(spacelab): P1D-1／P1D-2 科學層——差動自轉、Hale／Joy、週期、磁偶極＋雙極與 RK4 磁力線"
+  }
+ ],
+ "events": [
+  {
+   "t": "03:57",
+   "e": "開始；預檢兩個來源工作樹（皆乾淨）、SHA、合併基準、檔案重疊（0）"
+  },
+  {
+   "t": "04:0x",
+   "e": "建立候選工作樹與分支；--no-ff 合併 P1D；基準閘門：typecheck／Vitest 457／build 通過"
+  },
+  {
+   "t": "04:1x",
+   "e": "科學層擴充（Model S、Parker、偶極、Shue、Boris、電離層、極光、等級、DBM、事件）；首次 4 項測試失敗 → 2 項實作缺陷修正、2 項新測試條件修正"
+  },
+  {
+   "t": "04:2x",
+   "e": "SpaceLab 殼層、13 頁、磁力線 3D 圖層、教材匯出、離線助手；首屏 chunk 拆分以守住 A10"
+  },
+  {
+   "t": "04:26",
+   "e": "瀏覽器實測：renderer 為 AMD 內顯且 rAF 被節流 → GPU 效能證據標 INVALID／NOT_RUN，不據此調效能"
+  },
+  {
+   "t": "04:3x",
+   "e": "UI 測試、後端 pytest 366 通過、QA 工具自測 101 通過（6 略過）"
+  },
+  {
+   "t": "04:4x",
+   "e": "Playwright 發現殼層內 Esc 無法關閉（真缺陷）→ 修正＋回歸測試"
+  },
+  {
+   "t": "04:4x",
+   "e": "第一次完整 E2E 因執行中改檔而作廢（INVALID）；ui.spec:224 於基準版以相同訊息失敗（既有缺陷）"
+  },
+  {
+   "t": "04:5x",
+   "e": "光球輻射、漂移週期（數值驗證）、Dst 模型（係數經二手來源核對）、Parker 路徑與足點、黑子對比"
+  },
+  {
+   "t": "05:0x",
+   "e": "向日疊加圖層；3D 磁層、Parker 螺旋、CME 前緣；發現並修正日地距離讀取時機與非階梯流速標示問題"
+  },
+  {
+   "t": "05:2x",
+   "e": "完整 E2E 86 通過／2 失敗；phase1:222 偶發，探測顯示兩版啟動停頓相同"
+  },
+  {
+   "t": "05:3x",
+   "e": "修正 SpaceLab 隨 App 每幀重繪；電漿基本量與馬赫數估算；真實前後端煙霧 9/9"
+  },
+  {
+   "t": "05:5x",
+   "e": "整檔比對：基準版 phase1 18/19（222 失敗）、候選版 19/19 → E-02 改列既有偶發；3D 磁層圖層加入 Boris 捕獲粒子軌跡（D-28）"
+  },
+  {
+   "t": "06:0x",
+   "e": "完整 E2E（0dfaa16）86 通過／2 既有失敗；煙霧 9/9；QA 工具正式 verify = BLOCKED（無收據）、錯誤 SHA 對照 = FAIL；最終檢查點 c4fbaa1"
+  },
+  {
+   "t": "06:1x",
+   "e": "3D 磁層加入日側壓縮選項（Chapman–Ferraro 平面鏡像偶極，D-29）；回歸一次 Vitest 逾時 → memo 檢查改靜態匯入後 593/593"
+  },
+  {
+   "t": "06:3x–06:5x",
+   "e": "完整 E2E 兩次（9129658：86/2；3ab7952：85/3）；spacelab.spec:33 連續兩次逾時但單獨 6/6、子集通過 → 登記 E-03（未解），依重試上限停止追查"
+  }
+ ],
+ "retries": [
+  {
+   "task": "科學測試初次失敗",
+   "attempts": 2,
+   "outcome": "通過"
+  },
+  {
+   "task": "Esc 關閉",
+   "attempts": 1,
+   "outcome": "通過"
+  },
+  {
+   "task": "phase1.spec:222 偶發",
+   "attempts": 1,
+   "outcome": "改善但未消除（3/5 → 7/8），依重試上限停止"
+  },
+  {
+   "task": "Bahcall BS05 表格下載 403",
+   "attempts": 1,
+   "outcome": "改用 Model S"
+  }
+ ],
+ "api_cost": "unknown（無法觀測；未呼叫任何付費 API、未啟動子代理）",
+ "batch_d": {
+  "updated_local": "2026-12-18T17:52:31+08:00",
+  "started_local": "2026-12-18T14:19:00+08:00",
+  "deadline_local": "2026-12-18T19:00:00+08:00",
+  "base_sha": "03089885ef1055122fb5fea216d8b575ad92d267",
+  "commits": [
+   "1f08ba5 feat(spacelab): Batch D 起步——統一動畫時鐘、動態圖層與太陽風 3D 動態實驗（candidate）",
+   "5f172a9 feat(spacelab): 地球磁層 3D 動態實驗——繞流、增壓前緣、磁層頂響應、捕獲粒子播放、極光（candidate）",
+   "b405350 feat(spacelab): Batch D 入口按鈕、MagnetoView 重構與日地事件情境規劃",
+   "049f1b0 feat(spacelab): 日地事件跨尺度情境（D7）與極光 3D 舞台（D6 部分）",
+   "d0c2f40 docs(spacelab): Batch D 中途檢查點與決策 D-30…D-37",
+   "a0f3c0b feat(spacelab): 太陽磁場動態實驗（D3 部分）與 Batch D E2E 測試修正",
+   "440bb05 fix(spacelab): 入口殼層改用 state 載入，修正選取地球後停在載入中；新增太陽內部剖面實驗",
+   "31be92a feat(spacelab): 實驗舞台存在期間淡出主畫面選取光環",
+   "b663f05 feat(spacelab): 電離層 3D 動畫（D6）：日夜電子密度點雲、赤道噴泉示蹤、電波折返／穿透",
+   "763f62d fix(spacelab): 可水平捲動的表格可用鍵盤聚焦",
+   "10e389f docs(spacelab): Batch D 使用指南、模型限制與缺陷登錄",
+   "a8cfb9e fix(spacelab): 窄螢幕下壓縮實驗播放列，留出 3D 場景",
+   "b56089d feat(spacelab): 離開實驗舞台時還原主畫面尺度模式；新增播放列元件測試",
+   "c36d6ea perf(spacelab): 磁力線分幀重建、線段圖層就地更新",
+   "bce8ff1 perf(spacelab): 時間軸拖曳後的磁層快轉分散到多幀",
+   "cf45b0a feat(spacelab): 太陽實驗補上日珥、閃焰／CME 起始與 Hα／EUV 合成外觀",
+   "f5ac316 feat(spacelab): 太陽風 CME 前緣、黑子演化；快轉預算與幀長成正比",
+   "a7b277f chore(spacelab): 移除兩個檔尾多餘空行（git diff --check）",
+   "617e4da test(spacelab): 太陽風 CME 測試在暫停後等畫面更新再取基準值；Batch D 報告與文件",
+   "96e5310 chore(docs): 移除 DECISIONS 檔尾多餘空行",
+   "ad43d0e docs(spacelab): Batch D 最終狀態、驗證報告與證據清單（受測版本 96e5310）",
+   "eb94659 docs(spacelab): 記錄 QA 工具 verify 結果（BLOCKED，無合法收據）",
+   "3976405 fix(ui): 等待 AI 回覆時右側面板不再溢出（E-01）",
+   "acc0454 test(spacelab): 太陽磁場測試中依賴下一幀的輪詢統一為 20 秒，並加上 data-band 斷言",
+   "d9653f3 docs(spacelab): Batch D 最終狀態（受測版本 acc0454）；登記 E-04 與兩輪 E2E 結果",
+   "2a929d9 docs(spacelab): 記錄最終 QA verify 結果（BLOCKED，無合法收據）與證據雜湊"
+  ],
+  "events": [
+   {
+    "t": "14:19–14:57",
+    "e": "LabClock、labLayers、太陽風 3D、磁層 3D、日地事件、極光（1f08ba5…049f1b0）"
+   },
+   {
+    "t": "14:57–15:20",
+    "e": "E2E 兩輪找到殼層卡在載入（Suspense 重試被餓死）→ 440bb05 修正；SunLab、InteriorLab、電離層；axe 表格修正"
+   },
+   {
+    "t": "15:20–15:37",
+    "e": "763f62d 完整回歸＋E2E（93/3）＋smoke 9/9；CPU 成本量測與磁力線分幀（c36d6ea）；倒回快轉分幀（bce8ff1）"
+   },
+   {
+    "t": "15:37–15:52",
+    "e": "日珥／閃焰／CME 起始／Hα・EUV 合成外觀（cf45b0a）；太陽風 CME 前緣、黑子演化、快轉預算修正（f5ac316）"
+   },
+   {
+    "t": "15:52–16:50",
+    "e": "三輪完整驗證（f5ac316 中止、a7b277f 95/2、96e5310 95/2 皆既有）；錄影 7 段、360° 截圖、縮放錄影、非正式幀時間探測；QA verify BLOCKED；檢查點 eb94659"
+   },
+   {
+    "t": "16:50–17:10",
+    "e": "E-01 定位與修正（3976405）：完整 E2E 96/1，失敗的是新寫的太陽磁場測試的一個 5 秒輪詢 → D-49"
+   },
+   {
+    "t": "17:10–17:52",
+    "e": "凍結 acc0454：回歸通過、smoke 9/9；完整 E2E 兩輪 92/5、93/4（皆含 30 秒時限逾時，登記 E-04，不再修改）"
+   },
+   {
+    "t": "17:52–",
+    "e": "文件、QA verify、收尾"
+   }
+  ],
+  "retries": [
+   {
+    "task": "殼層卡在「載入 SpaceLab…」",
+    "attempts": 1,
+    "outcome": "根因修正（D-38）"
+   },
+   {
+    "task": "日地事件 E2E",
+    "attempts": 3,
+    "outcome": "門檻對齊單元測試（D-39）→ 分幀快轉＋data-synced（bce8ff1）→ 預算與幀長成正比（D-46）；結果見 VALIDATION_REPORT"
+   },
+   {
+    "task": "E-03",
+    "attempts": 0,
+    "outcome": "只定位、未修改測試或程式"
+   },
+   {
+    "task": "太陽磁場 E2E（新測試）",
+    "attempts": 1,
+    "outcome": "畫面輪詢 5 秒 → 與同測試其他輪詢一致的 20 秒（D-49）"
+   },
+   {
+    "task": "E-01",
+    "attempts": 1,
+    "outcome": "定位為等待回覆列造成的溢出；CSS 修正（D-48）"
+   },
+   {
+    "task": "太陽風 CME E2E（新測試）",
+    "attempts": 1,
+    "outcome": "暫停後取基準值的競態；改等畫面更新（D-47）"
+   }
+  ],
+  "api_cost": "unknown（無法觀測；未呼叫任何付費 API、未啟動子代理、未購買服務）"
+ },
+ "batch_e_l": {
+  "started_local": "2026-12-18T19:47:00+08:00",
+  "code_frozen_local": "2026-12-18T21:21:00+08:00",
+  "finished_local": "2026-12-18T22:02:58+08:00",
+  "deadline_local": "2026-12-19T00:00:00+08:00",
+  "commits": [
+   {
+    "short": "5565fbf",
+    "subject": "docs(spacelab): Batch E–L 最終報告初稿、決策 D-57a、世界狀態降級路徑"
+   },
+   {
+    "short": "cf7efc8",
+    "subject": "test(smoke): S7 未知天體例子改用不存在的 id（冥王星已加入目錄）；文件：缺陷、決策、視覺矩陣、效能矩陣、接手提示"
+   },
+   {
+    "short": "99194d7",
+    "subject": "fix(world): 太陽系全景運鏡拉近"
+   },
+   {
+    "short": "a25f88c",
+    "subject": "fix(world): 相機進入彗髮後淡出彗髮與彗尾（近看彗核不再被洗白）"
+   },
+   {
+    "short": "6790cc4",
+    "subject": "test(e2e): 世界層 6 項與評量批改介面 3 項端到端測試"
+   },
+   {
+    "short": "07e229d",
+    "subject": "fix(world): 大氣晨昏色收窄到晨昏線兩側（臨邊不再整圈偏橘）"
+   },
+   {
+    "short": "180cf83",
+    "subject": "perf(world): 軟體渲染走最小路徑（不載貼圖、不升級材質）；飛抵時面向受光面；土星六邊形色調收斂"
+   },
+   {
+    "short": "a41c8f3",
+    "subject": "fix(world): 晨昏線附近收回擾動法線（消除鋸齒）；木衛二裂紋改為弧線；文件：WORLD_STATE、模型限制、使用指南"
+   },
+   {
+    "short": "d6709ee",
+    "subject": "feat(world): 場景解說（離線、由星曆計算距離／光行時／相位／本影）接入探索面板"
+   },
+   {
+    "short": "5140c12",
+    "subject": "feat(assessment): 評量後端批改（數值容許誤差、單位檢查、迷思回饋）與課程頁批改介面；天體登錄表與素材清單"
+   },
+   {
+    "short": "89ab849",
+    "subject": "feat(world): 低階畫質路徑（軟體渲染／Low）、擴充天體軌道線只在聚焦時顯示、海面反光收斂"
+   },
+   {
+    "short": "d3e0204",
+    "subject": "feat(world): 擴充天體目錄（JPL 要素＋平均運動擬合）、行星／衛星材質、族群、彗尾、運鏡與探索介面；首屏 chunk 276.81 kB"
+   },
+   {
+    "short": "efff00d",
+    "subject": "feat(world): 統一世界資料層與視覺圖層初版（擴充目錄、行星材質、族群、彗尾、運鏡）— WIP candidate"
+   }
+  ],
+  "events": [
+   "19:47 環境核對：HEAD 2606728、工作樹乾淨；RTX 4050 存在但顯示輸出在 Radeon 740M",
+   "下載並查證貼圖授權（CC BY 4.0）；由 JPL Horizons／SBDB 產生 40 個天體目錄",
+   "世界層：Kepler 傳播、複合星曆、shader、族群、彗尾、運鏡、探索面板；首屏 chunk 由 278.37 收回到 276.80 kB",
+   "衛星相位漂移（木衛一 83°／年）→ 改用平均週期／擬合",
+   "完整 E2E（89ab849）93／4，受同時執行的工作與世界層啟動成本影響",
+   "評量後端批改與課程頁介面；場景解說",
+   "無頭 Chromium 系統化擷取畫面，據此修正 W-04…W-08、W-10",
+   "W-09：軟體渲染走最小路徑，phase1 無負載 171.8 秒 → 131.0 秒",
+   "新增 E2E 9 項；21:21 凍結程式於 99194d7",
+   "最終驗證：Vitest 698、pytest 386、E2E 第 1 輪 106／0、第 2 輪 106／0、smoke 8/9→9/9（D-61）、QA verify BLOCKED"
+  ],
+  "retries": [
+   "smoke S7：更新測試例子後重跑 1 次",
+   "assessment.spec：拆分測試後重跑",
+   "89ab849 兩項 E2E 單獨重跑 2 次"
+  ],
+  "not_done": [
+   "F 太陽",
+   "Batch H",
+   "Batch J",
+   "K1 後端提示詞",
+   "K3",
+   "RTX 4050 效能",
+   "人工視覺驗收"
+  ],
+  "api_cost": "unknown"
+ },
+ "el_0900": {
+  "started_local": "2026-12-19T00:49:50+08:00",
+  "deadline_local": "2026-12-19T09:00:00+08:00",
+  "finished_local": "2026-12-19T04:06:25+08:00",
+  "base_sha": "65bf4fb",
+  "code_sha": "dd1dc18",
+  "commits": [
+   "59899b8",
+   "49c42eb",
+   "9d50f86",
+   "f3aae5b",
+   "70b37a5",
+   "3a53fcf",
+   "f5ff51f",
+   "5236f93",
+   "8b36f6d",
+   "a124a0b",
+   "450a2f0",
+   "dd1dc18"
+  ],
+  "events": [
+   "00:50 核對時間與工作樹；建立檢查點",
+   "後端助教：場景事實重算、概念卡、出題與批改、本機模型查核（59899b8）",
+   "六自由度飛行、世界事件 store、M-13（49c42eb）；世界狀態快照、飛行面板、收藏（9d50f86）",
+   "助教面板、允許清單動作、對照、練習與進度（f3aae5b）；E2E 8 項（3a53fcf）",
+   "事件進入主世界、CME 殼層、跟隨；模型實體查核；StrictMode 修正（f5ff51f）",
+   "K3 dev 規則式：已回答 23／40 → 新增概念卡與計算器後 37／40（5236f93）",
+   "早期完整 E2E 113／114，失敗為助教按鈕遮住面板切換鈕 → 修正（8b36f6d）",
+   "主世界磁層、極光橢圓、來源活動區、極區視角（8b36f6d、a124a0b、450a2f0）",
+   "實機實走：核心旅程 18／18、助教 24／24、磁層 8／8、飛行全通過",
+   "效能：第一次量測被自己的指令干擾，安靜重測；太陽 High 首 30 秒 P99 與 10 分鐘漂移未達",
+   "N3 更正註記；模型退回原因細分（dd1dc18）",
+   "最終：Vitest 742（另一次偶發失敗 1 項）、pytest 425、build 276.06 kB；E2E：第 1 輪 114／114（17.1 分）、第 2 輪 114／114（18.3 分），連續通過，無失敗、無 flaky、無跳過（`dd1dc18`，SwiftShader 最小路徑）"
+  ],
+  "retries": [
+   "Vitest 完整執行 2 次（第 1 次 1 項偶發失敗）",
+   "el-journey／el-tutor 各有一次 1 項未過，修正後重跑通過（原因見最終報告 §5）",
+   "太陽 High 效能重測 1 次"
+  ],
+  "not_done": [
+   "F 太陽本體、M-09",
+   "G、I、L 新增項目",
+   "J 模組綁定世界視角與觀測資料",
+   "主世界太陽內部與粒子尺度動畫",
+   "教師題庫批改接進助教面板",
+   "K3 人工評分與 test 集",
+   "驗收情境 D、E",
+   "Smoke",
+   "人工視覺驗收"
+  ],
+  "api_cost": "本輪沒有呼叫任何付費 API；只用本機 Ollama；沒有啟動子代理"
+ },
+ "el_1700": {
+  "started_local": "2026-12-19T11:33:20+08:00",
+  "deadline_local": "2026-12-19T17:00:00+08:00",
+  "start_sha": "adc825b",
+  "candidate_sha": "b1b8a71eaff102437ac42231fdb2bfe1abf3d30d",
+  "commits": [
+   "20cda7a",
+   "31c9b9d",
+   "a047ac1",
+   "129fef8",
+   "02f6cfd",
+   "c00db8c",
+   "741575c",
+   "b714fd8",
+   "b1b8a71",
+   "12f3109",
+   "c0a4823",
+   "80e153f"
+  ],
+  "events": [
+   [
+    "11:33",
+    "開工；起始 HEAD adc825b；任務書存檔"
+   ],
+   [
+    "11:50",
+    "四項審查缺陷修前重現與修正（20cda7a）"
+   ],
+   [
+    "12:20",
+    "主世界太陽三波段、活動區、剖面（31c9b9d）；dev 實走 12/12"
+   ],
+   [
+    "12:50",
+    "助教內正式評量（a047ac1）；假題庫與未配置後端實走 15/15；K3 dev"
+   ],
+   [
+    "13:15",
+    "課程開始實驗、磁尾、日冕環、出題主題、時效標記；A10 超標後改自組幾何（b714fd8）"
+   ],
+   [
+    "13:25",
+    "Smoke S9 失敗 → 查出相機錨點缺陷並修正（b1b8a71）；固定候選版並建置"
+   ],
+   [
+    "13:29",
+    "完整 E2E 第 1 輪 114/114（16.7 分）"
+   ],
+   [
+    "13:46",
+    "完整 E2E 第 2 輪 113/114（21.9 分；sources axe 逾時，EL-25）；單項診斷 5/5"
+   ],
+   [
+    "14:11",
+    "tsc、Vitest 824/824、pytest 493 存檔"
+   ],
+   [
+    "14:12",
+    "production 實走：sun 12、seek 13、course 12、magneto 8、journeys 37 全 PASS"
+   ],
+   [
+    "14:20",
+    "使用者指示完成後推送到 GitHub"
+   ],
+   [
+    "14:21",
+    "ade 首跑 25/8；修正腳本判定後 31 PASS/3 FAIL（C1 人工改判、D2、E3）"
+   ],
+   [
+    "14:34",
+    "f 首跑中斷（腳本錯誤＋一次頁面崩潰）；修正後 90 PASS/0 FAIL/4 SKIP"
+   ],
+   [
+    "14:48",
+    "formal 15/15；degrade 8/11（EL-30）"
+   ],
+   [
+    "14:52",
+    "GPU 量測 14:52–15:23：場景矩陣、10 分鐘穩定性、32 圈循環、AI＋3D"
+   ],
+   [
+    "15:35",
+    "文件、驗收表、效能矩陣完成"
+   ],
+   [
+    "15:31",
+    "推送分支到 origin（c0a4823）"
+   ],
+   [
+    "15:35",
+    "追加修正 EL-26/27/28/30（80e153f）；tsc、Vitest 831、pytest 495、build"
+   ],
+   [
+    "15:36",
+    "80e153f：Smoke 9/9；完整 E2E 兩輪 114/114（17.2、16.0 分）"
+   ],
+   [
+    "16:10",
+    "80e153f production 重跑：C/D/E 22 PASS/1 FAIL（D2 後半）；降級 11/11"
+   ],
+   [
+    "16:18",
+    "80e153f 補跑：sun 12/12、journeys 37/37、A 11/11、F 90/0/4、GPU 六場景 PASS（至 16:39）"
+   ],
+   [
+    "16:41",
+    "最終文件提交與推送；關閉自啟程序"
+   ]
+  ],
+  "retries": "沒有為了變綠而重跑：E2E 第 2 輪失敗後只做單項診斷；ade、f 的重跑是修正腳本判定，第一次結果保留",
+  "api_cost": "0（只用本機 Ollama）",
+  "candidate_sha_2": "80e153f5f559dffb9a6552264159d5ef50b71b72"
+ }
+}

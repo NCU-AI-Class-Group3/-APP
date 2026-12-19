@@ -2,3 +2,5 @@
 fastapi>=0.165,<1
 uvicorn[standard]>=0.55,<1
 pydantic-settings>=2.16,<3
+# LLM provider 的 HTTP 客戶端
+httpx>=0.28,<1

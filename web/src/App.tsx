@@ -6,12 +6,15 @@ import { useSimulationClock } from './app/useSimulationClock';
 import type { EphemerisProvider, JdTdbRange } from './contracts/ephemeris';
 import type { SceneCommand, SceneEvent } from './contracts/scene';
 import { createEphemerisProvider } from './ephemeris';
+import { ExtensibleProvider } from './ephemeris/extensible';
 import { SceneCanvas } from './render/SceneCanvas';
+import type { RenderSceneController } from './render/sceneController';
 import { toContractEvent } from './render/sceneLogic';
 import { detectWebGL } from './render/webgl';
 import { fetchHealth } from './services/api';
 import { ControlPanel, type BackendStatus } from './ui/ControlPanel';
 import { useUiStore } from './ui/uiStore';
+import { SpaceLabHost } from './spacelab/SpaceLabHost';
 
 /**
  * 組裝根元件（負責人：A）。只負責接線，不放業務邏輯：
@@ -36,10 +39,14 @@ export function timeRangeOf(provider: EphemerisProvider): JdTdbRange | null {
 }
 
 export function App() {
-  const [provider] = useState(createEphemerisProvider);
+  const [provider] = useState(() => new ExtensibleProvider(createEphemerisProvider()));
   const [webgl] = useState(() => detectWebGL());
   const [hub] = useState(createSceneHub);
   const [backend, setBackend] = useState<BackendStatus>({ state: 'checking' });
+  // SpaceLab 的場景圖層（磁力線等）直接使用同一個正式控制器；不建立第二套
+  const [controller, setController] = useState<RenderSceneController | null>(null);
+  // App 每幀都會重繪（訂閱模擬時間）：scene 物件必須是穩定參考，否則開啟中的 SpaceLab 頁面會每幀重新渲染
+  const labScene = useMemo(() => ({ controller }), [controller]);
   const jdTdb = useAppStore((s) => s.simTimeJdTdb);
   const focusId = useAppStore((s) => s.focusId);
   const focusRequestId = useAppStore((s) => s.focusRequestId);
@@ -53,6 +60,17 @@ export function App() {
   const runner = useMemo(() => createCommandRunner({ provider, dispatch, scene: hub }), [provider, dispatch, hub]);
 
   useEffect(() => setTimeRange(timeRangeOf(provider)), [provider, setTimeRange]);
+  // Batch E–G：統一世界（擴充目錄、行星外觀、探索介面）動態載入，不進首屏 chunk；載入失敗時維持原本的 10 個天體
+  useEffect(() => {
+    if (!controller) return;
+    let off: (() => void) | undefined;
+    let dead = false;
+    import('./world/install').then((m) => (dead ? undefined : (off = m.installWorld(provider, controller))), () => undefined);
+    return () => {
+      dead = true;
+      off?.();
+    };
+  }, [provider, controller]);
   useEffect(() => installTestInterface(hub, runner), [hub, runner]);
 
   useEffect(() => {
@@ -87,9 +105,13 @@ export function App() {
           const event = toContractEvent(e);
           if (event) hub.emit(event);
         }}
-        onController={(c) => hub.attach(c)}
+        onController={(c) => {
+          hub.attach(c);
+          setController(c);
+        }}
       />
       <ControlPanel provider={provider} webgl={webgl} backend={backend} scene={hub} />
+      <SpaceLabHost scene={labScene} />
     </div>
   );
 }

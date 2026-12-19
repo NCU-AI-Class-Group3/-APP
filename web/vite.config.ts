@@ -51,12 +51,38 @@ function thirdPartyNotices(): Plugin {
   };
 }
 
+/**
+ * 建置時移除首屏太陽 shader 字串裡的 GLSL 行註解與空行（Batch M，A10）。
+ * 樣板字串的內容不會被 minifier 處理，說明性註解會原樣進入首屏主 chunk；原始碼保留註解，產物不帶。
+ * 只處理 `render/visuals/sunShaders.ts`（該檔的 `//` 只出現在 GLSL 內），不改變 shader 行為。
+ */
+export function stripGlslComments(code: string): string {
+  return code.replace(/[ \t]*\/\/[^\n]*/g, '').replace(/\n\s*\n/g, '\n');
+}
+function glslCommentStrip(): Plugin {
+  return {
+    name: 'astro-glsl-comment-strip',
+    apply: 'build',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!id.replace(/\\/g, '/').endsWith('/render/visuals/sunShaders.ts')) return null;
+      return { code: stripGlslComments(code), map: null };
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const apiTarget = env.VITE_DEV_API_PROXY ?? 'http://127.0.0.1:8000';
+  // 同一個工作樹同時開第二個 dev server（`--port N --bypass-lock`）時，改用以埠號區分的相依套件快取目錄，
+  // 兩個程序不會互相覆寫 node_modules/.vite（Vite 的專案鎖要防的就是這件事）。預設埠維持原本的快取位置。
+  const portArg = process.argv.indexOf('--port');
+  const devPort = portArg >= 0 ? Number(process.argv[portArg + 1]) : Number.NaN;
+  const cacheDir = Number.isInteger(devPort) && devPort !== 5173 ? `node_modules/.vite-${devPort}` : undefined;
 
   return {
-    plugins: [react(), thirdPartyNotices()],
+    ...(cacheDir ? { cacheDir } : {}),
+    plugins: [react(), thirdPartyNotices(), glslCommentStrip()],
     server: {
       port: 5173,
       strictPort: true,
@@ -67,7 +93,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       target: 'es2022',
-      sourcemap: true,
+      sourcemap: false,
       chunkSizeWarningLimit: 1500,
       // 輸出 dist/.vite/license.md（所有打包套件）；astronomy-engine 全文另見 THIRD_PARTY_NOTICES.txt
       license: true,

@@ -86,16 +86,31 @@ body,
 .ui-fly { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 4px 0; }
 
 .ui-ai { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.ui-chat { flex: 1; min-height: 120px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.ui-ai-status { border: 1px solid var(--c-line); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; overflow-wrap: anywhere; }
+.ui-ai-status h3 { margin: 0 0 4px; font-size: 13px; }
+.ui-ai-status p, .ui-ai-status ul { margin: 2px 0; }
+.ui-ai-status ul { padding-left: 18px; }
+.ui-reference-shortcut { min-height: 36px !important; padding: 4px 8px !important; font-size: 12px !important; }
+.ui-cloud-choice { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; }
+.ui-cloud-choice input { margin-top: 2px; }
+.ui-chat { flex: 1; min-height: 72px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
 .ui-msg { padding: 8px 12px; border-radius: 10px; background: var(--c-bg-2); max-width: 92%; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ui-kind, .ui-answer-status { display: inline-block; font-size: 11px; color: var(--c-text-dim); margin-right: 6px; }
+.ui-answer-status.is-warning, .ui-evidence-warning, .ui-fallback { display: block; color: var(--c-err); font-size: 12px; margin: 4px 0; }
+.ui-ai-loading { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--c-text-dim); font-size: 12px; margin: 4px 0; }
 .ui-user { align-self: flex-end; background: #10384a; }
 .ui-tool { font: 12px 'Cascadia Mono', Consolas, monospace; border: 1px dashed var(--c-accent); color: var(--c-accent); border-radius: 6px; padding: 4px 8px; align-self: flex-start; overflow-wrap: anywhere; }
 .ui-tool[data-status='succeeded'] { color: var(--c-ok); border-color: var(--c-ok); }
 .ui-tool[data-status='failed'] { color: var(--c-err); border-color: var(--c-err); }
 .ui-src { display: block; font-size: 12px; color: var(--c-text-dim); margin-top: 4px; }
 .ui-src a { color: var(--c-accent); }
+.ui-citation { min-height: 28px !important; min-width: 36px !important; padding: 1px 6px !important; margin-right: 4px; color: var(--c-accent) !important; border-color: var(--c-accent) !important; font-size: 12px !important; }
+.ui-citation:hover { background: rgba(76, 201, 240, 0.12) !important; }
 .ui-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
 .ui-chips button { border-radius: 99px; font-size: 12px; }
+.ui-chips button { min-height: 36px !important; padding: 4px 8px !important; }
+/* 等待 AI 回覆時，建議問題按鈕本來就停用：讓這一列讓位給「停止等待」列（兩列高度相同），面板不會多出一列而溢出（E-01）。 */
+.ui-ai-loading + .ui-chips { display: none; }
 .ui-chat-form { display: flex; gap: 8px; }
 .ui-chat-form input { flex: 1; min-width: 0; }
 
@@ -106,6 +121,37 @@ body,
 .ui-dialog { background: var(--c-bg-1); color: var(--c-text); border: 1px solid var(--c-line); border-radius: 10px; }
 .ui-dialog label { display: block; margin: 12px 0; }
 .ui-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+.ui-reference-dialog { width: min(1000px, calc(100vw - 32px)); max-width: none; max-height: 90vh; padding: 0; overflow: hidden; background: var(--c-bg-1); color: var(--c-text); border: 1px solid var(--c-line); border-radius: 12px; }
+.ui-reference-dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(3px); }
+.ui-reference-header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 20px; background: rgba(11, 16, 27, 0.98); border-bottom: 1px solid var(--c-line); }
+.ui-reference-header h2 { margin: 0; color: var(--c-text); font-size: 18px; letter-spacing: 0; }
+.ui-reference-header p { margin: 2px 0 0; color: var(--c-text-dim); font-size: 12px; }
+.ui-reference-content { max-height: calc(90vh - 72px); overflow: auto; overscroll-behavior: contain; padding: 8px 20px 24px; }
+.ui-reference-section { padding: 8px 0 16px; border-bottom: 1px solid var(--c-line); }
+.ui-reference-section:last-child { border-bottom: 0; }
+.ui-reference-section > h3, .ui-reference-focused > h3 { margin: 8px 0; color: var(--c-accent); font-size: 16px; }
+.ui-reference-section > h4 { margin: 16px 0 6px; color: var(--c-text-dim); font-size: 13px; }
+.ui-reference-section p { line-height: 1.65; }
+.ui-reference-lead { padding: 10px 12px; border-left: 3px solid var(--c-accent); background: rgba(76, 201, 240, 0.06); }
+.ui-reference-note { color: var(--c-text-dim); font-size: 12px; }
+.ui-reference-body-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.ui-reference-body { padding: 10px 12px; border: 1px solid var(--c-line); border-radius: 8px; background: rgba(19, 26, 41, 0.6); }
+.ui-reference-body[data-selected='true'] { border-color: var(--c-accent); }
+.ui-reference-body h4, .ui-reference-focused h4 { margin: 0 0 6px; font-size: 14px; }
+.ui-reference-body h4 small { color: var(--c-text-dim); font-weight: 400; }
+.ui-reference-dl { display: grid; grid-template-columns: minmax(120px, 0.35fr) minmax(0, 1fr); gap: 5px 12px; margin: 8px 0; }
+.ui-reference-dl dt { color: var(--c-text-dim); }
+.ui-reference-dl dd { margin: 0; overflow-wrap: anywhere; }
+.ui-reference-dl ul { margin: 0; padding-left: 18px; }
+.ui-reference-links { padding-left: 20px; }
+.ui-reference-links li { margin: 8px 0; }
+.ui-reference-links a, .ui-reference-dl a { color: var(--c-accent); }
+.ui-reference-links p { margin: 2px 0; color: var(--c-text-dim); font-size: 12px; }
+.ui-provider-list { padding-left: 20px; }
+.ui-provider-list li { margin: 8px 0; }
+.ui-provider-list span { display: block; color: var(--c-text-dim); font-size: 12px; }
+.ui-reference-cloud { margin: 12px 0 4px; }
+.ui-reference-focused { margin: 10px 0 14px; padding: 12px; border: 1px solid var(--c-accent); border-radius: 8px; background: rgba(76, 201, 240, 0.07); }
 html[data-reduce-motion] * { transition: none !important; animation: none !important; }
 
 /* 平板與手機：左右面板改為抽屜，場景維持最大 */
@@ -146,3 +192,29 @@ html[data-reduce-motion] * { transition: none !important; animation: none !impor
   .ui-camera { display: none; }
   .ui-camera[data-open='true'] { display: block; position: absolute; left: 0; right: 0; bottom: 100%; z-index: 3; background: var(--c-bg-1); border-top: 1px solid var(--c-line); padding: 8px 12px; }
 }
+@media (max-width: 700px) {
+  .ui-reference-dialog { width: calc(100vw - 16px); max-height: 94vh; }
+  .ui-reference-content { max-height: calc(94vh - 72px); padding: 8px 12px 20px; }
+  .ui-reference-header { padding: 10px 12px; }
+  .ui-reference-body-grid { grid-template-columns: 1fr; }
+  .ui-reference-dl { grid-template-columns: 1fr; gap: 2px; }
+  .ui-reference-dl dd { margin-bottom: 8px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .ui-right { padding-bottom: 4px; }
+  .ui-ai-status { margin-bottom: 4px; }
+  .ui-chips { margin: 4px 0; }
+  .ui-ai-loading button { min-height: 36px !important; }
+}
+
+/* ===== SpaceLab 入口（殼層樣式在 spacelab/spacelab.css，隨動態 chunk 載入） ===== */
+.sl-launcher { position: fixed; z-index: 6; top: calc(var(--topbar-h) + 14px); left: 50%; transform: translateX(-50%); font: inherit; font-weight: 600; color: #04121a; background: linear-gradient(90deg, #ffb703, #4cc9f0); border: 0; border-radius: 99px; padding: 8px 18px; min-height: 40px; cursor: pointer; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
+.sl-enter { top: calc(var(--topbar-h) + 62px); background: #4cc9f0; }
+.sl-launcher:focus-visible { outline: none; box-shadow: var(--focus); }
+.sl-loading { position: fixed; z-index: 20; right: 16px; top: 72px; background: var(--c-bg-1); color: var(--c-text); border: 1px solid var(--c-line); border-radius: 8px; padding: 8px 14px; }
+html[data-spacelab='docked'] .ui-right, html[data-spacelab='docked'] .ui-hint { display: none; }
+
+/* 學習助教啟動鈕（面板本身在 assistant/assistant.css，動態載入） */
+.as-launch { position: fixed; z-index: 61; right: 12px; bottom: 12px; min-height: 40px; padding: 8px 16px; border-radius: 99px; border: 1px solid #4cc9f0; background: #0b1826; color: #e6f6ff; font: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
+.as-launch:focus-visible { outline: none; box-shadow: var(--focus); }
+.as-launch[aria-expanded='true'] { background: #4cc9f0; color: #04121a; }

@@ -1,17 +1,23 @@
 import * as THREE from 'three';
 import type { CreateSceneController, SceneController, SceneControllerOptions, SceneEvent, SceneFrameInput } from '../contracts/scene';
-import type { BodyId } from '../core/types';
+import type { BodyId, CelestialBody } from '../core/types';
 import { isBehindCamera, pickScreen, type PickItem } from './pick';
 import { layoutLabels, type LabelCandidate } from './labels';
 import { SceneInput } from './sceneInput';
 import { SceneLogic, toContractEvent, type FrameModel, type RenderSceneEvent, type SceneCommand } from './sceneLogic';
 import './sceneDebug';
 import type { SceneDebugInfo } from './sceneDebug';
+import { PostPipeline } from './post/postPipeline';
+import { QUALITY_PRESETS, ResolutionGovernor, looksLikeIntegratedGpu, type QualityLevel } from './quality';
+import { GpuTimer } from './gpuTimer';
+import { SunVisual } from './visuals/sunVisual';
+import type { FieldLineBatch, FieldLineStats } from './visuals/sunFieldLines';
 import { makeBodyTexture, makeGlowTexture, makeHighlightTexture, makeRingTexture, makeStarField } from './visualTextures';
 import {
   AMBIENT_INTENSITY,
   GLOW_MIN_PX,
   HIGHLIGHT_MIN_PX,
+  highlightVisible,
   markerDiameterUnits,
   orbitLineStyle,
   SATURN_RING_VISUAL,
@@ -57,6 +63,17 @@ export class RenderSceneController implements SceneController {
   private mounted = false;
   private disposed = false;
   private readyEmitted = false;
+  private quality: QualityLevel = 'high';
+  private post: PostPipeline | null = null;
+  private governor = new ResolutionGovernor(QUALITY_PRESETS.high.budgetMs);
+  private readonly visuals = new Map<BodyId, SunVisual>();
+  private integratedGpu = false;
+  private gpuTimer: GpuTimer | null = null;
+  private autoResolution = true;
+  private fallback2d = false;
+  private clockS = 0;
+  private jdTdbNow = 0;
+  private dpr = 1;
 
   constructor(private readonly options: SceneControllerOptions) {
     this.logic = new SceneLogic(options.provider);
@@ -74,11 +91,17 @@ export class RenderSceneController implements SceneController {
     try {
       this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
     } catch (err) {
+      // 2D 降級畫面只在 WebGL 初始化失敗時需要：動態載入，不進首屏 chunk
+      void import('./sunFallback2d').then((m) => (this.fallback2d = m.drawSunFallback2d(canvas)), () => undefined);
       this.logic.emit({ type: 'loadState', state: 'error', message: err instanceof Error ? err.message : 'WebGL 初始化失敗' });
       return;
     }
     this.renderer.setClearColor(0x05070d);
+    this.renderer.info.autoReset = false; // 後處理會多次 render：每幀手動重設，統計整幀總和
     this.buildScene();
+    this.integratedGpu = looksLikeIntegratedGpu(String(this.renderer.getContext().getParameter(this.renderer.getContext().getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? this.renderer.getContext().RENDERER)));
+    this.applyQuality(this.integratedGpu ? 'medium' : 'high');
+    this.warmUp();
     this.input = new SceneInput(canvas, window, document, {
       controller: this.logic.camera,
       pick: (x, y, w, h) => pickScreen(this.projectBodies(w, h), x, y),
@@ -88,6 +111,8 @@ export class RenderSceneController implements SceneController {
       },
       onToggleOrbits: () => this.logic.toggleOrbits(),
       onToggleFree: () => this.logic.toggleFreeFlight(),
+      onExitFree: () => this.logic.command({ type: 'setCameraMode', mode: 'orbit' }),
+      onFlySpeed: (factor) => this.logic.command({ type: 'setFlySpeedScale', scale: this.logic.flySpeedScale * factor }),
     });
     canvas.addEventListener('webglcontextlost', this.onContextLost);
     this.publishDebugHandles();
@@ -97,14 +122,15 @@ export class RenderSceneController implements SceneController {
 
   update(input: SceneFrameInput): void {
     if (this.disposed) return;
+    this.jdTdbNow = input.jdTdb;
     this.logic.applyInput(input);
   }
 
   resize(widthPx: number, heightPx: number, devicePixelRatio: number): void {
     if (this.disposed || widthPx <= 0 || heightPx <= 0) return;
     this.sizeCss = { w: widthPx, h: heightPx };
-    this.renderer?.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-    this.renderer?.setSize(widthPx, heightPx, false);
+    this.dpr = Math.min(devicePixelRatio || 1, 2);
+    this.applySize();
     this.camera.aspect = widthPx / heightPx;
     this.camera.updateProjectionMatrix();
   }
@@ -131,6 +157,12 @@ export class RenderSceneController implements SceneController {
     this.input?.dispose();
     this.canvas?.removeEventListener('webglcontextlost', this.onContextLost);
     this.logic.dispose();
+    this.post?.dispose();
+    this.gpuTimer?.dispose();
+    this.gpuTimer = null;
+    this.post = null;
+    for (const v of this.visuals.values()) v.dispose();
+    this.visuals.clear();
     for (const el of this.labelEls.values()) el.remove();
     this.labelEls.clear();
     this.scene.traverse((o) => {
@@ -151,7 +183,12 @@ export class RenderSceneController implements SceneController {
 
   /** 相機／顯示層指令（相機模式、飛行速度、軌道與標籤顯示、重設相機、減少動態）。 */
   command(c: SceneCommand): void {
-    if (!this.disposed) this.logic.command(c);
+    if (this.disposed) return;
+    if (c.type === 'setQuality') {
+      this.setQuality(c.quality);
+      return;
+    }
+    this.logic.command(c);
   }
 
   /** 標籤疊加層的容器（需為 position:relative／absolute 的元素）；null 則不顯示標籤。 */
@@ -179,7 +216,253 @@ export class RenderSceneController implements SceneController {
     };
   }
 
+  /** 切換畫質檔位（P1A）。重設動態解析度；`post` 檔位變更時重建後處理管線並釋放舊資源。 */
+  setQuality(level: QualityLevel): void {
+    if (this.disposed || !this.renderer) return;
+    this.applyQuality(level);
+  }
+
+  /** 渲染統計（除錯／效能驗收用）：整幀的 draw calls、triangles 與 GPU 資源計數。 */
+  getRenderStats() {
+    const r = this.renderer;
+    const info = r?.info;
+    return {
+      quality: this.quality,
+      renderScale: this.governor.scale,
+      governorLocked: this.governor.locked,
+      integratedGpu: this.integratedGpu,
+      fallback2d: this.fallback2d,
+      drawingBuffer: r ? { w: r.domElement.width, h: r.domElement.height } : null,
+      internalTarget: this.post ? this.post.internalSize : null,
+      calls: info?.render.calls ?? 0,
+      triangles: info?.render.triangles ?? 0,
+      geometries: info?.memory.geometries ?? 0,
+      textures: info?.memory.textures ?? 0,
+      programs: info?.programs?.length ?? 0,
+      /** 太陽米粒教學放大倍率（1＝接近真實尺度；> 1 時 UI 必須標示「教學放大」）。 */
+      sunGranuleMagnification: [...this.visuals.values()][0]?.teachingMagnification ?? 1,
+      /** 太陽大氣（P1C）狀態：RT 尺寸、是否執行。 */
+      sunAtmosphere: [...this.visuals.values()][0]?.atmosphere?.stats() ?? null,
+    };
+  }
+
+  /** 測試用：停用／啟用動態解析度（停用後固定為預設比例 1.0）。 */
+  setAutoResolution(on: boolean): void {
+    this.autoResolution = on;
+    this.governor.reset();
+    if (!on) {
+      this.governor = new ResolutionGovernor(QUALITY_PRESETS[this.quality].budgetMs);
+      this.applySize();
+    }
+  }
+
+  /** 太陽米粒教學放大（1–50，1＝接近真實尺度）。> 1 時呼叫端（UI）必須另外標示「教學放大」；本階段 UI 未接線。 */
+  setSunTeachingMagnification(k: number): number {
+    let applied = 1;
+    for (const v of this.visuals.values()) applied = v.setTeachingMagnification(k);
+    return applied;
+  }
+
+  /** 效能驗收用：啟用 GPU pass 計時（EXT_disjoint_timer_query_webgl2；不可用則回報 supported=false）。 */
+  enableGpuTimer(on: boolean): { supported: boolean } {
+    const gl = this.renderer?.getContext() as WebGL2RenderingContext | undefined;
+    if (!gl) return { supported: false };
+    this.gpuTimer ??= new GpuTimer(gl);
+    this.gpuTimer.enabled = on;
+    this.gpuTimer.reset();
+    return { supported: this.gpuTimer.supported };
+  }
+
+  getGpuTimerSummary(): ReturnType<GpuTimer['summary']> | null {
+    return this.gpuTimer?.summary() ?? null;
+  }
+
+  /** 顯示／隱藏黑子與光斑（前後對照用）。 */
+  setSunActiveRegionsVisible(on: boolean): void {
+    for (const v of this.visuals.values()) v.setActiveRegionsVisible(on);
+  }
+
+  /** 黑子的世界座標方向（截圖腳本對準視角用；非渲染路徑）。 */
+  getSunSpotDirs(): ReturnType<SunVisual['spotWorldDirs']> {
+    return [...this.visuals.values()][0]?.spotWorldDirs() ?? [];
+  }
+
+  /**
+   * 診斷（P1C.1）：本幀相機、科學時間、整幀 draw calls／triangles，以及在視錐內且可見的可繪物件清單
+   * （類型、名稱、UUID、geometry／material 類型、父物件名稱）。只供效能調查，非渲染路徑。
+   */
+  getSceneDiagnostics() {
+    const cam = this.camera;
+    cam.updateMatrixWorld();
+    const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    const objects: Array<{ type: string; name: string; uuid: string; geometry: string; material: string; parent: string; distUnits: number }> = [];
+    this.scene.traverseVisible((o) => {
+      const r = o as THREE.Mesh;
+      if (!(r.isMesh || (o as THREE.Points).isPoints || (o as THREE.Line).isLine || (o as THREE.Sprite).isSprite)) return;
+      const inView = o.frustumCulled === false || (r.geometry ? (r.geometry.boundingSphere ?? (r.geometry.computeBoundingSphere(), r.geometry.boundingSphere)) && frustum.intersectsObject(o) : true);
+      if (!inView) return;
+      const m = r.material as THREE.Material | THREE.Material[] | undefined;
+      const wp = new THREE.Vector3();
+      o.getWorldPosition(wp);
+      objects.push({ type: o.type, name: o.name, uuid: o.uuid, geometry: r.geometry?.type ?? '', material: Array.isArray(m) ? m.map((x) => x.type).join('+') : m?.type ?? '', parent: o.parent?.name || o.parent?.type || '', distUnits: +wp.distanceTo(cam.position).toPrecision(4) });
+    });
+    const info = this.renderer?.info;
+    return {
+      jdTdb: this.jdTdbNow,
+      camera: { position: cam.position.toArray(), quaternion: cam.quaternion.toArray(), distanceUnits: this.logic.camera.orbit.distanceUnits, yawRad: this.logic.camera.orbit.yawRad, pitchRad: this.logic.camera.orbit.pitchRad, mode: this.logic.camera.mode },
+      calls: info?.render.calls ?? 0,
+      triangles: info?.render.triangles ?? 0,
+      memory: { geometries: info?.memory.geometries ?? 0, textures: info?.memory.textures ?? 0, programs: info?.programs?.length ?? 0 },
+      objects,
+    };
+  }
+
+  /** 日冕環／日珥頂點方向（截圖腳本對準視角用；非渲染路徑）。 */
+  getSunArcDirs(): ReturnType<SunVisual['arcWorldDirs']> {
+    return [...this.visuals.values()][0]?.arcWorldDirs() ?? [];
+  }
+
+  /** 顯示／隱藏太陽大氣（P1C 前後對照用）。 */
+  setSunAtmosphereVisible(on: boolean): void {
+    for (const v of this.visuals.values()) if (v.atmosphere) v.atmosphere.visible = on;
+  }
+
+  /**
+   * 太陽磁力線圖層（P1D-3）：資料由科學層經 App 傳入（控制器不做科學計算）。null＝清除。
+   * 回傳繪製統計；場景沒有太陽視覺時回傳全 0。
+   */
+  async setSunFieldLines(batch: FieldLineBatch | null): Promise<FieldLineStats> {
+    const sun = [...this.visuals.values()][0];
+    return sun ? sun.setFieldLines(batch) : { linesDrawn: 0, linesSkipped: 0, segments: 0 };
+  }
+
+  /** 每幀掛鉤（Batch E：動態載入的 world 圖層在 apply 之後、繪製之前更新自己的物件）。 */
+  frameHook: ((model: FrameModel, dtS: number) => void) | null = null;
+
+  /** world 圖層需要的內部物件（同一個場景與相機，不另建）。 */
+  getInternals() {
+    return { scene: this.scene, camera: this.camera, renderer: this.renderer, bodies: this.bodyObjects, highlight: this.highlight, orbitLines: this.orbitLines, sizeCss: this.sizeCss, quality: this.quality };
+  }
+
+  /**
+   * 螢幕飛行控制（觸控／滑鼠按鈕）：與鍵盤共用同一組按鍵狀態。`key` 為 w/a/s/d/q/e/z/c/shift；
+   * `stopFlight()` 放開所有按鍵（煞停）。
+   */
+  setFlyKey(key: string, down: boolean): void {
+    this.input?.setKey(key, down);
+  }
+
+  stopFlight(): void {
+    this.input?.releaseAll();
+  }
+
+  /** 自由飛行的姿態讀值（介面與世界狀態快照用；環繞模式回傳 null）。 */
+  getFlightState(): { rollDeg: number; leveled: boolean; speedScale: number } | null {
+    const cam = this.logic.camera;
+    if (cam.mode !== 'free') return null;
+    return { rollDeg: (cam.fly.rollRad * 180) / Math.PI, leveled: cam.fly.leveled, speedScale: this.logic.flySpeedScale };
+  }
+
+  /** 既有相機控制器（供實驗室自動取景；不另建相機）。 */
+  getCameraRig() {
+    return this.logic.camera;
+  }
+
+  /** 天體的場景節點（供動態載入的疊加圖層定位；找不到回傳 null）。 */
+  getBodyGroup(id: BodyId): THREE.Group | null {
+    return this.bodyObjects.get(id)?.group ?? null;
+  }
+
+  /** 太陽視覺（供延遲載入的觀測圖層掛載；尚未建立回傳 null）。 */
+  getSunVisual(): SunVisual | null {
+    return [...this.visuals.values()][0] ?? null;
+  }
+
+  /** 活動區（示意佈局）的日面座標：供科學層在同一位置建立雙極磁場（緯度／經度，度；SUN_BODY）。 */
+  getSunActiveRegions(): { id: number; latitudeDeg: number; longitudeDeg: number }[] {
+    const sun = [...this.visuals.values()][0];
+    return sun ? sun.spotLayout.regions.map((r) => ({ id: r.id, latitudeDeg: r.latitudeDeg, longitudeDeg: r.longitudeDeg })) : [];
+  }
+
+  /** 測試：固定太陽視覺時間（重現截圖）。 */
+  setSunVisualTime(seconds: number): void {
+    for (const v of this.visuals.values()) v.clock.set(seconds);
+  }
+
   // ── 內部 ────────────────────────────────────────────────────────────
+
+  /**
+   * 暖機（P1C.1）：預先編譯場景中所有材質（含目前在視錐外的行星）並上傳貼圖，避免天體第一次進入畫面時
+   * 同步編譯 shader／上傳貼圖造成單幀停頓（跨尺度錄影約 12 s 的 60–67 ms 停頓即發生在環繞、行星首次入鏡時）。
+   * 大氣模組為動態載入，其 shader 於首次繪製時編譯。
+   */
+  private warmUp(): void {
+    const r = this.renderer;
+    if (!r) return;
+    try {
+      r.compile(this.scene, this.camera);
+      for (const d of this.disposables) if (d instanceof THREE.Texture) r.initTexture(d);
+    } catch {
+      /* 暖機失敗不影響正常繪製（首次繪製時仍會編譯） */
+    }
+  }
+
+  private applyQuality(level: QualityLevel): void {
+    const r = this.renderer;
+    if (!r) return;
+    const p = QUALITY_PRESETS[level];
+    this.quality = level;
+    this.governor = new ResolutionGovernor(p.budgetMs, {}, p.baseRenderScale < 1 ? 2 : 0);
+    // 後處理管線：需要時建立、不需要時釋放（GPU 資源生命週期）
+    if (p.post && !this.post) {
+      this.post = new PostPipeline(r, this.scene, this.camera, Math.max(1, this.sizeCss.w), Math.max(1, this.sizeCss.h), this.dpr, p);
+      r.toneMapping = THREE.NeutralToneMapping;
+      r.toneMappingExposure = 1;
+    } else if (!p.post && this.post) {
+      this.post.dispose();
+      this.post = null;
+      r.toneMapping = THREE.NoToneMapping;
+    } else if (p.post && this.post) {
+      this.post.setPreset(p);
+    }
+    if (!p.post) r.toneMapping = THREE.NoToneMapping;
+    for (const v of this.visuals.values()) v.setQuality(level, p);
+    for (const o of this.bodyObjects.values()) if (o.glow) (o.glow.material as THREE.SpriteMaterial).opacity = p.glowOpacity;
+    this.applySize();
+  }
+
+  /** drawing buffer 維持完整解析度；`renderScale` 只縮放內部渲染（後處理 RT，或無後處理時的 pixelRatio）。 */
+  private applySize(): void {
+    const r = this.renderer;
+    if (!r || this.sizeCss.w <= 0) return;
+    const scale = this.governor.scale;
+    const { w, h } = this.sizeCss;
+    if (this.post) {
+      r.setPixelRatio(this.dpr);
+      r.setSize(w, h, false);
+      this.post.setSize(w, h, this.dpr * scale);
+    } else {
+      r.setPixelRatio(this.dpr * scale);
+      r.setSize(w, h, false);
+    }
+  }
+
+  private updateVisuals(model: FrameModel, dt: number): void {
+    for (const fb of model.bodies) {
+      const v = this.visuals.get(fb.body.id);
+      if (!v) continue;
+      const p = fb.renderPosition;
+      v.update({
+        radiusUnits: fb.radiusUnits,
+        cameraDistanceUnits: Math.hypot(p.x, p.y, p.z),
+        jdTdb: this.jdTdbNow,
+        dtS: dt,
+        fovRad: THREE.MathUtils.degToRad(FOV_DEG),
+        viewportHeightPx: this.sizeCss.h,
+        reducedMotion: this.logic.reducedMotion,
+      });
+    }
+  }
 
   private readonly onContextLost = (e: Event): void => {
     e.preventDefault();
@@ -196,14 +479,40 @@ export class RenderSceneController implements SceneController {
     const hlTex = makeHighlightTexture();
     this.disposables.push(glowTex, ringTex, hlTex);
 
-    this.options.provider.listBodies().forEach((body, i) => {
+    this.glowTex = glowTex;
+    this.ringTex = ringTex;
+    this.options.provider.listBodies().forEach((body, i) => this.addBody(body, i));
+
+    this.highlight = new THREE.Sprite(new THREE.SpriteMaterial({ map: hlTex, transparent: true, depthTest: false, depthWrite: false }));
+    this.highlight.renderOrder = 10;
+    this.highlight.visible = false;
+    scene.add(this.highlight);
+  }
+
+  private glowTex: THREE.Texture | null = null;
+  private ringTex: THREE.Texture | null = null;
+
+  /** 建立一個天體的場景節點（擴充目錄載入後的新天體也走這裡）。 */
+  private addBody(body: CelestialBody, i: number): BodyObjects {
+    const scene = this.scene;
+    const glowTex = this.glowTex as THREE.Texture;
+    const ringTex = this.ringTex as THREE.Texture;
+    {
       const group = new THREE.Group();
       const map = makeBodyTexture(body.color, i);
       this.disposables.push(map);
-      const material = body.kind === 'star' ? new THREE.MeshBasicMaterial({ map, color: body.color }) : new THREE.MeshStandardMaterial({ map, roughness: 0.9 });
-      const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), material);
-      mesh.name = body.id;
-      group.add(mesh);
+      let mesh: THREE.Mesh;
+      if (body.kind === 'star') {
+        // 太陽：程序化電漿表面（SunVisual，示意 concept）；貼圖 map 不再使用
+        const sun = new SunVisual(body.id);
+        sun.attach(group);
+        this.visuals.set(body.id, sun);
+        mesh = sun.mesh as THREE.Mesh;
+      } else {
+        mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.MeshStandardMaterial({ map, roughness: 0.9 }));
+        mesh.name = body.id;
+        group.add(mesh);
+      }
       let glow: THREE.Sprite | undefined;
       let ring: THREE.Mesh | undefined;
       if (body.kind === 'star') {
@@ -217,13 +526,10 @@ export class RenderSceneController implements SceneController {
         group.add(ring);
       }
       scene.add(group);
-      this.bodyObjects.set(body.id, { group, mesh, glow, ring });
-    });
-
-    this.highlight = new THREE.Sprite(new THREE.SpriteMaterial({ map: hlTex, transparent: true, depthTest: false, depthWrite: false }));
-    this.highlight.renderOrder = 10;
-    this.highlight.visible = false;
-    scene.add(this.highlight);
+      const o: BodyObjects = { group, mesh, glow, ring };
+      this.bodyObjects.set(body.id, o);
+      return o;
+    }
   }
 
   private readonly tick = (now: number): void => {
@@ -236,8 +542,21 @@ export class RenderSceneController implements SceneController {
     if (!model) return;
     this.lastFrame = model;
     this.apply(model);
-    this.renderer.render(this.scene, this.camera);
+    this.frameHook?.(model, dt);
+    this.updateVisuals(model, dt);
+    this.renderer.info.reset();
+    this.gpuTimer?.begin();
+    if (this.post) {
+      const { w, h } = this.post.internalSize;
+      for (const v of this.visuals.values()) v.beforeRender?.(this.renderer, this.camera, w, h);
+      this.post.render(dt);
+    }
+    else this.renderer.render(this.scene, this.camera);
+    if (this.gpuTimer) { this.gpuTimer.end(); this.gpuTimer.poll(); }
     this.frames += 1;
+    this.clockS += Math.max(0, Math.min(dt, 0.25));
+    const next = this.autoResolution ? this.governor.push(dt * 1000, this.clockS) : null;
+    if (next !== null) this.applySize();
     if (!this.readyEmitted) {
       this.readyEmitted = true;
       this.logic.emit({ type: 'loadState', state: 'ready' });
@@ -259,8 +578,7 @@ export class RenderSceneController implements SceneController {
     const fovRad = THREE.MathUtils.degToRad(FOV_DEG);
     const heightPx = this.sizeCss.h || 1;
     for (const fb of model.bodies) {
-      const o = this.bodyObjects.get(fb.body.id);
-      if (!o) continue;
+      const o = this.bodyObjects.get(fb.body.id) ?? this.addBody(fb.body, this.bodyObjects.size);
       const p = fb.renderPosition;
       o.group.position.set(p.x, p.y, p.z);
       o.group.rotation.y = fb.rotationRad;
@@ -273,7 +591,10 @@ export class RenderSceneController implements SceneController {
     // 選取高亮
     const sel = model.selectedId ? model.bodies.find((b) => b.body.id === model.selectedId) : undefined;
     if (this.highlight) {
-      this.highlight.visible = !!sel;
+      // 天體在畫面上很大時（例如近距太陽）高亮環會變成厚帶學蛋：隐藏
+      const selDist = sel ? Math.hypot(sel.renderPosition.x, sel.renderPosition.y, sel.renderPosition.z) : 0;
+      const selRadiusFrac = sel && selDist > 0 ? sel.radiusUnits / (selDist * Math.tan(fovRad / 2)) : 0;
+      this.highlight.visible = !!sel && highlightVisible(sel.body.kind, selRadiusFrac, heightPx);
       if (sel) {
         const p = sel.renderPosition;
         this.highlight.position.set(p.x, p.y, p.z);
@@ -317,6 +638,7 @@ export class RenderSceneController implements SceneController {
     // 相機（永遠在渲染原點）
     this.camera.position.set(0, 0, 0);
     const l = model.lookAt;
+    this.camera.up.set(model.up.x, model.up.y, model.up.z);
     if (Math.hypot(l.x, l.y, l.z) > 1e-12) this.camera.lookAt(l.x, l.y, l.z);
   }
 

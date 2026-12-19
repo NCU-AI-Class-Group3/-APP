@@ -2,7 +2,7 @@
 
 <!-- 這個 PR 做了什麼？屬於哪個 Phase？ -->
 
-- 成員／分支：A `development/core` ｜ B `development/3d` ｜ C `development/data` ｜ D `development/ui`
+- 成員／分支：C（`development/data`、`feature/data-*`、`feature/backend-*`）｜ D（`development/ui`、`development/core`、`feature/core-*`、`feature/ui-*`）
 - Phase：
 
 ## 修改範圍

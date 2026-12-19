@@ -101,7 +101,27 @@ export function makeStarField(count = 3000, radiusUnits = 5e5): THREE.Points {
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const mat = new THREE.PointsMaterial({ color: 0x9fb4d8, size: 1.3, sizeAttenuation: false, transparent: true, opacity: 0.75, depthWrite: false });
+  // Batch M3：原本是 1.3 px 的方形點且全部等亮。改用圓形柔邊點狀貼圖＋逐星亮度與色溫
+  // （亮星少、暗星多的冪次分布；仍為示意隨機星，不是真實星表）。位置的亂數序列不變。
+  const col = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const b = 0.16 + 0.84 * Math.pow(rnd(), 4);
+    const warm = rnd();
+    col[i * 3] = b * (0.72 + 0.28 * warm);
+    col[i * 3 + 1] = b * 0.82;
+    col[i * 3 + 2] = b * (1 - 0.3 * warm);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const { c, g } = canvas2d(16, 16);
+  if (g) {
+    const grad = g.createRadialGradient(8, 8, 0, 8, 8, 8);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.3, 'rgba(255,255,255,0.75)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 16, 16);
+  }
+  const mat = new THREE.PointsMaterial({ map: tex(c), vertexColors: true, size: 3, sizeAttenuation: false, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending });
   const pts = new THREE.Points(geo, mat);
   pts.frustumCulled = false;
   return pts;

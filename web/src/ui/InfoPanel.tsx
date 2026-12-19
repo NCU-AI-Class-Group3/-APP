@@ -1,11 +1,10 @@
 import { useAppStore } from '../app/store';
 import type { EphemerisProvider } from '../contracts/ephemeris';
 import type { CelestialBody, StateVector } from '../core/types';
-import { buildFields, NO_DATA, precisionText, provenanceLabel } from './bodyInfo';
+import { buildFields } from './bodyInfo';
 import { FLIGHT_STATUS_LABEL } from './flightAdapter';
 import type { FlightRequestStatus } from './flightTracker';
-import { coverageOf, profileOf, rangeText, safeIsoMinute } from './ephemerisProfile';
-import { safeHttpUrl } from './search';
+import { coverageOf, rangeText } from './ephemerisProfile';
 
 interface Props {
   provider: EphemerisProvider;
@@ -19,12 +18,11 @@ export function InfoPanel({ provider, flightStatus, flightDetail, onFly }: Props
   const selectedId = useAppStore((s) => s.selectedId);
   // 以「模擬小時」為單位訂閱，避免每幀重繪整個面板。
   useAppStore((s) => Math.floor(s.simTimeJdTdb * 24));
-  const profile = profileOf(provider);
 
   return (
     <section aria-labelledby="ui-info-h">
       <h2 id="ui-info-h">
-        天體資訊 <span className={`badge badge-${profile.tone}`} data-testid="info-provenance-badge">{profile.badge}</span>
+        天體資訊
       </h2>
       <InfoBody provider={provider} selectedId={selectedId} jdTdb={useAppStore.getState().simTimeJdTdb} />
       <div className="ui-fly">
@@ -40,9 +38,25 @@ export function InfoPanel({ provider, flightStatus, flightDetail, onFly }: Props
   );
 }
 
+/** 「選取」是點選後在這裡看資料的對象；「正在觀察」是相機跟隨的對象。兩者可以不同，助教問「它」時以這兩者判斷。 */
+function UnselectedNote({ provider }: { provider: EphemerisProvider }) {
+  const focusId = useAppStore((s) => s.focusId);
+  let name = focusId;
+  try {
+    name = provider.getBody(focusId).name.zhTW;
+  } catch {
+    name = focusId;
+  }
+  return (
+    <div className="ui-state" data-testid="info-unselected" data-focus={focusId}>
+      尚未選取天體（相機正在觀察：{name}）。請從左側列表、搜尋或場景點選；向助教問「它」時，沒有選取就是指正在觀察的{name}。
+    </div>
+  );
+}
+
 function InfoBody({ provider, selectedId, jdTdb }: { provider: EphemerisProvider; selectedId: string | null; jdTdb: number }) {
   if (selectedId === null) {
-    return <div className="ui-state">尚未選取天體。請從左側列表、搜尋或場景點選。</div>;
+    return <UnselectedNote provider={provider} />;
   }
   let body: CelestialBody;
   let state: StateVector | null = null;
@@ -61,11 +75,9 @@ function InfoBody({ provider, selectedId, jdTdb }: { provider: EphemerisProvider
   } catch (e) {
     stateError = e instanceof Error ? e.message : '位置計算失敗';
   }
-  const profile = profileOf(provider);
-  const cov = coverageOf(provider, selectedId);
-  const outOfRange = cov !== null && Number.isFinite(jdTdb) && (jdTdb < cov.fromJdTdb || jdTdb > cov.toJdTdb);
   const fields = buildFields(provider, body, state, jdTdb);
-  const sources = body.sources ?? [];
+  const coverage = coverageOf(provider, selectedId);
+  const outOfRange = coverage !== null && Number.isFinite(jdTdb) && (jdTdb < coverage.fromJdTdb || jdTdb > coverage.toJdTdb);
 
   return (
     <div data-testid="info-body" data-body-id={body.id}>
@@ -77,9 +89,9 @@ function InfoBody({ provider, selectedId, jdTdb }: { provider: EphemerisProvider
           位置資料載入失敗（{stateError}）；下列距離暫無資料。
         </div>
       )}
-      {outOfRange && cov && (
+      {outOfRange && coverage && (
         <div className="ui-warn" role="status" data-testid="info-out-of-range">
-          模擬時間超出星曆驗證範圍（{rangeText(cov)}）；位置為未經驗證的外推結果。
+          模擬時間超出星曆驗證範圍（{rangeText(coverage)}）；位置為未經驗證的外推結果。
         </div>
       )}
       {state?.stale && (
@@ -97,51 +109,7 @@ function InfoBody({ provider, selectedId, jdTdb }: { provider: EphemerisProvider
             </dd>
           </div>
         ))}
-        <div className="ui-field" data-field="time">
-          <dt>資料時間</dt>
-          <dd>{state ? `${safeIsoMinute(state.epochJdTdb) || NO_DATA} UTC（模擬時間）` : NO_DATA}</dd>
-        </div>
-        <div className="ui-field" data-field="ephemeris">
-          <dt>星曆來源</dt>
-          <dd>
-            {profile.badge}
-            <small className="ui-note">（{provider.id}）</small>
-          </dd>
-        </div>
-        <div className="ui-field" data-field="provenance">
-          <dt>資料類型</dt>
-          <dd>{provenanceLabel(state?.provenance ?? body.provenance)}</dd>
-        </div>
-        <div className="ui-field" data-field="precision">
-          <dt>星曆精度</dt>
-          <dd>{precisionText(state?.precision)}</dd>
-        </div>
       </dl>
-      <p className="ui-state ui-small">{profile.detail}</p>
-      <div className="ui-sources" data-testid="info-sources">
-        <h4>資料來源</h4>
-        {sources.length === 0 ? (
-          <p className="ui-state ui-small">{NO_DATA}</p>
-        ) : (
-          <ul>
-            {sources.map((s, i) => {
-              const href = safeHttpUrl(s.url);
-              return (
-                <li key={i}>
-                  {href ? (
-                    <a href={href} target="_blank" rel="noopener noreferrer">
-                      {s.title}
-                    </a>
-                  ) : (
-                    s.title
-                  )}
-                  {s.retrievedAt ? <small className="ui-note">（擷取 {s.retrievedAt.slice(0, 10)}）</small> : null}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
     </div>
   );
 }

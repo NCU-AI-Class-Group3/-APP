@@ -5,6 +5,7 @@ import { CameraController, type CameraMode, type FlightEvent, type FlightPhase, 
 import type { FlyInput } from './camera/flyCamera';
 import { orbitPeriodFor, rotationAngleFor } from './bodyExtras';
 import { SCALE_CONFIGS, toRenderPosition, type ScaleMode } from './renderSpace';
+import { isQualityLevel, type QualityLevel } from './quality';
 import {
   allWorldPositions,
   heliocentricIcrfToSceneWorld,
@@ -27,7 +28,8 @@ export type SceneCommand =
   | { readonly type: 'setFlySpeedScale'; readonly scale: number }
   | { readonly type: 'showOrbits'; readonly visible: boolean }
   | { readonly type: 'showLabels'; readonly visible: boolean }
-  | { readonly type: 'resetCamera' };
+  | { readonly type: 'resetCamera' }
+  | { readonly type: 'setQuality'; readonly quality: QualityLevel };
 // 減少動態效果改由 SceneFrameInput.reducedMotion 傳入（INTERFACES §5 v1），不再是場景指令。
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
@@ -46,6 +48,8 @@ export function parseSceneCommand(input: unknown): SceneCommand | null {
       return typeof input.visible === 'boolean' ? { type: 'showLabels', visible: input.visible } : null;
     case 'resetCamera':
       return { type: 'resetCamera' };
+    case 'setQuality':
+      return isQualityLevel(input.quality) ? { type: 'setQuality', quality: input.quality } : null;
     default:
       return null;
   }
@@ -70,6 +74,9 @@ export type RenderSceneEvent =
 
 /** 相機事件節流間隔（INTERFACES §5：≤ 4 Hz）。 */
 export const CAMERA_EVENT_INTERVAL_S = 0.25;
+
+/** 軌道相機到焦點天體中心的最小距離（天體半徑倍數）：避免穿入天體表面。 */
+export const MIN_SURFACE_DISTANCE_RADII = 1.02;
 
 export interface FrameBody {
   readonly body: CelestialBody;
@@ -96,6 +103,8 @@ export interface FrameModel {
   readonly orbits: readonly FrameOrbit[];
   /** 相機注視點（相機相對座標）。 */
   readonly lookAt: Vec3;
+  /** 相機上方（單位向量，Three.js 軸向）；自由飛行滾轉後不再是 +Y。 */
+  readonly up: Vec3;
   readonly cameraDistanceUnits: number;
 }
 
@@ -109,7 +118,10 @@ export class SceneLogic {
 
   private input: SceneFrameInput | null = null;
   private focusId: BodyId;
-  private readonly bodies: readonly CelestialBody[];
+  /** 即時讀取：擴充目錄（Batch G）載入後天體會增加。 */
+  private get bodies(): readonly CelestialBody[] {
+    return this.provider.listBodies();
+  }
   private readonly orbitCache: OrbitSampleCache;
   private listeners = new Set<(e: RenderSceneEvent) => void>();
   /** flightId → requestId（A 整合：v1 契約要求 flight 事件帶回 focus 的 requestId）。 */
@@ -119,7 +131,6 @@ export class SceneLogic {
   private cameraEventElapsedS = Number.POSITIVE_INFINITY;
 
   constructor(private readonly provider: EphemerisProvider) {
-    this.bodies = provider.listBodies();
     this.focusId = this.bodies[0]?.id ?? 'sun';
     this.orbitCache = new OrbitSampleCache(provider);
   }
@@ -205,6 +216,8 @@ export class SceneLogic {
         if (before !== 'orbit') this.emit({ type: 'cameraMode', mode: 'orbit' });
         break;
       }
+      case 'setQuality':
+        break; // 由 RenderSceneController 處理（需要 GPU 資源）
     }
     this.flushCameraEvents();
   }
@@ -233,6 +246,9 @@ export class SceneLogic {
     const focusEcl = worldEcl.get(this.focusId) ?? ZERO;
     const surface = this.bodies.map((b) => ({ positionUnits: worldToThree(worldEcl.get(b.id) ?? ZERO), radiusUnits: cfg.radiusToUnits(b) }));
 
+    // 距離下限：相機不得進入焦點天體內部（穿模）；太陽近距觀察用
+    const focusBody = this.bodies.find((b) => b.id === this.focusId);
+    if (focusBody) this.camera.orbit.minDistanceUnits = Math.max(1e-3, cfg.radiusToUnits(focusBody) * MIN_SURFACE_DISTANCE_RADII);
     const pose = this.camera.update({
       dtSeconds: Math.min(dtSeconds, 0.1),
       focusId: this.focusId,
@@ -241,6 +257,7 @@ export class SceneLogic {
       flyInput,
       boost,
       speedScale: this.flySpeedScale,
+      surfaces: surface,
     });
     const camEcl = threeAxesToEcliptic(pose.positionUnits);
 
@@ -280,6 +297,7 @@ export class SceneLogic {
       bodies,
       orbits,
       lookAt: toRenderPosition(threeAxesToEcliptic(pose.lookAtUnits), camEcl),
+      up: pose.upUnits,
       cameraDistanceUnits: this.camera.mode === 'orbit' ? this.camera.orbit.distanceUnits : 0,
     };
   }

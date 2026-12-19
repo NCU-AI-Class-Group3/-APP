@@ -1,0 +1,40 @@
+{
+ "note": "逐幀 320x180 讀回，150 幀；差值為 0–255 尺度的平均絕對差（視覺時鐘 ×6、暫停時間）",
+ "fulldisk": {
+  "frames": 150,
+  "meanAbsDiff": 0,
+  "maxAbsDiff": 0.002,
+  "clippedFracMax": 0
+ },
+ "spotGroup": {
+  "frames": 150,
+  "meanAbsDiff": 0.199,
+  "maxAbsDiff": 0.413,
+  "clippedFracMax": 0
+ },
+ "spot": {
+  "frames": 150,
+  "meanAbsDiff": 0.28,
+  "maxAbsDiff": 0.702,
+  "clippedFracMax": 0
+ },
+ "granule": {
+  "frames": 150,
+  "meanAbsDiff": 0.304,
+  "maxAbsDiff": 0.656,
+  "clippedFracMax": 0
+ },
+ "granule2": {
+  "frames": 150,
+  "meanAbsDiff": 0.262,
+  "maxAbsDiff": 0.621,
+  "clippedFracMax": 0
+ },
+ "limb": {
+  "frames": 150,
+  "meanAbsDiff": 0.001,
+  "maxAbsDiff": 0.001,
+  "clippedFracMax": 0
+ },
+ "errors": []
+}

@@ -24,7 +24,11 @@ export type BridgeEvent =
   | { readonly type: 'cameraMode'; readonly mode: CameraMode };
 
 /** UI 會送給場景的指令：契約的 SceneCommand ＋ B 的標籤開關（契約尚未收錄，見 docs/ui/A_WIRING.md）。 */
-export type BridgeCommand = SceneCommand | { readonly type: 'showLabels'; readonly visible: boolean };
+export type BridgeCommand =
+  | SceneCommand
+  | { readonly type: 'showLabels'; readonly visible: boolean }
+  /** SpaceLab P1A：畫質檔位（B 的渲染層延伸，不屬共用契約）。 */
+  | { readonly type: 'setQuality'; readonly quality: 'low' | 'medium' | 'high' | 'ultra' };
 
 /** 場景控制器的最小結構（RenderSceneController 與契約的 SceneController 皆滿足）。 */
 export interface SceneControllerLike {

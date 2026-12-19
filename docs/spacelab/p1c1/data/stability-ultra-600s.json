@@ -1,0 +1,3671 @@
+{
+ "quality": "ultra",
+ "view": "d1.3",
+ "mode": "vsync",
+ "seconds": 600,
+ "valid": true,
+ "reasons": [],
+ "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "start": "2026-12-17T18:55:04.102Z",
+ "samples": [
+  {
+   "tS": 10,
+   "frames": 602,
+   "fpsAvg": 60.3,
+   "msAvg": 16.57,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.8,
+   "msMax": 36.5,
+   "gpuMsAvg": 16.37,
+   "gpuMsP95": 16.424,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 79.63,
+    "clockMHz": 2670,
+    "tempC": 70
+   },
+   "heapMB": 16.5,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 20,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.3,
+   "msMax": 18.9,
+   "gpuMsAvg": 16.355,
+   "gpuMsP95": 16.396,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 79.84,
+    "clockMHz": 2670,
+    "tempC": 71
+   },
+   "heapMB": 11.9,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 30,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.1,
+   "gpuMsAvg": 16.359,
+   "gpuMsP95": 16.39,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 80.04,
+    "clockMHz": 2670,
+    "tempC": 72
+   },
+   "heapMB": 12.1,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 40,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.3,
+   "msMax": 30.4,
+   "gpuMsAvg": 16.36,
+   "gpuMsP95": 16.406,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 80.03,
+    "clockMHz": 2670,
+    "tempC": 72
+   },
+   "heapMB": 18.6,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 50,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 24.2,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.356,
+   "gpuMsP95": 16.402,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 493,
+    "powerW": 80.19,
+    "clockMHz": 2670,
+    "tempC": 72
+   },
+   "heapMB": 18.2,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 60,
+   "frames": 604,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.2,
+   "gpuMsAvg": 16.351,
+   "gpuMsP95": 16.403,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 484,
+    "powerW": 80.38,
+    "clockMHz": 2670,
+    "tempC": 72
+   },
+   "heapMB": 17.7,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 70,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.5,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.355,
+   "gpuMsP95": 16.402,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 493,
+    "powerW": 80.59,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 17.4,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 80,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 19,
+   "gpuMsAvg": 16.356,
+   "gpuMsP95": 16.393,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 493,
+    "powerW": 80.5,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 16.6,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 90,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.354,
+   "gpuMsP95": 16.395,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 484,
+    "powerW": 80.75,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 15.1,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 100,
+   "frames": 604,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 30.3,
+   "gpuMsAvg": 16.354,
+   "gpuMsP95": 16.399,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 493,
+    "powerW": 80.78,
+    "clockMHz": 2670,
+    "tempC": 72
+   },
+   "heapMB": 11.4,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 110,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 24.2,
+   "msMax": 24.8,
+   "gpuMsAvg": 16.363,
+   "gpuMsP95": 16.412,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 484,
+    "powerW": 80.8,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 11.6,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 120,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.54,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.6,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.351,
+   "gpuMsP95": 16.39,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 493,
+    "powerW": 80.87,
+    "clockMHz": 2670,
+    "tempC": 72
+   },
+   "heapMB": 11.7,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 130,
+   "frames": 604,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.7,
+   "msMax": 30.4,
+   "gpuMsAvg": 16.35,
+   "gpuMsP95": 16.402,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 493,
+    "powerW": 80.76,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 12.8,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 140,
+   "frames": 604,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.2,
+   "gpuMsAvg": 16.355,
+   "gpuMsP95": 16.402,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 493,
+    "powerW": 80.77,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 12.2,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 150,
+   "frames": 604,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 36.5,
+   "gpuMsAvg": 16.353,
+   "gpuMsP95": 16.395,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 484,
+    "powerW": 80.76,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 13.2,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 160,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.5,
+   "msMax": 48.5,
+   "gpuMsAvg": 16.36,
+   "gpuMsP95": 16.408,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 80.81,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 12.5,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 170,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.2,
+   "gpuMsAvg": 16.359,
+   "gpuMsP95": 16.404,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 80.75,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 13.5,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 180,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.6,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.358,
+   "gpuMsP95": 16.395,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 80.78,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 13,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 190,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 18.9,
+   "gpuMsAvg": 16.354,
+   "gpuMsP95": 16.396,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 80.83,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 12,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 200,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.8,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.355,
+   "gpuMsP95": 16.395,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 80.96,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 13.4,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 210,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.8,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.355,
+   "gpuMsP95": 16.387,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 80.93,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 14.1,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 220,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.6,
+   "msMax": 24.2,
+   "gpuMsAvg": 16.356,
+   "gpuMsP95": 16.397,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 80.94,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 11.4,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 230,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.3,
+   "msMax": 24.2,
+   "gpuMsAvg": 16.353,
+   "gpuMsP95": 16.39,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 80.92,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 12.1,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 240,
+   "frames": 604,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.6,
+   "msMax": 24.2,
+   "gpuMsAvg": 16.354,
+   "gpuMsP95": 16.389,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 80.95,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 12.8,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 250,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.2,
+   "gpuMsAvg": 16.355,
+   "gpuMsP95": 16.392,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 80.92,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 13.5,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 260,
+   "frames": 604,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.3,
+   "msMax": 18.7,
+   "gpuMsAvg": 16.355,
+   "gpuMsP95": 16.397,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 80.94,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 14.4,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 270,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.3,
+   "msMax": 18.7,
+   "gpuMsAvg": 16.353,
+   "gpuMsP95": 16.389,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 80.91,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 15.2,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 280,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.5,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.352,
+   "gpuMsP95": 16.394,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.12,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 15.4,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 290,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.54,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.35,
+   "gpuMsP95": 16.386,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 81,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 11.5,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 300,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.7,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.354,
+   "gpuMsP95": 16.394,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 81.04,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 12,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 310,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.8,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.355,
+   "gpuMsP95": 16.407,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 81.14,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 12.4,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 320,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.54,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.5,
+   "msMax": 18.9,
+   "gpuMsAvg": 16.35,
+   "gpuMsP95": 16.393,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 81.24,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 11.3,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 330,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.351,
+   "gpuMsP95": 16.401,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 81.06,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 12.2,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 340,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.6,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.352,
+   "gpuMsP95": 16.396,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 81.15,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 12.9,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 350,
+   "frames": 604,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 18.7,
+   "gpuMsAvg": 16.356,
+   "gpuMsP95": 16.397,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 81.04,
+    "clockMHz": 2670,
+    "tempC": 72
+   },
+   "heapMB": 12.1,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 360,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.2,
+   "gpuMsAvg": 16.357,
+   "gpuMsP95": 16.399,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 80.99,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 12.6,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 370,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 18.9,
+   "gpuMsAvg": 16.361,
+   "gpuMsP95": 16.407,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 80.96,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 13.2,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 380,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.3,
+   "msMax": 18.3,
+   "gpuMsAvg": 16.353,
+   "gpuMsP95": 16.396,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 80.86,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 13.9,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 390,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 18.7,
+   "gpuMsAvg": 16.353,
+   "gpuMsP95": 16.396,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 80.99,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 13.6,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 400,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.3,
+   "msMax": 19,
+   "gpuMsAvg": 16.355,
+   "gpuMsP95": 16.398,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 81.06,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 13.9,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 410,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.2,
+   "gpuMsAvg": 16.355,
+   "gpuMsP95": 16.403,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 81.12,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 11.1,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 420,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 23.9,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.357,
+   "gpuMsP95": 16.4,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 81.1,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 11.4,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 430,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.7,
+   "msMax": 24.4,
+   "gpuMsAvg": 16.351,
+   "gpuMsP95": 16.393,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 81.16,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 12.1,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 440,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.9,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.355,
+   "gpuMsP95": 16.388,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 81.22,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 12.7,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 450,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.5,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.354,
+   "gpuMsP95": 16.393,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 81.09,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 13.4,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 460,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 24.2,
+   "msMax": 24.4,
+   "gpuMsAvg": 16.353,
+   "gpuMsP95": 16.387,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 81.22,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 13.9,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 470,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.35,
+   "gpuMsP95": 16.385,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 81.29,
+    "clockMHz": 2670,
+    "tempC": 75
+   },
+   "heapMB": 14.4,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 480,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.7,
+   "msMax": 24.2,
+   "gpuMsAvg": 16.352,
+   "gpuMsP95": 16.391,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 81.23,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 14.7,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 490,
+   "frames": 604,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.2,
+   "gpuMsAvg": 16.354,
+   "gpuMsP95": 16.397,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 81.31,
+    "clockMHz": 2670,
+    "tempC": 75
+   },
+   "heapMB": 15.1,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 500,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 24.3,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.356,
+   "gpuMsP95": 16.394,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 82.43,
+    "clockMHz": 2670,
+    "tempC": 75
+   },
+   "heapMB": 15.4,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 510,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.6,
+   "msMax": 19,
+   "gpuMsAvg": 16.35,
+   "gpuMsP95": 16.39,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 81.3,
+    "clockMHz": 2670,
+    "tempC": 75
+   },
+   "heapMB": 13.8,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 520,
+   "frames": 604,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 19,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.353,
+   "gpuMsP95": 16.392,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 81.43,
+    "clockMHz": 2670,
+    "tempC": 75
+   },
+   "heapMB": 14.1,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 530,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 24.2,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.354,
+   "gpuMsP95": 16.4,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 81.53,
+    "clockMHz": 2670,
+    "tempC": 75
+   },
+   "heapMB": 11.8,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 540,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.354,
+   "gpuMsP95": 16.398,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 81.55,
+    "clockMHz": 2670,
+    "tempC": 75
+   },
+   "heapMB": 12.1,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 550,
+   "frames": 604,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.4,
+   "gpuMsAvg": 16.351,
+   "gpuMsP95": 16.392,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 81.56,
+    "clockMHz": 2670,
+    "tempC": 75
+   },
+   "heapMB": 12.8,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 560,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 24.2,
+   "gpuMsAvg": 16.351,
+   "gpuMsP95": 16.39,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 81.43,
+    "clockMHz": 2670,
+    "tempC": 75
+   },
+   "heapMB": 13.1,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 570,
+   "frames": 604,
+   "fpsAvg": 60.4,
+   "msAvg": 16.56,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.6,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.356,
+   "gpuMsP95": 16.401,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 81.32,
+    "clockMHz": 2670,
+    "tempC": 75
+   },
+   "heapMB": 13.8,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 580,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.3,
+   "msMax": 18.5,
+   "gpuMsAvg": 16.355,
+   "gpuMsP95": 16.397,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 81.17,
+    "clockMHz": 2670,
+    "tempC": 75
+   },
+   "heapMB": 13.8,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 590,
+   "frames": 604,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.2,
+   "msP95": 18.3,
+   "msP99": 18.4,
+   "msMax": 19,
+   "gpuMsAvg": 16.351,
+   "gpuMsP95": 16.389,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 474,
+    "powerW": 81.29,
+    "clockMHz": 2670,
+    "tempC": 73
+   },
+   "heapMB": 14.2,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  },
+  {
+   "tS": 600,
+   "frames": 603,
+   "fpsAvg": 60.4,
+   "msAvg": 16.55,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.7,
+   "msMax": 24.3,
+   "gpuMsAvg": 16.35,
+   "gpuMsP95": 16.382,
+   "smi": {
+    "gpuUtil": 100,
+    "vramMiB": 483,
+    "powerW": 81.45,
+    "clockMHz": 2670,
+    "tempC": 74
+   },
+   "heapMB": 14.6,
+   "geometries": 17,
+   "textures": 28,
+   "programs": 22,
+   "atmoTarget": {
+    "w": 1440,
+    "h": 810
+   },
+   "ctxLost": 0
+  }
+ ],
+ "summary": {
+  "frameP95FirstMin": 18.3,
+  "frameP95LastMin": 18.3,
+  "frameAvgFirstMin": 16.558,
+  "frameAvgLastMin": 16.552,
+  "driftAvgPct": -0.04,
+  "gpuP95FirstMin": 16.403,
+  "gpuP95LastMin": 16.392,
+  "gpuDriftPct": -0.07,
+  "vramStartMiB": 483,
+  "vramEndMiB": 483,
+  "vramMaxMiB": 493,
+  "heapStartMB": 16.5,
+  "heapEndMB": 14.6,
+  "heapMaxMB": 18.6,
+  "texturesMinMax": [
+   28,
+   28
+  ],
+  "geometriesMinMax": [
+   17,
+   17
+  ],
+  "programsMinMax": [
+   22,
+   22
+  ],
+  "clockMinMaxMHz": [
+   2670,
+   2670
+  ],
+  "powerMinMaxW": [
+   79.63,
+   82.43
+  ],
+  "tempMaxC": 75,
+  "contextLost": 0,
+  "overall": {
+   "frames": 36310,
+   "fpsAvg": 60.5,
+   "msAvg": 16.54,
+   "msP50": 18.1,
+   "msP95": 18.3,
+   "msP99": 18.6,
+   "msMax": 48.5
+  }
+ },
+ "diagnostics": [
+  {
+   "tS": 10,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": [
+    {
+     "type": "Points",
+     "name": "",
+     "uuid": "2260ad6c-a43c-4b87-9a4e-ae07f7e9de2d",
+     "geometry": "BufferGeometry",
+     "material": "PointsMaterial",
+     "parent": "Scene",
+     "distUnits": 0
+    },
+    {
+     "type": "Mesh",
+     "name": "sun",
+     "uuid": "f1fe0714-80ef-4b2b-9c69-7c9778f2722b",
+     "geometry": "SphereGeometry",
+     "material": "ShaderMaterial",
+     "parent": "Group",
+     "distUnits": 8.042
+    },
+    {
+     "type": "Mesh",
+     "name": "sun-atmosphere",
+     "uuid": "b5a8dec7-18c9-4dc1-99b5-f0167520a3e8",
+     "geometry": "SphereGeometry",
+     "material": "ShaderMaterial",
+     "parent": "sun",
+     "distUnits": 8.042
+    },
+    {
+     "type": "Sprite",
+     "name": "",
+     "uuid": "3079be97-74ca-47e5-a72d-24a6c2cda1f5",
+     "geometry": "BufferGeometry",
+     "material": "SpriteMaterial",
+     "parent": "Group",
+     "distUnits": 8.042
+    },
+    {
+     "type": "Mesh",
+     "name": "earth",
+     "uuid": "45ed8ece-0703-4fc4-af4b-db5adaff151b",
+     "geometry": "SphereGeometry",
+     "material": "MeshStandardMaterial",
+     "parent": "Group",
+     "distUnits": 105.6
+    },
+    {
+     "type": "Mesh",
+     "name": "jupiter",
+     "uuid": "644ef201-1f03-4ccd-ba71-dbfd08af85a0",
+     "geometry": "SphereGeometry",
+     "material": "MeshStandardMaterial",
+     "parent": "Group",
+     "distUnits": 528.7
+    },
+    {
+     "type": "Mesh",
+     "name": "moon",
+     "uuid": "bbb403d0-115e-4da0-9659-e9316e73bb9c",
+     "geometry": "SphereGeometry",
+     "material": "MeshStandardMaterial",
+     "parent": "Group",
+     "distUnits": 115.2
+    }
+   ],
+   "objects": [
+    {
+     "type": "Points",
+     "name": "",
+     "uuid": "2260ad6c-a43c-4b87-9a4e-ae07f7e9de2d",
+     "geometry": "BufferGeometry",
+     "material": "PointsMaterial",
+     "parent": "Scene",
+     "distUnits": 0
+    },
+    {
+     "type": "Mesh",
+     "name": "sun",
+     "uuid": "f1fe0714-80ef-4b2b-9c69-7c9778f2722b",
+     "geometry": "SphereGeometry",
+     "material": "ShaderMaterial",
+     "parent": "Group",
+     "distUnits": 8.042
+    },
+    {
+     "type": "Mesh",
+     "name": "sun-atmosphere",
+     "uuid": "b5a8dec7-18c9-4dc1-99b5-f0167520a3e8",
+     "geometry": "SphereGeometry",
+     "material": "ShaderMaterial",
+     "parent": "sun",
+     "distUnits": 8.042
+    },
+    {
+     "type": "Sprite",
+     "name": "",
+     "uuid": "3079be97-74ca-47e5-a72d-24a6c2cda1f5",
+     "geometry": "BufferGeometry",
+     "material": "SpriteMaterial",
+     "parent": "Group",
+     "distUnits": 8.042
+    },
+    {
+     "type": "Mesh",
+     "name": "earth",
+     "uuid": "45ed8ece-0703-4fc4-af4b-db5adaff151b",
+     "geometry": "SphereGeometry",
+     "material": "MeshStandardMaterial",
+     "parent": "Group",
+     "distUnits": 105.6
+    },
+    {
+     "type": "Mesh",
+     "name": "jupiter",
+     "uuid": "644ef201-1f03-4ccd-ba71-dbfd08af85a0",
+     "geometry": "SphereGeometry",
+     "material": "MeshStandardMaterial",
+     "parent": "Group",
+     "distUnits": 528.7
+    },
+    {
+     "type": "Mesh",
+     "name": "moon",
+     "uuid": "bbb403d0-115e-4da0-9659-e9316e73bb9c",
+     "geometry": "SphereGeometry",
+     "material": "MeshStandardMaterial",
+     "parent": "Group",
+     "distUnits": 115.2
+    }
+   ]
+  },
+  {
+   "tS": 20,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 30,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 40,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 50,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 60,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 70,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 80,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 90,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 100,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 110,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 120,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 130,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 140,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 150,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 160,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 170,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 180,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 190,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 200,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 210,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 220,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 230,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 240,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 250,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 260,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 270,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 280,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 290,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 300,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 310,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 320,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 330,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 340,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 350,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 360,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 370,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 380,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 390,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 400,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 410,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 420,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 430,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 440,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 450,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 460,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 470,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 480,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 490,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 500,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 510,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 520,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 530,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 540,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 550,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 560,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 570,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 580,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 590,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  },
+  {
+   "tS": 600,
+   "jdTdb": 2461044.5008014427,
+   "camera": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "quaternion": [
+     -0.14276370081881548,
+     0.29220183329241467,
+     0.04416198779168267,
+     0.9446090901443596
+    ],
+    "distanceUnits": 8.04191910738988,
+    "yawRad": 0.6,
+    "pitchRad": 0.3,
+    "mode": "orbit"
+   },
+   "calls": 22,
+   "triangles": 30704,
+   "memory": {
+    "geometries": 17,
+    "textures": 28,
+    "programs": 22
+   },
+   "objectCount": 7,
+   "added": []
+  }
+ ],
+ "errors": []
+}

@@ -103,6 +103,33 @@ describe('CameraController', () => {
     expect(c.mode).toBe('orbit');
   });
 
+  it('同一瞬間切換尺度並進入自由飛行：相機跟著焦點座標的整體改變移動，不會留在舊座標（原錯誤：真實尺度下被留在太陽旁）', () => {
+    const c = new CameraController();
+    const display = vec3(300, 0, 40); // 展示尺度下的地球位置
+    const real = vec3(149_000, 0, 20_000); // 真實尺度下的地球位置
+    c.snapToRadius(2);
+    c.update({ ...baseInput, focusId: 'earth', focusPositionUnits: display });
+    const offset = sub(c.orbit.positionUnits(), display);
+    // 使用者先按尺度（下一幀才生效）、馬上按自由飛行
+    c.setMode('free');
+    c.snapToRadius(6.371);
+    const pose = c.update({ ...baseInput, focusId: 'earth', focusPositionUnits: real });
+    expect(length(sub(sub(pose.positionUnits, real), offset))).toBeLessThan(1e-6);
+    // 離太陽（原點）很遠，而不是停在展示尺度的座標附近
+    expect(length(pose.positionUnits)).toBeGreaterThan(100_000);
+  });
+
+  it('相鄰情況：進自由飛行後焦點沒有移動 → 相機不動；換了焦點天體 → 不跟著跳', () => {
+    const c = new CameraController();
+    c.update({ ...baseInput, focusId: 'earth', focusPositionUnits: vec3(300, 0, 40) });
+    const before = c.orbit.positionUnits();
+    c.setMode('free');
+    const same = c.update({ ...baseInput, focusId: 'earth', focusPositionUnits: vec3(300, 0, 40) });
+    expect(length(sub(same.positionUnits, before))).toBeLessThan(1e-9);
+    const other = c.update({ ...baseInput, focusId: 'mars', focusPositionUnits: vec3(-900, 0, 0) });
+    expect(length(sub(other.positionUnits, before))).toBeLessThan(1e-9);
+  });
+
   it('free-fly speed scales with distance to the nearest surface (boost ×5)', () => {
     const run = (nearest: number, boost: boolean) => {
       const c = new CameraController();

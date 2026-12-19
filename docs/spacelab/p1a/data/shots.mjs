@@ -1,0 +1,21 @@
+import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+const OUT = process.argv[2] || 'p1a'; const TAG = process.argv[3] || 'a'; const Q = process.argv[4] || 'high';
+const b = await chromium.launch({ channel: 'chrome', headless: false, args: ['--force_high_performance_gpu', '--ignore-gpu-blocklist'] });
+const page = await (await b.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 })).newPage();
+const errs = []; page.on('pageerror', e => errs.push(String(e))); page.on('console', m => { if (m.type() === 'error' || m.type()==='warning') errs.push(m.text().slice(0, 300)); });
+await page.goto('http://localhost:4173/'); await page.waitForTimeout(2500);
+await page.click('li[data-id="sun"]'); await page.click('section[aria-labelledby="ui-info-h"] button');
+await page.waitForFunction(() => document.querySelector('[data-testid="flight-status"]')?.getAttribute('data-status') === 'arrived', null, { timeout: 60000 }).catch(() => {});
+await page.selectOption('[data-testid="quality-select"]', Q);
+await page.evaluate(() => { const s = window.__ASTRO_SCENE__; s.setAutoResolution(false); s.setSunVisualTime(100); s.command({type:'showLabels',visible:false}); s.command({type:'showOrbits',visible:false}); });
+const view = async (name, distR, yaw = 0, pitch = 0.3) => {
+  await page.evaluate(([d, yaw, pitch]) => { const s = window.__ASTRO_SCENE__; const cam = s.logic.camera; const rad = 6.2; cam.orbit.distanceUnits = d * rad; cam.orbit.yawRad = yaw; cam.orbit.pitchRad = pitch; cam.goalDistanceUnits = null; s.setSunVisualTime(100); }, [distR, yaw, pitch]);
+  await page.waitForTimeout(700);
+  await page.evaluate(() => window.__ASTRO_SCENE__.setSunVisualTime(100)); await page.waitForTimeout(150);
+  await page.screenshot({ path: `${OUT}/${TAG}-${name}.png`, clip: { x: 280, y: 57, width: 1300, height: 960 } });
+};
+for (const [n, d] of [['d16', 16], ['d4', 4], ['d2', 2], ['d1.3', 1.3], ['d1.05', 1.05], ['d1.02', 1.02]]) await view(n, d);
+const stats = await page.evaluate(() => ({ ...window.__ASTRO_SCENE__.getRenderStats(), r: window.__ASTRO_DEBUG__.renderer }));
+console.log(JSON.stringify(stats), errs.slice(0, 6));
+await b.close();

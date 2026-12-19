@@ -1,6 +1,6 @@
 # 專案狀態與 AI 交接
 
-最後更新：2026-12-02（**Phase 1 太陽系核心探索：整合完成並驗收**，見下方「Phase 1 結案」。Phase 2 尚未開始。）
+最後更新：2026-12-07（**v0.2.0-beta 發布候選**：Phase 1、Phase 1.1 軌道線修復與 Phase 2A 前後端已在 `release/v0.2.0-beta` 整合；本機驗證完成，待 PR 審查及管理員部署。）
 
 正式 Repository：<https://github.com/NCU-AI-Class-Group6/-APP>
 
@@ -12,7 +12,34 @@
 | --- | --- |
 | 0 專案初始化與系統架構 | 🟡 CONDITIONAL PASS：四分支試整合與全部測試通過；待管理員核准合併 PR #3、#7、#9、#10 |
 | 1 太陽系核心探索 | ✅ 整合完成；驗收通過（最終修復 PR 待管理員核准合併後，`development/all` CI 為最終依據） |
-| 2–6 | ⏸ 未開始 |
+| 2A 共同基準 | ✅ PR #24 已合併至 `development/all` |
+| 1.1 軌道線接縫修復 | 🟡 PR #27 已納入發布候選；尚未合併至 `development/all` |
+| 2A AI 前後端／證據判定 | 🟡 PR #26、#28、#29 已納入發布候選；尚未合併至 `development/all` |
+| v0.2.0-beta 部署 | 🟡 Render／Cloudflare 設定已準備；待管理員建立服務並驗證公開網址 |
+| 2B–6 | ⏸ 未開始 |
+
+### v0.2.0-beta 發布候選（D，`release/v0.2.0-beta`）
+
+- 從 `origin/development/all` `d3ec9c918bf057a6e9709a26d1bce011855c9f3c` 建立；整合 #27 軌道閉合護欄、#28 Phase 2A 後端／正式知識庫、#26 AI 前端，並以 `cherry-pick -x` 接入 #29 的單一 evidence-tuning commit。未合併或修改其他工作樹；#27–#29、#26 遠端 PR 仍保持開啟。
+- 解決 #26／#28 唯一衝突時保留正式 `shared/catalog/bodyCatalog.json` 的 10 天體、順序、來源與推導欄位嚴格驗證；移除舊前端目錄副本依賴。
+- 部署：根目錄 `Dockerfile` 多階段建置前端並由 FastAPI 提供靜態頁及 `/api`；Render 免費 Web Service 固定 BM25、雲端 AI 關閉、只列 Gemini Provider（不設定 Gemini 金鑰）、停用 Ollama、單 worker／32 併發、聊天請求 32 KiB 上限。Production source map 已停用；Cloudflare Pages 靜態備援見 [DEPLOYMENT.md](DEPLOYMENT.md)。不依賴 ONNX、Neon 或模型權重。
+- **實測**：`npm run typecheck` 通過；Vitest 29 檔／334 項通過；production build 通過且 `dist` 無 `.map`／`sourceMappingURL`；pytest 366 passed；Chromium E2E 66 passed；正式目錄 `--check` 通過；本機 production-mode HTTP smoke 10 項檢查通過（首頁／JS、map URL 404、health、10 天體 shared catalog、雲端停用且無 Ollama、引用回答、資料不足拒答、混合請求、多天體完整回答或明確拒答）。
+- **未驗證／限制**：此環境沒有 Docker CLI；已新增 GitHub Actions Linux runner 的 Docker image build 與容器 HTTP smoke job。Render 尚未建立服務，故沒有公開 URL 或實際 Production 部署測試。Render Blueprint 停用自動部署，須由管理員手動建立與部署。沒有呼叫外部 LLM 或付費 API。
+
+### Phase 2A 共同基準（D，`feature/core-p2a-baseline`，已合併）
+
+- 完成 A／B 成果交接、C／D 雙人分工文件；新增 AI Status、`allowCloud`、知識庫授權／證據／版本欄位、評估集 DTO、具型別 `postChatResult`／`fetchAiStatus`，前端改讀 `shared/catalog/bodyCatalog.json`。
+- PR [#24](https://github.com/NCU-AI-Class-Group6/-APP/pull/24) 已以 merge commit 合併至 `development/all`；正式共同基準：`d3ec9c918bf057a6e9709a26d1bce011855c9f3c`。原分支保留。
+- **實測**：`npm run typecheck` 通過；Vitest 28 檔／322 項通過；`npm run build` 通過；`pytest -q` 81 passed、1 xfailed（預期保留）、1 個 Starlette/httpx 棄用警告；Chromium E2E 62／62；真實後端 Smoke 9／9。
+- **後續整合結果**：以上為 #24 當時的狀態快照。#28 已接上正式 shared catalog 與後端 AI／RAG，移除相關 strict xfail；發布候選保留 10 天體與推導欄位的嚴格檢查。此次跨模組驗收以 Chromium 為準，未執行 Firefox／Edge。
+
+### Phase 2A AI 前端（D，`feature/ui-p2a`，整合前紀錄）
+
+- 新增 AI 狀態與雲端使用限制、多輪對話、載入／停止等待、錯誤與降級提示、資料不足警示，以及引用的證據類型、版本、擷取日期與授權資訊；保留既有場景指令與 `arrived` 抵達判定。
+- 初始 PR #26 以 Mock API 驗證介面，並明確標示 Mock／規則式結果不是 LLM。最新發布候選已與 #28 後端整合，狀態來自真實 `/api/ai/status`；雲端仍預設關閉，Provider 顯示實際回覆來源。
+- Draft PR [#26](https://github.com/NCU-AI-Class-Group6/-APP/pull/26)；checkpoint commit：`927ade4`。
+- **實測**：`npm run typecheck` 通過；Vitest 28 檔／325 項通過；`npm run build` 通過；Chromium E2E 64／64；真實後端 Smoke 9／9。
+- **後續整合結果**：#28／#29 提供真實 BM25 檢索、引用與證據不足判定；沒有雲端金鑰或 Ollama 時由規則式回答。未使用外部模型的測試不能視為真實 LLM 品質驗證。
 
 ### Phase 1 結案（A，2026-12-02）
 
@@ -195,3 +222,17 @@
 - **資料**：位置、半徑由 Provider；自轉／公轉週期優先讀 C 的目錄欄位（`rotationPeriodHours`、`rotationRetrograde`、`orbitalPeriodDays`，以結構型別讀取），讀不到才退回 B 的暫代值並標示來源。
 - **整合結果**（暫時 worktree 合併 `development/ui`＋C 的 `feature/data-p1-ephemeris`＋本分支，未提交到共用分支）：無衝突；10 個天體（太陽、八大行星、月球）與 8 條軌道線渲染；D 的「飛往選取天體」→ `focus` → 場景 flyTo；尺度、時間倍率、搜尋可用。相機模式／飛行速度／重設在正式 App 內無入口（`App.tsx` 未傳延伸 props），待 A 接線。
 - **本機測試（非 CI）**：typecheck 0 錯誤；`npm test` 15 檔 160 項；`npm run build` 成功（JS 805.8 KB；不再引用 R3F／drei）。
+
+### 8.2 B Phase 1.1：軌道線接縫修正（`feature/3d-p1.1-fixes`）
+
+- **缺陷（已重現、已量測）**：`sampleOrbitKm` 以目錄的**平均**週期取樣含端點的 `[jd−P/2, jd+P/2]`，端點因「平均週期 ≠ 瞬時週期」而不重合，折線仍保持開放。接縫的實體距離隨行星放大：火星約 8.9×10⁴ km、木星約 2.9×10⁶ km、海王星約 1.7×10⁷ km；在接縫附近放大即為可見的**幾何接縫**。
+- **已證實 vs 未重現**：本項只證實「同一條取樣折線首尾不重合」這個接縫。使用者原始畫面中若還有其他位置的視覺斷點，**尚未重現**，不在本項宣稱已修正的範圍。
+- **定位（避免過度宣稱）**：軌道線是**近似視覺導引線**，不是嚴格時間序列的星曆軌跡。取樣窗以平均兩體週期為長度；真實狀態在一個平均週期後不會精確回到原點（平均週期 ≠ 實際週期、軌道受攝動），因此首尾重合只是視覺收尾，**不是**「真實軌道必然閉合」的證據，閉合段也**不保證**與一般段等長（實測約 0.85–1.26 倍中位段）。
+- **修正（`web/src/render/sceneModel.ts`）**：取樣半開區間 `[start, start+span)` 的 192 個**真實星曆點**，再補一個收尾點（共 193 點，`ORBIT_POINTS` 不變；閉合＝重複第 0 點）。護欄：
+  1. 只有取樣窗真的覆蓋完整名義週期（`span ≈ P`）才考慮閉合。
+  2. 名義週期後的殘差 `|state(start+span) − state(start)|` 必須 ≤ 取樣段長度中位數的 1.5 倍（`ORBIT_CLOSURE_MAX_RESIDUAL_STEPS`）；殘差過大時**保留開放軌跡**，不強制閉合。
+  3. coverage 短於一個週期時保留開放弧線，且最後一點就是 coverage 有效區間的最後端點（含端點、不越界取樣）。
+- **回歸測試（`web/src/render/orbitContinuity.test.ts`）**：週期一律走正式 SceneLogic 相同的 `orbitPeriodFor()` 路徑（Provider 的 `orbitalPeriodDays` 優先、JPL Table 1 fallback 其次），並驗證兩條來源與 fallback 端到端閉合；八大行星 × 4 個 epoch（J2000、2026、coverage 兩端）首尾重合、閉合段落在一般段量級、每個頂點與 `provider.getState` 零誤差；另加非週期軌跡不得閉合、coverage 端點必須包含、殘差護欄兩側（略長於名義週期→閉合、明顯不同→開放）三類回歸測試；時間前進超過 P/20 使快取重算後仍閉合。
+- **瀏覽器實測（Playwright／Chromium＋SwiftShader，真實 Astronomy Engine，2026-12-06 展示尺度）**：直接讀取渲染中的 8 條軌道線幾何—皆 193 點、首尾距離 0 場景單位；閉合段／中位段 0.879–1.077；console error 0。截圖（前次 Closed 驗證，幾何未變）：[p1.1-orbit-closed.png](../web/src/render/docs/screenshots/p1.1-orbit-closed.png)。
+- **未變更**：正式渲染演算法（本輪只調整測試的週期選擇路徑）、行星座標、星曆精度、渲染架構、共用契約、天體目錄、provider、Scene Context、後端、CI、他人目錄。
+- **本機測試（2026-12-07，已合併 `origin/development/all` @ d3ec9c9）**：`npm run typecheck` 0 錯誤；`npm test` 29 檔 330 項全數通過；`npm run build` 成功（JS 897.82 kB／gzip 251.47 kB，輸出與前一版相同）；`web/e2e` Playwright chromium 62 項全數通過（含 Phase 1 整合與 axe）。

@@ -1,0 +1,130 @@
+{
+ "schema": "event-contract-fixture/1",
+ "contract": "event-contract/2",
+ "method": "RK4（步長 2 s）直接積分阻力運動方程；與程式內的解析解彼此獨立",
+ "constants": {
+  "rsunKm": 695700.0,
+  "auKm": 149597870.7,
+  "protonMassKg": 1.67262192369e-27,
+  "r0Rsun": 20
+ },
+ "tolerance": {
+  "transitHours": 0.01,
+  "arrivalSpeedKmS": 0.05,
+  "dynamicPressureNPa": 0.005
+ },
+ "cases": [
+  {
+   "name": "default-ephemeris-dec",
+   "note": "預設事件；12 月的星曆日距（上輪面板所用）",
+   "input": {
+    "v0KmS": 1200,
+    "windKmS": 400,
+    "gammaE7": 0.5,
+    "densityCm3": 20,
+    "earthDistanceRsun": 211.54
+   },
+   "expected": {
+    "transitHours": 60.8844,
+    "arrivalSpeedKmS": 481.906,
+    "dynamicPressureNPa": 7.7688
+   }
+  },
+  {
+   "name": "default-fixed-1au",
+   "note": "預設事件；固定 1 AU（上輪助教對照所用）",
+   "input": {
+    "v0KmS": 1200,
+    "windKmS": 400,
+    "gammaE7": 0.5,
+    "densityCm3": 20,
+    "earthDistanceRsun": 215.0322
+   },
+   "expected": {
+    "transitHours": 62.2872,
+    "arrivalSpeedKmS": 480.246,
+    "dynamicPressureNPa": 7.7153
+   }
+  },
+  {
+   "name": "default-aphelion",
+   "note": "預設事件；7 月初遠日點附近的日距",
+   "input": {
+    "v0KmS": 1200,
+    "windKmS": 400,
+    "gammaE7": 0.5,
+    "densityCm3": 20,
+    "earthDistanceRsun": 218.6
+   },
+   "expected": {
+    "transitHours": 63.7253,
+    "arrivalSpeedKmS": 478.613,
+    "dynamicPressureNPa": 7.663
+   }
+  },
+  {
+   "name": "fast-dense",
+   "note": "非預設：快速、高密度、低阻力",
+   "input": {
+    "v0KmS": 2000,
+    "windKmS": 500,
+    "gammaE7": 0.2,
+    "densityCm3": 35,
+    "earthDistanceRsun": 213.0
+   },
+   "expected": {
+    "transitHours": 32.652,
+    "arrivalSpeedKmS": 831.388,
+    "dynamicPressureNPa": 40.4644
+   }
+  },
+  {
+   "name": "slow-drag",
+   "note": "非預設：較慢、高阻力、低密度",
+   "input": {
+    "v0KmS": 800,
+    "windKmS": 450,
+    "gammaE7": 1.5,
+    "densityCm3": 8,
+    "earthDistanceRsun": 216.2
+   },
+   "expected": {
+    "transitHours": 73.1604,
+    "arrivalSpeedKmS": 473.605,
+    "dynamicPressureNPa": 3.0014
+   }
+  },
+  {
+   "name": "equal-speed",
+   "note": "初速等於背景風：等速，阻力項為零",
+   "input": {
+    "v0KmS": 500,
+    "windKmS": 500,
+    "gammaE7": 1.0,
+    "densityCm3": 10,
+    "earthDistanceRsun": 215.0
+   },
+   "expected": {
+    "transitHours": 75.3675,
+    "arrivalSpeedKmS": 500.0,
+    "dynamicPressureNPa": 4.1816
+   }
+  },
+  {
+   "name": "slower-than-wind",
+   "note": "初速慢於背景風：被太陽風加速",
+   "input": {
+    "v0KmS": 500,
+    "windKmS": 650,
+    "gammaE7": 0.8,
+    "densityCm3": 12,
+    "earthDistanceRsun": 214.0
+   },
+   "expected": {
+    "transitHours": 64.8087,
+    "arrivalSpeedKmS": 610.524,
+    "dynamicPressureNPa": 7.4814
+   }
+  }
+ ]
+}

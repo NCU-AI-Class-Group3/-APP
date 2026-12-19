@@ -57,3 +57,26 @@
 | TD-P1-3 | Kepler 參考實作仍在 `web/src/render/ephemerisReference/`（#8 D9 移交 C 未執行） | 目錄邊界 | P3 | B、C | 2 | `git mv` 至 `web/src/ephemeris/reference/` |
 | TD-P1-4 | 後端 `/api/bodies` 仍是 Phase 0 Mock（4 天體），與前端正式目錄（10 天體）不同 | 後端資料 | P2 | C、A | 2 | 後端改讀同一份目錄或標示為 Mock |
 | TD-P1-5 | Claude 預覽面板隱藏時 `requestAnimationFrame` 暫停，無法在該環境持續觀察 3D | 開發工具 | P3 | — | — | 以 Playwright（headless Chromium）做互動驗收（已採用） |
+
+## Phase 2 M0 新增
+
+| ID | 項目 | 影響範圍 | 優先 | 負責 | Phase | 驗收條件 |
+| --- | --- | --- | --- | --- | --- | --- |
+| TD-P2-1 | `POST /api/ai/chat` 為同步端點：前端 abort 後後端仍跑完目前的模型呼叫（最多 `ASTRO_LLM_TIMEOUT_S`） | 雲端用量、資源 | P2 | C（後端）、D（前端） | 2A | 評估非同步端點＋斷線偵測；UI 文案只寫「已停止等待」 |
+| TD-P2-2 🟡（2A baseline 已補齊 `postChatResult`、AI Status DTO、`allowCloud` 與契約測試；C 實作 `/api/ai/status` 後端端點後結案） | 尚無具型別的 API 結果（`postChat` 失敗一律 `null`）與 `GET /api/ai/status` | D 的錯誤／雲端狀態顯示 | P1 | D（契約／client）、C（後端端點） | 2A | 依 PHASE2_PLAN §9 R4、R5 實作並有測試 |
+| TD-P2-3 | HTTP 413／422 本體為 FastAPI `{"detail"}` 格式，不是 `ChatError` | 前端錯誤對照 | P3 | D | 2A | 前端依狀態碼對照（R4）；如需統一格式另議 |
+| TD-P2-4 ✅（PR #18 已由 C、D Approve 並合併；交接見 `HANDOVER_AB.md`） | B、C 尚未審查 M0 契約 | 契約完整性 | P1 | B、C | M0 | C、D 在 PR #18 留下審查意見，阻擋事項處理完畢 |
+
+## A／B 交接納入技術債（Issue #20／`HANDOVER_AB.md`）
+
+| ID | 項目 | 影響範圍 | 優先 | 負責 | Phase | 驗收條件 |
+| --- | --- | --- | --- | --- | --- | --- |
+| TD-H-A1 | `RuleBasedAgent` `_GO` 正則單字「去」誤判（「火星過去有水嗎？」） | `server/app/ai/agent.py` | P1 | C | 2A | 改為明確意圖片語＋否定上下文；補中文誤判測試 |
+| TD-H-A2 | Mock 檢索只要字詞重疊即回 `answered`（不相關題誤命中） | `server/app/ai/agent.py`、`rag/` | P1 | C | 2A | 依證據支持判定 `insufficient-evidence`（不單靠分數門檻） |
+| TD-H-A3 | 指令＋問句並存（「暫停一下，月球多大？」）忽略問句 | `server/app/ai/agent.py` | P3 | C | 2A | 指令與問題並存時兩者皆回應 |
+| TD-H-A4 | `ASTRO_GEMINI_API_KEY` 空白字串仍判 `enabled=True` | `server/app/ai/llm.py`、`config.py` | P3 | C | 2A | 去除空白後判斷；回報 `missing-api-key` |
+| TD-H-A5 | `llm_timeout_s`、`llm_max_output_tokens`、`llm_providers` 缺範圍與重複檢查 | `server/app/config.py`、`llm.py` | P3 | C | 2A | 加入 Pydantic 範圍驗證與重複檢查 |
+| TD-H-A6 | 引用追溯測試二次呼叫 `search`，未驗證 Agent 實際收到結果 | `server/app/ai/agent.py`、測試 | P2 | C | 2A | Agent 端過濾 `sources ⊆ 實際檢索結果`，並以 spy `KnowledgeBase` 測試 |
+| TD-H-B1 | `kepler.ts` L46 用 `365.25` 儒略年計算週期（與目錄差 `1.9×10⁻⁵`） | `web/src/render/ephemerisReference/kepler.ts` | P3 | D | 非阻擋 | 備援改用 GM☉／Gauss 常數，或移除備援改「無資料」 |
+| TD-H-B2 | `astronomyEngine.test.ts` L23 經 `Date`（含 ~6.4 s ΔT 差）且 L18 比對 `Body.EMB` | `web/src/render/ephemerisReference/astronomyEngine.test.ts` | P3 | D | 非阻擋 | 改用 `AstroTime.FromTerrestrialTime()` 並註明本體／EMB 基準 |
+| TD-H-B3 | `bodyAppearance.ts` 海王星自轉暫代 `16.11 h` vs 正式目錄 `15.966 h` | `web/src/render/bodyAppearance.ts` | P3 | D | 非阻擋 | 僅備援用；後續改讀目錄並移除暫代表 |

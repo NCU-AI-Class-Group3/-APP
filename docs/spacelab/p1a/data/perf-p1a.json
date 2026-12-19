@@ -1,0 +1,1000 @@
+{
+ "env": {
+  "viewport": "1920x1080@1x",
+  "vsync": "disabled (uncapped)",
+  "chrome": "158.0.8127.108"
+ },
+ "rounds": [
+  {
+   "quality": "high",
+   "view": "full-disk d4",
+   "round": 1,
+   "frames": 10687,
+   "fpsAvg": 356.2,
+   "msAvg": 2.81,
+   "msP50": 2.8,
+   "msP95": 3.5,
+   "msP99": 4,
+   "msMax": 9,
+   "stats": {
+    "quality": "high",
+    "renderScale": 1,
+    "governorLocked": false,
+    "integratedGpu": false,
+    "fallback2d": false,
+    "drawingBuffer": {
+     "w": 1920,
+     "h": 1080
+    },
+    "internalTarget": {
+     "w": 1920.0000286102295,
+     "h": 1080.000016093254
+    },
+    "calls": 28,
+    "triangles": 22768,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "heapMB": 38
+   },
+   "smiStart": {
+    "gpuUtil": 99,
+    "vramMiB": 540,
+    "powerW": 66.98,
+    "clockMHz": 2685
+   },
+   "smiEnd": {
+    "gpuUtil": 97,
+    "vramMiB": 450,
+    "powerW": 56.57,
+    "clockMHz": 2685
+   },
+   "errors": []
+  },
+  {
+   "quality": "high",
+   "view": "full-disk d4",
+   "round": 2,
+   "frames": 11023,
+   "fpsAvg": 367.4,
+   "msAvg": 2.72,
+   "msP50": 2.7,
+   "msP95": 3.4,
+   "msP99": 4,
+   "msMax": 10.2,
+   "stats": {
+    "quality": "high",
+    "renderScale": 1,
+    "governorLocked": false,
+    "integratedGpu": false,
+    "fallback2d": false,
+    "drawingBuffer": {
+     "w": 1920,
+     "h": 1080
+    },
+    "internalTarget": {
+     "w": 1920.0000286102295,
+     "h": 1080.000016093254
+    },
+    "calls": 28,
+    "triangles": 22768,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "heapMB": 13
+   },
+   "smiStart": {
+    "gpuUtil": 97,
+    "vramMiB": 470,
+    "powerW": 55.86,
+    "clockMHz": 2685
+   },
+   "smiEnd": {
+    "gpuUtil": 97,
+    "vramMiB": 450,
+    "powerW": 58.45,
+    "clockMHz": 2685
+   },
+   "errors": []
+  },
+  {
+   "quality": "high",
+   "view": "full-disk d4",
+   "round": 3,
+   "frames": 10767,
+   "fpsAvg": 358.9,
+   "msAvg": 2.79,
+   "msP50": 2.7,
+   "msP95": 3.5,
+   "msP99": 4,
+   "msMax": 8.9,
+   "stats": {
+    "quality": "high",
+    "renderScale": 1,
+    "governorLocked": false,
+    "integratedGpu": false,
+    "fallback2d": false,
+    "drawingBuffer": {
+     "w": 1920,
+     "h": 1080
+    },
+    "internalTarget": {
+     "w": 1920.0000286102295,
+     "h": 1080.000016093254
+    },
+    "calls": 28,
+    "triangles": 22768,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "heapMB": 19
+   },
+   "smiStart": {
+    "gpuUtil": 98,
+    "vramMiB": 469,
+    "powerW": 56.38,
+    "clockMHz": 2685
+   },
+   "smiEnd": {
+    "gpuUtil": 98,
+    "vramMiB": 450,
+    "powerW": 58.74,
+    "clockMHz": 2685
+   },
+   "errors": []
+  },
+  {
+   "quality": "high",
+   "view": "close d1.3",
+   "round": 1,
+   "frames": 6367,
+   "fpsAvg": 212.2,
+   "msAvg": 4.71,
+   "msP50": 2,
+   "msP95": 16.8,
+   "msP99": 19.4,
+   "msMax": 94.4,
+   "stats": {
+    "quality": "high",
+    "renderScale": 1,
+    "governorLocked": false,
+    "integratedGpu": false,
+    "fallback2d": false,
+    "drawingBuffer": {
+     "w": 1920,
+     "h": 1080
+    },
+    "internalTarget": {
+     "w": 1920.0000286102295,
+     "h": 1080.000016093254
+    },
+    "calls": 25,
+    "triangles": 16144,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "heapMB": 41
+   },
+   "smiStart": {
+    "gpuUtil": 100,
+    "vramMiB": 633,
+    "powerW": 75.97,
+    "clockMHz": 2670
+   },
+   "smiEnd": {
+    "gpuUtil": 100,
+    "vramMiB": 473,
+    "powerW": 77.57,
+    "clockMHz": 2670
+   },
+   "errors": []
+  },
+  {
+   "quality": "high",
+   "view": "close d1.3",
+   "round": 2,
+   "frames": 6436,
+   "fpsAvg": 214.5,
+   "msAvg": 4.66,
+   "msP50": 2,
+   "msP95": 17.1,
+   "msP99": 19.4,
+   "msMax": 89.2,
+   "stats": {
+    "quality": "high",
+    "renderScale": 1,
+    "governorLocked": false,
+    "integratedGpu": false,
+    "fallback2d": false,
+    "drawingBuffer": {
+     "w": 1920,
+     "h": 1080
+    },
+    "internalTarget": {
+     "w": 1920.0000286102295,
+     "h": 1080.000016093254
+    },
+    "calls": 25,
+    "triangles": 16144,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "heapMB": 22
+   },
+   "smiStart": {
+    "gpuUtil": 100,
+    "vramMiB": 486,
+    "powerW": 76.87,
+    "clockMHz": 2670
+   },
+   "smiEnd": {
+    "gpuUtil": 100,
+    "vramMiB": 470,
+    "powerW": 77.84,
+    "clockMHz": 2670
+   },
+   "errors": []
+  },
+  {
+   "quality": "high",
+   "view": "close d1.3",
+   "round": 3,
+   "frames": 6411,
+   "fpsAvg": 213.7,
+   "msAvg": 4.68,
+   "msP50": 2,
+   "msP95": 17,
+   "msP99": 19.6,
+   "msMax": 103.1,
+   "stats": {
+    "quality": "high",
+    "renderScale": 1,
+    "governorLocked": false,
+    "integratedGpu": false,
+    "fallback2d": false,
+    "drawingBuffer": {
+     "w": 1920,
+     "h": 1080
+    },
+    "internalTarget": {
+     "w": 1920.0000286102295,
+     "h": 1080.000016093254
+    },
+    "calls": 25,
+    "triangles": 16144,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "heapMB": 37
+   },
+   "smiStart": {
+    "gpuUtil": 100,
+    "vramMiB": 639,
+    "powerW": 76.94,
+    "clockMHz": 2670
+   },
+   "smiEnd": {
+    "gpuUtil": 100,
+    "vramMiB": 478,
+    "powerW": 78.05,
+    "clockMHz": 2670
+   },
+   "errors": []
+  },
+  {
+   "quality": "ultra",
+   "view": "full-disk d4",
+   "round": 1,
+   "frames": 10887,
+   "fpsAvg": 362.9,
+   "msAvg": 2.76,
+   "msP50": 2.7,
+   "msP95": 3.4,
+   "msP99": 4,
+   "msMax": 9.1,
+   "stats": {
+    "quality": "ultra",
+    "renderScale": 1,
+    "governorLocked": false,
+    "integratedGpu": false,
+    "fallback2d": false,
+    "drawingBuffer": {
+     "w": 1920,
+     "h": 1080
+    },
+    "internalTarget": {
+     "w": 1920.0000286102295,
+     "h": 1080.000016093254
+    },
+    "calls": 28,
+    "triangles": 22768,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "heapMB": 31
+   },
+   "smiStart": {
+    "gpuUtil": 97,
+    "vramMiB": 469,
+    "powerW": 58.3,
+    "clockMHz": 2670
+   },
+   "smiEnd": {
+    "gpuUtil": 98,
+    "vramMiB": 451,
+    "powerW": 62.3,
+    "clockMHz": 2670
+   },
+   "errors": []
+  },
+  {
+   "quality": "ultra",
+   "view": "full-disk d4",
+   "round": 2,
+   "frames": 11211,
+   "fpsAvg": 373.7,
+   "msAvg": 2.68,
+   "msP50": 2.6,
+   "msP95": 3.4,
+   "msP99": 3.9,
+   "msMax": 11.9,
+   "stats": {
+    "quality": "ultra",
+    "renderScale": 1,
+    "governorLocked": false,
+    "integratedGpu": false,
+    "fallback2d": false,
+    "drawingBuffer": {
+     "w": 1920,
+     "h": 1080
+    },
+    "internalTarget": {
+     "w": 1920.0000286102295,
+     "h": 1080.000016093254
+    },
+    "calls": 28,
+    "triangles": 22768,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "heapMB": 30
+   },
+   "smiStart": {
+    "gpuUtil": 97,
+    "vramMiB": 469,
+    "powerW": 59.23,
+    "clockMHz": 2670
+   },
+   "smiEnd": {
+    "gpuUtil": 96,
+    "vramMiB": 450,
+    "powerW": 62.71,
+    "clockMHz": 2670
+   },
+   "errors": []
+  },
+  {
+   "quality": "ultra",
+   "view": "full-disk d4",
+   "round": 3,
+   "frames": 10698,
+   "fpsAvg": 356.6,
+   "msAvg": 2.8,
+   "msP50": 2.8,
+   "msP95": 3.5,
+   "msP99": 4,
+   "msMax": 11,
+   "stats": {
+    "quality": "ultra",
+    "renderScale": 1,
+    "governorLocked": false,
+    "integratedGpu": false,
+    "fallback2d": false,
+    "drawingBuffer": {
+     "w": 1920,
+     "h": 1080
+    },
+    "internalTarget": {
+     "w": 1920.0000286102295,
+     "h": 1080.000016093254
+    },
+    "calls": 28,
+    "triangles": 22768,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "heapMB": 23
+   },
+   "smiStart": {
+    "gpuUtil": 97,
+    "vramMiB": 469,
+    "powerW": 58.63,
+    "clockMHz": 2670
+   },
+   "smiEnd": {
+    "gpuUtil": 97,
+    "vramMiB": 451,
+    "powerW": 61.27,
+    "clockMHz": 2670
+   },
+   "errors": []
+  },
+  {
+   "quality": "ultra",
+   "view": "close d1.3",
+   "round": 1,
+   "frames": 6007,
+   "fpsAvg": 200.2,
+   "msAvg": 4.99,
+   "msP50": 2.1,
+   "msP95": 18.2,
+   "msP99": 20.9,
+   "msMax": 375,
+   "stats": {
+    "quality": "ultra",
+    "renderScale": 1,
+    "governorLocked": false,
+    "integratedGpu": false,
+    "fallback2d": false,
+    "drawingBuffer": {
+     "w": 1920,
+     "h": 1080
+    },
+    "internalTarget": {
+     "w": 1920.0000286102295,
+     "h": 1080.000016093254
+    },
+    "calls": 25,
+    "triangles": 16144,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "heapMB": 41
+   },
+   "smiStart": {
+    "gpuUtil": 100,
+    "vramMiB": 631,
+    "powerW": 78.07,
+    "clockMHz": 2670
+   },
+   "smiEnd": {
+    "gpuUtil": 100,
+    "vramMiB": 471,
+    "powerW": 79.44,
+    "clockMHz": 2670
+   },
+   "errors": []
+  },
+  {
+   "quality": "ultra",
+   "view": "close d1.3",
+   "round": 2,
+   "frames": 5875,
+   "fpsAvg": 195.8,
+   "msAvg": 5.11,
+   "msP50": 2.3,
+   "msP95": 18.2,
+   "msP99": 20.8,
+   "msMax": 99,
+   "stats": {
+    "quality": "ultra",
+    "renderScale": 1,
+    "governorLocked": false,
+    "integratedGpu": false,
+    "fallback2d": false,
+    "drawingBuffer": {
+     "w": 1920,
+     "h": 1080
+    },
+    "internalTarget": {
+     "w": 1920.0000286102295,
+     "h": 1080.000016093254
+    },
+    "calls": 25,
+    "triangles": 16144,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "heapMB": 21
+   },
+   "smiStart": {
+    "gpuUtil": 100,
+    "vramMiB": 638,
+    "powerW": 78.84,
+    "clockMHz": 2670
+   },
+   "smiEnd": {
+    "gpuUtil": 100,
+    "vramMiB": 477,
+    "powerW": 79.63,
+    "clockMHz": 2670
+   },
+   "errors": []
+  },
+  {
+   "quality": "ultra",
+   "view": "close d1.3",
+   "round": 3,
+   "frames": 5987,
+   "fpsAvg": 199.5,
+   "msAvg": 5.01,
+   "msP50": 2,
+   "msP95": 18.6,
+   "msP99": 20.9,
+   "msMax": 85.1,
+   "stats": {
+    "quality": "ultra",
+    "renderScale": 1,
+    "governorLocked": false,
+    "integratedGpu": false,
+    "fallback2d": false,
+    "drawingBuffer": {
+     "w": 1920,
+     "h": 1080
+    },
+    "internalTarget": {
+     "w": 1920.0000286102295,
+     "h": 1080.000016093254
+    },
+    "calls": 25,
+    "triangles": 16144,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "heapMB": 33
+   },
+   "smiStart": {
+    "gpuUtil": 100,
+    "vramMiB": 486,
+    "powerW": 78.71,
+    "clockMHz": 2670
+   },
+   "smiEnd": {
+    "gpuUtil": 100,
+    "vramMiB": 471,
+    "powerW": 79.72,
+    "clockMHz": 2670
+   },
+   "errors": []
+  }
+ ],
+ "resourceCycle": {
+  "cycles": "20 x (low,ultra,medium,high)",
+  "before": {
+   "quality": "high",
+   "renderScale": 1,
+   "governorLocked": false,
+   "integratedGpu": false,
+   "fallback2d": false,
+   "drawingBuffer": {
+    "w": 1920,
+    "h": 1080
+   },
+   "internalTarget": {
+    "w": 1920.0000286102295,
+    "h": 1080.000016093254
+   },
+   "calls": 28,
+   "triangles": 22768,
+   "geometries": 15,
+   "textures": 18,
+   "programs": 14,
+   "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "heapMB": 14,
+   "smi": {
+    "gpuUtil": 99,
+    "vramMiB": 487,
+    "powerW": 65.79,
+    "clockMHz": 2700
+   }
+  },
+  "after": {
+   "quality": "high",
+   "renderScale": 1,
+   "governorLocked": false,
+   "integratedGpu": false,
+   "fallback2d": false,
+   "drawingBuffer": {
+    "w": 1920,
+    "h": 1080
+   },
+   "internalTarget": {
+    "w": 1920.0000286102295,
+    "h": 1080.000016093254
+   },
+   "calls": 28,
+   "triangles": 22768,
+   "geometries": 15,
+   "textures": 18,
+   "programs": 19,
+   "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "heapMB": 14,
+   "smi": {
+    "gpuUtil": 99,
+    "vramMiB": 477,
+    "powerW": 66.82,
+    "clockMHz": 2700
+   }
+  },
+  "errors": []
+ },
+ "stability": {
+  "quality": "high",
+  "view": "full-disk d4",
+  "series": [
+   {
+    "tMin": 0,
+    "frames": 1638,
+    "fpsAvg": 327.4,
+    "msAvg": 3.05,
+    "msP50": 3,
+    "msP95": 3.9,
+    "msP99": 4.5,
+    "msMax": 7.9,
+    "heapMB": 19,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 96,
+    "vramMiB": 451,
+    "powerW": 60.88,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 0.5,
+    "frames": 1878,
+    "fpsAvg": 375.6,
+    "msAvg": 2.66,
+    "msP50": 2.6,
+    "msP95": 3.3,
+    "msP99": 4,
+    "msMax": 9.2,
+    "heapMB": 14,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 94,
+    "vramMiB": 451,
+    "powerW": 61.16,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 1,
+    "frames": 1860,
+    "fpsAvg": 372,
+    "msAvg": 2.69,
+    "msP50": 2.6,
+    "msP95": 3.4,
+    "msP99": 4.2,
+    "msMax": 7.8,
+    "heapMB": 40,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 98,
+    "vramMiB": 451,
+    "powerW": 61.55,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 1.5,
+    "frames": 1880,
+    "fpsAvg": 376,
+    "msAvg": 2.66,
+    "msP50": 2.6,
+    "msP95": 3.5,
+    "msP99": 4.2,
+    "msMax": 11,
+    "heapMB": 15,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 92,
+    "vramMiB": 451,
+    "powerW": 60.96,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 2,
+    "frames": 1864,
+    "fpsAvg": 372.7,
+    "msAvg": 2.68,
+    "msP50": 2.6,
+    "msP95": 3.5,
+    "msP99": 4.2,
+    "msMax": 7.9,
+    "heapMB": 35,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 95,
+    "vramMiB": 451,
+    "powerW": 60.08,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 2.5,
+    "frames": 1869,
+    "fpsAvg": 373.8,
+    "msAvg": 2.68,
+    "msP50": 2.6,
+    "msP95": 3.5,
+    "msP99": 4.2,
+    "msMax": 7.1,
+    "heapMB": 31,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 96,
+    "vramMiB": 451,
+    "powerW": 61.65,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 3,
+    "frames": 1907,
+    "fpsAvg": 381.3,
+    "msAvg": 2.62,
+    "msP50": 2.6,
+    "msP95": 3.4,
+    "msP99": 4.1,
+    "msMax": 9.8,
+    "heapMB": 29,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 95,
+    "vramMiB": 451,
+    "powerW": 62.02,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 3.5,
+    "frames": 1877,
+    "fpsAvg": 375.2,
+    "msAvg": 2.67,
+    "msP50": 2.6,
+    "msP95": 3.5,
+    "msP99": 4.2,
+    "msMax": 7.6,
+    "heapMB": 13,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 92,
+    "vramMiB": 451,
+    "powerW": 60.02,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 4,
+    "frames": 1866,
+    "fpsAvg": 373.1,
+    "msAvg": 2.68,
+    "msP50": 2.6,
+    "msP95": 3.4,
+    "msP99": 4.1,
+    "msMax": 9.6,
+    "heapMB": 42,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 92,
+    "vramMiB": 451,
+    "powerW": 61.61,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 4.5,
+    "frames": 1794,
+    "fpsAvg": 358.8,
+    "msAvg": 2.79,
+    "msP50": 2.7,
+    "msP95": 3.6,
+    "msP99": 4.5,
+    "msMax": 7.2,
+    "heapMB": 43,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 95,
+    "vramMiB": 451,
+    "powerW": 58.78,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 5,
+    "frames": 1844,
+    "fpsAvg": 368.6,
+    "msAvg": 2.71,
+    "msP50": 2.7,
+    "msP95": 3.5,
+    "msP99": 4.1,
+    "msMax": 8.8,
+    "heapMB": 20,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 97,
+    "vramMiB": 451,
+    "powerW": 59.31,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 5.5,
+    "frames": 1648,
+    "fpsAvg": 329.5,
+    "msAvg": 3.04,
+    "msP50": 3,
+    "msP95": 4.1,
+    "msP99": 4.8,
+    "msMax": 8.2,
+    "heapMB": 21,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 93,
+    "vramMiB": 451,
+    "powerW": 48.68,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 6,
+    "frames": 1303,
+    "fpsAvg": 260.6,
+    "msAvg": 3.84,
+    "msP50": 3.7,
+    "msP95": 5.1,
+    "msP99": 6.4,
+    "msMax": 12.2,
+    "heapMB": 13,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 92,
+    "vramMiB": 451,
+    "powerW": 48.8,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 6.5,
+    "frames": 1820,
+    "fpsAvg": 363.9,
+    "msAvg": 2.75,
+    "msP50": 2.7,
+    "msP95": 3.4,
+    "msP99": 4.1,
+    "msMax": 8.6,
+    "heapMB": 39,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 97,
+    "vramMiB": 451,
+    "powerW": 59.48,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 7,
+    "frames": 1576,
+    "fpsAvg": 315,
+    "msAvg": 3.17,
+    "msP50": 3.2,
+    "msP95": 3.9,
+    "msP99": 4.6,
+    "msMax": 9.8,
+    "heapMB": 42,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 97,
+    "vramMiB": 451,
+    "powerW": 55.19,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 7.5,
+    "frames": 1811,
+    "fpsAvg": 362.1,
+    "msAvg": 2.76,
+    "msP50": 2.7,
+    "msP95": 3.5,
+    "msP99": 4.2,
+    "msMax": 6.7,
+    "heapMB": 37,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 95,
+    "vramMiB": 451,
+    "powerW": 59.72,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 8,
+    "frames": 1808,
+    "fpsAvg": 361.5,
+    "msAvg": 2.77,
+    "msP50": 2.7,
+    "msP95": 3.6,
+    "msP99": 4.3,
+    "msMax": 8.7,
+    "heapMB": 20,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 97,
+    "vramMiB": 451,
+    "powerW": 61.93,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 8.5,
+    "frames": 1810,
+    "fpsAvg": 362,
+    "msAvg": 2.76,
+    "msP50": 2.7,
+    "msP95": 3.5,
+    "msP99": 4,
+    "msMax": 10.3,
+    "heapMB": 32,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 94,
+    "vramMiB": 451,
+    "powerW": 58.54,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 9,
+    "frames": 1545,
+    "fpsAvg": 308.8,
+    "msAvg": 3.24,
+    "msP50": 3.2,
+    "msP95": 4.3,
+    "msP99": 5.1,
+    "msMax": 6.3,
+    "heapMB": 30,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 95,
+    "vramMiB": 451,
+    "powerW": 54.31,
+    "clockMHz": 2670
+   },
+   {
+    "tMin": 9.5,
+    "frames": 1664,
+    "fpsAvg": 332.7,
+    "msAvg": 3.01,
+    "msP50": 3,
+    "msP95": 3.7,
+    "msP99": 4.5,
+    "msMax": 7.8,
+    "heapMB": 21,
+    "geometries": 15,
+    "textures": 18,
+    "programs": 14,
+    "gpuUtil": 97,
+    "vramMiB": 451,
+    "powerW": 56.01,
+    "clockMHz": 2670
+   }
+  ],
+  "errors": []
+ }
+}

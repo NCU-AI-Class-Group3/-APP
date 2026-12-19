@@ -1,0 +1,74 @@
+[
+ {
+  "W": 1920,
+  "H": 1080,
+  "oct": 4,
+  "passes": 1,
+  "msMedian": 0.8,
+  "msP95": 1,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "W": 1920,
+  "H": 1080,
+  "oct": 8,
+  "passes": 1,
+  "msMedian": 1.3,
+  "msP95": 1.5,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "W": 1920,
+  "H": 1080,
+  "oct": 12,
+  "passes": 1,
+  "msMedian": 1.7,
+  "msP95": 1.9,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "W": 1920,
+  "H": 1080,
+  "oct": 8,
+  "passes": 4,
+  "msMedian": 3.6,
+  "msP95": 4.2,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "W": 3840,
+  "H": 2160,
+  "oct": 4,
+  "passes": 1,
+  "msMedian": 2.2,
+  "msP95": 3.2,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "W": 3840,
+  "H": 2160,
+  "oct": 8,
+  "passes": 1,
+  "msMedian": 3.6,
+  "msP95": 3.8,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "W": 3840,
+  "H": 2160,
+  "oct": 12,
+  "passes": 1,
+  "msMedian": 5.3,
+  "msP95": 5.5,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ },
+ {
+  "W": 3840,
+  "H": 2160,
+  "oct": 8,
+  "passes": 4,
+  "msMedian": 13.4,
+  "msP95": 13.6,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ }
+]

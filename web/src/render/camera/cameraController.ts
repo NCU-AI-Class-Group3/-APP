@@ -1,5 +1,5 @@
 import { add, sub, vec3, ZERO, type Vec3 } from '../../core/vector';
-import { adaptiveSpeed, FlyCamera, type FlyInput } from './flyCamera';
+import { adaptiveSpeed, FlyCamera, pushOutOfBodies, type FlyInput } from './flyCamera';
 import { OrbitCamera } from './orbitCamera';
 
 export type CameraMode = 'orbit' | 'free';
@@ -15,12 +15,18 @@ export interface CameraFrameInput {
   readonly boost: boolean;
   /** 自由飛行速度倍率（預設 1）。 */
   readonly speedScale?: number;
+  /** 所有天體的位置與半徑（場景單位）：自由飛行防穿透用；省略時不做防穿透。 */
+  readonly surfaces?: ReadonlyArray<{ readonly positionUnits: Vec3; readonly radiusUnits: number }>;
 }
 
 export interface CameraPose {
   readonly positionUnits: Vec3;
   readonly lookAtUnits: Vec3;
+  /** 相機上方（單位向量，Three.js 軸向）。環繞模式固定為 +Y；自由飛行滾轉後會傾斜。 */
+  readonly upUnits: Vec3;
 }
+
+const WORLD_UP: Vec3 = vec3(0, 1, 0);
 
 export type FlightPhase = 'started' | 'arrived' | 'cancelled' | 'failed';
 export type FlightReason = 'superseded' | 'user-input' | 'unknown-body' | 'scale-changed' | 'reset' | 'disposed';
@@ -53,7 +59,8 @@ interface Flight {
 /**
  * 相機控制核心（B；純 TypeScript、float64、無 React／Three.js）。
  * - orbit 模式：追蹤焦點天體（無延遲），切換焦點時只讓「切換瞬間的偏移」平滑衰減；旋轉、縮放、平移、flyTo 距離趨近。
- * - free 模式：第一人稱自由飛行，速度隨最近表面距離縮放（可再乘 speedScale）。
+ * - free 模式：第一人稱六自由度飛行（平移 3＋俯仰／偏航／滾轉），速度隨最近表面距離縮放（可再乘 speedScale）；
+ *   位置隨焦點天體移動、不會進入天體內部；離開自由飛行時回到進入前的環繞視角。
  * - 飛行事件：`flyTo()` 產生 started（並對前一個進行中的飛行產生 cancelled(superseded)）；距離與切換偏移趨近完成時
  *   產生 arrived；使用者縮放／平移／進入自由飛行、尺度切換、重設相機則產生 cancelled(reason)。事件以 `drainEvents()` 取出。
  */
@@ -69,6 +76,10 @@ export class CameraController {
   private goalDistanceUnits: number | null = null;
   private flight: Flight | null = null;
   private nextFlightId = 1;
+  /** 自由飛行的隨動參考：上一幀焦點天體的位置。焦點天體移動（時間快轉、衛星公轉）時相機跟著平移，不會被甩開。 */
+  private freeAnchor: { id: string; positionUnits: Vec3 } | null = null;
+  /** 最後一幀看到的焦點（兩種模式都更新；進自由飛行時當作錨點）。 */
+  private lastFocus: { id: string; positionUnits: Vec3 } | null = null;
   private events: FlightEvent[] = [];
 
   /** 目前進行中的飛行（供除錯／狀態回報）。 */
@@ -153,6 +164,21 @@ export class CameraController {
     this.panOffsetUnits = vec3(this.panOffsetUnits.x - rx * dxPx * k, this.panOffsetUnits.y + dyPx * k, this.panOffsetUnits.z - rz * dxPx * k);
   }
 
+  /** 自由飛行：繞視線滾轉（rad；右滾為正）。環繞模式下無作用。 */
+  roll(dRollRad: number): void {
+    if (this.mode === 'free') this.fly.roll(dRollRad);
+  }
+
+  /** 自由飛行：水平復位（滾轉歸零、保留視線方向）。 */
+  level(): void {
+    if (this.mode === 'free') this.fly.level();
+  }
+
+  /** 自由飛行：把視線對準目前的焦點天體（不移動位置）。 */
+  aimAtFocus(): void {
+    if (this.mode === 'free' && this.freeAnchor) this.fly.lookToward(this.freeAnchor.positionUnits);
+  }
+
   toggleFree(): void {
     this.setMode(this.mode === 'orbit' ? 'free' : 'orbit');
   }
@@ -163,8 +189,10 @@ export class CameraController {
       this.cancelFlight('user-input');
       const p = this.orbit.positionUnits();
       this.fly.positionUnits = add(p, this.panOffsetUnits);
-      this.fly.yawRad = this.orbit.yawRad + Math.PI;
-      this.fly.pitchRad = -this.orbit.pitchRad;
+      this.fly.setYawPitch(this.orbit.yawRad + Math.PI, -this.orbit.pitchRad);
+      // 錨點取環繞模式最後一幀的焦點位置：相機位置就是依那個位置算的。若設成 null，而焦點座標在下一幀前整體改變
+      //（同一瞬間切換尺度：展示尺度 → 真實尺度），相機會留在舊座標——真實尺度下那裡是太陽旁邊。
+      this.freeAnchor = this.lastFocus;
     }
     this.mode = mode;
   }
@@ -175,11 +203,19 @@ export class CameraController {
   }
 
   update(i: CameraFrameInput): CameraPose {
+    this.lastFocus = { id: i.focusId, positionUnits: i.focusPositionUnits };
     if (this.mode === 'free') {
       const scale = Math.min(MAX_SPEED_SCALE, Math.max(MIN_SPEED_SCALE, i.speedScale ?? 1));
       const speed = adaptiveSpeed(Math.max(i.nearestSurfaceUnits, 0)) * (i.boost ? 5 : 1) * scale;
+      // 隨焦點天體移動：相機位置是相對焦點的，世界時間快轉時不會被留在原地
+      if (this.freeAnchor && this.freeAnchor.id === i.focusId) {
+        const d = sub(i.focusPositionUnits, this.freeAnchor.positionUnits);
+        if (Number.isFinite(d.x + d.y + d.z)) this.fly.positionUnits = add(this.fly.positionUnits, d);
+      }
+      this.freeAnchor = { id: i.focusId, positionUnits: i.focusPositionUnits };
       this.fly.step(i.dtSeconds, i.flyInput, speed);
-      return { positionUnits: this.fly.positionUnits, lookAtUnits: add(this.fly.positionUnits, this.fly.direction()) };
+      if (i.surfaces) this.fly.positionUnits = pushOutOfBodies(this.fly.positionUnits, i.surfaces);
+      return { positionUnits: this.fly.positionUnits, lookAtUnits: add(this.fly.positionUnits, this.fly.direction()), upUnits: this.fly.up() };
     }
     const f = 1 - Math.exp(-i.dtSeconds * APPROACH_RATE_PER_SECOND);
     if (this.trackedId !== i.focusId) {
@@ -193,7 +229,7 @@ export class CameraController {
       this.checkArrived();
     }
     this.orbit.follow(add(this.targetUnits, this.panOffsetUnits));
-    return { positionUnits: this.orbit.positionUnits(), lookAtUnits: this.orbit.targetUnits };
+    return { positionUnits: this.orbit.positionUnits(), lookAtUnits: this.orbit.targetUnits, upUnits: WORLD_UP };
   }
 
   private checkArrived(): void {

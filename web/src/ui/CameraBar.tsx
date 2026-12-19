@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { CameraMode } from '../contracts/scene';
 import type { SceneBridge } from './sceneBridge';
 import { clampFlySpeed, FLY_SPEED_MAX, FLY_SPEED_MIN, useUiStore } from './uiStore';
@@ -31,6 +31,7 @@ export function CameraBar({ bridge, live, cameraMode, altitudeKm }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live, bridge]);
 
+  const [quality, setQualityState] = useState<'low' | 'medium' | 'high' | 'ultra'>('high');
   const dis = !live;
   return (
     <div className="ui-grp" role="group" aria-label="相機" data-testid="camera-bar" data-live={live}>
@@ -65,6 +66,24 @@ export function CameraBar({ bridge, live, cameraMode, altitudeKm }: Props) {
             bridge.command({ type: 'setFlySpeedScale', scale: v });
           }}
         />
+      </label>
+      <label>
+        畫質{' '}
+        <select
+          data-testid="quality-select"
+          disabled={dis}
+          value={quality}
+          onChange={(e) => {
+            const q = e.target.value as typeof quality;
+            setQualityState(q);
+            bridge.command({ type: 'setQuality', quality: q });
+          }}
+        >
+          <option value="low">低</option>
+          <option value="medium">中</option>
+          <option value="high">高</option>
+          <option value="ultra">極致</option>
+        </select>
       </label>
       <button type="button" disabled={dis} data-testid="camera-reset" onClick={() => bridge.command({ type: 'resetCamera' })}>
         重設相機

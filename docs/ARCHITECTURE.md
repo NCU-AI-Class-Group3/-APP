@@ -72,7 +72,7 @@
 | 3D 渲染 | `web/src/render` | 場景、材質、光照、Floating Origin、尺度映射 | 最小場景 ✅ |
 | 鏡頭與導航 | `web/src/render/camera`（🔜） | 聚焦、飛行補間、傳送、自由飛行（速度隨距離縮放） | 🔜 Phase 1–2 |
 | 星球地形 | `web/src/terrain`（🔜） | 四元樹 LOD 圖磚、局部 tangent-plane 原點 | 🔜 Phase 4 |
-| AI Agent / RAG | `server/app/ai`（A）、`server/app/rag`（C） | 問答、檢索、把自然語言轉成 Command | 規則式 Mock ✅，LLM 🔜 Phase 3 |
+| AI Agent / RAG | `server/app/ai`（A）、`server/app/rag`（C） | 問答、檢索、把自然語言轉成 Command | 規則式 Mock ✅；LLM／RAG 🔜 Phase 2A、Tool Calling 2B、自主導覽 2C（契約 v2 見 INTERFACES §12） |
 | UI/UX 與快取 | `web/src/ui`（D）、`web/src/services`（A） | 面板、搜尋、時間控制、資料快取 | 工程測試面板 ✅ |
 
 ### 2.2 Command API ✅

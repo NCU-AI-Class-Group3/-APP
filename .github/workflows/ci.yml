@@ -1,13 +1,13 @@
 name: CI
 
-# 觸發：main 與所有 development/** 分支的 push、以 main／development/** 為目標的 PR，
+# 觸發：main 與所有 development/** 分支的 push、以 main／development/**／release/** 為目標的 PR，
 # 以及在 Actions 頁面手動執行（workflow_dispatch，需 ci.yml 已在預設分支 main 上）。
 # 注意：一次 push 超過 3 個分支時 GitHub 不會產生 push 事件。
 on:
   push:
     branches: [main, 'development/**']
   pull_request:
-    branches: [main, 'development/**']
+    branches: [main, 'development/**', 'release/**']
   workflow_dispatch:
 
 permissions:
@@ -38,6 +38,10 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npx vite build
+      - name: Public data-source guide is included in the release build
+        run: |
+          test -s dist/DATA_SOURCES.md
+          grep -q '並非 NASA 即時觀測資料' dist/DATA_SOURCES.md
       - name: Release artifact contains third-party license notices
         run: |
           grep -q "Copyright (c) 2019-2023 Don Cross" dist/THIRD_PARTY_NOTICES.txt
@@ -62,6 +66,39 @@ jobs:
           cache-dependency-path: server/requirements-dev.txt
       - run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
       - run: python -m pytest -q
+
+  docker:
+    name: docker build + HTTP smoke
+    needs: [web, server]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build production image
+        run: docker build --tag astro-map-release-smoke .
+      - name: Run container smoke
+        shell: bash
+        run: |
+          name="astro-map-smoke-${GITHUB_RUN_ID}"
+          docker run --detach --name "$name" --publish 127.0.0.1:18080:10000 astro-map-release-smoke
+          cleanup() {
+            docker logs "$name" || true
+            docker stop "$name" >/dev/null 2>&1 || true
+            docker rm "$name" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:18080/api/health >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" -eq 1
+          python3 tests/docker_smoke.py http://127.0.0.1:18080
 
   # L4 Mock E2E（D 的 web/e2e，後端以 page.route 模擬）＋ L5 真實前後端 Smoke（A 的 tests/smoke）。
   # 只跑 Chromium；Edge 不在 Linux runner 上，由成員在 Windows 本機執行（見 docs/TEST_PLAN.md）。

@@ -1,0 +1,461 @@
+{
+ "schema": "visual-quality-matrix/1",
+ "updated_local": "2026-12-18T23:35:00+08:00",
+ "IMPORTANT": "以下分數是開發者自評（1–5）。Batch M 只重評太陽（2.0→3.0）；月球、土星修了缺陷但分數未調（沒有獨立評分依據）。Batch M 的截圖來自已安裝 Chrome（可見視窗）＋RTX 4050、1920×1080；其餘天體仍是 Batch E–L 在 AMD 740M 的截圖。不是獨立人工驗收。",
+ "targets": {
+  "core_min": 4.0,
+  "all_min": 3.0,
+  "weighted_min": 4.0
+ },
+ "self_assessment": {
+  "core_weighted": 3.69,
+  "overall_weighted": 3.47,
+  "core_min": 3.0,
+  "all_min": 2.5,
+  "core_below_4": [
+   "sun",
+   "mercury",
+   "venus",
+   "uranus",
+   "neptune"
+  ],
+  "below_3": [
+   "eris-haumea-makemake"
+  ]
+ },
+ "verdict": "BELOW_TARGET（自評）：核心天體未全數達 4/5、加權平均低於 4/5。",
+ "human_review": "NOT_DONE",
+ "required_evidence": {
+  "far_mid_near": "十個核心天體各三張（final-capture，最終版本重新擷取）；衛星與小天體為中／近兩張",
+  "orbit_360_8_directions": "地球（capture-r3，修正大氣後）、土星（capture-r2）；角度為固定拖曳量的名目值；其餘天體 NOT_RUN",
+  "animation_30s": "木星 0–30 秒每 5 秒一張靜態影格（capture-r2/anim-jupiter-*）；沒有錄影；其餘 NOT_RUN",
+  "cross_scale": "展示尺度全景 2 張、真實尺度地球遠／中／近 3 張（capture-r2/scale-*）；沒有 30 AU→表面的連續錄影",
+  "reference_comparison": "NOT_DONE：沒有與 SpaceLab-Resources/visual-references 逐張並排比對，只憑開發者對公開影像的印象判斷",
+  "before_after": "木衛二晨昏線鋸齒與裂紋（screens/europa-near-BEFORE／AFTER）、地球臨邊偏橘（capture-r2 → capture-r3 的 orbit360-earth）、恩克彗星近景洗白（capture-r2/small-encke-* → capture-r4/comet-encke-*）、飛抵夜側（capture-r1/core-mercury-* → final-capture）",
+  "batch_m": {
+   "far_mid_near": "太陽、月球、土星：far／mid／near＋side90／back180／north／south（修前與修後同姿態）",
+   "orbit_360_8_directions": "太陽、月球、土星各 8 張（after/*-orbit-000…315.png；每 45°，以相機 yaw 直接設定，非拖曳名目值）；修前沒有擷取八方向",
+   "animation_30s": "太陽 1 段 webm（縮放＋環繞＋時間演化約 34 秒；檔案含載入與靜態擷取過程）；月球、土星 NOT_RUN",
+   "before_after": "compare-before-after/*.jpg（51 組左右並排）",
+   "reference_comparison": "NOT_DONE",
+   "human_review": "NOT_DONE"
+  }
+ },
+ "bodies": [
+  {
+   "id": "sun",
+   "name": "太陽",
+   "group": "core",
+   "weight": 3,
+   "self_score": 3.0,
+   "appearance": "Batch M：光球尺度階梯、白光暗條、放射狀內冕、圓形星點（皆為程序化 concept 示意）",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-sun-*.png",
+    "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2330-ff01014-after/sun-*.png",
+    "SpaceLab-Resources/handoff/batch-m-evidence/compare-before-after/sun-*.jpg",
+    "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2342-sun-video/*.webm"
+   ],
+   "known_defects": [
+    "本輪未修改；V-01…V-05 全部 OPEN",
+    "盤面平板、黑子呈條狀",
+    "臨邊可見同心環狀的日冕環與橫條狀噴流"
+   ],
+   "batch_m": {
+    "previous_self_score": 2.0,
+    "evidence": [
+     "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2330-ff01014-after/sun-*.png",
+     "SpaceLab-Resources/handoff/batch-m-evidence/compare-before-after/sun-*.jpg",
+     "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2342-sun-video/*.webm"
+    ],
+    "known_defects": [
+     "V-02 日冕環仍像套索／直束（PARTIAL）",
+     "V-03、V-04、V-05 OPEN",
+     "觀測模式沒有共用開關（M-09）",
+     "沒有與同波段參考影像並排"
+    ]
+   }
+  },
+  {
+   "id": "earth",
+   "name": "地球",
+   "group": "core",
+   "weight": 3,
+   "self_score": 4.0,
+   "appearance": "實測影像貼圖＋自訂 shader",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-earth-*.png",
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r3/orbit360-earth-*.png"
+   ],
+   "known_defects": [
+    "雲圖為靜態影像平移",
+    "無地形位移、無體積雲",
+    "海面反光為解析近似，中距離可見一塊白斑",
+    "極光為概念示意"
+   ]
+  },
+  {
+   "id": "mercury",
+   "name": "水星",
+   "group": "core",
+   "weight": 1,
+   "self_score": 3.5,
+   "appearance": "實測影像貼圖",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-mercury-*.png"
+   ],
+   "known_defects": [
+    "只有貼圖與法線擾動，無地形"
+   ]
+  },
+  {
+   "id": "venus",
+   "name": "金星",
+   "group": "core",
+   "weight": 1,
+   "self_score": 3.5,
+   "appearance": "實測影像貼圖（雲頂／雷達地表）",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-venus-*.png"
+   ],
+   "known_defects": [
+    "雲頂流動為視覺參數",
+    "大氣殼層為解析近似"
+   ]
+  },
+  {
+   "id": "mars",
+   "name": "火星",
+   "group": "core",
+   "weight": 2,
+   "self_score": 4.0,
+   "appearance": "實測影像貼圖",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-mars-*.png"
+   ],
+   "known_defects": [
+    "無沙塵暴、無地形位移",
+    "極冠為貼圖"
+   ]
+  },
+  {
+   "id": "jupiter",
+   "name": "木星",
+   "group": "core",
+   "weight": 2,
+   "self_score": 4.0,
+   "appearance": "實測影像貼圖＋流場",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-jupiter-*.png",
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/anim-jupiter-*.png"
+   ],
+   "known_defects": [
+    "雲帶流動速度非實測",
+    "大紅斑無獨立渦旋",
+    "無木星環"
+   ]
+  },
+  {
+   "id": "saturn",
+   "name": "土星",
+   "group": "core",
+   "weight": 2,
+   "self_score": 4.0,
+   "appearance": "實測影像貼圖＋環",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-saturn-*.png",
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/orbit360-saturn-*.png",
+    "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2330-ff01014-after/saturn-*.png",
+    "SpaceLab-Resources/handoff/batch-m-evidence/compare-before-after/saturn-*.jpg"
+   ],
+   "known_defects": [
+    "環為平面貼圖，非粒子／體積",
+    "背光時環偏暗",
+    "北極六邊形為示意"
+   ],
+   "batch_m": {
+    "previous_self_score": 4.0,
+    "evidence": [
+     "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2330-ff01014-after/saturn-*.png",
+     "SpaceLab-Resources/handoff/batch-m-evidence/compare-before-after/saturn-*.jpg"
+    ],
+    "known_defects": [
+     "Batch M：兩列虛線已修（M-02）；掠射角環面細線仍在（M-03 PARTIAL）",
+     "沒有往返縮放錄影"
+    ]
+   }
+  },
+  {
+   "id": "uranus",
+   "name": "天王星",
+   "group": "core",
+   "weight": 1,
+   "self_score": 3.0,
+   "appearance": "貼圖（藝術化）",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-uranus-*.png"
+   ],
+   "known_defects": [
+    "貼圖幾乎無細節（藝術化來源）",
+    "細環為線狀示意"
+   ]
+  },
+  {
+   "id": "neptune",
+   "name": "海王星",
+   "group": "core",
+   "weight": 1,
+   "self_score": 3.5,
+   "appearance": "貼圖（Voyager 2 為底）",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-neptune-*.png"
+   ],
+   "known_defects": [
+    "貼圖色彩較真實飽和（已在註記說明）",
+    "細環為線狀示意"
+   ]
+  },
+  {
+   "id": "moon",
+   "name": "月球",
+   "group": "core",
+   "weight": 2,
+   "self_score": 4.0,
+   "appearance": "實測影像貼圖",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-moon-*.png",
+    "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2330-ff01014-after/moon-*.png",
+    "SpaceLab-Resources/handoff/batch-m-evidence/compare-before-after/moon-*.jpg"
+   ],
+   "known_defects": [
+    "無地形位移；晨昏線附近法線擾動已收斂"
+   ],
+   "batch_m": {
+    "previous_self_score": 4.0,
+    "evidence": [
+     "SpaceLab-Resources/handoff/batch-m-evidence/20261218-2330-ff01014-after/moon-*.png",
+     "SpaceLab-Resources/handoff/batch-m-evidence/compare-before-after/moon-*.jpg"
+    ],
+    "known_defects": [
+     "Batch M：黑點已修（M-01）；右側臨邊仍有少量水滴形暗斑（M-10）",
+     "近距程序化坑洞為示意"
+    ]
+   }
+  },
+  {
+   "id": "io",
+   "name": "木衛一",
+   "group": "major-moon",
+   "weight": 1,
+   "self_score": 3.0,
+   "appearance": "程序化",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/moon-io-*.png"
+   ],
+   "known_defects": [
+    "程序化示意；火山口為圓環貼花，無羽流"
+   ]
+  },
+  {
+   "id": "europa",
+   "name": "木衛二",
+   "group": "major-moon",
+   "weight": 1,
+   "self_score": 3.0,
+   "appearance": "程序化",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/moon-europa-*.png",
+    "SpaceLab-Resources/handoff/batch-e-evidence/screens/europa-near-*.jpg"
+   ],
+   "known_defects": [
+    "程序化示意；裂紋為圓弧，非真實地圖"
+   ]
+  },
+  {
+   "id": "ganymede",
+   "name": "木衛三",
+   "group": "major-moon",
+   "weight": 1,
+   "self_score": 3.0,
+   "appearance": "程序化",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/moon-ganymede-*.png"
+   ],
+   "known_defects": [
+    "程序化示意"
+   ]
+  },
+  {
+   "id": "callisto",
+   "name": "木衛四",
+   "group": "major-moon",
+   "weight": 1,
+   "self_score": 3.5,
+   "appearance": "程序化",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/moon-callisto-*.png"
+   ],
+   "known_defects": [
+    "程序化示意"
+   ]
+  },
+  {
+   "id": "titan",
+   "name": "土衛六",
+   "group": "major-moon",
+   "weight": 1,
+   "self_score": 3.5,
+   "appearance": "程序化＋大氣殼層",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/moon-titan-*.png"
+   ],
+   "known_defects": [
+    "霧層為單層解析近似"
+   ]
+  },
+  {
+   "id": "enceladus",
+   "name": "土衛二",
+   "group": "major-moon",
+   "weight": 0.5,
+   "self_score": 3.0,
+   "appearance": "程序化",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/moon-enceladus-*.png"
+   ],
+   "known_defects": [
+    "無南極噴流"
+   ]
+  },
+  {
+   "id": "triton",
+   "name": "海衛一",
+   "group": "major-moon",
+   "weight": 0.5,
+   "self_score": 3.0,
+   "appearance": "程序化",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/moon-triton-*.png"
+   ],
+   "known_defects": [
+    "程序化示意"
+   ]
+  },
+  {
+   "id": "small-moons",
+   "name": "其餘 20 顆衛星",
+   "group": "moon",
+   "weight": 1,
+   "self_score": 3.0,
+   "appearance": "程序化",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/moon-phobos-*.png"
+   ],
+   "known_defects": [
+    "只擷取火衛一，其餘未逐一檢視",
+    "火衛一中景截圖時鏡頭尚未抵達"
+   ]
+  },
+  {
+   "id": "pluto",
+   "name": "冥王星",
+   "group": "dwarf",
+   "weight": 0.5,
+   "self_score": 3.0,
+   "appearance": "程序化",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/small-pluto-*.png"
+   ],
+   "known_defects": [
+    "程序化示意（含淺色盆地）"
+   ]
+  },
+  {
+   "id": "ceres",
+   "name": "穀神星",
+   "group": "dwarf",
+   "weight": 0.5,
+   "self_score": 3.0,
+   "appearance": "程序化",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/small-ceres-*.png"
+   ],
+   "known_defects": [
+    "程序化示意"
+   ]
+  },
+  {
+   "id": "eris-haumea-makemake",
+   "name": "鬩神星／妊神星／鳥神星",
+   "group": "dwarf",
+   "weight": 0.5,
+   "self_score": 2.5,
+   "appearance": "程序化",
+   "evidence": [],
+   "known_defects": [
+    "半徑為示意值；妊神星形狀與環未建模；未擷取畫面"
+   ]
+  },
+  {
+   "id": "asteroids",
+   "name": "灶神星、智神星、愛神星、貝努、龍宮",
+   "group": "asteroid",
+   "weight": 0.5,
+   "self_score": 3.0,
+   "appearance": "程序化",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/small-vesta-*.png",
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/small-eros-*.png"
+   ],
+   "known_defects": [
+    "形狀為雜訊變形，非形狀模型；只擷取灶神星、愛神星"
+   ]
+  },
+  {
+   "id": "comets",
+   "name": "哈雷、海爾–波普、67P、恩克",
+   "group": "comet",
+   "weight": 1,
+   "self_score": 3.0,
+   "appearance": "程序化＋彗尾",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r4/comet-*.png",
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r5-tours/tour-comet-*.png"
+   ],
+   "known_defects": [
+    "彗尾為兩片平面，根部在某些角度可見硬邊",
+    "彗核非形狀模型",
+    "只擷取恩克與哈雷"
+   ]
+  },
+  {
+   "id": "belts",
+   "name": "主帶／特洛伊群／古柏帶",
+   "group": "population",
+   "weight": 1,
+   "self_score": 3.5,
+   "appearance": "GPU 點雲",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r5-tours/tour-belt-*.png",
+    "SpaceLab-Resources/handoff/batch-e-evidence/capture-r2/scale-display-*.png"
+   ],
+   "known_defects": [
+    "統計生成；真實尺度下幾乎看不見（符合實際，但缺少引導）"
+   ]
+  },
+  {
+   "id": "sky",
+   "name": "星空與銀河",
+   "group": "background",
+   "weight": 0.5,
+   "self_score": 3.0,
+   "appearance": "貼圖＋既有星點",
+   "evidence": [
+    "SpaceLab-Resources/handoff/batch-e-evidence/final-capture/core-*-far.png"
+   ],
+   "known_defects": [
+    "既有星點分布均勻、與銀河貼圖重疊",
+    "銀河貼圖方位未對照星表驗證"
+   ]
+  }
+ ]
+}

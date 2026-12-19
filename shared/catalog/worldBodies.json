@@ -1,0 +1,2023 @@
+{
+ "_meta": {
+  "generatedAt": "2026-12-18T12:15:25Z",
+  "generator": "server/scripts/build_world_bodies.py",
+  "epochJdTdb": 2461041.5,
+  "method": "JPL Horizons osculating elements (REF_PLANE=FRAME → ICRF) + JPL SBDB physical parameters; two-body propagation in the frontend."
+ },
+ "bodies": [
+  {
+   "id": "phobos",
+   "name": {
+    "en": "Phobos",
+    "zhTW": "福波斯（火衛一）"
+   },
+   "aliases": [
+    "火衛一"
+   ],
+   "kind": "moon",
+   "parentId": "mars",
+   "horizonsCommand": "401",
+   "meanRadiusKm": 11.058,
+   "triaxialRadiiKm": [
+    13.1,
+    11.1,
+    9.3
+   ],
+   "gmKm3S2": null,
+   "rotationPeriodHours": 7.659527,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "mars",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.01548776609879642,
+    "periapsisKm": 9233.110848156768,
+    "inclinationDeg": 38.18340357087061,
+    "ascendingNodeDeg": 47.38186679172486,
+    "argPeriapsisDeg": 199.3037344674576,
+    "meanAnomalyDeg": 11.2034625351775,
+    "meanMotionDegPerDay": 1128.8449208135016,
+    "osculatingMeanMotionDegPerDay": 1128.006955556691,
+    "semiMajorAxisKm": 9378.360705148247,
+    "periodDays": 0.3191469682226682,
+    "periapsisJdTdb": 2461041.490067914
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Phobos (center 500@499, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27401%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40499%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "deimos",
+   "name": {
+    "en": "Deimos",
+    "zhTW": "得摩斯（火衛二）"
+   },
+   "aliases": [
+    "火衛二"
+   ],
+   "kind": "moon",
+   "parentId": "mars",
+   "horizonsCommand": "402",
+   "meanRadiusKm": 6.203,
+   "triaxialRadiiKm": [
+    7.8,
+    6.0,
+    5.1
+   ],
+   "gmKm3S2": null,
+   "rotationPeriodHours": 30.302019,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "mars",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.0003461459833628002,
+    "periapsisKm": 23450.72710540447,
+    "inclinationDeg": 35.68959560455944,
+    "ascendingNodeDeg": 43.92392772837934,
+    "argPeriapsisDeg": 70.39707634564122,
+    "meanAnomalyDeg": 311.1654572854096,
+    "meanMotionDegPerDay": 285.1619472260345,
+    "osculatingMeanMotionDegPerDay": 285.1295119657168,
+    "semiMajorAxisKm": 23458.84729116863,
+    "periodDays": 1.262584141213995,
+    "periapsisJdTdb": 2461041.671271442
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Deimos (center 500@499, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27402%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40499%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "io",
+   "name": {
+    "en": "Io",
+    "zhTW": "埃歐（木衛一）"
+   },
+   "aliases": [
+    "木衛一",
+    "艾奧"
+   ],
+   "kind": "moon",
+   "parentId": "jupiter",
+   "horizonsCommand": "501",
+   "meanRadiusKm": 1821.49,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 42.512382,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "jupiter",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.003987940112020895,
+    "periapsisKm": 420346.0164653298,
+    "inclinationDeg": 25.50412610832513,
+    "ascendingNodeDeg": 358.1203544954827,
+    "argPeriapsisDeg": 235.2731896895598,
+    "meanAnomalyDeg": 97.50892856938684,
+    "meanMotionDegPerDay": 203.48895526011373,
+    "osculatingMeanMotionDegPerDay": 203.2349080207157,
+    "semiMajorAxisKm": 422029.0430144048,
+    "periodDays": 1.771349240669349,
+    "periapsisJdTdb": 2461041.020215648
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Io (center 500@599, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27501%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40599%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "europa",
+   "name": {
+    "en": "Europa",
+    "zhTW": "歐羅巴（木衛二）"
+   },
+   "aliases": [
+    "木衛二"
+   ],
+   "kind": "moon",
+   "parentId": "jupiter",
+   "horizonsCommand": "502",
+   "meanRadiusKm": 1560.8,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 85.288647,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "jupiter",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.009286177417310755,
+    "periapsisKm": 665075.989002168,
+    "inclinationDeg": 25.24783842514324,
+    "ascendingNodeDeg": 357.1755616192371,
+    "argPeriapsisDeg": 44.81288528712324,
+    "meanAnomalyDeg": 235.642433828931,
+    "meanMotionDegPerDay": 101.37474173712481,
+    "osculatingMeanMotionDegPerDay": 101.3030493183654,
+    "semiMajorAxisKm": 671309.8917590381,
+    "periodDays": 3.553693619514128,
+    "periapsisJdTdb": 2461042.727579693
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Europa (center 500@599, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27502%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40599%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "ganymede",
+   "name": {
+    "en": "Ganymede",
+    "zhTW": "甘尼米德（木衛三）"
+   },
+   "aliases": [
+    "木衛三"
+   ],
+   "kind": "moon",
+   "parentId": "jupiter",
+   "horizonsCommand": "503",
+   "meanRadiusKm": 2631.2,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 171.826581,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "jupiter",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.002185745104694443,
+    "periapsisKm": 1068512.986131495,
+    "inclinationDeg": 25.6389928416865,
+    "ascendingNodeDeg": 358.083265700548,
+    "argPeriapsisDeg": 319.4995218244324,
+    "meanAnomalyDeg": 23.37772315372328,
+    "meanMotionDegPerDay": 50.317626884024534,
+    "osculatingMeanMotionDegPerDay": 50.2832563754856,
+    "semiMajorAxisKm": 1070853.599143667,
+    "periodDays": 7.159440854660109,
+    "periapsisJdTdb": 2461041.035079372
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Ganymede (center 500@599, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27503%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40599%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "callisto",
+   "name": {
+    "en": "Callisto",
+    "zhTW": "卡利斯托（木衛四）"
+   },
+   "aliases": [
+    "木衛四"
+   ],
+   "kind": "moon",
+   "parentId": "jupiter",
+   "horizonsCommand": "504",
+   "meanRadiusKm": 2410.3,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 400.544352,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "jupiter",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.007346750444366292,
+    "periapsisKm": 1868808.284818358,
+    "inclinationDeg": 25.24292074838334,
+    "ascendingNodeDeg": 358.1901012393431,
+    "argPeriapsisDeg": 11.56431814697173,
+    "meanAnomalyDeg": 78.92851390023888,
+    "meanMotionDegPerDay": 21.571119294799285,
+    "osculatingMeanMotionDegPerDay": 21.57064496070238,
+    "semiMajorAxisKm": 1882639.567900412,
+    "periodDays": 16.68934798453414,
+    "periapsisJdTdb": 2461037.840929349
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Callisto (center 500@599, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27504%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40599%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "mimas",
+   "name": {
+    "en": "Mimas",
+    "zhTW": "米瑪斯（土衛一）"
+   },
+   "aliases": [
+    "土衛一"
+   ],
+   "kind": "moon",
+   "parentId": "saturn",
+   "horizonsCommand": "601",
+   "meanRadiusKm": 198.8,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 22.736704,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "saturn",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.02040121733131113,
+    "periapsisKm": 182227.4914143783,
+    "inclinationDeg": 7.716143454489035,
+    "ascendingNodeDeg": 138.3673573949166,
+    "argPeriapsisDeg": 290.584672651098,
+    "meanAnomalyDeg": 69.9583981411289,
+    "meanMotionDegPerDay": 381.9945591241629,
+    "osculatingMeanMotionDegPerDay": 380.0023009416109,
+    "semiMajorAxisKm": 186022.5784661981,
+    "periodDays": 0.9473626846678375,
+    "periapsisJdTdb": 2461041.315900067
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Mimas (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27601%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動取自 Horizons 資料頁的平均公轉週期 0.9424218 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
+  },
+  {
+   "id": "enceladus",
+   "name": {
+    "en": "Enceladus",
+    "zhTW": "恩克拉多斯（土衛二）"
+   },
+   "aliases": [
+    "土衛二"
+   ],
+   "kind": "moon",
+   "parentId": "saturn",
+   "horizonsCommand": "602",
+   "meanRadiusKm": 252.3,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 32.98903,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "saturn",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.005043359335948436,
+    "periapsisKm": 237209.0137925722,
+    "inclinationDeg": 6.46727386671675,
+    "ascendingNodeDeg": 130.5513251032448,
+    "argPeriapsisDeg": 122.5163087070984,
+    "meanAnomalyDeg": 293.0677058721226,
+    "meanMotionDegPerDay": 262.73191565137813,
+    "osculatingMeanMotionDegPerDay": 261.9052436712956,
+    "semiMajorAxisKm": 238411.4081938834,
+    "periodDays": 1.374542926111927,
+    "periapsisJdTdb": 2461041.755559199
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Enceladus (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27602%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動取自 Horizons 資料頁的平均公轉週期 1.370218 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
+  },
+  {
+   "id": "tethys",
+   "name": {
+    "en": "Tethys",
+    "zhTW": "特提斯（土衛三）"
+   },
+   "aliases": [
+    "土衛三"
+   ],
+   "kind": "moon",
+   "parentId": "saturn",
+   "horizonsCommand": "603",
+   "meanRadiusKm": 536.3,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 45.400093,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "saturn",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.0011169562627565,
+    "periapsisKm": 294645.5814679816,
+    "inclinationDeg": 5.370894268279615,
+    "ascendingNodeDeg": 130.3687588547357,
+    "argPeriapsisDeg": 358.1632506728496,
+    "meanAnomalyDeg": 355.2305699789339,
+    "meanMotionDegPerDay": 190.6977976770502,
+    "osculatingMeanMotionDegPerDay": 190.307980199317,
+    "semiMajorAxisKm": 294975.0557038069,
+    "periodDays": 1.891670541734287,
+    "periapsisJdTdb": 2461041.525061639
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Tethys (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27603%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "dione",
+   "name": {
+    "en": "Dione",
+    "zhTW": "狄俄涅（土衛四）"
+   },
+   "aliases": [
+    "土衛四"
+   ],
+   "kind": "moon",
+   "parentId": "saturn",
+   "horizonsCommand": "604",
+   "meanRadiusKm": 562.5,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 65.768644,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "saturn",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.001639905272472106,
+    "periapsisKm": 377034.1808905645,
+    "inclinationDeg": 6.441232686712748,
+    "ascendingNodeDeg": 130.437523085435,
+    "argPeriapsisDeg": 297.0295494657173,
+    "meanAnomalyDeg": 161.5202857147719,
+    "meanMotionDegPerDay": 131.53495815544142,
+    "osculatingMeanMotionDegPerDay": 131.3695931112441,
+    "semiMajorAxisKm": 377653.4968512183,
+    "periodDays": 2.740360166108996,
+    "periapsisJdTdb": 2461040.270489564
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Dione (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27604%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動取自 Horizons 資料頁的平均公轉週期 2.736915 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
+  },
+  {
+   "id": "rhea",
+   "name": {
+    "en": "Rhea",
+    "zhTW": "瑞亞（土衛五）"
+   },
+   "aliases": [
+    "土衛五"
+   ],
+   "kind": "moon",
+   "parentId": "saturn",
+   "horizonsCommand": "605",
+   "meanRadiusKm": 764.5,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 108.482112,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "saturn",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.0008829075806850464,
+    "periapsisKm": 526748.1709536939,
+    "inclinationDeg": 6.461347668263815,
+    "ascendingNodeDeg": 133.3055141587509,
+    "argPeriapsisDeg": 195.0273166425135,
+    "meanAnomalyDeg": 270.9712403388851,
+    "meanMotionDegPerDay": 79.69004107274394,
+    "osculatingMeanMotionDegPerDay": 79.64446728148688,
+    "semiMajorAxisKm": 527213.6518835826,
+    "periodDays": 4.520087989635922,
+    "periapsisJdTdb": 2461042.617827298
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Rhea (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27605%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "titan",
+   "name": {
+    "en": "Titan",
+    "zhTW": "泰坦（土衛六）"
+   },
+   "aliases": [
+    "土衛六"
+   ],
+   "kind": "moon",
+   "parentId": "saturn",
+   "horizonsCommand": "606",
+   "meanRadiusKm": 2575.5,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "saturn",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.0288120138307629,
+    "periapsisKm": 1186734.717188796,
+    "inclinationDeg": 6.34524803020833,
+    "ascendingNodeDeg": 127.1366076550207,
+    "argPeriapsisDeg": 220.9419406443628,
+    "meanAnomalyDeg": 352.3105224011425,
+    "meanMotionDegPerDay": 22.57701442940892,
+    "osculatingMeanMotionDegPerDay": 22.57410673801462,
+    "semiMajorAxisKm": 1221941.307027245,
+    "periodDays": 15.94747487366855,
+    "periapsisJdTdb": 2461041.840632641
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Titan (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27606%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "平均運動取自 Horizons 資料頁的平均公轉週期 15.945421 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
+  },
+  {
+   "id": "iapetus",
+   "name": {
+    "en": "Iapetus",
+    "zhTW": "伊阿珀托斯（土衛八）"
+   },
+   "aliases": [
+    "土衛八"
+   ],
+   "kind": "moon",
+   "parentId": "saturn",
+   "horizonsCommand": "608",
+   "meanRadiusKm": 734.5,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 1902.648204,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "saturn",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.02905377097729711,
+    "periapsisKm": 3455534.837626213,
+    "inclinationDeg": 15.19836735710286,
+    "ascendingNodeDeg": 47.13776828698736,
+    "argPeriapsisDeg": 325.0621997340567,
+    "meanAnomalyDeg": 102.0870273089634,
+    "meanMotionDegPerDay": 4.537936847538028,
+    "osculatingMeanMotionDegPerDay": 4.541039159999321,
+    "semiMajorAxisKm": 3558935.329615884,
+    "periodDays": 79.2770084810398,
+    "periapsisJdTdb": 2461019.019016306
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Iapetus (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27608%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "miranda",
+   "name": {
+    "en": "Miranda",
+    "zhTW": "米蘭達（天衛五）"
+   },
+   "aliases": [
+    "天衛五"
+   ],
+   "kind": "moon",
+   "parentId": "uranus",
+   "horizonsCommand": "705",
+   "meanRadiusKm": 235.68,
+   "triaxialRadiiKm": [
+    240.0,
+    234.2,
+    232.9
+   ],
+   "gmKm3S2": null,
+   "rotationPeriodHours": 33.939005,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "uranus",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.001330623238450948,
+    "periapsisKm": 129706.3548166986,
+    "inclinationDeg": 76.70958503730013,
+    "ascendingNodeDeg": 163.1782237215696,
+    "argPeriapsisDeg": 62.55559777002881,
+    "meanAnomalyDeg": 96.53504975128497,
+    "meanMotionDegPerDay": 254.69270383548013,
+    "osculatingMeanMotionDegPerDay": 254.5743484278806,
+    "semiMajorAxisKm": 129879.1750652312,
+    "periodDays": 1.414125194557792,
+    "periapsisJdTdb": 2461041.120798205
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Miranda (center 500@799, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27705%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "ariel",
+   "name": {
+    "en": "Ariel",
+    "zhTW": "艾瑞爾（天衛一）"
+   },
+   "aliases": [
+    "天衛一"
+   ],
+   "kind": "moon",
+   "parentId": "uranus",
+   "horizonsCommand": "701",
+   "meanRadiusKm": 578.898,
+   "triaxialRadiiKm": [
+    581.1,
+    577.9,
+    577.7
+   ],
+   "gmKm3S2": null,
+   "rotationPeriodHours": 60.497094,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "uranus",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.0006105421542073853,
+    "periapsisKm": 190824.0935124692,
+    "inclinationDeg": 74.81689233168906,
+    "ascendingNodeDeg": 167.3286637908671,
+    "argPeriapsisDeg": 233.2908686891078,
+    "meanAnomalyDeg": 288.6003563296662,
+    "meanMotionDegPerDay": 142.83560416532168,
+    "osculatingMeanMotionDegPerDay": 142.8167776766181,
+    "semiMajorAxisKm": 190940.6708409703,
+    "periodDays": 2.520712243033187,
+    "periapsisJdTdb": 2461041.999938766
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Ariel (center 500@799, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27701%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "umbriel",
+   "name": {
+    "en": "Umbriel",
+    "zhTW": "烏姆柏里厄爾（天衛二）"
+   },
+   "aliases": [
+    "天衛二"
+   ],
+   "kind": "moon",
+   "parentId": "uranus",
+   "horizonsCommand": "702",
+   "meanRadiusKm": 584.7,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 99.477288,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "uranus",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.00415190055130992,
+    "periapsisKm": 264901.5765721012,
+    "inclinationDeg": 74.80796280416736,
+    "ascendingNodeDeg": 167.3893178337365,
+    "argPeriapsisDeg": 60.26037666230439,
+    "meanAnomalyDeg": 21.23247608992122,
+    "meanMotionDegPerDay": 86.86888803209084,
+    "osculatingMeanMotionDegPerDay": 86.85399588210537,
+    "semiMajorAxisKm": 266006.0070594631,
+    "periodDays": 4.144887018078707,
+    "periapsisJdTdb": 2461041.255538293
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Umbriel (center 500@799, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27702%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "titania",
+   "name": {
+    "en": "Titania",
+    "zhTW": "泰坦妮亞（天衛三）"
+   },
+   "aliases": [
+    "天衛三"
+   ],
+   "kind": "moon",
+   "parentId": "uranus",
+   "horizonsCommand": "703",
+   "meanRadiusKm": 788.9,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 208.934859,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "uranus",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.002459184123346811,
+    "periapsisKm": 435194.6306541343,
+    "inclinationDeg": 74.86673181988321,
+    "ascendingNodeDeg": 167.3102615966143,
+    "argPeriapsisDeg": 266.9508375149683,
+    "meanAnomalyDeg": 308.3042644027647,
+    "meanMotionDegPerDay": 41.35142685505724,
+    "osculatingMeanMotionDegPerDay": 41.35260169890464,
+    "semiMajorAxisKm": 436267.4927458271,
+    "periodDays": 8.705619119716374,
+    "periapsisJdTdb": 2461042.750120512
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Titania (center 500@799, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27703%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "oberon",
+   "name": {
+    "en": "Oberon",
+    "zhTW": "奧伯龍（天衛四）"
+   },
+   "aliases": [
+    "天衛四"
+   ],
+   "kind": "moon",
+   "parentId": "uranus",
+   "horizonsCommand": "704",
+   "meanRadiusKm": 761.4,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 323.268295,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "uranus",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.002100459071123287,
+    "periapsisKm": 582381.540920887,
+    "inclinationDeg": 75.00258947059311,
+    "ascendingNodeDeg": 167.3922067966058,
+    "argPeriapsisDeg": 161.6451030891786,
+    "meanAnomalyDeg": 322.3855450147447,
+    "meanMotionDegPerDay": 26.739483511706094,
+    "osculatingMeanMotionDegPerDay": 26.72702561152528,
+    "semiMajorAxisKm": 583607.3843453097,
+    "periodDays": 13.46951229188631,
+    "periapsisJdTdb": 2461042.907356566
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Oberon (center 500@799, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27704%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40799%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "triton",
+   "name": {
+    "en": "Triton",
+    "zhTW": "崔頓（海衛一）"
+   },
+   "aliases": [
+    "海衛一"
+   ],
+   "kind": "moon",
+   "parentId": "neptune",
+   "horizonsCommand": "801",
+   "meanRadiusKm": 1352.6,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 141.049967,
+   "tidallyLocked": true,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "neptune",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.0001383435154514518,
+    "periapsisKm": 354717.1639800557,
+    "inclinationDeg": 110.6332407681966,
+    "ascendingNodeDeg": 214.1642953384148,
+    "argPeriapsisDeg": 85.42996336257222,
+    "meanAnomalyDeg": 307.4758716252741,
+    "meanMotionDegPerDay": 61.255805263711345,
+    "osculatingMeanMotionDegPerDay": 61.25488851565811,
+    "semiMajorAxisKm": 354766.2435893574,
+    "periodDays": 5.87708195580139,
+    "periapsisJdTdb": 2461042.357468353
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Triton (center 500@899, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27801%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40899%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。",
+    "平均運動取自 Horizons 資料頁的平均公轉週期 5.876994 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
+  },
+  {
+   "id": "nereid",
+   "name": {
+    "en": "Nereid",
+    "zhTW": "涅瑞伊得（海衛二）"
+   },
+   "aliases": [
+    "海衛二"
+   ],
+   "kind": "moon",
+   "parentId": "neptune",
+   "horizonsCommand": "802",
+   "meanRadiusKm": 170.0,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "neptune",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.7456081047631674,
+    "periapsisKm": 1401525.921790059,
+    "inclinationDeg": 27.44122537576877,
+    "ascendingNodeDeg": 352.8676329807885,
+    "argPeriapsisDeg": 262.5800353476322,
+    "meanAnomalyDeg": 350.048951955986,
+    "meanMotionDegPerDay": 0.999695913697118,
+    "osculatingMeanMotionDegPerDay": 1.000833917046703,
+    "semiMajorAxisKm": 5509318.292099177,
+    "periodDays": 359.70004000494,
+    "periapsisJdTdb": 2461051.44275661
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Nereid (center 500@899, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27802%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40899%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "平均運動由 Horizons 四個曆元（+0、+20、+200、+2000 日）的平均黃經擬合（長期相位較吻切值穩定）；其餘要素為曆元的吻切值。"
+   ]
+  },
+  {
+   "id": "proteus",
+   "name": {
+    "en": "Proteus",
+    "zhTW": "普羅透斯（海衛八）"
+   },
+   "aliases": [
+    "海衛八"
+   ],
+   "kind": "moon",
+   "parentId": "neptune",
+   "horizonsCommand": "808",
+   "meanRadiusKm": 208.0,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "neptune",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.0005788860249296507,
+    "periapsisKm": 117605.8833641864,
+    "inclinationDeg": 47.58487009557778,
+    "ascendingNodeDeg": 29.62667971598655,
+    "argPeriapsisDeg": 52.56554045727967,
+    "meanAnomalyDeg": 52.21290691992751,
+    "meanMotionDegPerDay": 320.7655604709908,
+    "osculatingMeanMotionDegPerDay": 320.6181472645767,
+    "semiMajorAxisKm": 117674.0032001364,
+    "periodDays": 1.122831015871741,
+    "periapsisJdTdb": 2461041.337149246
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Proteus (center 500@899, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27808%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40899%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "平均運動取自 Horizons 資料頁的平均公轉週期 1.122315 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
+  },
+  {
+   "id": "pluto",
+   "name": {
+    "en": "Pluto",
+    "zhTW": "冥王星"
+   },
+   "aliases": [
+    "134340"
+   ],
+   "kind": "dwarf-planet",
+   "parentId": "sun",
+   "horizonsCommand": "999",
+   "meanRadiusKm": 1188.3,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 153.2935,
+   "tidallyLocked": null,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "sun",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.2474542943747517,
+    "periapsisKm": 4460308947.4412,
+    "inclinationDeg": 23.43443747631572,
+    "ascendingNodeDeg": 43.71177771497252,
+    "argPeriapsisDeg": 184.7791325582121,
+    "meanAnomalyDeg": 51.83516638073642,
+    "meanMotionDegPerDay": 0.003952247230012577,
+    "osculatingMeanMotionDegPerDay": 0.003952247230012577,
+    "semiMajorAxisKm": 5926960866.430536,
+    "periodDays": 91087.41914378021,
+    "periapsisJdTdb": 2447926.134648584
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Pluto (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27999%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "NASA/JPL Small-Body Database API — physical parameters of Pluto",
+     "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=134340&phys-par=1",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "charon",
+   "name": {
+    "en": "Charon",
+    "zhTW": "凱倫（冥衛一）"
+   },
+   "aliases": [
+    "冥衛一",
+    "卡戎"
+   ],
+   "kind": "moon",
+   "parentId": "pluto",
+   "horizonsCommand": "901",
+   "meanRadiusKm": 606.0,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "pluto",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.0001601818057312582,
+    "periapsisKm": 19592.6220036753,
+    "inclinationDeg": 96.2434865536982,
+    "ascendingNodeDeg": 223.0089495504375,
+    "argPeriapsisDeg": 155.3393499462919,
+    "meanAnomalyDeg": 75.55466573491472,
+    "meanMotionDegPerDay": 56.36253131643146,
+    "osculatingMeanMotionDegPerDay": 56.36254853504353,
+    "semiMajorAxisKm": 19595.76088803902,
+    "periodDays": 6.387220048720281,
+    "periapsisJdTdb": 2461040.159488123
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Charon (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27901%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "平均運動取自 Horizons 資料頁的平均公轉週期 6.387222 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
+   ]
+  },
+  {
+   "id": "nix",
+   "name": {
+    "en": "Nix",
+    "zhTW": "尼克斯（冥衛二）"
+   },
+   "aliases": [
+    "冥衛二"
+   ],
+   "kind": "moon",
+   "parentId": "pluto",
+   "horizonsCommand": "902",
+   "meanRadiusKm": 18.0,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "pluto",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.1274098194728368,
+    "periapsisKm": 43078.34199276131,
+    "inclinationDeg": 96.23532720439268,
+    "ascendingNodeDeg": 222.9870256445604,
+    "argPeriapsisDeg": 206.520036330002,
+    "meanAnomalyDeg": 291.0835422421737,
+    "meanMotionDegPerDay": 13.30623307008037,
+    "osculatingMeanMotionDegPerDay": 13.30623307008037,
+    "semiMajorAxisKm": 49368.35521886818,
+    "periodDays": 27.05498980094338,
+    "periapsisJdTdb": 2461046.679261283
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Nix (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27902%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "hydra",
+   "name": {
+    "en": "Hydra",
+    "zhTW": "許德拉（冥衛三）"
+   },
+   "aliases": [
+    "冥衛三"
+   ],
+   "kind": "moon",
+   "parentId": "pluto",
+   "horizonsCommand": "903",
+   "meanRadiusKm": 18.5,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "pluto",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.2514716521478252,
+    "periapsisKm": 38528.82028132351,
+    "inclinationDeg": 95.96503177956929,
+    "ascendingNodeDeg": 223.0578847016468,
+    "argPeriapsisDeg": 244.4070940687552,
+    "meanAnomalyDeg": 212.1381853927167,
+    "meanMotionDegPerDay": 12.49861966929168,
+    "osculatingMeanMotionDegPerDay": 12.49861966929168,
+    "semiMajorAxisKm": 51472.76037290772,
+    "periodDays": 28.80318063317803,
+    "periapsisJdTdb": 2461053.330251541
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Hydra (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27903%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "kerberos",
+   "name": {
+    "en": "Kerberos",
+    "zhTW": "科伯羅司（冥衛四）"
+   },
+   "aliases": [
+    "冥衛四"
+   ],
+   "kind": "moon",
+   "parentId": "pluto",
+   "horizonsCommand": "904",
+   "meanRadiusKm": 6.0,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "pluto",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.1422156170046711,
+    "periapsisKm": 47991.07222231054,
+    "inclinationDeg": 96.7112345276739,
+    "ascendingNodeDeg": 222.9843978398568,
+    "argPeriapsisDeg": 239.5649682479732,
+    "meanAnomalyDeg": 87.66796351212712,
+    "meanMotionDegPerDay": 11.02946071190251,
+    "osculatingMeanMotionDegPerDay": 11.02946071190251,
+    "semiMajorAxisKm": 55947.71037300626,
+    "periodDays": 32.63985514826703,
+    "periapsisJdTdb": 2461033.55147325
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Kerberos (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27904%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "styx",
+   "name": {
+    "en": "Styx",
+    "zhTW": "斯堤克斯（冥衛五）"
+   },
+   "aliases": [
+    "冥衛五"
+   ],
+   "kind": "moon",
+   "parentId": "pluto",
+   "horizonsCommand": "905",
+   "meanRadiusKm": 5.2,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": false,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "pluto",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.5233746436407637,
+    "periapsisKm": 43932.91980562289,
+    "inclinationDeg": 96.2408388523835,
+    "ascendingNodeDeg": 222.9601311653719,
+    "argPeriapsisDeg": 208.826801838342,
+    "meanAnomalyDeg": 356.6546775151667,
+    "meanMotionDegPerDay": 5.215649074684273,
+    "osculatingMeanMotionDegPerDay": 5.215649074684273,
+    "semiMajorAxisKm": 92174.9529676938,
+    "periodDays": 69.02304868388646,
+    "periapsisJdTdb": 2461042.141400991
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Styx (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27905%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "ceres",
+   "name": {
+    "en": "Ceres",
+    "zhTW": "穀神星"
+   },
+   "aliases": [
+    "1 Ceres"
+   ],
+   "kind": "dwarf-planet",
+   "parentId": "sun",
+   "horizonsCommand": "1;",
+   "meanRadiusKm": 469.7,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": 62.6284,
+   "rotationPeriodHours": 9.07417,
+   "tidallyLocked": null,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "sun",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.07960223186188,
+    "periapsisKm": 380788333.4351571,
+    "inclinationDeg": 27.19173966030742,
+    "ascendingNodeDeg": 23.34611947418535,
+    "argPeriapsisDeg": 132.3875407916649,
+    "meanAnomalyDeg": 240.3212260946607,
+    "meanMotionDegPerDay": 0.2143039008065971,
+    "osculatingMeanMotionDegPerDay": 0.2143039008065971,
+    "semiMajorAxisKm": 413721487.1842388,
+    "periodDays": 1679.857429776275,
+    "periapsisJdTdb": 2461599.953548698
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Ceres (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%271%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "NASA/JPL Small-Body Database API — physical parameters of Ceres",
+     "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1&phys-par=1",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "eris",
+   "name": {
+    "en": "Eris",
+    "zhTW": "鬩神星"
+   },
+   "aliases": [
+    "136199 Eris"
+   ],
+   "kind": "dwarf-planet",
+   "parentId": "sun",
+   "horizonsCommand": "136199;",
+   "meanRadiusKm": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 25.9,
+   "tidallyLocked": null,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "sun",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.4372260575656668,
+    "periapsisKm": 5723554959.393125,
+    "inclinationDeg": 64.00349123207259,
+    "ascendingNodeDeg": 26.97072235765149,
+    "argPeriapsisDeg": 165.8292438960322,
+    "meanAnomalyDeg": 211.5198637496017,
+    "meanMotionDegPerDay": 0.001758305670245731,
+    "osculatingMeanMotionDegPerDay": 0.001758305670245731,
+    "semiMajorAxisKm": 10170255812.90302,
+    "periodDays": 204742.5576178051,
+    "periapsisJdTdb": 2545486.507920408
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Eris (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27136199%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "NASA/JPL Small-Body Database API — physical parameters of Eris",
+     "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136199&phys-par=1",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "半徑無法自動解析；前端以最小可見尺寸顯示，並標示無資料。"
+   ]
+  },
+  {
+   "id": "haumea",
+   "name": {
+    "en": "Haumea",
+    "zhTW": "妊神星"
+   },
+   "aliases": [
+    "136108 Haumea"
+   ],
+   "kind": "dwarf-planet",
+   "parentId": "sun",
+   "horizonsCommand": "136108;",
+   "meanRadiusKm": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 3.9154,
+   "tidallyLocked": null,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "sun",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.1955063354406029,
+    "periapsisKm": 5177026650.068817,
+    "inclinationDeg": 24.8270598125258,
+    "ascendingNodeDeg": 73.10232925837542,
+    "argPeriapsisDeg": 294.4826206396885,
+    "meanAnomalyDeg": 222.5033475563993,
+    "meanMotionDegPerDay": 0.00349345805806301,
+    "osculatingMeanMotionDegPerDay": 0.00349345805806301,
+    "semiMajorAxisKm": 6435136630.820028,
+    "periodDays": 103049.7558627071,
+    "periapsisJdTdb": 2500399.823517368
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Haumea (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27136108%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "NASA/JPL Small-Body Database API — physical parameters of Haumea",
+     "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136108&phys-par=1",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "半徑無法自動解析；前端以最小可見尺寸顯示，並標示無資料。"
+   ]
+  },
+  {
+   "id": "makemake",
+   "name": {
+    "en": "Makemake",
+    "zhTW": "鳥神星"
+   },
+   "aliases": [
+    "136472 Makemake"
+   ],
+   "kind": "dwarf-planet",
+   "parentId": "sun",
+   "horizonsCommand": "136472;",
+   "meanRadiusKm": null,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 22.8266,
+   "tidallyLocked": null,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "sun",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.1601130462351029,
+    "periapsisKm": 5719749359.102108,
+    "inclinationDeg": 39.97949745942697,
+    "ascendingNodeDeg": 47.91088772102972,
+    "argPeriapsisDeg": 334.5486490118304,
+    "meanAnomalyDeg": 169.4416449965085,
+    "meanMotionDegPerDay": 0.003208913035017585,
+    "osculatingMeanMotionDegPerDay": 0.003208913035017585,
+    "semiMajorAxisKm": 6810141928.580535,
+    "periodDays": 112187.5214664479,
+    "periapsisJdTdb": 2408238.060596233
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Makemake (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27136472%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "NASA/JPL Small-Body Database API — physical parameters of Makemake",
+     "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136472&phys-par=1",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": [
+    "半徑無法自動解析；前端以最小可見尺寸顯示，並標示無資料。"
+   ]
+  },
+  {
+   "id": "vesta",
+   "name": {
+    "en": "Vesta",
+    "zhTW": "灶神星"
+   },
+   "aliases": [
+    "4 Vesta"
+   ],
+   "kind": "asteroid",
+   "parentId": "sun",
+   "horizonsCommand": "4;",
+   "meanRadiusKm": 261.385,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": 17.2882844,
+   "rotationPeriodHours": 5.3421276322,
+   "tidallyLocked": null,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "sun",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.09017810677937681,
+    "periapsisKm": 321423881.3061143,
+    "inclinationDeg": 22.76829818315165,
+    "ascendingNodeDeg": 18.19213468915104,
+    "argPeriapsisDeg": 238.4759995706002,
+    "meanAnomalyDeg": 37.95145292974541,
+    "meanMotionDegPerDay": 0.2715873609994213,
+    "osculatingMeanMotionDegPerDay": 0.2715873609994213,
+    "semiMajorAxisKm": 353282201.3859497,
+    "periodDays": 1325.5403295471,
+    "periapsisJdTdb": 2460901.760607157
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Vesta (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%274%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "NASA/JPL Small-Body Database API — physical parameters of Vesta",
+     "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=4&phys-par=1",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "pallas",
+   "name": {
+    "en": "Pallas",
+    "zhTW": "智神星"
+   },
+   "aliases": [
+    "2 Pallas"
+   ],
+   "kind": "asteroid",
+   "parentId": "sun",
+   "horizonsCommand": "2;",
+   "meanRadiusKm": 256.5,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": 13.63,
+   "rotationPeriodHours": 7.8132214,
+   "tidallyLocked": null,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "sun",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.2306536251941565,
+    "periapsisKm": 318792083.4741828,
+    "inclinationDeg": 11.98357106865431,
+    "ascendingNodeDeg": 160.036218322226,
+    "argPeriapsisDeg": 324.66074576866,
+    "meanAnomalyDeg": 220.2881595704153,
+    "meanMotionDegPerDay": 0.2138029865375819,
+    "osculatingMeanMotionDegPerDay": 0.2138029865375819,
+    "semiMajorAxisKm": 414367434.3752317,
+    "periodDays": 1683.793130442169,
+    "periapsisJdTdb": 2461694.960658769
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Pallas (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%272%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "NASA/JPL Small-Body Database API — physical parameters of Pallas",
+     "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2&phys-par=1",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "eros",
+   "name": {
+    "en": "Eros",
+    "zhTW": "愛神星"
+   },
+   "aliases": [
+    "433 Eros"
+   ],
+   "kind": "asteroid",
+   "parentId": "sun",
+   "horizonsCommand": "433;",
+   "meanRadiusKm": 8.42,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": 0.0004463,
+   "rotationPeriodHours": 5.27,
+   "tidallyLocked": null,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "sun",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.2228676636398718,
+    "periapsisKm": 169525931.5747575,
+    "inclinationDeg": 30.78814981821369,
+    "ascendingNodeDeg": 342.3428855181669,
+    "argPeriapsisDeg": 138.9669899558856,
+    "meanAnomalyDeg": 333.5121645523217,
+    "meanMotionDegPerDay": 0.5597324081279144,
+    "osculatingMeanMotionDegPerDay": 0.5597324081279144,
+    "semiMajorAxisKm": 218142938.6515684,
+    "periodDays": 643.1644742602255,
+    "periapsisJdTdb": 2461088.822318778
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Eros (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27433%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "NASA/JPL Small-Body Database API — physical parameters of Eros",
+     "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=433&phys-par=1",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "bennu",
+   "name": {
+    "en": "Bennu",
+    "zhTW": "貝努"
+   },
+   "aliases": [
+    "101955 Bennu"
+   ],
+   "kind": "asteroid",
+   "parentId": "sun",
+   "horizonsCommand": "101955;",
+   "meanRadiusKm": 0.2422,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": 4.8904e-09,
+   "rotationPeriodHours": 4.296061,
+   "tidallyLocked": null,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "sun",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.203694590837364,
+    "periapsisKm": 134134227.9978346,
+    "inclinationDeg": 29.46926144374078,
+    "ascendingNodeDeg": 0.4205039053409432,
+    "argPeriapsisDeg": 68.0021581642077,
+    "meanAnomalyDeg": 301.2865775321328,
+    "meanMotionDegPerDay": 0.8249018348700069,
+    "osculatingMeanMotionDegPerDay": 0.8249018348700069,
+    "semiMajorAxisKm": 168445707.4564958,
+    "periodDays": 436.4155645947023,
+    "periapsisJdTdb": 2461112.676253932
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Bennu (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27101955%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "NASA/JPL Small-Body Database API — physical parameters of Bennu",
+     "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=101955&phys-par=1",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "ryugu",
+   "name": {
+    "en": "Ryugu",
+    "zhTW": "龍宮"
+   },
+   "aliases": [
+    "162173 Ryugu"
+   ],
+   "kind": "asteroid",
+   "parentId": "sun",
+   "horizonsCommand": "162173;",
+   "meanRadiusKm": 0.448,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": 3e-08,
+   "rotationPeriodHours": 7.63262,
+   "tidallyLocked": null,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "sun",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.191066697591621,
+    "periapsisKm": 144118285.1197161,
+    "inclinationDeg": 22.2231035259349,
+    "ascendingNodeDeg": 345.1689585426208,
+    "argPeriapsisDeg": 116.5913580335914,
+    "meanAnomalyDeg": 301.7512745052471,
+    "meanMotionDegPerDay": 0.7583726038300043,
+    "osculatingMeanMotionDegPerDay": 0.7583726038300043,
+    "semiMajorAxisKm": 178158427.5126801,
+    "periodDays": 474.7006922215996,
+    "periapsisJdTdb": 2461118.307528648
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of Ryugu (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27162173%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "NASA/JPL Small-Body Database API — physical parameters of Ryugu",
+     "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=162173&phys-par=1",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "halley",
+   "name": {
+    "en": "1P/Halley",
+    "zhTW": "哈雷彗星"
+   },
+   "aliases": [
+    "1P",
+    "Halley"
+   ],
+   "kind": "comet",
+   "parentId": "sun",
+   "horizonsCommand": "DES=1P;CAP;",
+   "meanRadiusKm": 5.5,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": null,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "sun",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.967961854875671,
+    "periapsisKm": 85594881.04317592,
+    "inclinationDeg": 159.2662427866624,
+    "ascendingNodeDeg": 131.7999471605932,
+    "argPeriapsisDeg": 187.8596108590903,
+    "meanAnomalyDeg": 190.1093624929431,
+    "meanMotionDegPerDay": 0.01305934963652482,
+    "osculatingMeanMotionDegPerDay": 0.01305934963652482,
+    "semiMajorAxisKm": 2671655325.581791,
+    "periodDays": 27566.4569844382,
+    "periapsisJdTdb": 2474050.619308047
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of 1P/Halley (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27DES%3D1P%3BCAP%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "NASA/JPL Small-Body Database API — physical parameters of 1P/Halley",
+     "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1P&phys-par=1",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "hale-bopp",
+   "name": {
+    "en": "C/1995 O1 (Hale-Bopp)",
+    "zhTW": "海爾－博普彗星"
+   },
+   "aliases": [
+    "Hale-Bopp",
+    "C/1995 O1"
+   ],
+   "kind": "comet",
+   "parentId": "sun",
+   "horizonsCommand": "DES=C/1995 O1;",
+   "meanRadiusKm": 30.0,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": null,
+   "tidallyLocked": null,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "sun",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.9949126551461109,
+    "periapsisKm": 137108401.4113102,
+    "inclinationDeg": 94.4291516536557,
+    "ascendingNodeDeg": 280.8827866782977,
+    "argPeriapsisDeg": 107.6568178100309,
+    "meanAnomalyDeg": 4.281807099917236,
+    "meanMotionDegPerDay": 0.0004075987636321965,
+    "osculatingMeanMotionDegPerDay": 0.0004075987636321965,
+    "semiMajorAxisKm": 26950876213.25732,
+    "periodDays": 883221.5210663691,
+    "periapsisJdTdb": 2450536.543945273
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of C/1995 O1 (Hale-Bopp) (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27DES%3DC%2F1995%20O1%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "NASA/JPL Small-Body Database API — physical parameters of C/1995 O1 (Hale-Bopp)",
+     "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=C%2F1995+O1&phys-par=1",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "churyumov-gerasimenko",
+   "name": {
+    "en": "67P/Churyumov-Gerasimenko",
+    "zhTW": "楚留莫夫－格拉希門克彗星（67P）"
+   },
+   "aliases": [
+    "67P"
+   ],
+   "kind": "comet",
+   "parentId": "sun",
+   "horizonsCommand": "DES=67P;CAP;",
+   "meanRadiusKm": 1.7,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": 6.622e-07,
+   "rotationPeriodHours": 12.76129,
+   "tidallyLocked": null,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "sun",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.6496988103385752,
+    "periapsisKm": 181253966.8931268,
+    "inclinationDeg": 26.64878448729666,
+    "ascendingNodeDeg": 5.107925837194601,
+    "argPeriapsisDeg": 53.90015824101155,
+    "meanAnomalyDeg": 232.9237664266431,
+    "meanMotionDegPerDay": 0.1532227772646153,
+    "osculatingMeanMotionDegPerDay": 0.1532227772646153,
+    "semiMajorAxisKm": 517423212.4884118,
+    "periodDays": 2349.520132886516,
+    "periapsisJdTdb": 2461870.856025533
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of 67P/Churyumov-Gerasimenko (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27DES%3D67P%3BCAP%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "NASA/JPL Small-Body Database API — physical parameters of 67P/Churyumov-Gerasimenko",
+     "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=67P&phys-par=1",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "encke",
+   "name": {
+    "en": "2P/Encke",
+    "zhTW": "恩克彗星"
+   },
+   "aliases": [
+    "2P",
+    "Encke"
+   ],
+   "kind": "comet",
+   "parentId": "sun",
+   "horizonsCommand": "DES=2P;CAP;",
+   "meanRadiusKm": 2.4,
+   "triaxialRadiiKm": null,
+   "gmKm3S2": null,
+   "rotationPeriodHours": 11.083,
+   "tidallyLocked": null,
+   "elements": {
+    "frame": "ICRF",
+    "centerId": "sun",
+    "epochJdTdb": 2461041.5,
+    "eccentricity": 0.847231387485917,
+    "periapsisKm": 50690052.48177177,
+    "inclinationDeg": 33.98334962927542,
+    "ascendingNodeDeg": 351.1291108817183,
+    "argPeriapsisDeg": 169.1143610028448,
+    "meanAnomalyDeg": 239.0873453650754,
+    "meanMotionDegPerDay": 0.2983728358812731,
+    "osculatingMeanMotionDegPerDay": 0.2983728358812731,
+    "semiMajorAxisKm": 331809339.9395048,
+    "periodDays": 1206.544151168135,
+    "periapsisJdTdb": 2461446.740156256
+   },
+   "provenance": "ephemeris-approx",
+   "modelTier": "approx",
+   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "sources": [
+    {
+     "title": "NASA/JPL Horizons API — osculating elements of 2P/Encke (center 500@10, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27DES%3D2P%3BCAP%3B%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%4010%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "NASA/JPL Small-Body Database API — physical parameters of 2P/Encke",
+     "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2P&phys-par=1",
+     "retrievedAt": "2026-12-18T12:15:25Z",
+     "license": "NASA/JPL public data (US Government work)"
+    }
+   ],
+   "notes": []
+  }
+ ]
+}

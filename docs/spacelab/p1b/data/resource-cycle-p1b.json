@@ -1,0 +1,62 @@
+{
+ "cycles": 60,
+ "series": [
+  {
+   "cycle": 0,
+   "geometries": 15,
+   "textures": 17,
+   "programs": 14,
+   "heapMB": 14,
+   "vramMiB": 520
+  },
+  {
+   "cycle": 10,
+   "geometries": 15,
+   "textures": 18,
+   "programs": 19,
+   "heapMB": 13,
+   "vramMiB": 471
+  },
+  {
+   "cycle": 20,
+   "geometries": 15,
+   "textures": 18,
+   "programs": 19,
+   "heapMB": 16,
+   "vramMiB": 466
+  },
+  {
+   "cycle": 30,
+   "geometries": 15,
+   "textures": 18,
+   "programs": 19,
+   "heapMB": 15,
+   "vramMiB": 462
+  },
+  {
+   "cycle": 40,
+   "geometries": 15,
+   "textures": 18,
+   "programs": 19,
+   "heapMB": 14,
+   "vramMiB": 462
+  },
+  {
+   "cycle": 50,
+   "geometries": 15,
+   "textures": 18,
+   "programs": 19,
+   "heapMB": 27,
+   "vramMiB": 462
+  },
+  {
+   "cycle": 60,
+   "geometries": 15,
+   "textures": 18,
+   "programs": 19,
+   "heapMB": 16,
+   "vramMiB": 462
+  }
+ ],
+ "errors": []
+}

@@ -7,3 +7,6 @@ requires-python = ">=3.11"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# Phase 2：真實 LLM 評估需 API Key／網路，標記 llm_eval，一般 CI 不執行（手動：pytest -m llm_eval）
+markers = ["llm_eval: real-model evaluation (needs API key or local model); excluded from CI"]
+addopts = "-m 'not llm_eval'"
