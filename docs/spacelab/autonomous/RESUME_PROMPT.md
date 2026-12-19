@@ -1,5 +1,7 @@
 # 接手提示（E–L 17:00 輪收尾，2026-12-19）
 
+> **16:20 更新**：EL-26、EL-27、EL-28、EL-30 已在 `80e153f` 修正並驗證（見最終報告第 10 節）；下面這段補充裡仍然有效的是 EL-25、AI＋3D 的 P99，另加 EL-32（改道時舊導航沒有標示已取消）與「`80e153f` 尚未重做 GPU 量測與 A／B／F 實走」。
+>
 > **15:35 補充（production 實走之後）**：受測版 `b1b8a71` 的實走另外發現 EL-25…EL-30（見 `DEFECT_REGISTER.md` 的「E–L 17:00 輪」）。下一輪最優先：EL-26（「改去…」導航動詞＋模型不得宣稱已執行）、EL-27（預測問句不產生動作）、EL-28（預覽在場景改變後失效）、EL-30（模型狀態機）；其次 AI＋3D 的 P99（18.2 ms）與 EL-25 的測試時限。這四個助教缺陷都有可重播的腳本：`SpaceLab-Resources\scripts\el1700-ade.mjs`（`--only=C,D,E`）與 `el1700-degrade.mjs`。
 
 把這段交給接手的開發者或 Agent。入口文件是 `docs/spacelab/autonomous/E_TO_L_1700_FINAL_REPORT.md`；逐步驗收表是 `E_TO_L_1700_ACCEPTANCE_A_TO_F.md`。

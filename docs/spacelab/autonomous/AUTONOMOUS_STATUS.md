@@ -10,6 +10,7 @@
 - **VISUAL_QUALITY_STATUS：人工驗收 NOT_RUN**（本輪沒有自評分數；截圖只做過「畫面正確、沒有破圖」的檢視）。
 - **RELEASE_STATUS：RELEASE_BLOCKED**——未通過全部原門檻（上列 FAIL）、QA Toolkit 收據 BLOCKED、遠端 CI NOT_RUN、沒有獨立人工驗收。
 - 使用者在 14:20 左右指示「完成後把成果推送到 GitHub」：收尾時推送本分支（不開 PR、不合併）。沒有部署；沒有動其他工作樹；沒有啟用雲端模型或購買服務；沒有啟動子代理。
+- **追加修正 `80e153f5f559dffb9a6552264159d5ef50b71b72`**（EL-26／27／28／30）：tsc、Vitest 831、pytest 495、build（276.23 kB）、Smoke 9／9、完整 E2E 兩輪 114／114、production 重跑 C／D／E 22 PASS／1 FAIL（D2 後半，EL-32）與降級 11／11；A、B、F、旅程、GPU 量測沒有在這一版重做。
 - 詳見 `E_TO_L_1700_FINAL_REPORT.md`、`E_TO_L_1700_ACCEPTANCE_A_TO_F.md`。
 
 ---

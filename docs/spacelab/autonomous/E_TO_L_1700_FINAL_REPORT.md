@@ -155,7 +155,7 @@ production 實走發現、**本輪沒有修**的缺陷（發現時距截止不�
 - 分支：`feature/spacelab-autonomous-full`；工作樹：`C:\Users\user\Desktop\AstroMap-SpaceLab-Integrated`
 - 起始 HEAD：`adc825b`（完整 SHA 見外部 `INDEX.md`）
 - **受測程式碼：`b1b8a71eaff102437ac42231fdb2bfe1abf3d30d`**（建置、Smoke、兩輪 E2E、production 實走與 GPU 量測都在這一版）
-- 受測版之後只有文件與 `.claude/launch.json`（新增 `web-el1700-prod` 預覽設定）；最終 HEAD 在本檔提交之後才產生，記在 `SpaceLab-Resources\handoff\el-20261219-1700\INDEX.md`。
+- 受測版之後有文件、`.claude/launch.json`，以及第 10 節的追加修正 `80e153f`（另行驗證）；最終 HEAD 在本檔提交之後才產生，記在 `SpaceLab-Resources\handoff\el-20261219-1700\INDEX.md`。
 - 沒有 push、PR、合併、部署；沒有動 remote、其他工作樹；沒有啟動子代理；沒有啟用雲端模型。
 
 | 提交 | 摘要 |
@@ -211,3 +211,19 @@ npm --prefix web run preview -- --outDir C:/Users/user/Desktop/SpaceLab-Resource
 
 依 `E_TO_L_1700_ACCEPTANCE_A_TO_F.md` 的 A–F 逐步編號走一次；每步對照「預期」欄。自由飛行（A）、A/B 對照（C）、木星衛星與彗星（D）請親手操作，並特別看第 7 節列出的未完成項。
 
+## 10. 受測版之後的追加修正（`80e153f`，15:35 提交）
+
+第 2–9 節描述的是第一個受測版 `b1b8a71`。production 實走發現的四個助教缺陷在截止前還有時間，所以另外修正並提交為 `80e153f5f559dffb9a6552264159d5ef50b71b72`，**兩個版本的結果分開列，不合併計算**。
+
+| 缺陷 | 修正 | 能抓到原錯誤的測試 | 相鄰反例 | `80e153f` production 重跑 |
+|---|---|---|---|---|
+| EL-26「改去木衛二」不被當成導航 | 導航動詞加上「改去／改往／改飛／換去／轉往／轉去」 | `el1700.test.ts`：四種說法與「帶我去木衛二」結果相同 | 「把 CME 初速改到 800 km/s」仍是事件參數 | 最後在木衛二（已改道）；**但被取代的那趟飛行沒有明確標示「已取消」，D2 仍記 FAIL**（新編號 EL-32，OPEN） |
+| EL-27「先不要改實驗」仍產生對照預覽 | 句中明說不要改／別動時整句當成提問，不產生操作 | `el1700.test.ts`：原句回傳「沒有操作」 | 沒有說不要改時，同一句仍是對照實驗（Bz +10） | C1 PASS：有回答、沒有預覽、實驗沒有被改。回答走規則式，內容是南向／北向的一般說明，不是針對這一組參數的數值預測 |
+| EL-28 失效的第二步預覽仍可執行 | 預覽記下建立時的觀察對象；改看別的天體後按確認會說明已失效，不執行 | `staleness.test.ts`：對象改變 → 失效 | 對象沒變仍有效；一般單步預覽不受影響 | E3 PASS：留在火星，並顯示「這個步驟已失效…」 |
+| EL-30 模型中斷後狀態停在「尚未載入」 | 模型呼叫逾時或連不上時立刻在背景重新暖機，狀態會走到就緒或無法使用 | `test_tutor_el1700.py`：呼叫失敗後有重新暖機 | 回答被查核擋下（不是連線問題）時不重新暖機 | 降級恢復 11／11 |
+
+`80e153f` 做過的檢查：tsc PASS；Vitest 831／831；pytest 495；build PASS、首屏主 chunk gzip 276.23 kB（A10 上限未動）；Smoke 9／9；**完整 E2E 第 1 輪 114／114（17.2 分）、第 2 輪 114／114（16.0 分）**；production（:4187＋重啟後的 :8000）可見 Chrome 重跑 C、D、E 共 22 PASS／1 FAIL（D2）與降級恢復 11／11。證據：`run-1133\logs\*-c2.log`、`*-80e153f.log`、`run-1133\1612-prod-80e153f\`。
+
+`80e153f` **沒有重做**的：A、B、F 的 production 實走、三條旅程、正式評量實走、GPU 量測（場景矩陣、10 分鐘、32 圈、AI＋3D）、K3。這些只有 `b1b8a71` 的結果；兩版之間的程式差異只在 `web/src/assistant/`（3 個檔）與 `server/app/tutor/service.py`（2 行），沒有動 3D 與世界層。
+
+修正後仍然開著的：EL-32（改道時舊導航沒有標示已取消）、EL-25（`b1b8a71` 第 2 輪的逾時在 `80e153f` 兩輪都沒有出現，時限裕度問題仍在）、EL-29、EL-31、EL-23（模型仍會說出與操作結果不符的話，例如操作已執行卻說「無法真正帶你去」）。RELEASE_STATUS 維持 **RELEASE_BLOCKED**。

@@ -118,6 +118,23 @@
         "--strictPort"
       ],
       "port": 4185
+    },
+    {
+      "name": "web-el1700b-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "run",
+        "preview",
+        "--",
+        "--outDir",
+        "C:/Users/user/Desktop/SpaceLab-Resources/build/el-1700b/dist",
+        "--port",
+        "4187",
+        "--strictPort"
+      ],
+      "port": 4187
     }
   ]
 }
