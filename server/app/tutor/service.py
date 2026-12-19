@@ -627,7 +627,10 @@ class TutorService:
         outcome = self._chain.generate(request, allow_cloud=False, validate=validate)
         called = [a for a in outcome.attempts if not a.skipped]
         if any(a.reason in ("timeout", "unavailable") for a in called):
-            self._model_state = "cold"  # 可能被卸載；下一題先暖機
+            # 可能被卸載或中斷：立刻在背景重新載入，讓狀態走到 ready 或 failed。
+            # 只設成 cold 而不暖機的話，狀態會一直停在「尚未載入」：前端收不到「無法使用」，也不會排程重試（EL-30）。
+            self._model_state = "cold"
+            self.warm()
         if outcome.result is not None and "answer" in holder:
             return holder["answer"], holder["used"], outcome.result, None
         if not called:

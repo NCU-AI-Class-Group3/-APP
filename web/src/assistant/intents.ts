@@ -30,7 +30,10 @@ export interface Intent {
 }
 
 const QUESTION = /[?？]|什麼|為什麼|為何|怎麼|如何|差別|差異|不同|會怎樣|嗎|多少|哪/;
-const GO = /(飛到|飛去|飛往|前往|帶我去|帶我到|去看看|去看|移到|切到|切換到|跳到|go to|fly to)\s*/i;
+// 「改去／改往／換去／轉往」是飛行途中改道的說法（EL-26）；「改到」留給事件參數（「改到 800 km/s」）
+const GO = /(飛到|飛去|飛往|前往|帶我去|帶我到|去看看|去看|移到|切到|切換到|跳到|改去|改往|改飛往?|換去|轉往|轉去|go to|fly to)\s*/i;
+// 使用者明說先不要動（「先不要改實驗」「別改」）：整句當成提問，不產生任何操作（EL-27）
+const HANDS_OFF = /(不要|別|不用|不必|先不)(真的|先)?(去)?(改|動|調|執行|操作|變更)/;
 const NUM = /([+\-−]?\d+(?:\.\d+)?)/;
 
 const PAGES: ReadonlyArray<readonly [RegExp, string]> = [
@@ -105,6 +108,7 @@ export function quizTopic(text: string): { templateId?: string; moduleId?: strin
 export function parseIntent(raw: string, ctx: IntentContext): Intent | null {
   const text = raw.trim();
   if (!text || text.length > 200) return null;
+  if (HANDS_OFF.test(text)) return null;
   const alsoAsk = QUESTION.test(text);
   const mk = (action: Record<string, unknown>, ask = alsoAsk): Intent => ({ action, alsoAsk: ask });
 

@@ -28,3 +28,12 @@ export function staleness(stamp: StampLike, now: NowLike): Staleness {
   if (!Number.isFinite(stamp.jdTdb) || !Number.isFinite(now.jdTdb)) return 'fresh';
   return Math.abs(now.jdTdb - stamp.jdTdb) >= DATE_STALE_DAYS ? 'date' : 'fresh';
 }
+
+/**
+ * 多步操作的第二步預覽是否仍然有效（EL-28）：預覽建立時記下當時的觀察對象；
+ * 使用者之後手動改看別的天體，這個預覽就失效——按下去不能把人從新目標帶走。
+ * 沒有記錄觀察對象的預覽（一般的單步預覽）不受影響。
+ */
+export function previewStillValid(validFocusId: string | null | undefined, currentFocusId: string | null): boolean {
+  return validFocusId === undefined || validFocusId === null || validFocusId === currentFocusId;
+}

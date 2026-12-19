@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useAppStore } from '../app/store';
 import { julianDateTdbToDate } from '../core/time';
-import { staleness, type Staleness } from './staleness';
+import { previewStillValid, staleness, type Staleness } from './staleness';
 import { loadEduContent, type EduContent } from '../spacelab/education/content';
 import { useLabStore } from '../spacelab/labStore';
 import { useRouteStore } from '../spacelab/routeStore';
@@ -32,7 +32,7 @@ import { askTutor, fetchQuiz, fetchTutorStatus, gradeQuiz, warmTutor, type AskRe
 type Msg =
   | { readonly id: number; readonly kind: 'user'; readonly text: string; readonly focusId: string }
   | { readonly id: number; readonly kind: 'bot'; readonly resp: AskResponse; readonly question: string; readonly auto: boolean }
-  | { readonly id: number; readonly kind: 'preview'; readonly action: Action; readonly lines: readonly string[]; readonly followUp: string | null; state: 'pending' | 'done' | 'cancelled' }
+  | { readonly id: number; readonly kind: 'preview'; readonly action: Action; readonly lines: readonly string[]; readonly followUp: string | null; readonly validFocusId?: string | null; state: 'pending' | 'done' | 'cancelled' }
   | { readonly id: number; readonly kind: 'result'; readonly ok: boolean; readonly text: string; readonly undo: { readonly label: string; run(): void } | null; undone: boolean }
   | { readonly id: number; readonly kind: 'note'; readonly text: string };
 
@@ -326,7 +326,7 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
           if (!ok || !intent.then) return;
           const next = parseAction(intent.then, env);
           if (typeof next === 'string') return;
-          push({ id: nextId(), kind: 'preview', action: next, lines: [`這是你要求的第二步：看完之後按「確認執行」，回到出發前觀察的${env.bodyName(before.focusId)}。`, '回到的是該天體的環繞視角（不是出發前確切的機位）；世界時間不會重設。'], followUp: null, state: 'pending' });
+          push({ id: nextId(), kind: 'preview', action: next, lines: [`這是你要求的第二步：看完之後按「確認執行」，回到出發前觀察的${env.bodyName(before.focusId)}。`, '回到的是該天體的環繞視角（不是出發前確切的機位）；世界時間不會重設。'], followUp: null, validFocusId: worldSnapshot().focusId, state: 'pending' });
         });
         return;
       }
@@ -442,6 +442,12 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
                           className="as-primary"
                           data-testid="assistant-confirm"
                           onClick={() => {
+                            if (!previewStillValid(m.validFocusId, worldSnapshot().focusId)) {
+                              // 預覽建立之後使用者自己改看了別的天體：這一步已失效，不執行
+                              m.state = 'cancelled';
+                              push({ id: nextId(), kind: 'note', text: '這個步驟已失效：預覽建立之後你改看了別的天體，所以沒有執行，畫面留在你現在看的地方。需要的話請再說一次。' });
+                              return;
+                            }
                             m.state = 'done';
                             setMsgs((x) => [...x]);
                             void runAction(m.action, m.followUp);

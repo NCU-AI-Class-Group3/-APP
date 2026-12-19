@@ -104,3 +104,21 @@ describe('出題可指定主題（旅程 3：M5 動壓題、M6 磁場方向題�
     expect(parseAction({ type: 'quiz', templateId: 'm5-pressure', moduleId: 'M5' }, env)).toEqual({ type: 'quiz', moduleId: 'M5', templateId: 'm5-pressure' });
   });
 });
+
+describe('production 實走發現的助教缺陷（EL-26、EL-27）', () => {
+  it('EL-26「改去／改往／換去／轉往」是導航，和「帶我去」同一個結果', () => {
+    const want = parseIntent('帶我去木衛二', { ...ctx, focusId: 'io' })?.action;
+    expect(want).toMatchObject({ type: 'focus' });
+    for (const q of ['改去木衛二', '改往木衛二', '換去木衛二', '轉往木衛二']) expect(parseIntent(q, { ...ctx, focusId: 'io' })?.action, q).toEqual(want);
+  });
+  it('EL-26 相鄰情況：「改到 800 km/s」仍是事件參數，不是導航', () => {
+    expect(parseIntent('把 CME 初速改到 800 km/s', { ...ctx, hasEvent: true })?.action).toMatchObject({ type: 'eventParam' });
+  });
+  it('EL-27 使用者說「先不要改實驗」：整句當成提問，不產生任何操作', () => {
+    expect(parseIntent('如果只把 IMF Bz 從南向改成北向，其他都不變，你預測磁層和極光會怎麼變？先不要改實驗', { ...ctx, hasEvent: true })).toBeNull();
+    expect(parseIntent('別改參數，告訴我 Bz 改成北向會怎樣', { ...ctx, hasEvent: true })).toBeNull();
+  });
+  it('EL-27 相鄰情況：沒有說不要改時，同一句仍是對照實驗', () => {
+    expect(parseIntent('只把 IMF Bz 改成北向 10 nT，其他不變，做對照', { ...ctx, hasEvent: true })?.action).toMatchObject({ type: 'compare', key: 'bzNt', value: 10 });
+  });
+});

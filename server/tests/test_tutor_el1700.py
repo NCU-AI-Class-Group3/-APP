@@ -432,3 +432,43 @@ def test_formal_grading_uses_isolated_fake_bank_and_reports_unconfigured(tmp_pat
         assert client.post("/api/assessment/grade", json={"questionId": "FAKE-M5-01", "answer": "10 R_E"}).status_code == 503
     finally:
         app.dependency_overrides.pop(ar.get_key_store, None)
+
+
+def test_el30_model_call_failure_triggers_background_rewarm(monkeypatch):
+    """EL-30：本機模型在回答途中中斷（逾時／連不上）時，要立刻重新暖機，
+    讓狀態走到 ready 或 failed；不能停在 cold（前端會一直顯示「尚未載入」，不通知也不重試）。"""
+    from types import SimpleNamespace
+
+    from app.config import get_settings
+    from app.tutor.service import AskRequest, TutorService
+
+    class DownChain:
+        def generate(self, request, allow_cloud, validate):
+            return SimpleNamespace(result=None, attempts=[SimpleNamespace(skipped=False, reason="unavailable")])
+
+    svc = TutorService(None, DownChain(), get_settings())
+    svc._model_state = "ready"
+    warmed: list[str] = []
+    monkeypatch.setattr(svc, "warm", lambda: warmed.append(svc._model_state) or "warming")
+    r = svc.ask(AskRequest.model_validate({"question": "太陽風動壓變大時磁層頂會怎樣？", "scene": scene(page="world", focusId="earth")}))
+    assert r.mode == "rules" and r.reply  # 仍有規則式回答
+    assert warmed == ["cold"]  # 失敗後立刻重新暖機（呼叫當下狀態已改為 cold）
+
+
+def test_el30_adjacent_successful_call_does_not_rewarm(monkeypatch):
+    """相鄰情況：模型呼叫沒有逾時或連線失敗時，不重新暖機、狀態維持 ready。"""
+    from types import SimpleNamespace
+
+    from app.config import get_settings
+    from app.tutor.service import AskRequest, TutorService
+
+    class RejectedChain:
+        def generate(self, request, allow_cloud, validate):
+            return SimpleNamespace(result=None, attempts=[SimpleNamespace(skipped=False, reason="invalid-response")])
+
+    svc = TutorService(None, RejectedChain(), get_settings())
+    svc._model_state = "ready"
+    warmed: list[str] = []
+    monkeypatch.setattr(svc, "warm", lambda: warmed.append("x") or "warming")
+    svc.ask(AskRequest.model_validate({"question": "太陽風動壓變大時磁層頂會怎樣？", "scene": scene(page="world", focusId="earth")}))
+    assert warmed == [] and svc._model_state == "ready"

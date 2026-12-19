@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DATE_STALE_DAYS, staleness } from './staleness';
+import { DATE_STALE_DAYS, previewStillValid, staleness } from './staleness';
 
 const stamp = { jdTdb: 2462000.5, focusId: 'earth', page: 'world', eventId: null };
 const now = { jdTdb: 2462000.5, focusId: 'earth', page: 'world', eventId: '' };
@@ -24,5 +24,18 @@ describe('助教回答時效', () => {
   });
   it('時間不是有限值：不標示（不猜）', () => {
     expect(staleness({ ...stamp, jdTdb: Number.NaN }, now)).toBe('fresh');
+  });
+});
+
+describe('多步操作的第二步預覽（EL-28）', () => {
+  it('建立預覽後使用者改看別的天體：預覽失效', () => {
+    expect(previewStillValid('jupiter', 'mars')).toBe(false);
+  });
+  it('觀察對象沒變：仍然有效', () => {
+    expect(previewStillValid('jupiter', 'jupiter')).toBe(true);
+  });
+  it('一般單步預覽沒有記錄觀察對象：不受影響', () => {
+    expect(previewStillValid(undefined, 'mars')).toBe(true);
+    expect(previewStillValid(null, null)).toBe(true);
   });
 });
