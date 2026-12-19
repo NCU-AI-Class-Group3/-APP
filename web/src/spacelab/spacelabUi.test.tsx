@@ -146,21 +146,24 @@ describe('殼層與各頁（jsdom 煙霧測試；無 3D 控制器）', () => {
     act(() => useRouteStore.getState().close());
   });
 
-  it('13 頁皆可渲染、無錯誤邊界；每個實驗錨點存在', async () => {
-    for (const id of PAGE_IDS) {
-      act(() => useRouteStore.getState().open(id));
-      render(<SpaceLabShell scene={{ controller: null }} />);
-      // 教材 JSON 為動態載入：等到內容出現（最多 3 秒），而不是只等一個 tick
-      for (let i = 0; i < 150 && (host.querySelector('.sl-main')?.textContent?.length ?? 0) <= 50; i += 1) {
-        await act(async () => {
-          await new Promise((r) => setTimeout(r, 20));
-        });
-      }
-      expect(host.querySelector('[data-testid=sl-page-error]'), id).toBeNull();
-      expect(host.querySelector('[data-testid=spacelab-shell]')?.getAttribute('data-page')).toBe(id);
-      expect(host.querySelector('.sl-main')!.textContent!.length, id).toBeGreaterThan(50);
-      for (const b of EXPERIMENT_BINDINGS.filter((x) => x.page === id)) expect(host.querySelector(`#${b.anchor}`), b.experimentId).not.toBeNull();
+  // EL-15：原本 13 頁放在同一個測試裡依序渲染（單獨跑約 1 秒），完整套件平行執行時曾花到 5.35 秒，超過預設 5 秒而偶發失敗。
+  // 改成每頁一個測試：斷言完全相同、各自適用預設時限；另外固定頁數，避免少測一頁沒人發現。
+  it('頁面清單共 13 頁', () => {
+    expect(PAGE_IDS.length).toBe(13);
+  });
+  it.each([...PAGE_IDS])('%s 頁可渲染、無錯誤邊界；實驗錨點存在', async (id) => {
+    act(() => useRouteStore.getState().open(id));
+    render(<SpaceLabShell scene={{ controller: null }} />);
+    // 教材 JSON 為動態載入：等到內容出現（最多 3 秒），而不是只等一個 tick
+    for (let i = 0; i < 150 && (host.querySelector('.sl-main')?.textContent?.length ?? 0) <= 50; i += 1) {
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 20));
+      });
     }
+    expect(host.querySelector('[data-testid=sl-page-error]'), id).toBeNull();
+    expect(host.querySelector('[data-testid=spacelab-shell]')?.getAttribute('data-page')).toBe(id);
+    expect(host.querySelector('.sl-main')!.textContent!.length, id).toBeGreaterThan(50);
+    for (const b of EXPERIMENT_BINDINGS.filter((x) => x.page === id)) expect(host.querySelector(`#${b.anchor}`), b.experimentId).not.toBeNull();
   });
 
   it('無控制器時 3D 連動頁顯示降級提示，不拋錯', () => {
