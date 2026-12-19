@@ -57,3 +57,13 @@ export const isLive = async (page, waitMs = 2000) => {
 export const focusStatus = async (page) => ((await isLive(page)) ? 'succeeded' : 'mock');
 /** 星曆提供者是否為正式 Astronomy Engine（C 的 PR #12）。 */
 export const isRealProvider = async (page) => ((await page.getByTestId('provider-badge').innerText()).includes('Astronomy Engine'));
+
+/**
+ * 等場景再畫出 n 幀。用在「做了一個要靠下一幀才生效的操作」之後：固定等幾百毫秒在軟體渲染下不保證有新幀
+ * （E-07：CI 上按住按鍵 500 ms 期間一幀都沒有，讀到的滾轉角是 0）。
+ */
+export async function waitFrames(page, n = 2, timeoutMs = 20000) {
+  const scale = Number(process.env.E2E_TIME_SCALE ?? 1) || 1;
+  const target = (await page.evaluate(() => window.__ASTRO_DEBUG__?.frames ?? 0)) + n;
+  await page.waitForFunction((t) => (window.__ASTRO_DEBUG__?.frames ?? 0) >= t, target, { timeout: timeoutMs * scale });
+}

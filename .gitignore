@@ -34,3 +34,15 @@ Thumbs.db
 *.bak
 *.swp
 .cache/
+
+# 測試產物（Playwright）
+web/e2e/test-results/
+web/e2e/test-results*.json
+web/e2e/playwright-report/
+tests/smoke/test-results/
+tests/smoke/playwright-report/
+
+# 備份與私有資料：一律不進版本庫
+*.bundle
+assessment-keys-private/
+SpaceLab-Resources/

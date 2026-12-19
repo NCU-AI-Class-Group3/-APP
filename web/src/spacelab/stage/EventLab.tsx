@@ -3,8 +3,8 @@ import { useAppStore } from '../../app/store';
 import { useWorldEvent } from '../../world/worldEvent';
 import type { LabScene } from '../scene';
 import { CME_CLOUD_CAPACITY, CmeCloud, EVENT_DURATION_S, planEvent, type EventParams, type EventStageId } from '../sim/eventSim';
-import { useLabClock } from '../sim/labClock';
-import { MagnetoSim, PrecipitationSim, type MagnetoPhase } from '../sim/magnetoSim';
+import { clockMayAdvance, useLabClock } from '../sim/labClock';
+import { MAG_DURATION_S, MagnetoSim, PrecipitationSim, type MagnetoPhase } from '../sim/magnetoSim';
 import { Card, ModelCard, Notice, Readout, Readouts, Slider } from '../ui';
 import { CameraDirector, sideYaw, type Shot } from './director';
 import { MagnetoView, defaultTracks } from './magnetoView';
@@ -108,7 +108,8 @@ export function EventLab({ scene }: { scene: LabScene }) {
     let lastFront = -1;
     let measured = false;
     handle.stage.onFrame = (dt) => {
-      useLabClock.getState().tick(dt);
+      // 模擬還在追趕（拖曳時間軸、改參數後）時，時鐘先等它，否則慢的機器永遠追不上
+      if (clockMayAdvance(useLabClock.getState().t, ref.current.sim.time, MAG_DURATION_S)) useLabClock.getState().tick(dt);
       const t = useLabClock.getState().t;
       const s = ref.current;
       if (!measured && useWorldEvent.getState().earthDistanceRsun !== null) measured = true;

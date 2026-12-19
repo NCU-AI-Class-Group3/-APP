@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { useAppStore } from '../app/store';
 import { julianDateTdbToDate } from '../core/time';
 import { previewStillValid, staleness, type Staleness } from './staleness';
+import { supersededFlightNote, type FlightTarget } from './flightNotes';
 import { loadEduContent, type EduContent } from '../spacelab/education/content';
 import { useLabStore } from '../spacelab/labStore';
 import { useRouteStore } from '../spacelab/routeStore';
@@ -119,15 +120,21 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
    * 觀察對象被改掉＝「已取消」；相機最近的天體就是目標且離表面距離穩定下來＝「已抵達」。同時間只追蹤最後一段飛行。
    */
   const flightRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  /** 正在追蹤、尚未回報結果的那段飛行（EL-32：被新的飛行取代時要明講，不能無聲消失）。 */
+  const pendingFlightRef = useRef<FlightTarget | null>(null);
   const trackFlight = useCallback(
     (targetId: string, targetName: string) => {
       if (flightRef.current) clearInterval(flightRef.current);
+      const superseded = supersededFlightNote(pendingFlightRef.current, { id: targetId, name: targetName });
+      if (superseded) push({ id: nextId(), kind: 'note', text: superseded });
+      pendingFlightRef.current = { id: targetId, name: targetName };
       let last = Number.NaN;
       let stable = 0;
       let ticks = 0;
       const stop = (): void => {
         if (flightRef.current) clearInterval(flightRef.current);
         flightRef.current = null;
+        pendingFlightRef.current = null;
       };
       flightRef.current = setInterval(() => {
         ticks += 1;

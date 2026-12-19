@@ -1,6 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './test.mjs';
 import AxeBuilder from '@axe-core/playwright';
-import { open } from './helpers.mjs';
+import { open, waitFrames } from './helpers.mjs';
+import { ms } from './timeScale.mjs';
 
 /**
  * 學習助教（Batch K）與六自由度飛行（Batch E2）。
@@ -10,7 +11,7 @@ import { open } from './helpers.mjs';
  * - 「模擬後端」測試以 route 回傳固定結構，驗證面板對回應的處理（過期標示、建議動作驗證、提示階梯、進度）。
  * 後端的回答內容、物理重算與批改由 server/tests/test_tutor.py 驗證；真實模型與真實畫面由 el-tutor.mjs 實跑。
  */
-const world = (page) => page.waitForFunction(() => !!window.__ASTRO_WORLD__, null, { timeout: 20000 });
+const world = (page) => page.waitForFunction(() => !!window.__ASTRO_WORLD__, null, { timeout: ms(20000) });
 const dock = (page) => page.getByTestId('assistant-dock');
 const msgs = (page, role) => page.locator(`[data-testid="assistant-msg"][data-role="${role}"]`);
 const eventState = (page) =>
@@ -255,6 +256,7 @@ test.describe('六自由度自由飛行（Batch E2）', () => {
     await page.mouse.move(fb.x + fb.width / 2, fb.y + fb.height / 2);
     await page.mouse.down();
     await page.waitForTimeout(700);
+    await waitFrames(page); // 按住期間至少要有幀，位移才會累積
     await page.mouse.up();
     const p1 = (await rig(page)).pos;
     expect(Math.hypot(p1.x - p0.x, p1.y - p0.y, p1.z - p0.z)).toBeGreaterThan(0);
@@ -263,11 +265,11 @@ test.describe('六自由度自由飛行（Batch E2）', () => {
     await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
     await page.keyboard.down('c');
     await page.waitForTimeout(500);
+    // 按住直到滾轉角超過 5°（本機 500 ms 內就會達到；慢速環境幀數少，繼續按住而不是提早放開）
+    await expect.poll(async () => Math.abs((await rig(page)).roll), { timeout: ms(5000) }).toBeGreaterThan(5);
     await page.keyboard.up('c');
-    const rolled = await rig(page);
-    expect(Math.abs(rolled.roll)).toBeGreaterThan(5);
     await page.getByTestId('flight-level').click();
-    await expect.poll(async () => Math.abs((await rig(page)).roll), { timeout: 5000 }).toBeLessThan(0.5);
+    await expect.poll(async () => Math.abs((await rig(page)).roll), { timeout: ms(5000) }).toBeLessThan(0.5);
 
     // 煞停後不漂移
     await page.getByTestId('flight-stop').click();
@@ -331,7 +333,7 @@ test.describe('日地事件在主世界（Batch E1）', () => {
 
     // 進實驗頁：從 t≈26 接續；在實驗頁移到 40；回主世界仍是 40，世界時間沒有被改動
     await page.evaluate(() => (location.hash = '#/lab/space-weather'));
-    await page.getByTestId('lab-event-replay').waitFor({ timeout: 60000 });
+    await page.getByTestId('lab-event-replay').waitFor({ timeout: ms(60000) });
     const lab = () => page.evaluate(async () => { const m = await import('/src/world/worldEvent.ts'); const c = await import('/src/spacelab/sim/labClock.ts'); return { active: m.useWorldEvent.getState().active, t: c.useLabClock.getState().t, id: m.useWorldEvent.getState().id }; });
     await expect.poll(async () => (await lab()).active).toBe(true);
     const l0 = await lab();
@@ -339,9 +341,11 @@ test.describe('日地事件在主世界（Batch E1）', () => {
     expect(l0.id).toBe(i0.id);
     await page.evaluate(async () => { const c = await import('/src/spacelab/sim/labClock.ts'); c.useLabClock.getState().pause(); c.useLabClock.getState().seek(40); });
     await page.waitForTimeout(600);
+    await waitFrames(page); // 實驗頁要畫過一幀才會把 40 秒寫回世界事件
     await page.evaluate(() => (location.hash = ''));
     await expect.poll(async () => (await info(page))?.driver).toBe('world');
     await page.waitForTimeout(400);
+    await waitFrames(page);
     const i2 = await info(page);
     expect(i2.tS).toBeCloseTo(40, 0);
     expect(i2.etaHours).toBeLessThan(0);

@@ -36,6 +36,20 @@ export function advanceClock(c: ClockCore, dtWallS: number): ClockCore {
   return { ...c, t, playing };
 }
 
+/** 模擬落後時鐘超過這個秒數時，時鐘先停住等它追上（見 `clockMayAdvance`）。須小於介面判定「已同步」的 0.6 秒。 */
+export const CATCH_UP_HOLD_S = 0.5;
+
+/**
+ * 固定步長的模擬在拖曳時間軸或改參數後要分幀追上時鐘。若時鐘同時以播放速度前進，
+ * 在每一步成本高的機器上（軟體渲染、低階 CPU）追趕速度可能低於播放速度，畫面永遠停在舊的時刻。
+ * 落後超過門檻時讓時鐘等一下（類似串流的緩衝）：目標不再後退，追趕必定收斂。
+ * 正常播放時落後不超過一個步長，不受影響；時鐘在模擬之前（往回拖曳）時也不擋。
+ */
+export function clockMayAdvance(clockT: number, simT: number, simDurationS: number): boolean {
+  if (!Number.isFinite(clockT) || !Number.isFinite(simT)) return true;
+  return Math.min(clockT, simDurationS) - simT <= CATCH_UP_HOLD_S;
+}
+
 export function clampTime(t: number, duration: number | null): number {
   if (!Number.isFinite(t) || t < 0) return 0;
   return duration === null ? t : Math.min(t, duration);

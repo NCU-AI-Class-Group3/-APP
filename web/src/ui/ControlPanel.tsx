@@ -65,6 +65,17 @@ class Boundary extends Component<{ name: string; children: ReactNode }, { error:
   }
 }
 
+/**
+ * 對話框關閉後把焦點還給開啟它的按鈕——但只在焦點沒有去處時才做（E-05）。
+ * dialog 的 close 事件是排入佇列的：事件送達前使用者可能已經把焦點放到別處（例如直接開始打字），
+ * 這時再搶回焦點，下一個 Enter 會按到按鈕、把對話框重新打開。
+ */
+function restoreFocusAfterDialog(opener: HTMLElement | null): void {
+  const active = document.activeElement;
+  if (active && active !== document.body && !active.closest('dialog')) return;
+  opener?.focus();
+}
+
 export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, chat = defaultChat }: Props) {
   const dispatch = useAppStore((s) => s.dispatch);
   const reduceMotion = useUiStore((s) => s.reduceMotion);
@@ -209,7 +220,7 @@ export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, ch
         open={settingsOpen}
         onClose={() => {
           setSettingsOpen(false);
-          settingsBtn.current?.focus();
+          restoreFocusAfterDialog(settingsBtn.current);
         }}
       />
       <ReferencePanel
@@ -217,7 +228,7 @@ export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, ch
         onClose={() => {
           setReferencesOpen(false);
           setFocusedSource(null);
-          referencesBtn.current?.focus();
+          restoreFocusAfterDialog(referencesBtn.current);
         }}
         provider={provider}
         webgl={webgl}

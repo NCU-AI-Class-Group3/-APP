@@ -1,12 +1,13 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './test.mjs';
 import { open } from './helpers.mjs';
+import { ms } from './timeScale.mjs';
 
 /**
  * 世界層（Batch E–L）：擴充天體目錄、探索面板、顯示模式、場景解說、運鏡、收藏。
  * 這裡以軟體渲染（SwiftShader）執行，世界層走「最小路徑」（不升級材質）；
  * 因此只驗證功能與狀態，不是視覺或效能驗收。
  */
-const world = (page) => page.waitForFunction(() => !!window.__ASTRO_WORLD__, null, { timeout: 20000 });
+const world = (page) => page.waitForFunction(() => !!window.__ASTRO_WORLD__, null, { timeout: ms(20000) });
 const panel = (page) => page.getByTestId('world-panel');
 async function openPanel(page) {
   await world(page);

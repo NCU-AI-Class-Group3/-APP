@@ -1,6 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './test.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import { body, open, selectedId, lastTool, toolCount, ask, openDrawer, isLive, focusStatus } from './helpers.mjs';
+import { ms } from './timeScale.mjs';
 
 const focusMars = () => ({ reply: '正在前往火星。', commands: [{ type: 'focus', bodyId: 'mars' }], sources: [], engine: 'mock-e2e' });
 
@@ -23,6 +24,27 @@ test.describe('Phase 2A AI 對話（Mock API）', () => {
     await ask(page, '火星有多大？');
     await expect(page.getByTestId('ai-engine')).toContainText('Mock／規則式，非 LLM');
     expect(requestBody.allowCloud).toBe(false);
+  });
+
+  test('關閉參考資料來源後立刻輸入：遲到的 close 事件不得把焦點搶回按鈕（E-05）', async ({ page }) => {
+    // 重現 E-05：dialog.close() 之後 close 事件是排入佇列的；原本在事件處理裡無條件把焦點移回「參考資料來源」按鈕，
+    // 若使用者（或測試）在事件送達前已經把焦點放進對話輸入框，焦點會被搶走，接著按 Enter 就重新打開對話框、訊息沒有送出。
+    await open(page, { chat: () => ({ reply: 'ok', commands: [], sources: [], engine: 'mock-e2e' }) });
+    await page.getByRole('button', { name: '參考資料來源', exact: true }).click();
+    await expect(page.getByTestId('reference-dialog')).toBeVisible();
+    const focused = await page.evaluate(async () => {
+      document.querySelector('[aria-label="關閉參考資料來源"]').click();
+      document.querySelector('#ui-chat-in').focus(); // 與 close() 同一個 task：close 事件還沒送達
+      await new Promise((r) => setTimeout(r, 200));
+      return document.activeElement?.id ?? document.activeElement?.tagName;
+    });
+    expect(focused).toBe('ui-chat-in');
+    await expect(page.getByTestId('reference-dialog')).toBeHidden();
+    // 沒有其他焦點目標時仍要把焦點還給開啟它的按鈕（鍵盤使用者）
+    await page.getByRole('button', { name: '參考資料來源', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('reference-dialog')).toBeHidden();
+    await expect(page.getByRole('button', { name: '參考資料來源', exact: true })).toBeFocused();
   });
 
   test('混合操作回覆不會標示「有資料支持」', async ({ page }) => {
@@ -99,6 +121,8 @@ test.describe('Phase 2A AI 對話（Mock API）', () => {
     await expect(cloud).not.toBeChecked();
     await cloud.check();
     await page.getByRole('button', { name: '關閉參考資料來源' }).click();
+    // E-05：曾在 CI 上點擊完成但對話框仍開著，後面的輸入因此沒送出。在這裡就確認已關閉，失敗時錯誤才會指向真正的位置
+    await expect(page.getByTestId('reference-dialog')).toBeHidden();
 
     await ask(page, '火星半徑是多少？');
     const source = page.getByTestId('ai-source');
@@ -246,7 +270,7 @@ test.describe('基本流程（原 E01–E13）', () => {
   test('E01 載入完成、3D 場景繪製、無 console error', async ({ page }) => {
     const errors = await open(page);
     await expect(page.locator('canvas')).toBeVisible();
-    await expect.poll(() => page.evaluate(() => window.__ASTRO_DEBUG__?.frames ?? 0), { timeout: 15000 }).toBeGreaterThan(0);
+    await expect.poll(() => page.evaluate(() => window.__ASTRO_DEBUG__?.frames ?? 0), { timeout: ms(15000) }).toBeGreaterThan(0);
     expect(errors).toEqual([]);
   });
   test('E02 後端離線時 AI 顯示錯誤、前端仍可操作', async ({ page }) => {
@@ -361,7 +385,7 @@ test.describe('基本流程（原 E01–E13）', () => {
     await body(page, 'earth').click();
     await page.getByRole('button', { name: '帶我去火星' }).click();
     const live = await isLive(page);
-    await expect(lastTool(page)).toHaveAttribute('data-status', live ? /succeeded|cancelled/ : 'mock', { timeout: 30000 });
+    await expect(lastTool(page)).toHaveAttribute('data-status', live ? /succeeded|cancelled/ : 'mock', { timeout: ms(30000) });
     if (!live) {
       await expect(lastTool(page)).toContainText('Mock');
       await expect(lastTool(page)).toContainText('沒有真實飛行');
@@ -375,7 +399,7 @@ test.describe('基本流程（原 E01–E13）', () => {
     await page.getByRole('button', { name: '飛往選取天體' }).click();
     const st = page.getByTestId('flight-status');
     if (await isLive(page)) {
-      await expect(st).toHaveAttribute('data-status', /arrived|cancelled/, { timeout: 30000 });
+      await expect(st).toHaveAttribute('data-status', /arrived|cancelled/, { timeout: ms(30000) });
     } else {
       await expect(st).toHaveAttribute('data-status', 'mock');
       await expect(st).not.toContainText('已抵達');
@@ -473,7 +497,7 @@ test.describe('AI 指令 UI 行為（目的地解析在後端；此處驗證 UI 
     await open(page, { chat: focusMars });
     await body(page, 'earth').click();
     await ask(page, '帶我飛到火星');
-    await expect(lastTool(page)).toHaveAttribute('data-status', await focusStatus(page), { timeout: 30000 });
+    await expect(lastTool(page)).toHaveAttribute('data-status', await focusStatus(page), { timeout: ms(30000) });
     expect(await selectedId(page)).toBe('mars');
   });
   test('未知天體 id → 失敗，選取不變', async ({ page }) => {
