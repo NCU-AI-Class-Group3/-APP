@@ -62,7 +62,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .as-dock { animation: as-in 0.16s ease-out; }
 }
-@keyframes as-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* 進場只移動位置：避免低幀率時整個面板的文字／背景因群組透明度而失去對比（CI axe color-contrast）。 */
+@keyframes as-in { from { transform: translateY(8px); } to { transform: none; } }
 /* 正式評量（常駐掛載；切到其他分頁時隱藏，作答狀態保留） */
 .as-pane[hidden] { display: none; }
 .as-formal-pane { border-top: 1px solid #24384f; }
