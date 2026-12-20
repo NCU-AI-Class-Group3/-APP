@@ -8,7 +8,7 @@ import { SceneLogic, toContractEvent, type FrameModel, type RenderSceneEvent, ty
 import './sceneDebug';
 import type { SceneDebugInfo } from './sceneDebug';
 import { PostPipeline } from './post/postPipeline';
-import { QUALITY_PRESETS, ResolutionGovernor, looksLikeIntegratedGpu, type QualityLevel } from './quality';
+import { QUALITY_PRESETS, ResolutionGovernor, governorStartStep, looksLikeIntegratedGpu, looksLikeSoftwareRenderer, type QualityLevel } from './quality';
 import { GpuTimer } from './gpuTimer';
 import { SunVisual } from './visuals/sunVisual';
 import type { FieldLineBatch, FieldLineStats } from './visuals/sunFieldLines';
@@ -68,6 +68,13 @@ export class RenderSceneController implements SceneController {
   private governor = new ResolutionGovernor(QUALITY_PRESETS.high.budgetMs);
   private readonly visuals = new Map<BodyId, SunVisual>();
   private integratedGpu = false;
+  private softwareRenderer = false;
+  /** 每次 visibilitychange 加一；與上一幀記下的值相同才代表這一幀期間頁面持續可見（R-05）。 */
+  private visibilityEpoch = 0;
+  private frameVisibilityEpoch = -1;
+  private readonly onVisibilityChange = (): void => {
+    this.visibilityEpoch += 1;
+  };
   private gpuTimer: GpuTimer | null = null;
   private autoResolution = true;
   private fallback2d = false;
@@ -99,7 +106,9 @@ export class RenderSceneController implements SceneController {
     this.renderer.setClearColor(0x05070d);
     this.renderer.info.autoReset = false; // 後處理會多次 render：每幀手動重設，統計整幀總和
     this.buildScene();
-    this.integratedGpu = looksLikeIntegratedGpu(String(this.renderer.getContext().getParameter(this.renderer.getContext().getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? this.renderer.getContext().RENDERER)));
+    const rendererName = String(this.renderer.getContext().getParameter(this.renderer.getContext().getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? this.renderer.getContext().RENDERER));
+    this.integratedGpu = looksLikeIntegratedGpu(rendererName);
+    this.softwareRenderer = looksLikeSoftwareRenderer(rendererName);
     this.applyQuality(this.integratedGpu ? 'medium' : 'high');
     this.warmUp();
     this.input = new SceneInput(canvas, window, document, {
@@ -115,6 +124,7 @@ export class RenderSceneController implements SceneController {
       onFlySpeed: (factor) => this.logic.command({ type: 'setFlySpeedScale', scale: this.logic.flySpeedScale * factor }),
     });
     canvas.addEventListener('webglcontextlost', this.onContextLost);
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
     this.publishDebugHandles();
     this.lastTime = performance.now();
     this.raf = requestAnimationFrame(this.tick);
@@ -156,6 +166,7 @@ export class RenderSceneController implements SceneController {
     cancelAnimationFrame(this.raf);
     this.input?.dispose();
     this.canvas?.removeEventListener('webglcontextlost', this.onContextLost);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.logic.dispose();
     this.post?.dispose();
     this.gpuTimer?.dispose();
@@ -412,7 +423,7 @@ export class RenderSceneController implements SceneController {
     if (!r) return;
     const p = QUALITY_PRESETS[level];
     this.quality = level;
-    this.governor = new ResolutionGovernor(p.budgetMs, {}, p.baseRenderScale < 1 ? 2 : 0);
+    this.governor = new ResolutionGovernor(p.budgetMs, {}, governorStartStep(p.baseRenderScale, this.softwareRenderer));
     // 後處理管線：需要時建立、不需要時釋放（GPU 資源生命週期）
     if (p.post && !this.post) {
       this.post = new PostPipeline(r, this.scene, this.camera, Math.max(1, this.sizeCss.w), Math.max(1, this.sizeCss.h), this.dpr, p);
@@ -555,7 +566,9 @@ export class RenderSceneController implements SceneController {
     if (this.gpuTimer) { this.gpuTimer.end(); this.gpuTimer.poll(); }
     this.frames += 1;
     this.clockS += Math.max(0, Math.min(dt, 0.25));
-    const next = this.autoResolution ? this.governor.push(dt * 1000, this.clockS) : null;
+    const steadilyVisible = document.visibilityState === 'visible' && this.frameVisibilityEpoch === this.visibilityEpoch;
+    this.frameVisibilityEpoch = this.visibilityEpoch;
+    const next = this.autoResolution ? this.governor.push(dt * 1000, this.clockS, steadilyVisible) : null;
     if (next !== null) this.applySize();
     if (!this.readyEmitted) {
       this.readyEmitted = true;

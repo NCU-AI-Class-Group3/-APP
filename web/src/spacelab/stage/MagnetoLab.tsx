@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useAppStore } from '../../app/store';
 import type { LabScene } from '../scene';
-import { useLabClock } from '../sim/labClock';
+import { clockMayAdvance, useLabClock } from '../sim/labClock';
 import { AURORA_HEIGHT_EXAGGERATION, DEFAULT_MAGNETO, MAG_DURATION_S, MAG_TIME_COMPRESSION, MagnetoSim, PrecipitationSim, boundaryTimeline, type MagnetoPhase, type WindState } from '../sim/magnetoSim';
 import { Card, LineChart, ModelCard, Notice, Readout, Readouts, Segmented, Slider, Toggle } from '../ui';
 import { CameraDirector, sideYaw } from './director';
@@ -74,7 +74,8 @@ export function MagnetoLab({ scene }: { scene: LabScene }) {
     layers.current = { director };
     let uiClock = 0;
     handle.stage.onFrame = (dt) => {
-      useLabClock.getState().tick(dt);
+      // 模擬還在追趕（拖曳時間軸、改參數後）時，時鐘先等它，否則慢的機器永遠追不上
+      if (clockMayAdvance(useLabClock.getState().t, liveRef.current.sim.time, MAG_DURATION_S)) useLabClock.getState().tick(dt);
       const t = useLabClock.getState().t;
       const s = liveRef.current;
       const act = view.update(t, dt, s);

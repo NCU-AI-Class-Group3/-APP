@@ -10,13 +10,17 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const winPy = path.join(root, 'server', '.venv', 'Scripts', 'python.exe');
 const unixPy = path.join(root, 'server', '.venv', 'bin', 'python');
 const python = process.env.SMOKE_PYTHON ?? (existsSync(winPy) ? winPy : existsSync(unixPy) ? unixPy : 'python');
+const rawScale = Number(process.env.E2E_TIME_SCALE ?? 1);
+const scale = Number.isFinite(rawScale) && rawScale >= 1 && rawScale <= 10 ? rawScale : 1;
 const API_PORT = 8010;
 const WEB_PORT = 5180;
 
 export default defineConfig({
   testDir: '.',
   testMatch: '*.spec.mjs',
-  timeout: 60_000,
+  // E2E_TIME_SCALE：慢速 runner 的等待時限係數（見 web/e2e/timeScale.mjs）；只放大時限，不改斷言
+  timeout: 60_000 * scale,
+  expect: { timeout: 5_000 * scale },
   reporter: [['list']],
   use: { baseURL: `http://127.0.0.1:${WEB_PORT}` },
   webServer: [
@@ -25,7 +29,9 @@ export default defineConfig({
       cwd: path.join(root, 'server'),
       url: `http://127.0.0.1:${API_PORT}/api/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      // E2E_TIME_SCALE：慢速 runner 的等待時限係數（見 web/e2e/timeScale.mjs）；只放大時限，不改斷言
+  timeout: 60_000 * scale,
+  expect: { timeout: 5_000 * scale },
     },
     {
       command: `npm run dev -- --host 127.0.0.1 --port ${WEB_PORT} --strictPort`,

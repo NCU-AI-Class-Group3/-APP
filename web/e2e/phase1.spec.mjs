@@ -1,6 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './test.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import { body, open, selectedId, lastTool, ask, isLive, isRealProvider } from './helpers.mjs';
+import { ms } from './timeScale.mjs';
 
 /**
  * Phase 1：正式星曆（C 的 AstronomyEngineProvider）＋正式場景（B 的 SceneController，經 A 的 App 接線）。
@@ -120,7 +121,7 @@ test.describe('正式星曆資料', () => {
     const start = await dateVal(page);
     for (let i = 0; i < 8; i++) if (await page.getByRole('button', { name: '加速' }).isEnabled()) await page.getByRole('button', { name: '加速' }).click();
     await expect(page.getByTestId('rate-label')).toHaveText('365 天/秒');
-    await expect.poll(() => dateVal(page), { timeout: 10000 }).not.toBe(start);
+    await expect.poll(() => dateVal(page), { timeout: ms(10000) }).not.toBe(start);
     await page.getByTestId('pause-button').click();
     const frozen = await dateVal(page);
     await page.waitForTimeout(700);
@@ -146,9 +147,9 @@ test.describe('正式場景整合（SceneController）', () => {
     await page.getByRole('button', { name: '飛往選取天體' }).click();
     const st = page.getByTestId('flight-status');
     await expect(st).toHaveAttribute('data-status', /pending|running|arrived/);
-    await expect(st).toHaveAttribute('data-status', 'arrived', { timeout: 30000 });
+    await expect(st).toHaveAttribute('data-status', 'arrived', { timeout: ms(30000) });
     await expect(st).toContainText('已抵達');
-    await expect(page.getByTestId('camera-altitude')).toBeVisible({ timeout: 10000 }); // A 的 SceneHub 轉送 camera 事件（≤4 Hz）
+    await expect(page.getByTestId('camera-altitude')).toBeVisible({ timeout: ms(10000) }); // A 的 SceneHub 轉送 camera 事件（≤4 Hz）
   });
 
   test('連續選取不同目的地：舊飛行不會被當成新飛行完成', async ({ page }) => {
@@ -159,7 +160,7 @@ test.describe('正式場景整合（SceneController）', () => {
     await body(page, 'venus').click();
     await page.getByRole('button', { name: '飛往選取天體' }).click();
     const st = page.getByTestId('flight-status');
-    await expect(st).toHaveAttribute('data-status', 'arrived', { timeout: 30000 });
+    await expect(st).toHaveAttribute('data-status', 'arrived', { timeout: ms(30000) });
     await expect(page.locator('[data-testid=info-body] h3')).toContainText('金星');
   });
 
@@ -175,7 +176,7 @@ test.describe('正式場景整合（SceneController）', () => {
     // 註：B 目前「左鍵拖曳旋轉」不會取消飛行（只有縮放、平移、切換自由飛行會），與 A 契約「拖曳／縮放 → cancelled(user-input)」不一致，見 INTEGRATION_NOTES。
     await page.mouse.move(c.x, c.y);
     for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -200);
-    await expect(st).toHaveAttribute('data-status', 'cancelled', { timeout: 10000 });
+    await expect(st).toHaveAttribute('data-status', 'cancelled', { timeout: ms(10000) });
     await expect(st).toContainText('使用者手動操作相機');
   });
 
@@ -187,7 +188,7 @@ test.describe('正式場景整合（SceneController）', () => {
     const tool = lastTool(page);
     await expect(tool).toHaveAttribute('data-status', 'running');
     await expect(tool).not.toContainText('已抵達');
-    await expect(tool).toHaveAttribute('data-status', 'succeeded', { timeout: 30000 });
+    await expect(tool).toHaveAttribute('data-status', 'succeeded', { timeout: ms(30000) });
     await expect(tool).toContainText('已抵達 火星');
   });
 
@@ -197,16 +198,16 @@ test.describe('正式場景整合（SceneController）', () => {
     await needLive(page);
     await body(page, 'jupiter').click();
     await page.getByRole('button', { name: '飛往選取天體' }).click();
-    await expect(page.getByTestId('flight-status')).toHaveAttribute('data-status', 'arrived', { timeout: 5000 });
+    await expect(page.getByTestId('flight-status')).toHaveAttribute('data-status', 'arrived', { timeout: ms(5000) });
   });
 
   test('相機模式、飛行速度、重設、軌道線、標籤開關', async ({ page }) => {
     const errors = await open(page);
     await needLive(page);
     await page.getByTestId('camera-mode-free').click();
-    await expect(page.getByTestId('camera-mode-free')).toHaveAttribute('aria-pressed', 'true', { timeout: 5000 });
+    await expect(page.getByTestId('camera-mode-free')).toHaveAttribute('aria-pressed', 'true', { timeout: ms(5000) });
     await page.getByTestId('camera-mode-orbit').click();
-    await expect(page.getByTestId('camera-mode-orbit')).toHaveAttribute('aria-pressed', 'true', { timeout: 5000 });
+    await expect(page.getByTestId('camera-mode-orbit')).toHaveAttribute('aria-pressed', 'true', { timeout: ms(5000) });
     await page.getByTestId('fly-speed').fill('1');
     await expect(page.getByTestId('fly-speed-label')).toContainText('×10');
     await page.getByTestId('fly-speed').fill('-1');
@@ -222,11 +223,20 @@ test.describe('正式場景整合（SceneController）', () => {
   test('真實／展示尺度切換後場景持續繪製', async ({ page }) => {
     await open(page);
     await needLive(page);
+    const frames = () => page.evaluate(() => window.__ASTRO_DEBUG__?.frames ?? 0);
+    // E-02：軟體渲染下，場景剛啟動的頭 1–2 秒有一次約 0.6 秒的長任務（首次編譯與上傳），幀間隔約 0.9 秒；
+    // 之後穩定在約 0.25 秒。量測顯示停頓來自啟動而不是尺度切換（穩定後切換，幀間隔不變）。
+    // 先等到「600 ms 內有新幀」連續成立兩次（啟動停頓已過），再驗證切換尺度後同樣在 600 ms 內繼續出幀。
+    for (let steady = 0, tries = 0; steady < 2; tries++) {
+      expect(tries, '場景啟動後一直沒有進入穩定繪製').toBeLessThan(40);
+      const f = await frames();
+      await page.waitForTimeout(ms(600));
+      steady = (await frames()) > f ? steady + 1 : 0;
+    }
     await page.getByTestId('scale-button').click();
     await expect(page.getByTestId('scale-label')).toHaveText('真實尺度');
-    const f0 = await page.evaluate(() => window.__ASTRO_DEBUG__?.frames ?? 0);
-    await page.waitForTimeout(600);
-    expect(await page.evaluate(() => window.__ASTRO_DEBUG__?.frames ?? 0)).toBeGreaterThan(f0);
+    const f0 = await frames();
+    await expect.poll(frames, { timeout: ms(600), intervals: [50] }).toBeGreaterThan(f0);
     await page.getByTestId('scale-button').click();
     await expect(page.getByTestId('scale-label')).toHaveText('展示尺度');
   });
@@ -240,7 +250,7 @@ test.describe('正式場景整合（SceneController）', () => {
     await page.waitForTimeout(500);
     const box = await page.locator('canvas').boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); // 焦點天體在畫面中心
-    await expect(page.locator('[data-testid=info-body]')).not.toHaveAttribute('data-body-id', 'mars', { timeout: 5000 });
+    await expect(page.locator('[data-testid=info-body]')).not.toHaveAttribute('data-body-id', 'mars', { timeout: ms(5000) });
   });
 });
 

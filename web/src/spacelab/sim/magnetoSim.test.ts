@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { magnetopause, parker } from '../../science';
 import { boundaryTimeline, DEFAULT_MAGNETO, MAG_CAPACITY, MAG_DURATION_S, MAG_SPAWN_X, MagnetoSim, PrecipitationSim, auroraGeometry, reSpeed } from './magnetoSim';
 import type { ParticleBuffers } from './windSim';
+import { advanceClock, CATCH_UP_HOLD_S, clockMayAdvance, type ClockCore } from './labClock';
 
 const buffers = (n = MAG_CAPACITY): ParticleBuffers => ({ position: new Float32Array(n * 3), tail: new Float32Array(n * 3), color: new Float32Array(n * 3), size: new Float32Array(n), alpha: new Float32Array(n) });
 
@@ -105,7 +106,8 @@ describe('磁層動態情境（平靜 → 增壓 → 恢復）', () => {
     const c0 = a.particleCount;
     a.advanceTo(30);
     expect(a.particleCount).toBe(c0);
-  });
+    // 共推進 110 動畫秒（3,300 步 × 上萬顆粒子），單獨執行約 2.5 秒；預設 5 秒時限在 69 個測試檔平行時偶發逾時
+  }, 20000);
 
   it('調整增壓參數會改變結果：較弱的增壓 → 內縮較少', () => {
     const strong = new MagnetoSim(DEFAULT_MAGNETO, 5);
@@ -225,4 +227,38 @@ describe('分幀快轉', () => {
     expect(sliced.advanceTo(5, 16)).toBe(false);
     expect(sliced.time).toBeLessThan(1);
   });
+});
+
+describe('拖曳時間軸後的追趕（M-13：慢機器上模擬永遠追不上播放中的時鐘）', () => {
+  // 模擬一台每幀只算得動 2 步的機器：每幀 0.2 秒，播放速度 1× 需要 6 步才跟得上。
+  const run = (hold: boolean): { lag: number; clock: number } => {
+    const sim = new MagnetoSim(DEFAULT_MAGNETO, 5);
+    let clock: ClockCore = { t: 16, rate: 1, playing: true, duration: 70, loop: false };
+    for (let frame = 0; frame < 400; frame++) {
+      if (!hold || clockMayAdvance(clock.t, sim.time, MAG_DURATION_S)) clock = advanceClock(clock, 0.2);
+      sim.advanceTo(clock.t, 2);
+    }
+    return { lag: clock.t - sim.time, clock: clock.t };
+  };
+
+  it('重現：時鐘不等模擬時，落後量只增不減', () => {
+    expect(run(false).lag).toBeGreaterThan(16);
+  });
+
+  it('修正：落後超過門檻時時鐘等待，模擬追上並維持在「已同步」的 0.6 秒內', () => {
+    const r = run(true);
+    expect(r.lag).toBeLessThan(0.6);
+    expect(r.lag).toBeGreaterThanOrEqual(0);
+    expect(r.clock).toBeGreaterThan(16);
+  });
+
+  it('正常播放（落後不超過一個步長）與往回拖曳都不擋時鐘', () => {
+    expect(clockMayAdvance(10, 10 - 1 / 30, MAG_DURATION_S)).toBe(true);
+    expect(clockMayAdvance(5, 40, MAG_DURATION_S)).toBe(true);
+    expect(clockMayAdvance(10, 10 - CATCH_UP_HOLD_S - 0.01, MAG_DURATION_S)).toBe(false);
+    // 時鐘超過模擬總長時，以模擬總長為目標，不會永遠卡住
+    expect(clockMayAdvance(MAG_DURATION_S + 30, MAG_DURATION_S, MAG_DURATION_S)).toBe(true);
+    expect(CATCH_UP_HOLD_S).toBeLessThan(0.6);
+  });
+
 });

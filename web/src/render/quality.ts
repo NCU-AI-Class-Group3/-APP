@@ -55,6 +55,22 @@ export function looksLikeIntegratedGpu(rendererString: string): boolean {
   return /intel|uhd|iris|radeon\(tm\)|radeon \d{3}m|radeon graphics|vega|swiftshader|llvmpipe|basic render/.test(s);
 }
 
+/** WebGL renderer 字串是否為軟體渲染（沒有 GPU：SwiftShader、llvmpipe、Microsoft Basic Render）。 */
+export function looksLikeSoftwareRenderer(rendererString: string): boolean {
+  return /swiftshader|llvmpipe|software|basic render/i.test(rendererString);
+}
+
+/**
+ * 動態解析度的起始階。
+ * 軟體渲染一開始就用最低階（0.5）：這種環境每一幀都超過 250 ms，而調節器把超過 250 ms 的幀
+ * 視為分頁隱藏而忽略（無法與背景節流區分），所以永遠不會自己降階——實測 SwiftShader 下
+ * 主場景幀間隔 290 ms（比例 1）→ 90 ms（0.5），太陽風實驗約 3 s → 0.45 s。
+ */
+export function governorStartStep(baseRenderScale: number, softwareRenderer: boolean): number {
+  if (softwareRenderer) return RENDER_SCALE_STEPS.length - 1;
+  return baseRenderScale < 1 ? 2 : 0;
+}
+
 /** 降階門檻的下限：60 Hz 螢幕上健康的幀（16.7 ms）不得被誤判為過載。 */
 export const VSYNC_60_FLOOR_MS = 18;
 
@@ -67,6 +83,8 @@ export interface GovernorOptions {
   readonly upStableS?: number;
   readonly upCooldownS?: number;
   readonly maxChangesPerMinute?: number;
+  /** 頁面持續可見時，連續多少幀超過 250 ms 就直接降到最低階（R-05）。 */
+  readonly slowFramesToFloor?: number;
 }
 
 /**
@@ -82,9 +100,10 @@ export class ResolutionGovernor {
   private lowSinceS: number | null = null;
   private readonly changes: number[] = [];
   private lockedFlag = false;
+  private slowRun = 0;
 
   constructor(private budgetMs: number, opts: GovernorOptions = {}, startStep = 0) {
-    this.o = { windowFrames: 30, downCooldownS: 3, upHeadroom: 0.7, upStableS: 10, upCooldownS: 30, maxChangesPerMinute: 2, ...opts };
+    this.o = { windowFrames: 30, downCooldownS: 3, upHeadroom: 0.7, upStableS: 10, upCooldownS: 30, maxChangesPerMinute: 2, slowFramesToFloor: 8, ...opts };
     this.stepIndex = Math.min(RENDER_SCALE_STEPS.length - 1, Math.max(0, startStep));
   }
 
@@ -102,6 +121,7 @@ export class ResolutionGovernor {
     this.frames.length = 0;
     this.lowSinceS = null;
     this.lockedFlag = false;
+    this.slowRun = 0;
   }
 
   private static p95(a: readonly number[]): number {
@@ -109,9 +129,32 @@ export class ResolutionGovernor {
     return s[Math.min(s.length - 1, Math.floor(0.95 * s.length))] ?? 0;
   }
 
-  /** 送入一幀（秒）；回傳新的 renderScale（有變更時）或 null。頁面隱藏造成的長幀（> 0.25 s）一律忽略。 */
-  push(frameMs: number, nowS: number): number | null {
-    if (!(frameMs > 0) || frameMs > 250) return null;
+  /**
+   * 送入一幀（毫秒）；回傳新的 renderScale（有變更時）或 null。
+   * 超過 250 ms 的長幀：呼叫端無法保證頁面在這一幀期間持續可見時（pageVisible＝false，預設）一律忽略，
+   * 因為分頁隱藏／背景節流也會造成長幀。頁面確定持續可見時，連續 slowFramesToFloor 幀都超過 250 ms
+   * 代表 GPU 真的跟不上（低於 4 fps），直接降到最低階——逐階降太慢（每階要先湊滿一個視窗，
+   * 而且每分鐘只允許調整兩次）。這是單向的一次性動作，不受冷卻與震盪鎖定限制。
+   */
+  push(frameMs: number, nowS: number, pageVisible = false): number | null {
+    if (!(frameMs > 0)) return null;
+    if (frameMs > 250) {
+      if (!pageVisible) {
+        this.slowRun = 0;
+        return null;
+      }
+      this.slowRun += 1;
+      const floor = RENDER_SCALE_STEPS.length - 1;
+      if (this.slowRun < this.o.slowFramesToFloor || this.stepIndex >= floor) return null;
+      this.stepIndex = floor;
+      this.slowRun = 0;
+      this.lastChangeS = nowS;
+      this.lowSinceS = null;
+      this.changes.push(nowS);
+      this.frames.length = 0;
+      return this.scale;
+    }
+    this.slowRun = 0;
     this.frames.push(frameMs);
     if (this.frames.length > this.o.windowFrames) this.frames.shift();
     if (this.frames.length < this.o.windowFrames || this.lockedFlag) return null;

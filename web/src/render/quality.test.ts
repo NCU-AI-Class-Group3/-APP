@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isQualityLevel, looksLikeIntegratedGpu, QUALITY_LEVELS, QUALITY_PRESETS, RENDER_SCALE_STEPS, ResolutionGovernor } from './quality';
+import { isQualityLevel, looksLikeIntegratedGpu, QUALITY_LEVELS, QUALITY_PRESETS, RENDER_SCALE_STEPS, ResolutionGovernor, governorStartStep, looksLikeSoftwareRenderer } from './quality';
 import { MAX_VISUAL_RATE, PHASE_PERIODS_S, sunPhases, VisualClock } from './visuals/sunTime';
 
 /** 以固定幀時間餵給狀態機，回傳每次調整的 [時間, scale]。 */
@@ -66,6 +66,74 @@ describe('ResolutionGovernor (anti-oscillation)', () => {
     const g = new ResolutionGovernor(14);
     for (let i = 0; i < 100; i++) expect(g.push(1000, i)).toBeNull();
     expect(g.scale).toBe(1);
+  });
+});
+
+describe('software renderer starts at the lowest render scale (E-06／E-07)', () => {
+  it('detects SwiftShader / llvmpipe / Basic Render, not real GPUs', () => {
+    expect(looksLikeSoftwareRenderer('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)')).toBe(true);
+    expect(looksLikeSoftwareRenderer('llvmpipe (LLVM 15.0.7, 256 bits)')).toBe(true);
+    expect(looksLikeSoftwareRenderer('ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11)')).toBe(true);
+    expect(looksLikeSoftwareRenderer('ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU Direct3D11)')).toBe(false);
+    expect(looksLikeSoftwareRenderer('ANGLE (AMD, AMD Radeon(TM) 740M Graphics Direct3D11)')).toBe(false);
+  });
+  it('start step: software → 0.5; otherwise unchanged (Low → 0.7, others → 1)', () => {
+    const scale = (base: number, sw: boolean) => new ResolutionGovernor(10, {}, governorStartStep(base, sw)).scale;
+    expect(scale(1, true)).toBe(0.5);
+    expect(scale(0.75, true)).toBe(0.5);
+    expect(scale(1, false)).toBe(1);
+    expect(scale(0.75, false)).toBe(0.7);
+  });
+  it('long frames are ignored when the page is not known to be steadily visible (hidden tab / background throttling)', () => {
+    const g = new ResolutionGovernor(10, {}, governorStartStep(1, false));
+    for (let i = 0; i < 200; i++) g.push(600, i * 0.6);
+    expect(g.scale).toBe(1);
+  });
+});
+
+describe('real slow GPU: sustained >250 ms frames while the page stays visible (R-05)', () => {
+  it('drops straight to the lowest step after 8 consecutive slow visible frames', () => {
+    const g = new ResolutionGovernor(10);
+    const out: Array<number | null> = [];
+    for (let i = 0; i < 8; i++) out.push(g.push(400, (i + 1) * 0.25, true));
+    expect(out.slice(0, 7).every((x) => x === null)).toBe(true);
+    expect(out[7]).toBe(0.5);
+    expect(g.scale).toBe(0.5);
+    for (let i = 0; i < 50; i++) expect(g.push(400, 3 + i * 0.25, true)).toBeNull();
+  });
+  it('a frame spanning a visibility change breaks the run (returning to a hidden tab is not a slow GPU)', () => {
+    const g = new ResolutionGovernor(10);
+    for (let round = 0; round < 10; round++) {
+      for (let i = 0; i < 7; i++) g.push(1000, round * 2 + i * 0.25, true);
+      g.push(5000, round * 2 + 1.9, false);
+    }
+    expect(g.scale).toBe(1);
+  });
+  it('isolated hitches (shader compile, loading) do not trigger it; a normal frame resets the run', () => {
+    const g = new ResolutionGovernor(14);
+    let t = 0;
+    for (let i = 0; i < 600; i++) {
+      const ms = i % 60 < 5 ? 300 : 12; // 每 60 幀有連續 5 幀卡頓
+      t += Math.min(ms, 250) / 1000;
+      g.push(ms, t, true);
+    }
+    expect(g.scale).toBe(1);
+  });
+  it('still works after the oscillation lock, and can recover upward later through the normal path', () => {
+    const g = new ResolutionGovernor(10, { upStableS: 1, upCooldownS: 1, maxChangesPerMinute: 5 });
+    let t = 0;
+    for (let i = 0; i < 8; i++) g.push(300, (t += 0.25), true);
+    expect(g.scale).toBe(0.5);
+    let up: number | null = null;
+    for (let i = 0; i < 400 && up === null; i++) up = g.push(5, (t += 0.005), true);
+    expect(up).toBe(0.6);
+    const locked = new ResolutionGovernor(10, { downCooldownS: 0, maxChangesPerMinute: 1 });
+    let u = 0;
+    for (let i = 0; i < 200; i++) locked.push(40, (u += 0.04), true);
+    expect(locked.locked).toBe(true);
+    expect(locked.scale).toBe(0.85);
+    for (let i = 0; i < 8; i++) locked.push(300, (u += 0.25), true);
+    expect(locked.scale).toBe(0.5);
   });
 });
 

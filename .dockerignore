@@ -9,6 +9,8 @@
 !web/src/data/**
 !web/src/render/ephemerisReference/data/
 !web/src/render/ephemerisReference/data/**
+!web/src/spacelab/education/data/
+!web/src/spacelab/education/data/**
 **/playwright-report
 **/test-results
 **/.env
