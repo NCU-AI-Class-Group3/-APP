@@ -212,6 +212,28 @@ test.describe('學習助教：回應處理（模擬後端）', () => {
     const errors = await openDock(page, { offline: false });
     await say(page, '測試');
     await expect(msgs(page, 'bot')).toHaveCount(1);
+    // CI 曾在面板淡入的低透明度幀上量到 1.26～1.43:1。重播實際 CSS 動畫並固定起始／中間幀，
+    // 確保可見內容從第一幀就不會因群組透明度失去對比；保留原本的 axe 驗收。
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const entryOpacities = await dock(page).evaluate((el) => {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.removeProperty('animation');
+      void el.offsetWidth;
+      const animation = el.getAnimations().find((a) => a.animationName === 'as-in');
+      if (!animation) throw new Error('找不到助教進場動畫');
+      animation.pause();
+      const duration = Number(animation.effect.getTiming().duration);
+      try {
+        return [0, duration / 2, duration].map((t) => {
+          animation.currentTime = t;
+          return Number(getComputedStyle(el).opacity);
+        });
+      } finally {
+        animation.finish();
+      }
+    });
+    expect(entryOpacities).toEqual([1, 1, 1]);
     const r = await new AxeBuilder({ page }).include('[data-testid=assistant-dock]').include('[data-testid=assistant-launcher]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
     // 鍵盤：輸入框 Enter 送出、Tab 可到送出鈕；在輸入框打 W/A/S/D 不會移動相機
