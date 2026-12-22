@@ -65,7 +65,7 @@
 | Playwright 完整 E2E | PASS：140／140，0 失敗、0 略過、沒有重試（9.7 分鐘） |
 | 真實後端 Smoke | PASS：9／9 |
 | Docker 建置＋容器 HTTP Smoke | PASS（本機 dockerd）。單 worker、32 併發上限、BM25、雲端關閉、`/api/health` 正常；啟動後約 46 MB；64 個聊天請求、16 併發全部 200，p95 32 ms |
-| GitHub CI | **BLOCKED**：無法推送（第 7 節），本分支沒有 CI 結果 |
+| GitHub CI | PASS：`3b8e306` 的 11 項全部通過（前端、pytest、安全掃描、E2E 6 個分片、Smoke、Docker），[run 51009593827](https://github.com/NCU-AI-Class-Group3/-APP/actions/runs/51009593827) |
 | 真 GPU 效能 | **NOT_RUN** |
 | 人工體驗與視覺評分 | **NOT_RUN** |
 
@@ -106,12 +106,12 @@ node gpu-bench.mjs --soak=600
 
 ## 7. 交付狀態
 
-- **推送：BLOCKED**。`git push` 回 403：組織尚未安裝 Claude GitHub App。所以沒有遠端分支、沒有 PR、沒有 CI。
+- 分支已推送，Draft PR：[NCU-AI-Class-Group3/-APP#34](https://github.com/NCU-AI-Class-Group3/-APP/pull/34)（對 `main`）。遠端 CI 通過；沒有合併。
 - PR 目標建議 `main`：`development/all`（`d3ec9c9`）缺少 `main` 的 53 個 commit，而本分支由 `main` 開出；對 `development/all` 開 PR 會混入整個 SpaceLab。沒有自行合併、沒有部署、沒有動 Render。
 
 ## 8. 仍擋住發布的事項
 
-1. 本分支沒有遠端 CI。
+1. PR 尚未經成員審查與負責人核准。
 2. RTX 4050 Laptop 沒有驗收本輪程式碼。
 3. 沒有獨立人工體驗與視覺評分（A5）；V-01～V-05 未修。
 4. K3 語義評分 NOT_EVALUATED。
@@ -124,7 +124,8 @@ node gpu-bench.mjs --soak=600
 先讀 docs/spacelab/autonomous/1222_BUGFIX_AND_E_TO_L_REPORT.md 與 REMAINING_WORK.md 最上面的表。
 已完成：BUG-01、BUG-02、EL-23（規則層）、EL-32～35、事件時間軸、課程對應視角、火星沙塵暴、冥王星小衛星軌道。
 已驗證（軟體渲染）：typecheck、Vitest 1029、pytest 572、E2E 140/140、Smoke 9/9、Docker 建置與 Smoke、首屏 275.26 kB（上限 276.9）。
-未驗證：GitHub CI、任何真 GPU 數字、人工體驗、K3 語義。維持 RELEASE_BLOCKED。
-下一步依序：1) 推送並對 main 開 Draft PR，等 CI；2) 在 RTX 5070 與 4050 執行 web/e2e/gpu-bench.mjs；3) I：地球大氣日夜或木星雲帶；4) F：V-01～V-05。
+GitHub CI 11 項也全部通過（3b8e306）。Draft PR：https://github.com/NCU-AI-Class-Group3/-APP/pull/34
+未驗證：任何真 GPU 數字、人工體驗、K3 語義。維持 RELEASE_BLOCKED。
+下一步依序：1) PR #34 的審查；2) 在 RTX 5070 與 4050 執行 web/e2e/gpu-bench.mjs；3) I：地球大氣日夜或木星雲帶；4) F：V-01～V-05。
 限制：不推 main、不強制推送、不合併、不部署、不放寬門檻、不用付費 API、不公開教師題庫。
 ```

@@ -2,7 +2,7 @@
 
 | # | 項目 | 狀態 | 需要什麼 |
 |---|---|---|---|
-| 1 | 推送分支、開 Draft PR、跑 GitHub CI | BLOCKED | 組織管理員安裝 Claude GitHub App，或由成員從 bundle 推送 |
+| 1 | 審查並核准 [NCU-AI-Class-Group3/-APP#34](https://github.com/NCU-AI-Class-Group3/-APP/pull/34) | 等待審查 | 成員審查；目標分支 `main` 需負責人確認 |
 | 2 | GPU 量測（5070 參考值、4050 驗收、EL-31） | NOT_RUN | 在該電腦執行 `web/e2e/gpu-bench.mjs`（報告第 6 節） |
 | 3 | 獨立人工體驗、視覺評分（A5）、K3 語義評分 | NOT_RUN | 真人；K3 另需本機模型 |
 | 4 | EL-29 頁面崩潰 | OPEN | 有 GPU 的長時間實走 |

@@ -21,7 +21,7 @@
 ### SpaceLab：兩個 P0 修復與 E–L 推進（2026-12-22，`claude/peaceful-edison-6cy3bw`）
 
 - 修好擴充天體搜尋（BUG-01）與尺度切換相機（BUG-02）；導航狀態、助教多步驟計畫、事件時間軸、課程對應視角、火星沙塵暴、冥王星小衛星軌道。
-- 完整結果、限制與下一步：[1222_BUGFIX_AND_E_TO_L_REPORT.md](spacelab/autonomous/1222_BUGFIX_AND_E_TO_L_REPORT.md)、[REMAINING_WORK.md](spacelab/autonomous/REMAINING_WORK.md)。維持 RELEASE_BLOCKED；GPU、人工驗收、遠端 CI 都還沒有。
+- 完整結果、限制與下一步：[1222_BUGFIX_AND_E_TO_L_REPORT.md](spacelab/autonomous/1222_BUGFIX_AND_E_TO_L_REPORT.md)、[REMAINING_WORK.md](spacelab/autonomous/REMAINING_WORK.md)。維持 RELEASE_BLOCKED；遠端 CI 通過（[NCU-AI-Class-Group3/-APP#34](https://github.com/NCU-AI-Class-Group3/-APP/pull/34)，Draft）；GPU 與人工驗收還沒有。
 
 ### v0.2.0-beta 發布候選（D，`release/v0.2.0-beta`）
 
