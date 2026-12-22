@@ -7,9 +7,10 @@ import { vec3, type Vec3 } from '../../core/vector';
 import { eclipticToThreeAxes, SCALE_CONFIGS } from '../../render/renderSpace';
 import type { RenderSceneController } from '../../render/sceneController';
 import type { FrameBody, FrameModel } from '../../render/sceneLogic';
-import { sampleOrbitRelativeKm } from '../kepler';
+import { add, length } from '../../core/vector';
+import { keplerState, sampleOrbitRelativeKm } from '../kepler';
 import { CLEAR_TAU, currentDust, SEED_LAT_DEG, SEED_LON_DEG } from '../marsDust';
-import { findWorldBody } from '../worldCatalog';
+import { findWorldBody, orbitCenterOffset } from '../worldCatalog';
 import { BODY_STYLES, COMET_NUCLEUS, DEFAULT_SMALL_BODY, type BodyStyle } from './bodyStyles';
 import { ATMO_FRAG, ATMO_VERT, BELT_FRAG, BELT_VERT, BODY_VERT, EARTH_FRAG, GAS_FRAG, PROC_FRAG, RING_FRAG, RING_VERT, ROCKY_FRAG, TAIL_FRAG, TAIL_VERT } from './shaders';
 import { makeBeltPopulations, type BeltPopulation } from './belts';
@@ -623,6 +624,17 @@ export class WorldVisuals {
         // 衛星：以「目前的場景距離／目前的真實距離」為比例，真實尺度與展示尺度（衛星距離放大）都能對上衛星位置
         const dUnits = Math.hypot(fb.renderPosition.x - parent.renderPosition.x, fb.renderPosition.y - parent.renderPosition.y, fb.renderPosition.z - parent.renderPosition.z);
         const el = wb.elements;
+        if (el.barycentric) {
+          // 繞質心的衛星：橢圓的中心是質心，用同一比例把質心位移與橢圓一起放大
+          const jd = this.jd();
+          const c = orbitCenterOffset(wb, jd).positionKm;
+          const s = dUnits / Math.max(1, length(add(c, keplerState(el, jd, wb.basis).positionKm)));
+          const t = eclipticToThreeAxes(icrfToEcliptic(c));
+          line.scale.setScalar(s);
+          line.position.set(parent.renderPosition.x + t.x * s, parent.renderPosition.y + t.y * s, parent.renderPosition.z + t.z * s);
+          line.visible = true;
+          continue;
+        }
         const dKm = Math.max(1, (el.semiMajorAxisKm * (1 - el.eccentricity * el.eccentricity)) / (1 + el.eccentricity * Math.cos(this.trueAnomaly(wb, fb, parent))));
         line.scale.setScalar(dUnits / dKm);
       }

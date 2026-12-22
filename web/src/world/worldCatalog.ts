@@ -2,7 +2,7 @@ import raw from '../../../shared/catalog/worldBodies.json';
 import type { EphemerisProvider } from '../contracts/ephemeris';
 import type { JdTdbRange } from '../contracts/ephemeris';
 import type { BodyId, BodyKind, CelestialBody, DataSource, StateVector } from '../core/types';
-import { add } from '../core/vector';
+import { add, scale, ZERO, type Vec3 } from '../core/vector';
 import { keplerState, orbitBasis, type OrbitBasis, type OrbitalElements } from './kepler';
 
 /**
@@ -10,8 +10,15 @@ import { keplerState, orbitBasis, type OrbitBasis, type OrbitalElements } from '
  * 資料由 `server/scripts/build_world_bodies.py` 自 NASA/JPL Horizons 與 SBDB 產生（見 JSON 的 `_meta` 與每筆 `sources`）。
  * 位置為吻切要素的二體傳播（ephemeris-approx）：適合視覺化與教學，不可作為星曆。
  */
+/** 軌道中心是「母天體＋伴星」的質心，不是母天體本體（冥王星的四顆小衛星繞冥王星—凱倫質心）。 */
+export interface BarycentricCenter {
+  readonly companionId: BodyId;
+  /** 伴星質量／系統總質量。 */
+  readonly companionMassFraction: number;
+}
+
 export interface WorldBody extends CelestialBody {
-  readonly elements: OrbitalElements & { readonly centerId: BodyId };
+  readonly elements: OrbitalElements & { readonly centerId: BodyId; readonly barycentric?: BarycentricCenter };
   readonly basis: OrbitBasis;
   readonly triaxialRadiiKm?: readonly [number, number, number];
   readonly tidallyLocked: boolean;
@@ -47,6 +54,7 @@ function toBody(b: (typeof raw.bodies)[number]): WorldBody {
     meanAnomalyDeg: el.meanAnomalyDeg,
     meanMotionDegPerDay: el.meanMotionDegPerDay,
     periodDays: el.periodDays,
+    ...('barycentric' in el && el.barycentric ? { barycentric: el.barycentric as BarycentricCenter } : {}),
   };
   const radiusKm = typeof b.meanRadiusKm === 'number' ? b.meanRadiusKm : null;
   const tri = Array.isArray(b.triaxialRadiiKm) && b.triaxialRadiiKm.length === 3 ? (b.triaxialRadiiKm as unknown as [number, number, number]) : undefined;
@@ -84,12 +92,25 @@ export function findWorldBody(id: BodyId): WorldBody | undefined {
   return BY_ID.get(id);
 }
 
+
+
+/** 軌道中心相對於母天體本體的位置與速度（質心軌道才不為零）。 */
+export function orbitCenterOffset(b: WorldBody, jdTdb: number): { positionKm: Vec3; velocityKmS: Vec3 } {
+  const bc = b.elements.barycentric;
+  const companion = bc ? BY_ID.get(bc.companionId) : undefined;
+  if (!bc || !companion) return { positionKm: ZERO, velocityKmS: ZERO };
+  const c = keplerState(companion.elements, jdTdb, companion.basis);
+  return { positionKm: scale(c.positionKm, bc.companionMassFraction), velocityKmS: scale(c.velocityKmS, bc.companionMassFraction) };
+}
+
 /** 擴充天體的日心 ICRF 狀態＝母天體狀態（遞迴）＋二體相對狀態。 */
 function stateOf(id: BodyId, jdTdb: number, base: EphemerisProvider): StateVector {
   const b = BY_ID.get(id);
   if (!b) return base.getState(id, jdTdb);
   if (!Number.isFinite(jdTdb)) throw new RangeError(`Invalid jdTdb: ${jdTdb}`);
-  const rel = keplerState(b.elements, jdTdb, b.basis);
+  const orbit = keplerState(b.elements, jdTdb, b.basis);
+  const center = orbitCenterOffset(b, jdTdb);
+  const rel = { positionKm: add(center.positionKm, orbit.positionKm), velocityKmS: add(center.velocityKmS, orbit.velocityKmS) };
   const parent = stateOf(b.elements.centerId, jdTdb, base);
   return {
     bodyId: id,
