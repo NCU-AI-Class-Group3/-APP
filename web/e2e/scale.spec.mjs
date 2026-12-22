@@ -119,3 +119,42 @@ test.describe('BUG-02 尺度切換', () => {
     }
   });
 });
+
+test('L：整頁蓋住場景時停止繪製、時間照走，關閉後接續；反覆切換後 GPU 資源不成長', async ({ page }) => {
+  test.setTimeout(ms(90000));
+  const errors = await open(page);
+  await ready(page);
+  const route = (p) => page.evaluate(async (x) => {
+    const r = (await import('/src/spacelab/routeStore.ts')).useRouteStore.getState();
+    if (x) r.open(x);
+    else r.close();
+  }, p);
+  const st = () => page.evaluate(() => ({ frames: window.__ASTRO_DEBUG__.frames, jd: window.__ASTRO_TEST__.state().simTimeJdTdb }));
+  await page.evaluate(() => { window.__ASTRO_TEST__.run({ type: 'setPaused', paused: false }); window.__ASTRO_TEST__.run({ type: 'setTimeRate', daysPerSecond: 1 }); });
+  await route('sources');
+  await expect(page.getByTestId('spacelab-shell')).toBeVisible({ timeout: ms(20000) });
+  await page.waitForTimeout(300);
+  const a = await st();
+  await page.waitForTimeout(700);
+  const b = await st();
+  expect(b.frames).toBe(a.frames);
+  expect(b.jd).toBeGreaterThan(a.jd);
+  await route(null);
+  await expect.poll(async () => (await st()).frames).toBeGreaterThan(b.frames);
+
+  await page.evaluate(() => window.__ASTRO_TEST__.run({ type: 'setPaused', paused: true }));
+  const lap = async () => {
+    for (const id of ['sun', 'europa', 'saturn', 'halley', 'earth']) for (const mode of ['real', 'display']) {
+      await page.evaluate(([i, m]) => { window.__ASTRO_TEST__.run({ type: 'focus', bodyId: i }); window.__ASTRO_TEST__.run({ type: 'setScale', mode: m }); }, [id, mode]);
+      await waitFrames(page, 2);
+    }
+    return page.evaluate(() => {
+      const { memory, programs } = window.__ASTRO_WORLD__.controller.getInternals().renderer.info;
+      return { ...memory, programs: programs.length };
+    });
+  };
+  const first = await lap();
+  await lap();
+  expect(await lap()).toEqual(first);
+  expect(errors).toEqual([]);
+});

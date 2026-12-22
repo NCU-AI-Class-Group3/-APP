@@ -287,6 +287,13 @@ export function loopTubes(loops: readonly (readonly (readonly number[])[])[], ra
   return { positions, indices };
 }
 
+/**
+ * 疊加球與太陽本體（128×64）用相同細分。低畫質曾用 64×32：每個面的中心比球面凹進約 0.24%，
+ * 超過 0.15% 的外推量，會穿到本體底下，Hα／EUV 出現規則網點。
+ */
+export const OVERLAY_SEGMENTS = [128, 64] as const;
+export const OVERLAY_SCALE = 1.0015;
+
 export class SunObserve {
   readonly regions: readonly RegionInfo[];
   private readonly overlay: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
@@ -312,7 +319,7 @@ export class SunObserve {
     this.regions = buildRegions(sun.spotLayout);
     const layout = sun.spotLayout;
     const atmo = sun.atmosphereLayout;
-    this.fullSphere = new THREE.SphereGeometry(1, low ? 64 : 128, low ? 32 : 64);
+    this.fullSphere = new THREE.SphereGeometry(1, ...OVERLAY_SEGMENTS);
     this.overlay = new THREE.Mesh(
       this.fullSphere,
       new THREE.ShaderMaterial({
@@ -336,7 +343,7 @@ export class SunObserve {
       }),
     );
     this.overlay.name = 'sun-observe-overlay';
-    this.overlay.scale.setScalar(1.0015);
+    this.overlay.scale.setScalar(OVERLAY_SCALE);
     this.overlay.visible = false;
     sun.mesh.add(this.overlay);
 
