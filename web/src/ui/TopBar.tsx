@@ -10,6 +10,7 @@ import { stopSceneKeys } from './keys';
 interface Props {
   provider: EphemerisProvider;
   bodies: readonly CelestialBody[];
+  catalogNote: string;
   onOpenSettings: () => void;
   onOpenReferences: () => void;
   settingsButtonRef: React.RefObject<HTMLButtonElement | null>;
@@ -17,16 +18,22 @@ interface Props {
 }
 
 /** 上方列：品牌、搜尋（combobox）、模擬日期、設定。 */
-export function TopBar({ provider, bodies, onOpenSettings, onOpenReferences, settingsButtonRef, referencesButtonRef }: Props) {
+export function TopBar({ provider, bodies, catalogNote, onOpenSettings, onOpenReferences, settingsButtonRef, referencesButtonRef }: Props) {
   const dispatch = useAppStore((s) => s.dispatch);
   // 以「模擬小時」為單位訂閱以限制重繪頻率；顯示的日期則以當下精確的 UTC 時間換算（TDB→UTC 有約 69 秒差，不可先取整再換算）。
   useAppStore((s) => Math.floor(s.simTimeJdTdb * 24));
   const [query, setQuery] = useState('');
-  const [active, setActive] = useState(-1);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const hits = searchBodies(bodies, query);
+  // 以 id 記住高亮項：目錄載入後結果會重排，用索引會指到別的天體
+  const active = hits.findIndex((b) => b.id === activeId);
   const profile = profileOf(provider);
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (active >= 0) listRef.current?.children[active]?.scrollIntoView?.({ block: 'nearest' });
+  }, [active]);
   const open = query.trim() !== '';
 
   // 「/」聚焦搜尋；在輸入元件、對話框內或帶修飾鍵時不觸發。
@@ -45,22 +52,24 @@ export function TopBar({ provider, bodies, onOpenSettings, onOpenReferences, set
   const pick = (b: CelestialBody) => {
     dispatch({ type: 'select', bodyId: b.id });
     setQuery('');
-    setActive(-1);
+    setActiveId(null);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     stopSceneKeys(e);
+    if (e.nativeEvent.isComposing) return; // 中文輸入法選字中：Enter／方向鍵屬於輸入法
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       if (hits.length === 0) return;
-      setActive((a) => (a + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length);
+      const next = e.key === 'ArrowDown' ? active + 1 : Math.max(active, 0) - 1;
+      setActiveId(hits[(next + hits.length) % hits.length]?.id ?? null);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       const hit = hits[Math.max(active, 0)];
       if (hit) pick(hit);
     } else if (e.key === 'Escape') {
       setQuery('');
-      setActive(-1);
+      setActiveId(null);
     }
   };
 
@@ -97,14 +106,14 @@ export function TopBar({ provider, bodies, onOpenSettings, onOpenReferences, set
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
-            setActive(-1);
+            setActiveId(null);
           }}
           onKeyDown={onKeyDown}
         />
-        <ul id={listId} role="listbox" aria-label="搜尋結果" hidden={!open} className="ui-results">
+        <ul ref={listRef} id={listId} role="listbox" aria-label="搜尋結果" hidden={!open} className="ui-results">
           {open && hits.length === 0 && (
             <li role="option" aria-disabled="true" aria-selected="false">
-              {`找不到「${query.trim()}」`}
+              {`找不到「${query.trim()}」${catalogNote}`}
             </li>
           )}
           {hits.map((b, i) => (

@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useAppStore } from '../app/store';
-import type { CelestialBody } from '../core/types';
+import { searchBodies } from '../ui/search';
 import { FLIGHT_CSS, FlightPad } from './FlightPad';
 import type { WorldApi } from './install';
 import { explainScene, sceneFacts } from './sceneExplain';
@@ -90,11 +90,7 @@ export function WorldHud({ api }: { api: WorldApi }) {
   void tick;
 
   const bodies = api.provider.listBodies();
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [] as CelestialBody[];
-    return bodies.filter((b) => [b.id, b.name.en, b.name.zhTW, ...(b.aliases ?? [])].some((s) => s.toLowerCase().includes(q))).slice(0, 12);
-  }, [query, bodies]);
+  const results = useMemo(() => searchBodies(bodies, query).slice(0, 12), [query, bodies]);
 
   const focus = bodies.find((b) => b.id === focusId);
   const wb = focus ? findWorldBody(focus.id) : undefined;

@@ -72,6 +72,8 @@ const render = (node: ReactNode) => act(() => root.render(node));
 const q = <T extends Element>(sel: string) => host.querySelector<T>(sel);
 const click = (el: Element | null) => act(() => { (el as HTMLElement).click(); });
 const flush = () => act(async () => { await Promise.resolve(); await Promise.resolve(); });
+/** 參考資料對話框是動態載入的 chunk：等到它掛上。 */
+const panelLoaded = () => act(async () => { await import('./ReferencePanel'); await Promise.resolve(); });
 const type = (input: HTMLInputElement, value: string) =>
   act(() => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
@@ -96,7 +98,7 @@ describe('data & provenance (no hard-coded "Mock")', () => {
     expect(q('[data-testid=provider-badge]')?.textContent).toBe('Mock 測試資料');
     expect(profileOf({ id: 'x', listBodies: () => [], getBody: formal.getBody, getState: formal.getState } as EphemerisProvider).tone).toBe('unknown');
   });
-  it('info panel keeps core fields while the reference page exposes sources and precision', () => {
+  it('info panel keeps core fields while the reference page exposes sources and precision', async () => {
     render(panel(formal));
     click(q('.ui-list li[data-id=mars]'));
     const t = q('[data-testid=info-body]')!.textContent!;
@@ -107,6 +109,7 @@ describe('data & provenance (no hard-coded "Mock")', () => {
     expect(q('[data-field=orbit] dd')?.textContent).toContain('400');
     expect(q('[data-field=precision]')).toBeNull();
     click(q('#ui-reference-btn'));
+    await panelLoaded();
     const body = q('.ui-reference-body[data-selected=true]')!;
     expect(body.textContent).toContain('36');
     expect(body.textContent).toContain('vs JPL Horizons');
@@ -387,6 +390,7 @@ describe('AI panel: kinds, tool states, suggested actions', () => {
     expect(q('[data-answer-status=insufficient-evidence]')?.textContent).toContain('資料不足');
     expect(q('[data-testid=ai-source] .ui-citation')?.textContent).toBe('[1]');
     click(q('[data-testid=ai-source] .ui-citation'));
+    await panelLoaded();
     const source = q('[data-testid=reference-focused-source]')!;
     expect(source.querySelector('a')).toBeNull();
     expect(source.textContent).toContain('計算紀錄');

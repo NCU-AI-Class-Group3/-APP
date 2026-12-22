@@ -105,14 +105,18 @@ function stateOf(id: BodyId, jdTdb: number, base: EphemerisProvider): StateVecto
 /**
  * 合成提供者：既有天體一律由 `base` 計算；擴充天體為二體近似（ephemeris-approx），有效時間範圍沿用 base（以太陽為準）。
  */
-export function makeWorldProvider(base: EphemerisProvider): EphemerisProvider {
-  const all: readonly CelestialBody[] = Object.freeze([...base.listBodies(), ...WORLD_BODIES]);
+export function makeWorldProvider(base: EphemerisProvider, extra: readonly WorldBody[] = WORLD_BODIES): EphemerisProvider {
+  // 重複 id：以 base（正式星曆）為準，擴充目錄內重複者只取第一筆；清單、查找與狀態計算用同一份索引
+  const seen = new Set(base.listBodies().map((b) => b.id));
+  const own = new Map<BodyId, WorldBody>();
+  for (const b of extra) if (!seen.has(b.id) && !own.has(b.id)) own.set(b.id, b);
+  const all: readonly CelestialBody[] = Object.freeze([...base.listBodies(), ...own.values()]);
   return {
     id: base.id,
     provenance: base.provenance,
     listBodies: () => all,
-    getBody: (id) => BY_ID.get(id) ?? base.getBody(id),
-    getState: (id, jdTdb) => (BY_ID.has(id) ? stateOf(id, jdTdb, base) : base.getState(id, jdTdb)),
-    coverage: (id): JdTdbRange | null => (base.coverage ? base.coverage(BY_ID.has(id) ? 'sun' : id) : null),
+    getBody: (id) => own.get(id) ?? base.getBody(id),
+    getState: (id, jdTdb) => (own.has(id) ? stateOf(id, jdTdb, base) : base.getState(id, jdTdb)),
+    coverage: (id): JdTdbRange | null => (base.coverage ? base.coverage(own.has(id) ? 'sun' : id) : null),
   };
 }

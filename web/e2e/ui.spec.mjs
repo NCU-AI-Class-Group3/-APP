@@ -297,8 +297,9 @@ test.describe('基本流程（原 E01–E13）', () => {
     await open(page);
     await page.fill('#ui-q', 'mars');
     await expect(page.locator('.ui-results li')).toHaveCount(1);
+    // 「火」也出現在火衛的名稱與別名裡：名稱開頭相符者在前，第一筆是火星
     await page.fill('#ui-q', '火');
-    await expect(page.locator('.ui-results li')).toHaveCount(1);
+    await expect(page.locator('.ui-results li').first()).toContainText('火星');
     await page.fill('#ui-q', 'a'); // earth / mars / ...
     await page.press('#ui-q', 'ArrowDown');
     await page.press('#ui-q', 'ArrowDown');
