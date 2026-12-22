@@ -1,4 +1,4 @@
-import { add, sub, vec3, ZERO, type Vec3 } from '../../core/vector';
+import { add, length, scale as mul, sub, vec3, ZERO, type Vec3 } from '../../core/vector';
 import { adaptiveSpeed, FlyCamera, pushOutOfBodies, type FlyInput } from './flyCamera';
 import { OrbitCamera } from './orbitCamera';
 
@@ -39,6 +39,18 @@ export interface FlightEvent {
   readonly reason?: FlightReason;
 }
 
+/** 尺度切換的換算結果（由 SceneLogic 依兩種尺度的天體位置算出；長度皆為新尺度的場景單位）。 */
+export interface RescaleInput {
+  readonly focusId: string;
+  readonly focusPositionUnits: Vec3;
+  /** 焦點天體半徑：新尺度 ÷ 舊尺度。 */
+  readonly radiusRatio: number;
+  /** 環繞距離換算（舊單位 → 新單位）。 */
+  readonly distance: (oldUnits: number) => number;
+  /** 自由飛行相機在新尺度的位置（環繞模式忽略）。 */
+  readonly flyPositionUnits: Vec3;
+}
+
 /** 對焦距離 = 天體場景半徑的倍數。 */
 export const FOCUS_DISTANCE_RADII = 4;
 /** 指數趨近速率（1/秒）。 */
@@ -49,6 +61,8 @@ export const ARRIVE_TOLERANCE = 0.01;
 export const DEFAULT_YAW_RAD = 0;
 export const DEFAULT_PITCH_RAD = 0.5;
 export const MIN_SPEED_SCALE = 0.1;
+/** 自由飛行最低速度（場景單位／秒）；靠近小天體時再隨其半徑縮小。 */
+const MIN_SPEED_UNITS = 0.05;
 export const MAX_SPEED_SCALE = 10;
 
 interface Flight {
@@ -102,7 +116,15 @@ export class CameraController {
     this.cancelFlight('superseded');
     const flight: Flight = { flightId: this.nextFlightId++, bodyId };
     this.panOffsetUnits = ZERO;
-    if (this.mode === 'free') this.mode = 'orbit';
+    if (this.mode === 'free') {
+      // 從自由飛行出發：環繞視角接在目前機位上（同一點、同一視線），再平順飛向目標；滾轉歸零
+      this.mode = 'orbit';
+      const { yawRad, pitchRad, positionUnits } = this.fly;
+      this.orbit.yawRad = yawRad + Math.PI;
+      this.orbit.pitchRad = -pitchRad;
+      this.targetUnits = sub(positionUnits, sub(this.orbit.positionUnits(), this.orbit.targetUnits));
+      this.trackedId = '';
+    }
     this.events.push({ flightId: flight.flightId, bodyId, phase: 'started' });
     if (!animate) {
       this.orbit.distanceUnits = radiusUnits * FOCUS_DISTANCE_RADII;
@@ -122,7 +144,27 @@ export class CameraController {
     this.events.push({ flightId: this.nextFlightId++, bodyId, phase: 'failed', reason });
   }
 
-  /** 尺度切換：距離單位整體改變，直接對焦（不補間）並清除追蹤偏移。 */
+  /**
+   * 尺度切換：場景單位、天體半徑與位置同時改變。保留觀察方向（yaw／pitch／roll 不動）與構圖：
+   * 環繞距離與平移依焦點半徑換算，自由飛行位置由呼叫端換算。
+   * 進行中的飛行以 cancelled(scale-changed) 結束，鏡頭直接定位到原目的地（不留在舊座標的半路上）。
+   */
+  rescale(r: RescaleInput, cancel = true): void {
+    if (cancel) this.cancelFlight('scale-changed');
+    const before = this.orbit.distanceUnits;
+    this.orbit.distanceUnits = this.goalDistanceUnits !== null ? this.goalDistanceUnits * r.radiusRatio : r.distance(before);
+    this.goalDistanceUnits = null;
+    this.panOffsetUnits = mul(this.panOffsetUnits, this.orbit.distanceUnits / before);
+    this.switchOffsetUnits = ZERO;
+    this.targetUnits = r.focusPositionUnits;
+    this.trackedId = r.focusId;
+    this.orbit.follow(add(this.targetUnits, this.panOffsetUnits));
+    this.fly.positionUnits = r.flyPositionUnits;
+    this.lastFocus = { id: r.focusId, positionUnits: r.focusPositionUnits };
+    this.freeAnchor = this.lastFocus; // 位移已換算完，下一幀不再補一次焦點位移
+  }
+
+  /** 首次對焦：直接到位（不補間）並清除追蹤偏移。 */
   snapToRadius(radiusUnits: number): void {
     this.cancelFlight('scale-changed');
     this.panOffsetUnits = ZERO;
@@ -206,14 +248,27 @@ export class CameraController {
     this.lastFocus = { id: i.focusId, positionUnits: i.focusPositionUnits };
     if (this.mode === 'free') {
       const scale = Math.min(MAX_SPEED_SCALE, Math.max(MIN_SPEED_SCALE, i.speedScale ?? 1));
-      const speed = adaptiveSpeed(Math.max(i.nearestSurfaceUnits, 0)) * (i.boost ? 5 : 1) * scale;
       // 隨焦點天體移動：相機位置是相對焦點的，世界時間快轉時不會被留在原地
       if (this.freeAnchor && this.freeAnchor.id === i.focusId) {
         const d = sub(i.focusPositionUnits, this.freeAnchor.positionUnits);
         if (Number.isFinite(d.x + d.y + d.z)) this.fly.positionUnits = add(this.fly.positionUnits, d);
       }
       this.freeAnchor = { id: i.focusId, positionUnits: i.focusPositionUnits };
-      this.fly.step(i.dtSeconds, i.flyInput, speed);
+      // 最近表面距離在隨動之後才量（時間快轉時，焦點一幀可移動數千單位）
+      let near = i.surfaces?.length ? Infinity : i.nearestSurfaceUnits;
+      let floor = MIN_SPEED_UNITS;
+      for (const s of i.surfaces ?? []) {
+        const gap = length(sub(this.fly.positionUnits, s.positionUnits)) - s.radiusUnits;
+        if (gap < near) {
+          near = gap;
+          floor = Math.min(MIN_SPEED_UNITS, s.radiusUnits * 0.2); // 小天體旁的最低速度隨半徑縮小，否則一秒就飛過頭
+        }
+      }
+      near = Math.max(near, 0);
+      const speed = adaptiveSpeed(near, 0.8, floor) * (i.boost ? 5 : 1) * scale;
+      // 單幀位移不超過到最近表面的距離：加速或低幀率時不會整顆穿過去
+      const cap = i.surfaces?.length ? Math.max(floor, (0.9 * near) / Math.max(i.dtSeconds, 1e-6)) : Infinity;
+      this.fly.step(i.dtSeconds, i.flyInput, Math.min(speed, cap));
       if (i.surfaces) this.fly.positionUnits = pushOutOfBodies(this.fly.positionUnits, i.surfaces);
       return { positionUnits: this.fly.positionUnits, lookAtUnits: add(this.fly.positionUnits, this.fly.direction()), upUnits: this.fly.up() };
     }

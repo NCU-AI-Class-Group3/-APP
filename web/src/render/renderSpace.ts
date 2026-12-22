@@ -43,6 +43,26 @@ export const SCALE_CONFIGS: Record<ScaleMode, ScaleConfig> = {
   },
 };
 
+/** 尺度換算時，距天體幾倍半徑以內保留「半徑倍數」；到兩倍此值以外改為保留物理位置。 */
+export const SCALE_NEAR_RADII = 20;
+
+/**
+ * 相機到天體的距離（以該天體半徑為單位）在兩種尺度間的對應。展示尺度的半徑是非線性放大的，不存在單一全域比例：
+ * - 近處（≤ 20 R）：倍數不變 → 天體在畫面上的大小不變；
+ * - 遠處（展示尺度 ≥ 40 R）：物理距離不變 → 行星際空間的相對方位不變；
+ * - 之間在對數空間線性銜接。單調且可逆：來回切換回到同一點，不累積漂移。
+ */
+export function convertRadii(radii: number, body: CelestialBody, to: ScaleMode): number {
+  if (radii <= SCALE_NEAR_RADII) return radii;
+  const d = SCALE_CONFIGS.display;
+  // 展示尺度的 1 個半徑相當於幾個真實半徑
+  const m = (d.radiusToUnits(body) * d.kmPerUnit) / body.meanRadiusKm;
+  const slope = 1 + Math.log2(m);
+  const u = radii / SCALE_NEAR_RADII;
+  if (to === 'real') return u < 2 ? SCALE_NEAR_RADII * u ** slope : radii * m;
+  return u < 2 * m ? SCALE_NEAR_RADII * u ** (1 / slope) : radii / m;
+}
+
 /** ECLIPJ2000（X, Y 在黃道面，Z 指向黃北極）→ Three.js（Y 朝上）。為行列式 +1 的純旋轉。 */
 export function eclipticToThreeAxes(v: Vec3): Vec3 {
   return vec3(v.x, v.z, -v.y);

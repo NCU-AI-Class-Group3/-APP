@@ -523,11 +523,12 @@ export class WorldVisuals {
       }
     }
 
-    // 動態 near plane：接近小天體（半徑遠小於 1 場景單位）時不被近平面裁切
-    const focus = byId.get(model.focusId);
-    if (focus) {
-      const near = Math.min(1e-3, Math.max(1e-8, focus.radiusUnits * 0.05));
-      if (Math.abs(int.camera.near - near) > near * 1e-6) {
+    // 動態 near plane：依相機到最近天體表面的距離，貼近小天體（半徑可小到 2.4e-4 單位）時不被近平面裁切，自由飛行也適用
+    let gap = Infinity;
+    for (const b of model.bodies) gap = Math.min(gap, Math.hypot(b.renderPosition.x, b.renderPosition.y, b.renderPosition.z) - b.radiusUnits);
+    if (Number.isFinite(gap)) {
+      const near = Math.min(1e-3, Math.max(1e-8, gap * 0.5));
+      if (Math.abs(int.camera.near - near) > near * 0.1) {
         int.camera.near = near;
         int.camera.updateProjectionMatrix();
       }
