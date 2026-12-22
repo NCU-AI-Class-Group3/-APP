@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -198,8 +199,11 @@ def bodies_in(text: str) -> list[str]:
     taken: list[tuple[int, int]] = []
     for alias, bid in alias_index():
         if alias.isascii() and len(alias) < 3:
-            continue
-        i = low.find(alias)
+            # 兩個字母的英文名（Io）：只在獨立成詞時指認，避免命中其他單字
+            m = re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", low)
+            i = m.start() if m else -1
+        else:
+            i = low.find(alias)
         if i < 0 or any(a <= i < b for a, b in taken):
             continue
         taken.append((i, i + len(alias)))

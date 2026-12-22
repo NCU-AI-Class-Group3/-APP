@@ -29,13 +29,14 @@ from app.ai.service import numbers_are_grounded
 from app.config import Settings
 from app.rag.knowledge import KnowledgeBase
 from app.tutor import formal
-from app.tutor import calc, concepts, distance as dist, materials
+from app.tutor import bodycalc, calc, concepts, distance as dist, materials, predict
 from app.tutor.scene import (
     KIND_LABEL,
     Fact,
     SceneSnapshot,
     active_run,
     _Model,
+    alias_index,
     bodies_in,
     body_facts,
     body_name,
@@ -150,6 +151,8 @@ EVENT_Q = re.compile(r"cme|日冕物質|拋射|事件|前緣|磁層|磁暴|極�
 COMPARE_Q = re.compile(r"差別|差異|不同|不一樣|比較|對照|差在|兩個情境|兩種情境|兩組|情境\s*[ab]\b|剛才那次|上一次|這次和|跟剛才|兩次|哪些數據|哪些資料支持")
 ATTR_Q = re.compile(r"多大|半徑|大小|直徑|多遠|距離|光行|光要|週期|一圈|公轉|自轉|質量|多重|幾顆|介紹|是什麼樣|簡介")
 WHY_Q = re.compile(r"為什麼|為何|怎麼|如何|是不是|是否|嗎[？?]?$|對嗎|正確嗎|差別|有何不同|代表|表示|原因|一定|能不能|可以.{0,6}嗎|會不會")
+#: 明確在問原因（不含「嗎／是否」這類確認題）
+CAUSE_Q = re.compile(r"為什麼|為何|什麼原因|怎麼會")
 #: 問主世界太陽此刻的觀測狀態：波段、剖面與探針、選取的活動區
 SUN_OBS_Q = re.compile(r"波段|白光|h\s*α|h-?alpha|euv|極紫外|假色|合成外觀|剖面|切面|這一層|哪一層|探針|活動區|這個黑子|這群黑子|我(現在)?看到的(太陽|顏色|亮)|畫面上的太陽", re.IGNORECASE)
 WHERE_Q = re.compile(r"(現在|目前).{0,6}(在哪|看的是|看什麼|是什麼時間|幾點|時間)|我(現在)?在(哪|看)|這是哪")
@@ -177,6 +180,39 @@ SCHEMA = {
     "required": ["sufficient", "answer", "used"],
 }
 RULES_MODEL = ModelOut(provider="rules", model="tutor-rules-v1")
+
+
+#: 模型不得宣稱操作的結果（做了或做不到都不行）：操作由前端的允許清單執行並讀回實際狀態（EL-23、EL-26）
+CLAIM = re.compile(
+    r"我(已經|已|剛剛?|正在|會|來|這就)?(幫你|為你|替你|帶你)?(暫停|切換|飛往|飛到|飛去|前往|執行|調整|設定|移動|改成|改為)(了|到|好)?"
+    r"|(已經|已|正在)(幫你|為你|替你|帶你)?(切換到|飛往|飛到|移動到|執行)|(你|我們|鏡頭|相機)(現在)?(已經|已)(抵達|到了?)"
+    r"|(無法|不能|沒辦法)(真正|實際)?(地)?(帶你|幫你|替你|為你)|我(無法|不能|沒辦法)(真正|實際)?(執行|操作|移動|控制|切換|飛)"
+    r"|我看到|從畫面(上)?看"
+)
+_NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def mislabels_catalog(answer: str, facts: list[Fact]) -> bool:
+    """把目錄值／狀態說成「假設」（EL-23）：句子說是假設，句中的數字卻只出現在非假設的事實裡。"""
+    nums = lambda t: {n.replace(",", "") for n in _NUM.findall(t)}  # noqa: E731
+    assumed = set().union(*(nums(f.text) for f in facts if f.kind in ("assumption", "limit", "concept")), set())
+    solid = set().union(*(nums(f.text) for f in facts if f.kind in ("catalog", "state")), set())
+    for sent in re.split(r"[。！？\n]", answer):
+        if re.search(r"假設(值|的)?", sent) and not re.search(r"(不是|並非|非)假設", sent):
+            found = nums(sent)
+            if found & (solid - assumed) and not found & assumed:
+                return True
+    return False
+
+
+#: 小模型偶爾輸出的異體／簡體字；只收「在繁體中文裡一定是錯字」的詞，避免誤改
+_VARIANTS = (("那里", "那裡"), ("這里", "這裡"), ("哪里", "哪裡"), ("里面", "裡面"), ("太阳", "太陽"), ("地磁场", "地磁場"), ("为什么", "為什麼"), ("温度", "溫度"))
+
+
+def to_traditional(text: str) -> str:
+    for a, b in _VARIANTS:
+        text = text.replace(a, b)
+    return text
 
 
 @dataclass
@@ -239,6 +275,12 @@ class TutorService:
             return list(dict.fromkeys([cur or s.focus_id, *named])), None, []
         if named:
             return named, None, []
+        # 「帶我去木衛二，告訴我它繞誰運行」：操作子句不是提問，但它點名的天體就是後面「它」的對象
+        if PRONOUN.search(q) or PARENT_Q.search(q):
+            head = req.question.split("它")[0]
+            going = [b for b in bodies_in(head) if b in catalog()] if head != req.question else []
+            if going:
+                return [going[-1]], None, []
         if PREVIOUS.search(q):
             prev = [b for b in s.previous_focus_ids if b != s.focus_id and b in catalog()]
             hist = [t.focus_id for t in reversed(req.history) if t.focus_id and t.focus_id != s.focus_id and t.focus_id in catalog()]
@@ -314,7 +356,8 @@ class TutorService:
         facts.append(Fact("DL", "距離的定義與精度", f"{dist.SCALE_NOTE}。{dist.precision_note(subject)}", "limit"))
         lines = "；".join(f"到{body_name(r)} {f.text}" for r, f in zip(ask.references, facts) if f.kind == "state")
         if ask.kind == "view":
-            reply = f"不會。{sn}此刻{lines}。{dist.SCALE_NOTE}。會改變的只有相機到天體的距離（畫面上看起來的大小）。"
+            head = "沒有改變" if re.search(r"有(沒有)?(改變|變|不同)|(改變|變)了", clause) else "不會"
+            reply = f"{head}。{sn}此刻{lines}。{dist.SCALE_NOTE}。尺度切換只改變畫面的畫法；會讓這個距離改變的是模擬時間前進（軌道位置變了），目前時刻是 {dist.when(s)}{'，時間暫停中' if s.paused else ''}。"
         else:
             reply = f"{sn}此刻{lines}。時刻：{dist.when(s)}。{dist.SCALE_NOTE}。"
             if s.learning_level != "basic":
@@ -361,6 +404,10 @@ class TutorService:
         scored = concepts.find_scored(q, s.module_id)
         # 概念題（命中概念卡、且不是在問天體的基本屬性）：概念優先，天體資料只當背景
         attr = bool(ATTR_Q.search(q) or PARENT_Q.search(q))
+        # 問的是某個天體，命中的卻是談別的天體的卡片（例：「火星為什麼是紅色」只靠「顏色」命中極光卡）：不拿來充數
+        if bodies and scored and not any(b in ("sun", "earth", "moon") for b in bodies):
+            names = [a for a, b in alias_index() if b in bodies]
+            scored = [(n, c) for n, c in scored if n >= 3 or c.module_id == "G" or any(a in (c.basic + c.advanced).lower() for a in names)]
         concept_first = bool(scored) and (bool(NO_DATA.search(q)) or (not attr and (scored[0][0] >= 2 or bool(WHY_Q.search(q)))))
         for i, b in enumerate(bodies[:3]):
             bf = body_facts(s, b, prefix="B" if i == 0 else f"B{chr(ord('a') + i)}")
@@ -487,12 +534,32 @@ class TutorService:
                         resp.suggestions = [*resp.suggestions, Suggestion(type="focus", label=f"飛往母行星{body_name(parent)}", body_id=parent)]
             return done(resp)
 
+        pr = predict.predict(req.question, s)
+        if pr is not None:
+            fo = [FactOut(id=f.id, label=f.label, text=f.text, kind=f.kind, kind_label=KIND_LABEL[f.kind], source_id=f.source_id) for f in [*scene_facts(s), *pr.facts]]
+            sugg = [Suggestion(type="compare", label="建立對照實驗來驗證（會先預覽）", key=pr.key, value=pr.value)] if s.event is not None and s.comparison is None and s.event.hits_earth else [Suggestion(type="openPage", label="到「太空天氣（日地事件）」動手驗證", page="space-weather")]
+            return done(AskResponse(
+                reply=pr.reply, status="answered", mode="rules", model=ModelOut(provider="rules", model=RULES_MODEL.model, fallback=True, fallback_reason="deterministic-calc"),
+                facts=fo, used_ids=pr.used, limits=[f.text for f in pr.facts if f.kind == "limit"], suggestions=[*sugg, Suggestion(type="quiz", label="出一題考考我", module_id="M6")], **base,
+            ))
+
         bodies, need_clarify, options = self._resolve(req)
         if need_clarify is not None:
             names = "、".join(o.label for o in options)
             if need_clarify.label == "clarify-current":
                 return done(AskResponse(reply=f"你說的「它」有兩個可能：相機正在觀察的{options[0].label}，或你手動選取的{options[-1].label}。你想問哪一個？", status="clarify", mode="rules", model=RULES_MODEL, clarify_options=options, **base))
             return done(AskResponse(reply=f"你說的「剛才那個」可能是：{names}。你指的是哪一個？", status="clarify", mode="rules", model=RULES_MODEL, clarify_options=options, **base))
+
+        want = bodycalc.wants(req.question)
+        if want is not None and not calc.compute(req.question) and (bodies or not concepts.find_scored(req.question, s.module_id)):
+            target = bodies[0] if bodies else s.focus_id
+            ca = bodycalc.answer(want, target, req.question)
+            bfx = body_facts(s, target)
+            fo = [FactOut(id=f.id, label=f.label, text=f.text, kind=f.kind, kind_label=KIND_LABEL[f.kind], source_id=f.source_id) for f in [*scene_facts(s), *bfx, *ca.facts]]
+            return done(AskResponse(
+                reply=ca.reply, status="answered" if ca.ok else "insufficient", mode="rules", model=ModelOut(provider="rules", model=RULES_MODEL.model, fallback=True, fallback_reason="deterministic-calc"),
+                facts=fo, used_ids=[f.id for f in ca.facts], resolved_body_id=target, suggestions=[Suggestion(type="focus", label=f"飛往{body_name(target)}", body_id=target)] if target != s.focus_id else [], **base,
+            ))
 
         ctx = self._context(req, bodies)
         no_data = bool(NO_DATA.search(req.question))
@@ -539,6 +606,12 @@ class TutorService:
                     model = ModelOut(provider=result.provider, model=result.model)
                 else:
                     model = ModelOut(provider="rules", model=RULES_MODEL.model, fallback=True, fallback_reason=llm[3])
+        if mode == "rules" and ctx.topic == "body" and ctx.concept is None and CAUSE_Q.search(req.question) and not ATTR_Q.search(req.question):
+            # 問的是原因，手上只有目錄數值：把數值當答案就是答非所問，明說沒有依據
+            return done(AskResponse(
+                reply=f"我手上只有{body_name(ctx.resolved_body or s.focus_id)}的目錄數值與軌道資料，沒有解釋這個原因的教材，所以不亂猜。目前能告訴你的是：{reply}",
+                status="insufficient", mode="rules", model=model, used_ids=used, suggestions=self._suggest(req, ctx), **common,
+            ))
         if no_data:
             reply = "（提醒：平台沒有即時資料與預報；以下只針對目前的模擬情境。）" + reply
         return done(AskResponse(reply=reply, status="answered", mode=mode, model=model, used_ids=used, suggestions=self._suggest(req, ctx), **common))
@@ -603,14 +676,17 @@ class TutorService:
             if not numbers_are_grounded(answer, grounded):
                 holder["why"], holder["detail"] = "ungrounded", "number"
                 raise bad
-            if re.search(r"我(已經|已|幫你)(暫停|切換|飛|執行|調整|設定)|我看到|從畫面(上)?看", answer):
+            if CLAIM.search(answer):
                 holder["why"], holder["detail"] = "ungrounded", "claim"
+                raise bad
+            if mislabels_catalog(answer, ctx.facts):
+                holder["why"], holder["detail"] = "ungrounded", "label"
                 raise bad
             # 實體查核：回答提到的天體必須出現在事實、段落或問題裡（防止把上一輪對話的天體搬過來）
             if set(bodies_in(answer)) - allowed_bodies:
                 holder["why"], holder["detail"] = "ungrounded", "entity"
                 raise bad
-            holder["answer"], holder["used"] = answer.strip()[:1500], ids
+            holder["answer"], holder["used"] = to_traditional(answer.strip())[:1500], ids
 
         # 觀察對象換了之後，先前的對話談的是別的天體：不交給模型，避免沿用舊答案
         history = [t for t in req.history[-4:] if ctx.resolved_body is None or t.focus_id in (None, ctx.resolved_body)]

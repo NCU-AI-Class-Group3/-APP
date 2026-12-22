@@ -33,6 +33,8 @@ FOLLOW_UP = re.compile(r"^那|呢[？?。\s]*$")
 PRONOUN = re.compile(r"它|牠|祂|這顆|這個天體|這個星球|這裡|這個衛星|這顆星")
 #: 這些是事件或公式題，不走天體距離
 NOT_BODY = re.compile(r"cme|前緣|日冕物質|磁層頂|弓形震波|太陽風|極光|光.{0,4}(要|需要|走)多久|螺旋", re.IGNORECASE)
+#: 「日地距離」「地月距離」這類合稱：展開成明確的主體與參考端
+PAIR_TERMS = ((re.compile(r"日地|地日|太陽和地球|太陽與地球|太陽跟地球"), "地球離太陽的"), (re.compile(r"地月|月地"), "月球離地球的"), (re.compile(r"日月"), "月球離太陽的"))
 PREP = r"(?:離|距離|距|跟|和|與|到|離開|相對於)\s*"
 
 
@@ -68,8 +70,16 @@ def current_subject(s: SceneSnapshot, last_subject: str | None) -> tuple[str | N
 ACTION_CLAUSE = re.compile(r"^(請|再|然後|接著|並|先)*\s*(帶我|飛到|飛去|飛往|前往|回到?|去看|切到|切換|跳到|移到|打開|開啟|進入|暫停|繼續|跟隨|跟著)")
 
 
+def expand_pairs(q: str) -> str:
+    """「物理日地距離」→「物理地球離太陽的距離」；只在合稱後面緊接「距離／相距／有多遠」時展開。"""
+    for pat, rep in PAIR_TERMS:
+        q = re.sub(rf"(?:{pat.pattern})(?:之間)?(?:的)?(?=距離|相距|有?多遠|間距)", rep, q)
+    return q
+
+
 def clauses(q: str) -> list[str]:
     """把一句話拆成子句；「帶我去母行星，再回到剛才的位置」這類操作子句不是提問，另由前端的允許清單處理。"""
+    q = expand_pairs(q)
     out: list[str] = []
     for part in re.split(r"[？?。！!；;\n]+", q):
         keep = [c.strip() for c in re.split(r"[，,]", part) if c.strip() and not ACTION_CLAUSE.search(c.strip())]
@@ -97,7 +107,8 @@ def distance_clause(q: str, prev_question: str | None) -> str | None:
 
 
 def parse(q: str, s: SceneSnapshot, last_subject: str | None, prev_question: str | None) -> DistanceAsk:
-    if VIEW_Q.search(q) and not DIST_Q.search(q.replace("拉遠", "").replace("推遠", "")):
+    # 「換了尺度，距離有改變嗎」也含「距離…嗎」：問的是會不會變；view 的回答同樣附上數值
+    if VIEW_Q.search(q) and (re.search(r"改變|影響|不同|一樣|有差|變(大|小|了|遠|近|長|短)|會變", q) or not DIST_Q.search(q.replace("拉遠", "").replace("推遠", ""))):
         kind = "view"
     elif CAMERA_Q.search(q):
         kind = "camera"
