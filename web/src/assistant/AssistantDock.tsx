@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { useAppStore } from '../app/store';
 import { julianDateTdbToDate } from '../core/time';
 import { previewStillValid, staleness, type Staleness } from './staleness';
-import { supersededFlightNote, type FlightTarget } from './flightNotes';
+import { lastTripId, tripText, useNavigation, whenTripEnds, type Trip } from '../world/navigation';
+import { parsePlan, PlanRun, type PlanState, type StepStatus } from './plan';
 import { loadEduContent, type EduContent } from '../spacelab/education/content';
 import { useLabStore } from '../spacelab/labStore';
 import { useRouteStore } from '../spacelab/routeStore';
 import { EVENT_PARAM_LIMITS, useWorldEvent } from '../world/worldEvent';
 import { formatDistanceKm, previousFocusIds, sceneForTutor, worldSnapshot } from '../world/worldState';
-import { describeAction, execute, needsConfirm, parseAction, previewAction, type Action, type ActionEnv } from './actions';
+import { captureView, describeAction, execute, focusBody, returnTo, needsConfirm, parseAction, previewAction, type Action, type ActionEnv } from './actions';
 import './assistant.css';
 import FormalAssessment from './FormalAssessment';
 import { formalRefusal, isFormalAnswerRequest, type FormalOpen } from './formalGuard';
@@ -35,6 +36,7 @@ type Msg =
   | { readonly id: number; readonly kind: 'bot'; readonly resp: AskResponse; readonly question: string; readonly auto: boolean }
   | { readonly id: number; readonly kind: 'preview'; readonly action: Action; readonly lines: readonly string[]; readonly followUp: string | null; readonly validFocusId?: string | null; state: 'pending' | 'done' | 'cancelled' }
   | { readonly id: number; readonly kind: 'result'; readonly ok: boolean; readonly text: string; readonly undo: { readonly label: string; run(): void } | null; undone: boolean }
+  | { readonly id: number; readonly kind: 'plan'; readonly run: PlanRun }
   | { readonly id: number; readonly kind: 'note'; readonly text: string };
 
 interface QuizState {
@@ -47,7 +49,7 @@ interface QuizState {
 }
 
 interface WorldLike {
-  readonly provider: { listBodies(): ReadonlyArray<{ id: string; name: Record<string, string | undefined>; aliases?: readonly string[] }> };
+  readonly provider: { listBodies(): ReadonlyArray<{ id: string; name: Record<string, string | undefined>; aliases?: readonly string[]; parentId?: string | null }> };
 }
 const worldApi = (): WorldLike | undefined => (window as unknown as { __ASTRO_WORLD__?: WorldLike }).__ASTRO_WORLD__;
 
@@ -74,6 +76,34 @@ const newSubmissionId = (): string => `s${Date.now().toString(36)}${Math.random(
 function SourceTag({ id, edu }: { id: string; edu: EduContent | null }) {
   const s = resolveSource(id, edu);
   return <span className="as-src">〔來源：{s.url ? <a href={s.url} target="_blank" rel="noreferrer noopener">{s.title}</a> : s.title}〕</span>;
+}
+
+const PLAN_LABEL: Readonly<Record<PlanState, string>> = { preview: '執行前預覽', running: '執行中', paused: '等你看完', done: '全部完成', cancelled: '已取消', failed: '未完成', invalid: '已失效' };
+const STEP_LABEL: Readonly<Record<StepStatus, string>> = { waiting: '等待', running: '進行中', done: '完成', stopped: '未完成' };
+
+function PlanCard({ run, busy, onUndo }: { run: PlanRun; busy: boolean; onUndo: () => void }) {
+  const next = run.steps[run.index];
+  return (
+    <div className="as-msg as-preview" data-testid="assistant-msg" data-role="plan" data-state={run.state}>
+      <span className="as-tag">{PLAN_LABEL[run.state]}</span>
+      <strong>多步驟計畫</strong>
+      <ol>
+        {run.steps.map((s, i) => (
+          <li key={i} data-status={run.status[i]}>{s.text}{run.state !== 'preview' && <em>（{STEP_LABEL[run.status[i] ?? 'waiting']}）</em>}</li>
+        ))}
+      </ol>
+      {run.note && <div className="as-dim">{run.note}</div>}
+      <div className="as-row">
+        {(run.state === 'preview' || run.state === 'paused') && (
+          <button type="button" className="as-primary" disabled={busy} data-testid="plan-next" onClick={() => void run.advance()}>
+            {run.state === 'preview' ? '開始執行' : `繼續：${next?.text ?? ''}`}
+          </button>
+        )}
+        {run.active && <button type="button" data-testid="plan-cancel" onClick={() => run.cancel()}>取消計畫</button>}
+        {!run.active && run.moved && <button type="button" data-testid="plan-undo" onClick={onUndo}>復原：回到出發前的位置</button>}
+      </div>
+    </div>
+  );
 }
 
 const jdLabel = (jdTdb: number): string => julianDateTdbToDate(jdTdb).toISOString().slice(0, 10);
@@ -110,56 +140,35 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
 
   const env = useMemo<ActionEnv>(() => {
     const name = (id: string): string => bodyNames().find((b) => b.id === id)?.names[0] ?? id;
-    return { hasBody: (id) => bodyNames().some((b) => b.id === id), bodyName: name, previousFocusId: () => previousFocusIds()[0] ?? null };
+    return { hasBody: (id) => bodyNames().some((b) => b.id === id), bodyName: name, previousFocusId: () => useNavigation.getState().history.at(-1)?.bodyId ?? previousFocusIds()[0] ?? null };
   }, []);
 
   const push = useCallback((m: Msg) => setMsgs((list) => [...list, m].slice(-80)), []);
   const pollRef = useRef<(() => void) | null>(null);
   /**
-   * 飛行追蹤：動作只代表「已開始」。之後每 0.5 秒讀世界狀態——
-   * 觀察對象被改掉＝「已取消」；相機最近的天體就是目標且離表面距離穩定下來＝「已抵達」。同時間只追蹤最後一段飛行。
+   * 飛行追蹤：動作只代表「已開始」。結果只來自場景的 flight 事件（world/navigation，和主畫面導航列同一份狀態）：
+   * 收到 arrived 才說「已抵達」；被新的航程取代、手動接手、切換尺度都明講已取消（EL-32）。
    */
-  const flightRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  /** 正在追蹤、尚未回報結果的那段飛行（EL-32：被新的飛行取代時要明講，不能無聲消失）。 */
-  const pendingFlightRef = useRef<FlightTarget | null>(null);
+  const watchers = useRef(new Set<() => void>());
   const trackFlight = useCallback(
-    (targetId: string, targetName: string) => {
-      if (flightRef.current) clearInterval(flightRef.current);
-      const superseded = supersededFlightNote(pendingFlightRef.current, { id: targetId, name: targetName });
-      if (superseded) push({ id: nextId(), kind: 'note', text: superseded });
-      pendingFlightRef.current = { id: targetId, name: targetName };
-      let last = Number.NaN;
-      let stable = 0;
-      let ticks = 0;
-      const stop = (): void => {
-        if (flightRef.current) clearInterval(flightRef.current);
-        flightRef.current = null;
-        pendingFlightRef.current = null;
-      };
-      flightRef.current = setInterval(() => {
-        ticks += 1;
+    (targetId: string, targetName: string, afterTripId: number) => {
+      const off = whenTripEnds({ bodyId: targetId, name: targetName }, afterTripId, (t, next) => {
+        watchers.current.delete(off);
+        if (!t) return push({ id: nextId(), kind: 'note', text: `飛往${targetName}：一直沒有收到抵達的結果，我不能確認已經到了。` });
+        if (t.reason === 'superseded' && next === targetName) return; // 同一個目標再飛一次，不算改道
+        if (t.status !== 'arrived') return push({ id: nextId(), kind: 'note', text: `${tripText(t, next)}。` });
         const snap = worldSnapshot();
-        if (snap.focusId !== targetId) {
-          stop();
-          push({ id: nextId(), kind: 'note', text: `飛往${targetName}的行程已取消：觀察對象現在是${snap.focusName}。之後的「它」指的是${snap.focusName}。` });
-          return;
-        }
         const alt = snap.camera?.nearestId === targetId ? snap.camera.altitudeKm : null;
-        if (alt !== null && Number.isFinite(last) && Math.abs(alt - last) <= 0.004 * Math.max(alt, 1)) stable += 1;
-        else stable = 0;
-        if (alt !== null) last = alt;
-        if (stable >= 2) {
-          stop();
-          push({ id: nextId(), kind: 'note', text: `已抵達${targetName}（相機離表面約 ${alt !== null ? formatDistanceKm(alt) : '—'}${snap.scaleMode === 'display' ? '，展示尺度的畫面換算值' : ''}）。` });
-        } else if (ticks >= 60) {
-          stop();
-          push({ id: nextId(), kind: 'note', text: `飛往${targetName}超過 30 秒仍未穩定（可能正在自由飛行或時間快轉中）；觀察對象仍是${targetName}。` });
-        }
-      }, 500);
+        push({ id: nextId(), kind: 'note', text: `已抵達${targetName}${alt !== null ? `（相機離表面約 ${formatDistanceKm(alt)}${snap.scaleMode === 'display' ? '，展示尺度的畫面換算值' : ''}）` : ''}。` });
+      });
+      watchers.current.add(off);
     },
     [push],
   );
-  useEffect(() => () => { if (flightRef.current) clearInterval(flightRef.current); }, []);
+  useEffect(() => {
+    const set = watchers.current;
+    return () => set.forEach((off) => off());
+  }, []);
   const modelStateRef = useRef<string | null>(null);
   /** 曾經降級（模型失敗、逾時或後端離線）且尚未通知恢復。 */
   const degradedRef = useRef(false);
@@ -239,11 +248,11 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
       if (r.kind === 'aborted') return;
       pollRef.current?.();
       setStatus('offline');
-      const off = offlineAnswer(question, snap, edu, FAIL_REASON[r.kind] ?? r.kind);
+      const off = offlineAnswer(question, snap, edu, FAIL_REASON[r.kind] ?? r.kind, env.bodyName);
       // 後端離線時由面板自己擋：不代答尚未交卷的正式評量題
       push({ id: nextId(), kind: 'bot', resp: formalOpen && isFormalAnswerRequest(question, formalOpen.prompt) ? { ...off, reply: formalRefusal(formalOpen), status: 'refused', facts: [], passages: [], usedIds: [], suggestions: [] } : off, question, auto });
     },
-    [edu, push, useModel],
+    [edu, env, push, useModel],
   );
 
   const startQuiz = useCallback(
@@ -283,9 +292,10 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
         return;
       }
       if (a.type === 'review') return setTab('progress');
+      const tripBefore = lastTripId();
       const res = execute(a, env);
       push({ id: nextId(), kind: 'result', ok: res.ok, text: res.message, undo: res.undo ?? null, undone: false });
-      if (res.ok && res.flight) trackFlight(res.flight.targetId, res.flight.targetName);
+      if (res.ok && res.flight) trackFlight(res.flight.targetId, res.flight.targetName, tripBefore);
       if (!res.ok) return;
       if (a.type === 'compare' || a.type === 'showRun' || a.type === 'restore' || a.type === 'eventParam') {
         setBusy(true);
@@ -316,6 +326,31 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
     [env, push, runAction],
   );
 
+  // 多步驟計畫：同時間只有一份有效；新的計畫會取消舊的
+  const planRef = useRef<PlanRun | null>(null);
+  const startPlan = useCallback(
+    (steps: ConstructorParameters<typeof PlanRun>[0], originId: string): void => {
+      planRef.current?.cancel();
+      const flight = (bodyId: string, go: () => void) =>
+        new Promise<{ trip: Trip | null; next?: string }>((resolve) => {
+          const after = lastTripId();
+          go();
+          whenTripEnds({ bodyId, name: env.bodyName(bodyId) }, after, (trip, next) => resolve({ trip, ...(next ? { next } : {}) }));
+        });
+      const run = new PlanRun(steps, { bodyId: originId, view: captureView() }, {
+        fly: (s) => flight(s.bodyId, () => focusBody(s.bodyId)),
+        back: (view, id) => flight(id, () => returnTo(view, id)),
+        ask: (question) => ask(question),
+        onChange: () => setMsgs((l) => [...l]),
+      });
+      planRef.current = run;
+      push({ id: nextId(), kind: 'plan', run });
+    },
+    [ask, env, push],
+  );
+  useEffect(() => planRef.current?.sceneChanged(focusId), [focusId]);
+  useEffect(() => () => planRef.current?.cancel(), []);
+
   const send = useCallback(
     (raw: string): void => {
       const q = raw.trim();
@@ -325,16 +360,16 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
       setText('');
       const ev = useWorldEvent.getState();
       const before = worldSnapshot();
-      const intent = parseIntent(q, { bodies: bodyNames(), hasEvent: ev.startJdTdb !== null, hasComparison: ev.comparison !== null, bzNt: ev.params.bzNt, focusId: before.focusId, parentId: before.parentId });
+      const ctx = { bodies: bodyNames(), hasEvent: ev.startJdTdb !== null, hasComparison: ev.comparison !== null, bzNt: ev.params.bzNt, focusId: before.focusId, parentId: before.parentId };
+      const steps = parsePlan(q, { ...ctx, nameOf: env.bodyName, parentOf: (id) => worldApi()?.provider.listBodies().find((b) => b.id === id)?.parentId ?? null });
+      if (steps) {
+        startPlan(steps, before.focusId);
+        return;
+      }
+      const intent = parseIntent(q, ctx);
       if (intent?.askFirst) {
-        // 先依「提問當下」的場景回答，再執行操作；第二步以預覽呈現，由使用者確認
-        void ask(q).then(() => {
-          const ok = propose(intent.action, null);
-          if (!ok || !intent.then) return;
-          const next = parseAction(intent.then, env);
-          if (typeof next === 'string') return;
-          push({ id: nextId(), kind: 'preview', action: next, lines: [`這是你要求的第二步：看完之後按「確認執行」，回到出發前觀察的${env.bodyName(before.focusId)}。`, '回到的是該天體的環繞視角（不是出發前確切的機位）；世界時間不會重設。'], followUp: null, validFocusId: worldSnapshot().focusId, state: 'pending' });
-        });
+        // 先依「提問當下」的場景回答，再執行操作
+        void ask(q).then(() => void propose(intent.action, null));
         return;
       }
       if (intent) {
@@ -343,7 +378,7 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
       }
       void ask(q);
     },
-    [ask, busy, propose, push],
+    [ask, busy, env, propose, push, startPlan],
   );
 
   const onSubmit = (e: FormEvent): void => {
@@ -436,6 +471,8 @@ export default function AssistantDock({ open, onClose }: { open: boolean; onClos
                     )}
                   </div>
                 );
+              if (m.kind === 'plan')
+                return <PlanCard key={m.id} run={m.run} busy={busy} onUndo={() => { returnTo(m.run.origin.view, m.run.origin.bodyId); push({ id: nextId(), kind: 'note', text: `正在返回出發前的位置（${env.bodyName(m.run.origin.bodyId)}）；世界時間不會重設。` }); }} />;
               if (m.kind === 'preview')
                 return (
                   <div key={m.id} className="as-msg as-preview" data-testid="assistant-msg" data-role="preview" data-state={m.state}>

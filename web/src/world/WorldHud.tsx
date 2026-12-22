@@ -3,6 +3,8 @@ import { useAppStore } from '../app/store';
 import { searchBodies } from '../ui/search';
 import { FLIGHT_CSS, FlightPad } from './FlightPad';
 import type { WorldApi } from './install';
+import { NAV_CSS, NavStatus } from './NavStatus';
+import { useNavigation } from './navigation';
 import { explainScene, sceneFacts } from './sceneExplain';
 import { TOURS } from './tours';
 import type { DisplayMode } from './visuals/worldVisuals';
@@ -69,6 +71,7 @@ export function WorldHud({ api }: { api: WorldApi }) {
   const paused = useAppStore((s) => s.paused);
   const rate = useAppStore((s) => s.timeRateDaysPerSecond);
   const dispatch = useAppStore((s) => s.dispatch);
+  const canBack = useNavigation((s) => s.history.length > 0);
   const mode = api.mode();
   // 相機模式（F 鍵或其他面板切換）：每 300 ms 檢查一次，變了才重繪
   useSyncExternalStore(
@@ -108,7 +111,7 @@ export function WorldHud({ api }: { api: WorldApi }) {
 
   return (
     <>
-      <style>{CSS}{FLIGHT_CSS}</style>
+      <style>{CSS}{FLIGHT_CSS}{NAV_CSS}</style>
       {tour && (
         <div className="wh-caption" role="status" aria-live="polite" data-testid="world-caption">
           {tour.caption}
@@ -116,6 +119,7 @@ export function WorldHud({ api }: { api: WorldApi }) {
           <div className="wh-bar" aria-hidden="true"><i style={{ width: `${Math.round(tour.progress * 100)}%` }} /></div>
         </div>
       )}
+      {!tour && !clean && <NavStatus api={api} />}
       {free && <FlightPad api={api} />}
       {sunOpen && sunEntry && (
         <Suspense fallback={<section className="wh-panel" role="status">載入太陽觀測…</section>}>
@@ -148,6 +152,10 @@ export function WorldHud({ api }: { api: WorldApi }) {
             <button type="button" onClick={() => dispatch({ type: 'setTimeRate', daysPerSecond: Math.abs(rate) * 4 * Math.sign(rate || 1) })}>×4</button>
             <button type="button" onClick={() => dispatch({ type: 'setTimeRate', daysPerSecond: 1 / 86400 })}>即時</button>
             <button type="button" aria-pressed={free} data-testid="world-free-flight" onClick={() => api.setCameraMode(free ? 'orbit' : 'free')}>{free ? '退出自由飛行' : '✈ 自由飛行'}</button>
+          </div>
+
+          <div className="wh-row" style={{ marginTop: 6 }}>
+            <button type="button" disabled={!canBack} onClick={() => api.goBack()} data-testid="world-back" title="回到出發前的同一個觀察角度與距離">↩ 返回上一個位置</button>
           </div>
 
           <h2>日地事件（教學情境）</h2>

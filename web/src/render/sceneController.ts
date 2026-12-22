@@ -224,6 +224,7 @@ export class RenderSceneController implements SceneController {
       reducedMotion: this.logic.reducedMotion,
       cameraDistanceUnits: cam.orbit.distanceUnits,
       activeFlight: cam.activeFlight,
+      scaleMode: this.logic.scaleMode,
     };
   }
 

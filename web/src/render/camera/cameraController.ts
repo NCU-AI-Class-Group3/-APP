@@ -27,6 +27,8 @@ export interface CameraPose {
 }
 
 const WORLD_UP: Vec3 = vec3(0, 1, 0);
+/** 角度差收斂到 ±π（走較短的一側）。 */
+const wrapPi = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
 export type FlightPhase = 'started' | 'arrived' | 'cancelled' | 'failed';
 export type FlightReason = 'superseded' | 'user-input' | 'unknown-body' | 'scale-changed' | 'reset' | 'disposed';
@@ -49,6 +51,19 @@ export interface RescaleInput {
   readonly distance: (oldUnits: number) => number;
   /** 自由飛行相機在新尺度的位置（環繞模式忽略）。 */
   readonly flyPositionUnits: Vec3;
+}
+
+/**
+ * 相機姿態（相對焦點天體；長度為目前尺度的場景單位）。收藏、返回先前位置與導航到指定角度共用。
+ * `free` 有值＝自由飛行：位置同樣以相對焦點的球座標表示，另存視線與滾轉。
+ */
+export interface ViewPose {
+  readonly bodyId: string;
+  readonly yawRad: number;
+  readonly pitchRad: number;
+  readonly distanceUnits: number;
+  readonly panUnits?: Vec3;
+  readonly free?: { readonly yawRad: number; readonly pitchRad: number; readonly rollRad: number };
 }
 
 /** 對焦距離 = 天體場景半徑的倍數。 */
@@ -95,6 +110,10 @@ export class CameraController {
   /** 最後一幀看到的焦點（兩種模式都更新；進自由飛行時當作錨點）。 */
   private lastFocus: { id: string; positionUnits: Vec3 } | null = null;
   private events: FlightEvent[] = [];
+  /** 下一次飛往該天體時要停在的姿態（一次性）；沒有就用預設的對焦距離與目前角度。 */
+  private nextPose: ViewPose | null = null;
+  /** 進行中飛行的目標姿態；使用者拖曳旋轉後只保留距離。 */
+  private goal: ViewPose | null = null;
 
   /** 目前進行中的飛行（供除錯／狀態回報）。 */
   get activeFlight(): Readonly<Flight> | null {
@@ -108,6 +127,58 @@ export class CameraController {
     return e;
   }
 
+  /** 指定下一次 `flyTo(pose.bodyId)` 的停駐姿態。 */
+  aimNextFlight(pose: ViewPose): void {
+    this.nextPose = pose;
+  }
+
+  hasNextPose(bodyId: string): boolean {
+    return this.nextPose?.bodyId === bodyId;
+  }
+
+  /** 進行中的飛行改以這個角度抵達（平順轉過去）；沒有飛行時（減少動態效果）立即套用。 */
+  steerFlight(yawRad: number, pitchRad: number): void {
+    if (this.mode === 'free') return;
+    if (!this.flight || this.goalDistanceUnits === null) {
+      this.orbit.yawRad = yawRad;
+      this.orbit.pitchRad = pitchRad;
+    } else this.goal = { bodyId: this.flight.bodyId, yawRad, pitchRad, distanceUnits: this.goalDistanceUnits };
+  }
+
+  /** 目前的姿態（相對焦點）；還沒畫過任何一幀時回傳 null。 */
+  capturePose(): ViewPose | null {
+    const focus = this.lastFocus;
+    if (!focus) return null;
+    if (this.mode === 'orbit') {
+      const { yawRad, pitchRad, distanceUnits } = this.orbit;
+      return { bodyId: focus.id, yawRad, pitchRad, distanceUnits, panUnits: this.panOffsetUnits };
+    }
+    const d = sub(this.fly.positionUnits, focus.positionUnits);
+    const n = length(d);
+    if (!(n > 0)) return null;
+    return {
+      bodyId: focus.id,
+      yawRad: Math.atan2(d.x, d.z),
+      pitchRad: Math.asin(Math.max(-1, Math.min(1, d.y / n))),
+      distanceUnits: n,
+      free: { yawRad: this.fly.yawRad, pitchRad: this.fly.pitchRad, rollRad: this.fly.rollRad },
+    };
+  }
+
+  private applyPose(p: ViewPose, focusPositionUnits: Vec3): void {
+    this.orbit.yawRad = p.yawRad;
+    this.orbit.pitchRad = p.pitchRad;
+    this.orbit.distanceUnits = p.distanceUnits;
+    this.panOffsetUnits = p.panUnits ?? ZERO;
+    this.orbit.follow(add(focusPositionUnits, this.panOffsetUnits));
+    if (!p.free) return;
+    this.mode = 'free';
+    this.fly.positionUnits = this.orbit.positionUnits();
+    this.fly.setYawPitch(p.free.yawRad, p.free.pitchRad);
+    if (Math.abs(p.free.rollRad) > 1e-6) this.fly.roll(p.free.rollRad);
+    this.freeAnchor = { id: p.bodyId, positionUnits: focusPositionUnits };
+  }
+
   /**
    * flyTo：開始飛往 `bodyId`，距離趨近到其半徑的 FOCUS_DISTANCE_RADII 倍，並清除平移。
    * `animate=false`（減少動態效果）時直接到位，started／arrived 連續發出。
@@ -115,6 +186,9 @@ export class CameraController {
   flyTo(bodyId: string, radiusUnits: number, animate = true): void {
     this.cancelFlight('superseded');
     const flight: Flight = { flightId: this.nextFlightId++, bodyId };
+    const pose = this.nextPose?.bodyId === bodyId ? this.nextPose : null;
+    this.nextPose = null;
+    this.goal = pose;
     this.panOffsetUnits = ZERO;
     if (this.mode === 'free') {
       // 從自由飛行出發：環繞視角接在目前機位上（同一點、同一視線），再平順飛向目標；滾轉歸零
@@ -127,15 +201,15 @@ export class CameraController {
     }
     this.events.push({ flightId: flight.flightId, bodyId, phase: 'started' });
     if (!animate) {
-      this.orbit.distanceUnits = radiusUnits * FOCUS_DISTANCE_RADII;
+      this.orbit.distanceUnits = pose?.distanceUnits ?? radiusUnits * FOCUS_DISTANCE_RADII;
       this.goalDistanceUnits = null;
       this.switchOffsetUnits = ZERO;
-      this.trackedId = null; // 下一幀直接貼齊新焦點
+      this.trackedId = null; // 下一幀直接貼齊新焦點（指定姿態也在下一幀套用）
       this.events.push({ flightId: flight.flightId, bodyId, phase: 'arrived' });
       return;
     }
     this.flight = flight;
-    this.goalDistanceUnits = radiusUnits * FOCUS_DISTANCE_RADII;
+    this.goalDistanceUnits = pose?.distanceUnits ?? radiusUnits * FOCUS_DISTANCE_RADII;
   }
 
   /** 飛行失敗（例如未知天體）：只發出事件，相機不動。 */
@@ -150,7 +224,12 @@ export class CameraController {
    * 進行中的飛行以 cancelled(scale-changed) 結束，鏡頭直接定位到原目的地（不留在舊座標的半路上）。
    */
   rescale(r: RescaleInput, cancel = true): void {
+    const { goal } = this;
     if (cancel) this.cancelFlight('scale-changed');
+    if (goal) {
+      this.orbit.yawRad = goal.yawRad;
+      this.orbit.pitchRad = goal.pitchRad;
+    }
     const before = this.orbit.distanceUnits;
     this.orbit.distanceUnits = this.goalDistanceUnits !== null ? this.goalDistanceUnits * r.radiusRatio : r.distance(before);
     this.goalDistanceUnits = null;
@@ -186,7 +265,10 @@ export class CameraController {
 
   rotate(dYawRad: number, dPitchRad: number): void {
     if (this.mode === 'free') this.fly.look(dYawRad, dPitchRad);
-    else this.orbit.rotate(dYawRad, dPitchRad);
+    else {
+      this.goal = null; // 使用者自己決定角度：飛行繼續，但不再轉回指定角度
+      this.orbit.rotate(dYawRad, dPitchRad);
+    }
   }
 
   zoom(factor: number): void {
@@ -279,15 +361,27 @@ export class CameraController {
     }
     this.switchOffsetUnits = vec3(this.switchOffsetUnits.x * (1 - f), this.switchOffsetUnits.y * (1 - f), this.switchOffsetUnits.z * (1 - f));
     this.targetUnits = add(i.focusPositionUnits, this.switchOffsetUnits);
-    if (this.goalDistanceUnits !== null) {
+    const { goal } = this;
+    if (goal && !this.flight) {
+      this.goal = null; // 減少動態效果：直接到位
+      this.applyPose(goal, i.focusPositionUnits);
+    } else if (this.goalDistanceUnits !== null) {
       this.orbit.distanceUnits += (this.goalDistanceUnits - this.orbit.distanceUnits) * f;
-      this.checkArrived();
+      if (goal) {
+        const p = goal.panUnits ?? ZERO;
+        this.orbit.yawRad += wrapPi(goal.yawRad - this.orbit.yawRad) * f;
+        this.orbit.pitchRad += (goal.pitchRad - this.orbit.pitchRad) * f;
+        this.panOffsetUnits = add(this.panOffsetUnits, mul(sub(p, this.panOffsetUnits), f));
+      }
+      this.checkArrived(i.focusPositionUnits);
     }
+    if (this.mode !== 'orbit') return { positionUnits: this.fly.positionUnits, lookAtUnits: add(this.fly.positionUnits, this.fly.direction()), upUnits: this.fly.up() };
     this.orbit.follow(add(this.targetUnits, this.panOffsetUnits));
     return { positionUnits: this.orbit.positionUnits(), lookAtUnits: this.orbit.targetUnits, upUnits: WORLD_UP };
   }
 
-  private checkArrived(): void {
+  private checkArrived(focusPositionUnits: Vec3): void {
+    const pose = this.goal;
     const goal = this.goalDistanceUnits;
     if (goal === null) return;
     const tol = goal * ARRIVE_TOLERANCE;
@@ -297,11 +391,14 @@ export class CameraController {
       return;
     }
     const offset = Math.hypot(this.switchOffsetUnits.x, this.switchOffsetUnits.y, this.switchOffsetUnits.z);
-    if (Math.abs(this.orbit.distanceUnits - goal) <= tol && offset <= tol) {
+    const turned = !pose || Math.abs(wrapPi(pose.yawRad - this.orbit.yawRad)) + Math.abs(pose.pitchRad - this.orbit.pitchRad) <= ARRIVE_TOLERANCE;
+    if (Math.abs(this.orbit.distanceUnits - goal) <= tol && offset <= tol && turned) {
       this.events.push({ flightId: this.flight.flightId, bodyId: this.flight.bodyId, phase: 'arrived' });
       this.flight = null;
       this.goalDistanceUnits = null;
       this.orbit.distanceUnits = goal;
+      this.goal = null;
+      if (pose) this.applyPose(pose, focusPositionUnits);
     }
   }
 
@@ -309,5 +406,6 @@ export class CameraController {
     if (!this.flight) return;
     this.events.push({ flightId: this.flight.flightId, bodyId: this.flight.bodyId, phase: 'cancelled', reason });
     this.flight = null;
+    this.goal = null;
   }
 }

@@ -157,10 +157,10 @@ describe('B. 自由飛行時切換尺度', () => {
     expect(angleDeg(look(s, 'mars').dir, a.dir)).toBeLessThan(1e-3);
     expect(s.model.focusId).toBe('earth');
   });
-  it('任意位置來回 30 次：不漂移、不穿模、數值有限', () => {
-    let seed = 7;
+  it.each([7, 101, 2027, 9973])('任意位置來回 30 次：不漂移、不穿模、數值有限（種子 %i）', (start) => {
+    let seed = start;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let k = 0; k < 40; k += 1) {
+    for (let k = 0; k < 10; k += 1) {
       const s = make('earth');
       s.logic.camera.setMode('free');
       const r = 10 ** (rnd() * 3.2);

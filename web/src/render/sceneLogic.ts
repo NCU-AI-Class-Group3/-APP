@@ -1,7 +1,7 @@
 import type { SceneEvent, SceneFrameInput } from '../contracts/scene';
 import type { BodyId, CelestialBody } from '../core/types';
 import { add, length, scale, sub, ZERO, type Vec3 } from '../core/vector';
-import { CameraController, type CameraMode, type FlightEvent, type FlightPhase, type FlightReason, MAX_SPEED_SCALE, MIN_SPEED_SCALE } from './camera/cameraController';
+import { ARRIVE_TOLERANCE, CameraController, FOCUS_DISTANCE_RADII, type CameraMode, type FlightEvent, type FlightPhase, type FlightReason, MAX_SPEED_SCALE, MIN_SPEED_SCALE } from './camera/cameraController';
 import type { FlyInput } from './camera/flyCamera';
 import { orbitPeriodFor, rotationAngleFor } from './bodyExtras';
 import { convertRadii, SCALE_CONFIGS, SCALE_NEAR_RADII, toRenderPosition, type ScaleMode } from './renderSpace';
@@ -215,6 +215,17 @@ export class SceneLogic {
     this.world = { mode: to, at };
   }
 
+  /** 環繞相機是否已停在焦點的預設對焦距離（縮放遠了就不能說「已抵達」）。 */
+  private atFocusView(next: SceneFrameInput): boolean {
+    const goal = this.radiusOf(next.focusId, next.scaleMode) * FOCUS_DISTANCE_RADII;
+    return Math.abs(this.camera.orbit.distanceUnits / goal - 1) <= ARRIVE_TOLERANCE * 2 && length(this.camera.panOffsetUnits) <= goal * ARRIVE_TOLERANCE;
+  }
+
+  /** 場景目前畫的尺度（store 已改、下一幀才套用時仍是舊的）；還沒畫過回傳 null。 */
+  get scaleMode(): ScaleMode | null {
+    return this.input?.scaleMode ?? null;
+  }
+
   /** 套用最新輸入。冪等：相同輸入重複呼叫沒有副作用；尺度改變 → 換算相機；焦點改變 → flyTo（同一幀兩者都變時先換算再飛）。 */
   applyInput(next: SceneFrameInput): void {
     const prev = this.input;
@@ -235,7 +246,7 @@ export class SceneLogic {
       }
       if (!this.known(next.focusId)) {
         if (fly || newRequest) this.camera.failFlight(next.focusId);
-      } else if (fly || (newRequest && (this.camera.mode === 'free' || this.camera.activeFlight))) {
+      } else if (fly || (newRequest && (this.camera.mode === 'free' || this.camera.activeFlight || this.camera.hasNextPose(next.focusId) || !this.atFocusView(next)))) {
         this.focusId = next.focusId;
         this.camera.flyTo(next.focusId, this.radiusOf(next.focusId, next.scaleMode), !this.reducedMotion);
       } else if (newRequest) {
@@ -310,6 +321,7 @@ export class SceneLogic {
     // 距離下限：相機不得進入焦點天體內部（穿模）；太陽近距觀察用
     const focusBody = this.bodies.find((b) => b.id === this.focusId);
     if (focusBody) this.camera.orbit.minDistanceUnits = cfg.radiusToUnits(focusBody) * MIN_SURFACE_DISTANCE_RADII;
+    const modeBefore = this.camera.mode;
     const pose = this.camera.update({
       dtSeconds: Math.min(dtSeconds, 0.1),
       focusId: this.focusId,
@@ -320,6 +332,8 @@ export class SceneLogic {
       speedScale: this.flySpeedScale,
       surfaces: surface,
     });
+    // 飛回收藏的自由飛行視角：抵達時相機自己切換模式，要讓介面知道
+    if (this.camera.mode !== modeBefore) this.emit({ type: 'cameraMode', mode: this.camera.mode });
     const camEcl = threeAxesToEcliptic(pose.positionUnits);
 
     const bodies: FrameBody[] = this.bodies.map((body) => ({
