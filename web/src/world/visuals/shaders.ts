@@ -127,6 +127,10 @@ uniform float uBump;
 uniform float uDetail;     // 近距程序化微細節強度
 uniform vec3 uHaze;        // 稀薄大氣的邊緣色（火星）；無大氣為 0
 uniform float uRegolith;   // 1＝無大氣表土（圓盤亮度較平）
+uniform float uDust;       // 沙塵額外光學厚度（火星沙塵暴；其他天體為 0）
+uniform vec3 uDustDir;     // 沙塵起點（天體本地方向）
+uniform float uDustCos;    // 沙塵鋒面離起點角半徑的餘弦
+uniform float uDustPhase;  // 開始後日數：紋理隨世界時間移動，暫停即靜止
 void main(){
   #include <logdepthbuf_fragment>
   vec3 alb = texture2D(uMap, vUv).rgb;
@@ -174,6 +178,15 @@ void main(){
   float diff = mix(lam, 2.0*lam/(lam+ndv+0.05)*0.62, uRegolith) * limbTerm(dot(normalize(vNrmW),uSunDir));
   float sh = eclipse(vPosW-uCenter);
   vec3 col = alb*(diff*sh + uAmbient);
+  if(uDust>0.01){
+    vec3 q = normalize(vPosL);
+    vec3 drift = vec3(uDustPhase*0.05, 0.0, uDustPhase*0.03);
+    float n = fbm3(q*4.0+drift)-0.5;
+    float cover = smoothstep(uDustCos-0.12, uDustCos+0.12, dot(q,uDustDir)+n*0.3);
+    float hide = (1.0-exp(-0.45*uDust/max(dot(Ng0,V),0.25)))*cover;
+    vec3 dustCol = vec3(0.78,0.50,0.29)*(0.92+0.45*(fbm3(q*9.0-drift*2.0)-0.5));
+    col = mix(col, dustCol*(smoothstep(-0.08,1.0,dot(Ng0,uSunDir))*sh*0.92 + uAmbient), hide);
+  }
   float rim = pow(clamp(1.0-dot(normalize(vNrmW),V),0.0,1.0), 3.0);
   col += uHaze*rim*(0.25+0.75*limbTerm(dot(normalize(vNrmW),uSunDir)))*sh;
 ${FRAG_TAIL}`;

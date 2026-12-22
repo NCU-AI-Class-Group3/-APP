@@ -5,6 +5,7 @@ import { useRouteStore } from '../routeStore';
 import { loadEduContent, type EduExperiment } from './content';
 import { useExperimentGuide } from './guideStore';
 import { bindingFor } from './registry';
+import { LESSON_VIEWS, openLessonView } from '../../world/lessonViews';
 
 /**
  * 實驗頁上方的課程引導列：顯示「課程帶進來的」實驗步驟（先預測、逐步操作、對照預期、回到課程）。
@@ -16,6 +17,7 @@ export function ExperimentGuide({ page }: { page: PageId }) {
   const prediction = useExperimentGuide((s) => s.prediction);
   const [exp, setExp] = useState<EduExperiment | null>(null);
   const [showExpected, setShowExpected] = useState(false);
+  const [viewError, setViewError] = useState(false);
   const done = useLabStore((s) => (id ? s.progress.experiments.includes(id) : false));
   const b = id ? bindingFor(id) : undefined;
   useEffect(() => {
@@ -32,6 +34,7 @@ export function ExperimentGuide({ page }: { page: PageId }) {
   const n = exp.steps.length;
   const cur = Math.min(step, n);
   const finished = cur >= n;
+  const view = LESSON_VIEWS[id];
   const backToCourse = (markDone: boolean): void => {
     if (markDone) useLabStore.getState().markExperiment(id, true);
     g.stop();
@@ -61,6 +64,12 @@ export function ExperimentGuide({ page }: { page: PageId }) {
         <button type="button" aria-expanded={showExpected} onClick={() => setShowExpected((v) => !v)} data-testid="exp-guide-expected-toggle">{showExpected ? '收起預期結果' : '對照預期結果'}</button>
         {finished && <button type="button" className="sl-primary" onClick={() => backToCourse(true)} data-testid="exp-guide-finish">標記完成並回到課程</button>}
       </div>
+      {view && (
+        <p className="sl-guide-world">
+          <button type="button" onClick={() => void openLessonView(id).then((ok) => setViewError(!ok))} data-testid="exp-guide-world">在主世界看：{view.label}</button>{' '}
+          <span className="sl-dim">{viewError ? '主世界還在載入，請稍後再按一次。' : `看什麼：${view.look}。步驟與預測會保留，看完可一鍵回來。`}</span>
+        </p>
+      )}
       {showExpected && (
         <p className="sl-notice" data-testid="exp-guide-expected">
           <b>預期</b>：{exp.expected_result}{prediction.trim() ? `　你的預測：「${prediction.trim()}」——與畫面上看到的一樣嗎？` : '　（你還沒寫預測；先寫下來再對照，比較能發現自己的想法哪裡不同。）'}
