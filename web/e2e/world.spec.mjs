@@ -16,7 +16,7 @@ async function openPanel(page) {
 }
 
 test.describe('世界層：統一世界與自由探索', () => {
-  test('擴充目錄載入 50 個天體；軟體渲染走最小路徑；既有 10 天體清單不變', async ({ page }) => {
+  test('擴充目錄載入 50 個天體；軟體渲染走最小路徑；天體清單與目錄一致（BUG-01）', async ({ page }) => {
     const errors = await open(page);
     await world(page);
     const info = await page.evaluate(() => {
@@ -30,7 +30,9 @@ test.describe('世界層：統一世界與自由探索', () => {
       expect(info.stats.minimal).toBe(true);
       expect(info.stats.texturesLoaded + info.stats.texturesFailed).toBe(0);
     }
-    await expect(page.locator('.ui-list li')).toHaveCount(10);
+    const ids = await page.evaluate(() => window.__ASTRO_WORLD__.provider.listBodies().map((b) => b.id));
+    await expect(page.locator('.ui-list li')).toHaveCount(ids.length);
+    expect(await page.locator('.ui-list li').evaluateAll((l) => l.map((x) => x.dataset.id).sort())).toEqual([...ids].sort());
     expect(errors).toEqual([]);
   });
 

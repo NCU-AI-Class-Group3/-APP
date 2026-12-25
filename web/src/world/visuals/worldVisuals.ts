@@ -7,8 +7,10 @@ import { vec3, type Vec3 } from '../../core/vector';
 import { eclipticToThreeAxes, SCALE_CONFIGS } from '../../render/renderSpace';
 import type { RenderSceneController } from '../../render/sceneController';
 import type { FrameBody, FrameModel } from '../../render/sceneLogic';
-import { sampleOrbitRelativeKm } from '../kepler';
-import { findWorldBody } from '../worldCatalog';
+import { add, length } from '../../core/vector';
+import { keplerState, sampleOrbitRelativeKm } from '../kepler';
+import { CLEAR_TAU, currentDust, SEED_LAT_DEG, SEED_LON_DEG } from '../marsDust';
+import { findWorldBody, orbitCenterOffset } from '../worldCatalog';
 import { BODY_STYLES, COMET_NUCLEUS, DEFAULT_SMALL_BODY, type BodyStyle } from './bodyStyles';
 import { ATMO_FRAG, ATMO_VERT, BELT_FRAG, BELT_VERT, BODY_VERT, EARTH_FRAG, GAS_FRAG, PROC_FRAG, RING_FRAG, RING_VERT, ROCKY_FRAG, TAIL_FRAG, TAIL_VERT } from './shaders';
 import { makeBeltPopulations, type BeltPopulation } from './belts';
@@ -55,6 +57,8 @@ interface CometFx {
 }
 
 const DEG = Math.PI / 180;
+/** 沙塵起點在天體本地座標的方向（+Y＝北極；貼圖中央經線為 0°）。 */
+const DUST_SEED = new THREE.Vector3(Math.cos(SEED_LAT_DEG * DEG) * Math.cos(SEED_LON_DEG * DEG), Math.sin(SEED_LAT_DEG * DEG), -Math.cos(SEED_LAT_DEG * DEG) * Math.sin(SEED_LON_DEG * DEG));
 const smooth01 = (x: number): number => {
   const t = Math.min(1, Math.max(0, x));
   return t * t * (3 - 2 * t);
@@ -203,7 +207,7 @@ export class WorldVisuals {
     const v4 = (a: readonly number[] | undefined, d: readonly number[]) => new THREE.Vector4(...((a ?? d) as [number, number, number, number]));
     if (style.kind === 'rocky') {
       frag = ROCKY_FRAG;
-      Object.assign(u, { uMap: { value: this.tex(style.map as string) }, uBump: { value: style.bump ?? 0.01 }, uDetail: { value: style.detail ?? 0 }, uHaze: { value: v3(style.haze, [0, 0, 0]) }, uRegolith: { value: style.regolith ?? 0 } });
+      Object.assign(u, { uMap: { value: this.tex(style.map as string) }, uBump: { value: style.bump ?? 0.01 }, uDetail: { value: style.detail ?? 0 }, uHaze: { value: v3(style.haze, [0, 0, 0]) }, uRegolith: { value: style.regolith ?? 0 }, uDust: { value: 0 }, uDustDir: { value: DUST_SEED }, uDustCos: { value: 2 }, uDustPhase: { value: 0 } });
     } else if (style.kind === 'earth') {
       frag = EARTH_FRAG;
       Object.assign(u, { uMap: { value: this.tex(style.map as string) }, uNight: { value: this.tex('textures/earth_night.jpg') }, uClouds: { value: this.tex('textures/earth_clouds.jpg', false) }, uPole: { value: new THREE.Vector3(0, 1, 0) }, uCloudShift: { value: 0 }, uAurora: { value: this.settings.auroraLevel } });
@@ -453,6 +457,7 @@ export class WorldVisuals {
       }
       o.group.quaternion.copy(u.poleQuat).multiply(this.spin.setFromAxisAngle(this.yAxis, spinRad));
 
+      const dust = fb.body.id === 'mars' ? currentDust(jd) : null;
       const mat = u.material;
       if (mat) {
         const un = mat.uniforms;
@@ -470,6 +475,12 @@ export class WorldVisuals {
         if (un['uPole']) (un['uPole'].value as THREE.Vector3).copy(u.pole);
         if (un['uCloudShift']) un['uCloudShift'].value = (this.timeS * 0.0006) % 1;
         if (un['uAurora']) un['uAurora'].value = this.settings.auroraLevel;
+        if (dust && un['uDust']) {
+          un['uDust'].value = dust.tau - CLEAR_TAU;
+          // 鋒面推到對蹠點之後再多一點，全球覆蓋時不留空洞
+          un['uDustCos']!.value = dust.radiusDeg >= 180 ? -2 : Math.cos(dust.radiusDeg * DEG) + (dust.radiusDeg === 0 ? 1 : 0);
+          un['uDustPhase']!.value = dust.days;
+        }
         if (fb.body.id === 'venus' && un['uMap']) {
           const want = this.settings.venusSurface ? 'textures/venus_surface.jpg' : 'textures/venus_atmosphere.jpg';
           const t = this.tex(want);
@@ -488,6 +499,7 @@ export class WorldVisuals {
         (am.uniforms['uCenter']!.value as THREE.Vector3).copy(center);
         am.uniforms['uRadius']!.value = fb.radiusUnits;
         am.uniforms['uTop']!.value = fb.radiusUnits * top;
+        if (dust) am.uniforms['uDensity']!.value = (u.style.atmosphere?.density ?? 0) * (1 + 0.4 * Math.min(4, dust.tau - CLEAR_TAU) * (dust.radiusDeg / 180));
         const inside = center.length() < fb.radiusUnits * top;
         const side = inside ? THREE.BackSide : THREE.FrontSide;
         if (am.side !== side) {
@@ -523,11 +535,12 @@ export class WorldVisuals {
       }
     }
 
-    // 動態 near plane：接近小天體（半徑遠小於 1 場景單位）時不被近平面裁切
-    const focus = byId.get(model.focusId);
-    if (focus) {
-      const near = Math.min(1e-3, Math.max(1e-8, focus.radiusUnits * 0.05));
-      if (Math.abs(int.camera.near - near) > near * 1e-6) {
+    // 動態 near plane：依相機到最近天體表面的距離，貼近小天體（半徑可小到 2.4e-4 單位）時不被近平面裁切，自由飛行也適用
+    let gap = Infinity;
+    for (const b of model.bodies) gap = Math.min(gap, Math.hypot(b.renderPosition.x, b.renderPosition.y, b.renderPosition.z) - b.radiusUnits);
+    if (Number.isFinite(gap)) {
+      const near = Math.min(1e-3, Math.max(1e-8, gap * 0.5));
+      if (Math.abs(int.camera.near - near) > near * 0.1) {
         int.camera.near = near;
         int.camera.updateProjectionMatrix();
       }
@@ -611,6 +624,17 @@ export class WorldVisuals {
         // 衛星：以「目前的場景距離／目前的真實距離」為比例，真實尺度與展示尺度（衛星距離放大）都能對上衛星位置
         const dUnits = Math.hypot(fb.renderPosition.x - parent.renderPosition.x, fb.renderPosition.y - parent.renderPosition.y, fb.renderPosition.z - parent.renderPosition.z);
         const el = wb.elements;
+        if (el.barycentric) {
+          // 繞質心的衛星：橢圓的中心是質心，用同一比例把質心位移與橢圓一起放大
+          const jd = this.jd();
+          const c = orbitCenterOffset(wb, jd).positionKm;
+          const s = dUnits / Math.max(1, length(add(c, keplerState(el, jd, wb.basis).positionKm)));
+          const t = eclipticToThreeAxes(icrfToEcliptic(c));
+          line.scale.setScalar(s);
+          line.position.set(parent.renderPosition.x + t.x * s, parent.renderPosition.y + t.y * s, parent.renderPosition.z + t.z * s);
+          line.visible = true;
+          continue;
+        }
         const dKm = Math.max(1, (el.semiMajorAxisKm * (1 - el.eccentricity * el.eccentricity)) / (1 + el.eccentricity * Math.cos(this.trueAnomaly(wb, fb, parent))));
         line.scale.setScalar(dUnits / dKm);
       }

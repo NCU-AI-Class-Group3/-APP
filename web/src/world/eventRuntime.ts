@@ -83,6 +83,8 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
   let placePending = false;
   let prevFront: { x: number; y: number; z: number } | null = null;
   let prevFocus: { id: string; p: { x: number; y: number; z: number } } | null = null;
+  /** 上一幀相機相對前緣的偏移與日地距離（場景單位）：尺度切換時依日地距離等比換算。 */
+  let prevRel: { scale: string; d: number; v: { x: number; y: number; z: number } } | null = null;
   let timeS = 0;
   let lastNotify = '';
   let seekLock: { jd: number; tS: number; start: number; plan: EventPlan } | null = null;
@@ -171,6 +173,7 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
       if (on && useWorldEvent.getState().startJdTdb === null) return;
       following = on;
       prevFront = null;
+      prevRel = null;
       prevFocus = null;
       if (on) {
         if (controller.getState().mode !== 'free') opts.enterFree();
@@ -318,6 +321,10 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
           const reach = Math.max(0.12 * D, 0.55 * f * D);
           rig.fly.positionUnits = { x: frontW.x + side.x * reach + u.x * 0.25 * reach, y: frontW.y + 0.28 * reach, z: frontW.z + side.z * reach + u.z * 0.25 * reach };
           rig.fly.lookToward(frontW);
+        } else if (prevRel && prevRel.scale !== model.scaleMode) {
+          // 尺度切換：前緣與相機的相對構圖以日地距離為比例保留（控制器以附近天體為錨點的換算不適用於行星際空間的前緣）
+          const k = Math.hypot(e.x - s.x, e.y - s.y, e.z - s.z) / prevRel.d;
+          rig.fly.positionUnits = { x: frontW.x + prevRel.v.x * k, y: frontW.y + prevRel.v.y * k, z: frontW.z + prevRel.v.z * k };
         } else if (prevFront) {
           // 控制器已經讓相機跟著焦點天體平移；這裡補上「前緣相對於焦點」的位移
           const df = prevFocus && focusW && prevFocus.id === model.focusId ? { x: focusW.x - prevFocus.p.x, y: focusW.y - prevFocus.p.y, z: focusW.z - prevFocus.p.z } : { x: 0, y: 0, z: 0 };
@@ -328,6 +335,8 @@ export function installEventRuntime(provider: EphemerisProvider, controller: Ren
         }
         // frontW／focusW 是世界座標（與相機位置無關）：留給下一幀取位移
         prevFront = frontW;
+        const now = rig.fly.positionUnits;
+        prevRel = { scale: model.scaleMode, d: Math.hypot(e.x - s.x, e.y - s.y, e.z - s.z) || 1, v: { x: now.x - frontW.x, y: now.y - frontW.y, z: now.z - frontW.z } };
         prevFocus = focusW ? { id: model.focusId, p: focusW } : null;
       }
     }

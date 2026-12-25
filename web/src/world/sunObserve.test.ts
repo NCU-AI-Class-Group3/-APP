@@ -6,7 +6,8 @@ import { parseIntent, type IntentContext } from '../assistant/intents';
 import { angleDeg, buildRegions, regionGeometry, regionIdOf } from './activeRegions';
 import { SUN_BANDS, sunObserveActive, useSunObserve } from './sunObserveState';
 import { probeAt } from './sunRuntime';
-import { coronalLoopPoints, loopTubes } from './visuals/sunObserve';
+import { SphereGeometry } from 'three';
+import { coronalLoopPoints, loopTubes, OVERLAY_SCALE, OVERLAY_SEGMENTS } from './visuals/sunObserve';
 
 /** E–L 17:00 輪：主世界太陽的活動區持續 ID、事件方向幾何、觀測狀態與探針讀值。 */
 describe('活動區：持續 ID 與同一組黑子', () => {
@@ -185,5 +186,19 @@ describe('日冕環細管幾何（自組，不引入首屏沒用過的 three 類
   });
   it('少於 3 個點的折線被略過', () => {
     expect(loopTubes([[[0, 0, 1], [0, 1, 0]]], 0.01, 4)).toEqual({ positions: [], indices: [] });
+  });
+});
+
+describe('Hα／EUV 疊加球不會穿到太陽本體底下', () => {
+  it('每個三角面的最低點仍在本體（單位球）外側', () => {
+    const p = new SphereGeometry(1, ...OVERLAY_SEGMENTS).toNonIndexed().getAttribute('position');
+    let min = Infinity;
+    for (let i = 0; i < p.count; i += 3) {
+      // 離球心最近的是最長邊（四邊形對角線）中點或面心：逐一取最小
+      const v = [0, 1, 2].map((k) => [p.getX(i + k), p.getY(i + k), p.getZ(i + k)] as const);
+      const at = (w: readonly number[]) => Math.hypot(...[0, 1, 2].map((c) => v.reduce((sum, q, k) => sum + q[c]! * w[k]!, 0)));
+      min = Math.min(min, at([1 / 3, 1 / 3, 1 / 3]), at([0.5, 0.5, 0]), at([0, 0.5, 0.5]), at([0.5, 0, 0.5]));
+    }
+    expect(min * OVERLAY_SCALE).toBeGreaterThan(1);
   });
 });

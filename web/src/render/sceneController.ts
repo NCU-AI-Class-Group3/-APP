@@ -71,6 +71,7 @@ export class RenderSceneController implements SceneController {
   private softwareRenderer = false;
   /** 每次 visibilitychange 加一；與上一幀記下的值相同才代表這一幀期間頁面持續可見（R-05）。 */
   private visibilityEpoch = 0;
+  private covered = false;
   private frameVisibilityEpoch = -1;
   private readonly onVisibilityChange = (): void => {
     this.visibilityEpoch += 1;
@@ -224,6 +225,7 @@ export class RenderSceneController implements SceneController {
       reducedMotion: this.logic.reducedMotion,
       cameraDistanceUnits: cam.orbit.distanceUnits,
       activeFlight: cam.activeFlight,
+      scaleMode: this.logic.scaleMode,
     };
   }
 
@@ -543,6 +545,14 @@ export class RenderSceneController implements SceneController {
     }
   }
 
+  /**
+   * 場景被不透明的整頁（課程、來源、設定…）完全蓋住時停止 GPU 繪製與標籤排版；時間、飛行、事件照常推進，
+   * 蓋住的頁面關閉後下一幀就接續。看不見的畫面不該佔用主執行緒與顯示卡（EL-25 的主要負載來源）。
+   */
+  setCovered(covered: boolean): void {
+    this.covered = covered;
+  }
+
   private readonly tick = (now: number): void => {
     if (this.disposed || !this.renderer) return;
     this.raf = requestAnimationFrame(this.tick);
@@ -554,6 +564,7 @@ export class RenderSceneController implements SceneController {
     this.lastFrame = model;
     this.apply(model);
     this.frameHook?.(model, dt);
+    if (this.covered && this.readyEmitted && this.frames >= 3) return;
     this.updateVisuals(model, dt);
     this.renderer.info.reset();
     this.gpuTimer?.begin();

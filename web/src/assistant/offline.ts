@@ -28,7 +28,7 @@ export function offlineFacts(s: WorldSnapshot): TutorFact[] {
   return f;
 }
 
-export function offlineAnswer(question: string, s: WorldSnapshot, edu: EduContent | null, reason: string): AskResponse {
+export function offlineAnswer(question: string, s: WorldSnapshot, edu: EduContent | null, reason: string, bodyName: (id: string) => string = (id) => id): AskResponse {
   const facts = offlineFacts(s);
   const passages: TutorPassage[] = [];
   let caveat = '';
@@ -39,10 +39,33 @@ export function offlineAnswer(question: string, s: WorldSnapshot, edu: EduConten
   }
   const lines = [`（離線模式：${reason}。以下只列出我在瀏覽器裡讀得到的場景狀態與本機教材，沒有經過語言模型，也沒有重算物理模型。）`];
   // 距離問題：離線時也先回答問的那件事（焦點到太陽／母體的星曆距離），而不是只列狀態
+  const hypothetical = /如果|假如|假設|預測|要是|倘若/.test(question);
+  const scaleQ = /(真實|展示)?(尺度|比例)/.test(question) && /距離/.test(question);
+  const earth = s.positionsKm['earth'];
   const asksDistance = /多遠|多少公里|幾公里|距離/.test(question) && !/cme|前緣|磁層/i.test(question);
   let direct = false;
-  if (asksDistance) {
-    if (s.focusId === 'sun') lines.push('你現在觀察的就是太陽本身；請指定想問哪個天體到太陽的距離。');
+  if (hypothetical) {
+    lines.push('我只做預測，沒有更動實驗。離線模式不能重算模型，所以只給方向、不給數值。');
+    if (/bz|磁場方向|南向|北向|imf/i.test(question)) {
+      // 題目最後提到的方向＝改變後的方向
+      const south = question.lastIndexOf('南向') > question.lastIndexOf('北向');
+      lines.push(south ? 'Bz 轉為南向：與地球日側磁場方向相反，磁重聯較容易發生，太陽風能量較容易進入磁層，極光通常變亮並往低緯擴張；磁層頂位置主要由動壓決定，只會略為內縮。' : 'Bz 轉為北向：日側磁重聯減弱，能量較難進入磁層，極光與地磁活動通常減弱；磁層頂位置主要由動壓決定，變化不大。');
+      direct = true;
+    } else if (/密度|風速|初速|動壓/.test(question)) {
+      lines.push('動壓與密度、速度平方成正比：動壓變大，磁層頂被壓得更靠近地球；變小則往外退。極光是否增強仍主要取決於 Bz 的方向。');
+      direct = true;
+    }
+  }
+  if (asksDistance && !hypothetical) {
+    if (scaleQ) {
+      lines.push('沒有改變。尺度切換只換畫面的顯示方式，星曆算出的物理距離不受影響；物理距離只隨模擬時間變化。');
+      direct = true;
+    }
+    if (/日地|太陽.{0,3}地球|地球.{0,3}太陽/.test(question) && earth) {
+      const km = Math.hypot(earth[0], earth[1], earth[2]);
+      lines.push(`地球此刻（${s.utcIso.replace('T', ' ')} UTC，模擬時刻）距太陽 ${formatDistanceKm(km)}（${km.toExponential(3)} km；星曆計算的物理距離）。`);
+      direct = true;
+    } else if (s.focusId === 'sun') lines.push('你現在觀察的就是太陽本身；請指定想問哪個天體到太陽的距離。');
     else if (/母(行星|體|星)/.test(question) && s.focusParentDistanceKm !== null) {
       lines.push(`${s.focusName}此刻（${s.utcIso.replace('T', ' ')} UTC，模擬時刻）距母天體 ${formatDistanceKm(s.focusParentDistanceKm)}（${s.focusParentDistanceKm.toExponential(3)} km；星曆計算的物理距離，與畫面縮放無關）。`);
       direct = true;
@@ -50,6 +73,10 @@ export function offlineAnswer(question: string, s: WorldSnapshot, edu: EduConten
       lines.push(`${s.focusName}此刻（${s.utcIso.replace('T', ' ')} UTC，模擬時刻）距太陽 ${formatDistanceKm(s.focusSunDistanceKm)}（${s.focusSunDistanceKm.toExponential(3)} km；星曆計算的物理距離，與畫面縮放無關）。離線模式只能回答目前觀察對象的距離。`);
       direct = true;
     } else lines.push('離線模式讀不到這個天體此刻的星曆距離，無法回答；我不會用猜的。');
+  }
+  if (/繞(著)?(誰|什麼|哪)|母(行星|體|星)是|屬於哪/.test(question)) {
+    lines.push(s.parentId ? `${s.focusName}繞${bodyName(s.parentId)}運行（本站天體目錄）。` : `${s.focusName}在本站目錄裡沒有母天體。`);
+    direct = true;
   }
   lines.push(...facts.slice(0, 6).map((x) => `・${x.label}：${x.text}`));
   if (passages.length > 0) lines.push('本機教材中相關的段落：', ...passages.map((p) => `・${p.title}：${p.text}`));

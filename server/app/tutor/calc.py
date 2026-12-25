@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 import re
 
+from app.tutor.physics import AU_KM
 from app.tutor.scene import Fact
 
 NUM = r"([+\-−]?\d+(?:\.\d+)?(?:[eE][+\-−]?\d+)?)"
@@ -52,8 +53,12 @@ def compute(question: str) -> list[Fact]:
     # 等速傳播時間：t = d / v
     md = re.search(rf"距離(?:為|是|約)?{NUM}km", low)
     mv = re.search(rf"速度(?:為|是|約)?{NUM}km/s", low)
+    m_au = re.search(rf"{NUM}(?:au|天文單位)", low)
+    if not md and m_au and re.search(r"多久|幾(?:小時|天|分鐘)|時間", low) and not re.search(r"光(?:要|需要|走|行)", low):
+        # 「以 800 km/s 走 1 AU 要多久」
+        md, mv = m_au, mv or re.search(rf"{NUM}km/s", low)
     if md and mv and _f(mv.group(1)) > 0:
-        d, v = _f(md.group(1)), _f(mv.group(1))
+        d, v = _f(md.group(1)) * (AU_KM if md is m_au else 1.0), _f(mv.group(1))
         t = d / v
         out.append(Fact("X3", "計算：等速傳播時間", f"t = d / v = {_g(d)} km ÷ {_g(v)} km/s = {_g(t)} s ≈ {t / 3600:.1f} 小時（約 {t / 86400:.1f} 天）。這是等速假設；實際的 CME 會被太陽風加速或減速，要用阻力模型", "model", "vrsnak2013", t / 3600, "h"))
 

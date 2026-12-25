@@ -42,6 +42,15 @@ export const FLIGHT_CSS = `
 /* 固定在場景下緣中央：探索面板展開時也不會被擠出視窗（N：1280×720 時原本會超出上緣） */
 .wf-pad{position:fixed;z-index:30;left:50%;bottom:128px;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 200px);overflow-y:auto;background:rgba(11,16,27,.9);border:1px solid #4cc9f0;border-radius:12px;padding:10px 12px}
 @media (max-height:520px){.wf-pad{bottom:8px;max-height:calc(100vh - 16px)}}
+/* 較矮的桌機視窗：改成寬而矮的兩欄，畫面中央的目標不被面板蓋住 */
+@media (max-height:1000px) and (min-width:760px){
+.wf-pad{width:min(700px,calc(100vw - 24px));bottom:92px;display:grid;grid-template-columns:230px 1fr;column-gap:14px;align-items:start;padding:8px 12px}
+.wf-pad h2,.wf-pad .wf-help{grid-column:1/-1}
+.wf-pad .wf-grid{grid-row:2/4;grid-column:1}
+.wf-pad .wf-row{grid-column:2;margin-top:0}
+.wf-pad .wf-read{grid-column:2;margin-top:4px;line-height:1.45}
+.wf-pad .wf-row button{min-height:36px;padding:4px 8px}
+}
 .wf-pad h2{font-size:13px;letter-spacing:.06em;color:#aebbd0;margin:0 0 6px}
 .wf-grid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-areas:"rl f rr u ." "l b r d .";gap:6px}
 .wf-grid button,.wf-row button{min-height:40px;border-radius:8px;border:1px solid #2a3550;background:#141c2e;color:#e8eef8;font:inherit;cursor:pointer;touch-action:none;user-select:none}

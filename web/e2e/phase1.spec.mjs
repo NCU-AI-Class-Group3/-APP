@@ -21,10 +21,14 @@ const dateVal = (page) => page.inputValue('input[type=date]');
 const distText = async (page) => (await page.locator('[data-field=dist-sun] dd').innerText()).trim();
 
 test.describe('正式星曆資料', () => {
-  test('列出 10 個天體（太陽、八大行星、月球），徽章標示 Astronomy Engine 而非 Mock', async ({ page }) => {
+  test('列出 10 個基本天體（太陽、八大行星、月球）與擴充目錄，徽章標示 Astronomy Engine 而非 Mock', async ({ page }) => {
     const errors = await open(page);
     await needReal(page);
-    await expect(page.locator('.ui-list li')).toHaveCount(10);
+    // 首屏先有 10 個基本天體；世界目錄延遲載入後，清單與目前有效目錄一致（不寫死數量）
+    await page.waitForFunction(() => !!window.__ASTRO_WORLD__, null, { timeout: ms(20000) });
+    const n = await page.evaluate(() => window.__ASTRO_WORLD__.provider.listBodies().length);
+    expect(n).toBeGreaterThan(10);
+    await expect(page.locator('.ui-list li')).toHaveCount(n);
     const text = await page.locator('.ui-list').innerText();
     for (const n of NAMES) expect(text, n).toContain(n);
     await expect(page.getByTestId('provider-badge')).toHaveText('Astronomy Engine 星曆');
@@ -130,13 +134,16 @@ test.describe('正式星曆資料', () => {
 });
 
 test.describe('正式場景整合（SceneController）', () => {
-  test('相機控制啟用且不再顯示未接線；設定面板顯示已接線', async ({ page }) => {
+  test('相機控制啟用且不再顯示未接線；服務診斷顯示已接線', async ({ page }) => {
     await open(page);
     await needLive(page);
     await expect(page.getByTestId('camera-offline')).toHaveCount(0);
     await expect(page.getByTestId('camera-mode-free')).toBeEnabled();
-    await page.click('#ui-settings-btn');
+    // 這兩項在「參考資料來源」的服務診斷裡；開啟後使用者必須看得到（不讀關閉中的隱藏對話框）
+    await page.click('#ui-reference-btn');
+    await expect(page.getByTestId('scene-wired')).toBeVisible();
     await expect(page.getByTestId('scene-wired')).toContainText('已接線');
+    await expect(page.getByTestId('validated-range')).toBeVisible();
     await expect(page.getByTestId('validated-range')).toContainText('1850');
   });
 

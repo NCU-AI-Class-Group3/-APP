@@ -64,7 +64,7 @@ body,
 .ui-brand { margin: 0; font-size: 16px; white-space: nowrap; }
 .ui-search { position: relative; flex: 1 1 200px; max-width: 420px; }
 .ui-search input { width: 100%; }
-.ui-results { position: absolute; top: 48px; left: 0; right: 0; margin: 0; padding: 4px; list-style: none; background: var(--c-bg-2); border: 1px solid var(--c-line); border-radius: 10px; z-index: 5; }
+.ui-results { position: absolute; top: 48px; left: 0; right: 0; margin: 0; padding: 4px; list-style: none; background: var(--c-bg-2); border: 1px solid var(--c-line); border-radius: 10px; z-index: 9; max-height: min(420px, 55vh); overflow-y: auto; }
 .ui-results[hidden] { display: none; }
 .ui-results li { padding: 10px 12px; border-radius: 6px; cursor: pointer; }
 .ui-results li[aria-selected='true'], .ui-results li:hover { background: var(--c-line); }
