@@ -380,6 +380,12 @@ PR #34 另提供 `web/e2e/gpu-bench.mjs`，只能在具有有效硬體 GPU 的�
 - 李彥慶
 - 陳禹同
 
+## 參加的比賽
+2026台灣數位雙生學會學生競賽
+未進入複選
+參賽企劃書：https://drive.google.com/file/d/1j8EUweazVhrgBhpFzawYyz0hC4lToqzU/view?usp=sharing
+參賽證明：https://drive.google.com/file/d/1FZVcG_7iViFEtS5jiqdsuATSMQMvPFHY/view?usp=sharing
+
 ## 授權與致謝
 
 感謝 NASA、JPL、NAIF、Astronomy Engine 及相關公開科學資料與軟體的提供者。各第三方素材、資料及函式庫仍適用自身授權條款，詳見 [DATA_SOURCES.md](docs/DATA_SOURCES.md) 及建置產物的授權聲明。
