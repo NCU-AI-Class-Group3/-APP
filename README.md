@@ -47,6 +47,7 @@ SpaceLab 將這套探索環境延伸至太陽物理、日地空間與太空天�
 | [main](https://github.com/NCU-AI-Class-Group3/-APP/tree/main) | 已整合 SpaceLab 開發候選；查核時 HEAD 為 [4693513](https://github.com/NCU-AI-Class-Group3/-APP/commit/46935138d837031f9864b45ec0168fa1b09517e3) |
 | [Draft PR #34](https://github.com/NCU-AI-Class-Group3/-APP/pull/34) | 最新後續 E–L 擴充與修復；HEAD [2914617](https://github.com/NCU-AI-Class-Group3/-APP/commit/2914617946377b91182a541b8f511e70255788e9)，未合併 |
 | SpaceLab 正式發布 | **RELEASE_BLOCKED**；待獨立驗收與審查，請勿直接部署候選版 |
+
 正式作品網站：https://astromap-spacelab-beta.onrender.com/
 點進去如果出現錯誤可以再刷新一次試試看
 
