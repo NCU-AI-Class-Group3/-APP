@@ -38,6 +38,12 @@ SpaceLab 將這套探索環境延伸至太陽物理、日地空間與太空天�
 | :---: | :---: | :---: | :---: |
 | 自由飛行與天體導航 | 星曆、太陽波段、物理資訊 | 控制參數、比較日地情境 | 公式、資料依據、助教與練習 |
 
+## 參加的比賽
+2026台灣數位雙生學會學生競賽
+未進入複選
+參賽企劃書：https://drive.google.com/file/d/1j8EUweazVhrgBhpFzawYyz0hC4lToqzU/view?usp=sharing
+參賽證明：https://drive.google.com/file/d/1FZVcG_7iViFEtS5jiqdsuATSMQMvPFHY/view?usp=sharing
+
 ## 版本與開發狀態
 
 | 版本／分支 | 目前狀態 |
@@ -384,11 +390,6 @@ PR #34 另提供 `web/e2e/gpu-bench.mjs`，只能在具有有效硬體 GPU 的�
 - 李彥慶
 - 陳禹同
 
-## 參加的比賽
-2026台灣數位雙生學會學生競賽
-未進入複選
-參賽企劃書：https://drive.google.com/file/d/1j8EUweazVhrgBhpFzawYyz0hC4lToqzU/view?usp=sharing
-參賽證明：https://drive.google.com/file/d/1FZVcG_7iViFEtS5jiqdsuATSMQMvPFHY/view?usp=sharing
 
 ## 授權與致謝
 
