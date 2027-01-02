@@ -78,6 +78,14 @@ export default function SpaceLabShell({ scene }: { scene: LabScene }) {
     };
   }, [staged]);
 
+  // 整頁版面不透明：蓋住場景期間停止繪製看不見的 3D
+  const { controller } = scene;
+  useEffect(() => {
+    if (!page || docked) return undefined;
+    controller?.setCovered(true);
+    return () => controller?.setCovered(false);
+  }, [page, docked, controller]);
+
   useEffect(() => {
     if (!page) return undefined;
     document.documentElement.setAttribute('data-spacelab', docked ? 'docked' : 'full');

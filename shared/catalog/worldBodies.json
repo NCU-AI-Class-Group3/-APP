@@ -1,6 +1,16 @@
 {
  "_meta": {
   "generatedAt": "2026-12-18T12:15:25Z",
+  "partialUpdateAt": "2026-12-22T07:57:24Z",
+  "partialUpdateIds": [
+   "charon",
+   "hydra",
+   "kerberos",
+   "nix",
+   "proteus",
+   "styx",
+   "titan"
+  ],
   "generator": "server/scripts/build_world_bodies.py",
   "epochJdTdb": 2461041.5,
   "method": "JPL Horizons osculating elements (REF_PLANE=FRAME → ICRF) + JPL SBDB physical parameters; two-body propagation in the frontend."
@@ -569,8 +579,8 @@
    "meanRadiusKm": 2575.5,
    "triaxialRadiiKm": null,
    "gmKm3S2": null,
-   "rotationPeriodHours": null,
-   "tidallyLocked": false,
+   "rotationPeriodHours": 382.690742,
+   "tidallyLocked": true,
    "elements": {
     "frame": "ICRF",
     "centerId": "saturn",
@@ -594,11 +604,18 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Titan (center 500@699, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27606%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T12:15:25Z",
+     "retrievedAt": "2026-12-22T07:57:24Z",
      "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "Archinal et al. (2018), Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015 — Titan",
+     "url": "https://doi.org/10.1007/s10569-017-9805-5",
+     "retrievedAt": "2026-12-22T07:57:24Z",
+     "license": "citation"
     }
    ],
    "notes": [
+    "自轉週期取自 IAU WGCCRE 2015 自轉模型；自轉率與平均公轉率相同（同步自轉）。",
     "平均運動取自 Horizons 資料頁的平均公轉週期 15.945421 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
    ]
   },
@@ -1016,8 +1033,8 @@
    "meanRadiusKm": 208.0,
    "triaxialRadiiKm": null,
    "gmKm3S2": null,
-   "rotationPeriodHours": null,
-   "tidallyLocked": false,
+   "rotationPeriodHours": 26.935563,
+   "tidallyLocked": true,
    "elements": {
     "frame": "ICRF",
     "centerId": "neptune",
@@ -1041,11 +1058,18 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Proteus (center 500@899, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27808%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40899%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T12:15:25Z",
+     "retrievedAt": "2026-12-22T07:57:24Z",
      "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "Archinal et al. (2018), Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015 — Proteus",
+     "url": "https://doi.org/10.1007/s10569-017-9805-5",
+     "retrievedAt": "2026-12-22T07:57:24Z",
+     "license": "citation"
     }
    ],
    "notes": [
+    "自轉週期取自 IAU WGCCRE 2015 自轉模型；自轉率與平均公轉率相同（同步自轉）。",
     "平均運動取自 Horizons 資料頁的平均公轉週期 1.122315 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
    ]
   },
@@ -1117,8 +1141,8 @@
    "meanRadiusKm": 606.0,
    "triaxialRadiiKm": null,
    "gmKm3S2": null,
-   "rotationPeriodHours": null,
-   "tidallyLocked": false,
+   "rotationPeriodHours": 153.293352,
+   "tidallyLocked": true,
    "elements": {
     "frame": "ICRF",
     "centerId": "pluto",
@@ -1142,11 +1166,18 @@
     {
      "title": "NASA/JPL Horizons API — osculating elements of Charon (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27901%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T12:15:25Z",
+     "retrievedAt": "2026-12-22T07:57:24Z",
      "license": "NASA/JPL public data (US Government work)"
+    },
+    {
+     "title": "Archinal et al. (2018), Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015 — Charon",
+     "url": "https://doi.org/10.1007/s10569-017-9805-5",
+     "retrievedAt": "2026-12-22T07:57:24Z",
+     "license": "citation"
     }
    ],
    "notes": [
+    "自轉週期取自 IAU WGCCRE 2015 自轉模型；自轉率與平均公轉率相同（同步自轉）。",
     "平均運動取自 Horizons 資料頁的平均公轉週期 6.387222 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
    ]
   },
@@ -1171,30 +1202,36 @@
     "frame": "ICRF",
     "centerId": "pluto",
     "epochJdTdb": 2461041.5,
-    "eccentricity": 0.1274098194728368,
-    "periapsisKm": 43078.34199276131,
-    "inclinationDeg": 96.23532720439268,
-    "ascendingNodeDeg": 222.9870256445604,
-    "argPeriapsisDeg": 206.520036330002,
-    "meanAnomalyDeg": 291.0835422421737,
-    "meanMotionDegPerDay": 13.30623307008037,
-    "osculatingMeanMotionDegPerDay": 13.30623307008037,
-    "semiMajorAxisKm": 49368.35521886818,
-    "periodDays": 27.05498980094338,
-    "periapsisJdTdb": 2461046.679261283
+    "eccentricity": 0.00017177983575122893,
+    "periapsisKm": 48680.581654477464,
+    "inclinationDeg": 96.24102255817853,
+    "ascendingNodeDeg": 223.00770794149176,
+    "argPeriapsisDeg": 151.04549288193516,
+    "meanAnomalyDeg": 329.97855849080884,
+    "meanMotionDegPerDay": 14.484172750216494,
+    "osculatingMeanMotionDegPerDay": 14.484172750216494,
+    "semiMajorAxisKm": 48688.94543352693,
+    "periodDays": 24.854715986083438,
+    "periapsisJdTdb": 2461043.572706673,
+    "barycentric": {
+     "companionId": "charon",
+     "companionMassFraction": 0.108773
+    }
    },
    "provenance": "ephemeris-approx",
    "modelTier": "approx",
-   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "precisionNote": "質心平均軌道＋二體 Kepler 傳播；忽略雙星造成的短週期擾動，僅供視覺化與教學，不可作為星曆。",
    "sources": [
     {
-     "title": "NASA/JPL Horizons API — osculating elements of Nix (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
-     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27902%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T12:15:25Z",
+     "title": "NASA/JPL Horizons API — osculating elements of Nix (center 500@9, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27902%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%409%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-22T07:57:24Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
-   "notes": []
+   "notes": [
+    "繞冥王星—凱倫質心的平均軌道：由 Horizons 2000 日的質心位置擬合（每 5 日一點），不是單一曆元的吻切要素。"
+   ]
   },
   {
    "id": "hydra",
@@ -1217,30 +1254,36 @@
     "frame": "ICRF",
     "centerId": "pluto",
     "epochJdTdb": 2461041.5,
-    "eccentricity": 0.2514716521478252,
-    "periapsisKm": 38528.82028132351,
-    "inclinationDeg": 95.96503177956929,
-    "ascendingNodeDeg": 223.0578847016468,
-    "argPeriapsisDeg": 244.4070940687552,
-    "meanAnomalyDeg": 212.1381853927167,
-    "meanMotionDegPerDay": 12.49861966929168,
-    "osculatingMeanMotionDegPerDay": 12.49861966929168,
-    "semiMajorAxisKm": 51472.76037290772,
-    "periodDays": 28.80318063317803,
-    "periapsisJdTdb": 2461053.330251541
+    "eccentricity": 0.004212837297756292,
+    "periapsisKm": 64448.012708465365,
+    "inclinationDeg": 96.22988085900612,
+    "ascendingNodeDeg": 223.2237549717079,
+    "argPeriapsisDeg": 275.64763797906005,
+    "meanAnomalyDeg": 168.40687035393432,
+    "meanMotionDegPerDay": 9.423594522855833,
+    "osculatingMeanMotionDegPerDay": 9.423594522855833,
+    "semiMajorAxisKm": 64720.670362504316,
+    "periodDays": 38.201983237591755,
+    "periapsisJdTdb": 2461023.6292321156,
+    "barycentric": {
+     "companionId": "charon",
+     "companionMassFraction": 0.108773
+    }
    },
    "provenance": "ephemeris-approx",
    "modelTier": "approx",
-   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "precisionNote": "質心平均軌道＋二體 Kepler 傳播；忽略雙星造成的短週期擾動，僅供視覺化與教學，不可作為星曆。",
    "sources": [
     {
-     "title": "NASA/JPL Horizons API — osculating elements of Hydra (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
-     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27903%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T12:15:25Z",
+     "title": "NASA/JPL Horizons API — osculating elements of Hydra (center 500@9, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27903%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%409%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-22T07:57:24Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
-   "notes": []
+   "notes": [
+    "繞冥王星—凱倫質心的平均軌道：由 Horizons 2000 日的質心位置擬合（每 5 日一點），不是單一曆元的吻切要素。"
+   ]
   },
   {
    "id": "kerberos",
@@ -1263,30 +1306,36 @@
     "frame": "ICRF",
     "centerId": "pluto",
     "epochJdTdb": 2461041.5,
-    "eccentricity": 0.1422156170046711,
-    "periapsisKm": 47991.07222231054,
-    "inclinationDeg": 96.7112345276739,
-    "ascendingNodeDeg": 222.9843978398568,
-    "argPeriapsisDeg": 239.5649682479732,
-    "meanAnomalyDeg": 87.66796351212712,
-    "meanMotionDegPerDay": 11.02946071190251,
-    "osculatingMeanMotionDegPerDay": 11.02946071190251,
-    "semiMajorAxisKm": 55947.71037300626,
-    "periodDays": 32.63985514826703,
-    "periapsisJdTdb": 2461033.55147325
+    "eccentricity": 0.0016442464726398461,
+    "periapsisKm": 57653.03086039096,
+    "inclinationDeg": 96.1772229556712,
+    "ascendingNodeDeg": 222.81132239219266,
+    "argPeriapsisDeg": 145.32038949001188,
+    "meanAnomalyDeg": 200.3207457421365,
+    "meanMotionDegPerDay": 11.191246098010534,
+    "osculatingMeanMotionDegPerDay": 11.191246098010534,
+    "semiMajorAxisKm": 57747.982777374724,
+    "periodDays": 32.16799959961538,
+    "periapsisJdTdb": 2461055.768228297,
+    "barycentric": {
+     "companionId": "charon",
+     "companionMassFraction": 0.108772
+    }
    },
    "provenance": "ephemeris-approx",
    "modelTier": "approx",
-   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "precisionNote": "質心平均軌道＋二體 Kepler 傳播；忽略雙星造成的短週期擾動，僅供視覺化與教學，不可作為星曆。",
    "sources": [
     {
-     "title": "NASA/JPL Horizons API — osculating elements of Kerberos (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
-     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27904%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T12:15:25Z",
+     "title": "NASA/JPL Horizons API — osculating elements of Kerberos (center 500@9, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27904%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%409%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-22T07:57:24Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
-   "notes": []
+   "notes": [
+    "繞冥王星—凱倫質心的平均軌道：由 Horizons 2000 日的質心位置擬合（每 5 日一點），不是單一曆元的吻切要素。"
+   ]
   },
   {
    "id": "styx",
@@ -1309,30 +1358,36 @@
     "frame": "ICRF",
     "centerId": "pluto",
     "epochJdTdb": 2461041.5,
-    "eccentricity": 0.5233746436407637,
-    "periapsisKm": 43932.91980562289,
-    "inclinationDeg": 96.2408388523835,
-    "ascendingNodeDeg": 222.9601311653719,
-    "argPeriapsisDeg": 208.826801838342,
-    "meanAnomalyDeg": 356.6546775151667,
-    "meanMotionDegPerDay": 5.215649074684273,
-    "osculatingMeanMotionDegPerDay": 5.215649074684273,
-    "semiMajorAxisKm": 92174.9529676938,
-    "periodDays": 69.02304868388646,
-    "periapsisJdTdb": 2461042.141400991
+    "eccentricity": 0.0007680362634290178,
+    "periapsisKm": 42377.38218399702,
+    "inclinationDeg": 96.24264575000456,
+    "ascendingNodeDeg": 223.0073327709724,
+    "argPeriapsisDeg": 316.6541700687799,
+    "meanAnomalyDeg": 238.22930201137706,
+    "meanMotionDegPerDay": 17.85542948092942,
+    "osculatingMeanMotionDegPerDay": 17.85542948092942,
+    "semiMajorAxisKm": 42409.95456703488,
+    "periodDays": 20.161934518825202,
+    "periapsisJdTdb": 2461048.319813442,
+    "barycentric": {
+     "companionId": "charon",
+     "companionMassFraction": 0.108772
+    }
    },
    "provenance": "ephemeris-approx",
    "modelTier": "approx",
-   "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+   "precisionNote": "質心平均軌道＋二體 Kepler 傳播；忽略雙星造成的短週期擾動，僅供視覺化與教學，不可作為星曆。",
    "sources": [
     {
-     "title": "NASA/JPL Horizons API — osculating elements of Styx (center 500@999, ICRF, epoch JD 2461041.5 TDB)",
-     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27905%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
-     "retrievedAt": "2026-12-18T12:15:25Z",
+     "title": "NASA/JPL Horizons API — osculating elements of Styx (center 500@9, ICRF, epoch JD 2461041.5 TDB)",
+     "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27905%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%409%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+     "retrievedAt": "2026-12-22T07:57:24Z",
      "license": "NASA/JPL public data (US Government work)"
     }
    ],
-   "notes": []
+   "notes": [
+    "繞冥王星—凱倫質心的平均軌道：由 Horizons 2000 日的質心位置擬合（每 5 日一點），不是單一曆元的吻切要素。"
+   ]
   },
   {
    "id": "ceres",

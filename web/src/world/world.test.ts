@@ -117,6 +117,38 @@ describe('擴充目錄與可擴充星曆', () => {
     for (const id of placeholders) expect(findWorldBody(id)!.fieldProvenance?.['meanRadiusKm']).toBe('illustrative');
   });
 
+  it('冥王星四顆小衛星繞冥王星—凱倫質心：次序、週期與 JPL Horizons 一致', () => {
+    const small = ['styx', 'nix', 'kerberos', 'hydra'].map((id) => findWorldBody(id)!);
+    // 平均週期（日）：Showalter & Hamilton (2015), Nature 522:45
+    const published = [20.1616, 24.8546, 32.1676, 38.2018];
+    small.forEach((b, i) => {
+      expect(Math.abs(b.elements.periodDays / published[i]! - 1), b.id).toBeLessThan(1e-3);
+      expect(b.elements.eccentricity).toBeLessThan(0.02);
+      if (i > 0) expect(b.elements.semiMajorAxisKm).toBeGreaterThan(small[i - 1]!.elements.semiMajorAxisKm);
+    });
+    // Horizons VECTORS（中心 500@999、ICRF、km）；兩個日期都在擬合區間 JD 2461041.5–2463041.5 之外
+    const REF: readonly (readonly [string, number, readonly [number, number, number]])[] = [
+      ['nix', 2459000.5, [-11831.0, -3736.1, 48656.5]], ['nix', 2464000.5, [23664.7, 26595.9, 30162.1]],
+      ['hydra', 2459000.5, [-13042.2, -21198.1, -59431.1]], ['hydra', 2464000.5, [21065.1, 10095.3, -61169.6]],
+      ['kerberos', 2459000.5, [41099.1, 37515.0, -3084.6]], ['kerberos', 2464000.5, [-39274.4, -40149.4, -20207.7]],
+      ['styx', 2459000.5, [7282.5, 12815.8, 40193.6]], ['styx', 2464000.5, [5852.4, 11216.3, 38742.3]],
+    ];
+    const p = make();
+    for (const [id, jd, [x, y, z]] of REF) {
+      const d = sub(p.getState(id, jd).positionKm, p.getState('pluto', jd).positionKm);
+      const err = Math.hypot(d.x - x, d.y - y, d.z - z);
+      expect(err / Math.hypot(x, y, z), `${id} @ ${jd}`).toBeLessThan(0.03);
+    }
+  });
+
+  it('同步自轉的衛星標示為潮汐鎖定，自轉週期等於公轉週期', () => {
+    for (const id of ['titan', 'charon', 'proteus']) {
+      const b = findWorldBody(id)!;
+      expect(b.tidallyLocked, id).toBe(true);
+      expect(Math.abs(b.rotationPeriodHours! / 24 / (360 / b.elements.meanMotionDegPerDay) - 1), id).toBeLessThan(1e-3);
+    }
+  });
+
   it('衛星的日心狀態＝母星狀態＋相對狀態；既有天體不受影響', () => {
     const p = make();
     const io = p.getState('io', EPOCH + 5);

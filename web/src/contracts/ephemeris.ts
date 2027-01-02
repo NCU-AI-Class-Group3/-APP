@@ -41,4 +41,9 @@ export interface EphemerisProvider {
   getState(bodyId: BodyId, jdTdb: number): StateVector;
   /** 某天體的有效時間範圍；null = 不支援該天體；未實作 = 無限制。 */
   coverage?(bodyId: BodyId): JdTdbRange | null;
+  /**
+   * 目錄（`listBodies()` 的內容）改變時通知；未實作 = 目錄固定不變。
+   * 實作者必須讓 `listBodies()` 在兩次通知之間回傳同一個陣列參考（UI 以參考比較判斷是否重繪）。
+   */
+  subscribe?(listener: () => void): () => void;
 }

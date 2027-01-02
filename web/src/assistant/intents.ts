@@ -29,11 +29,11 @@ export interface Intent {
   readonly then?: Record<string, unknown>;
 }
 
-const QUESTION = /[?？]|什麼|為什麼|為何|怎麼|如何|差別|差異|不同|會怎樣|嗎|多少|哪/;
+export const QUESTION = /[?？]|什麼|為什麼|為何|怎麼|如何|差別|差異|不同|會怎樣|嗎|多少|哪|誰|告訴我/;
 // 「改去／改往／換去／轉往」是飛行途中改道的說法（EL-26）；「改到」留給事件參數（「改到 800 km/s」）
-const GO = /(飛到|飛去|飛往|前往|帶我去|帶我到|去看看|去看|移到|切到|切換到|跳到|改去|改往|改飛往?|換去|轉往|轉去|go to|fly to)\s*/i;
+export const GO = /(飛到|飛去|飛往|前往|帶我去|帶我到|去看看|去看|移到|切到|切換到|跳到|改去|改往|改飛往?|換去|轉往|轉去|go to|fly to)\s*/i;
 // 使用者明說先不要動（「先不要改實驗」「別改」）：整句當成提問，不產生任何操作（EL-27）
-const HANDS_OFF = /(不要|別|不用|不必|先不)(真的|先)?(去)?(改|動|調|執行|操作|變更)/;
+export const HANDS_OFF = /(不要|別|不用|不必|先不)(真的|先)?(去)?(改|動|調|執行|操作|變更)/;
 const NUM = /([+\-−]?\d+(?:\.\d+)?)/;
 
 const PAGES: ReadonlyArray<readonly [RegExp, string]> = [
@@ -69,7 +69,7 @@ const STAGES: ReadonlyArray<readonly [RegExp, string]> = [
 /** 名稱後面只能接語助詞或標點；「冥王星的第九顆衛星」這種帶修飾的說法不是明確的目的地，不當成指令。 */
 const AFTER_NAME = /^(?:\s|[，,。.!！?？]|看看|看一下|吧|那裡|那邊|附近|上空|一下|觀察|然後|並|再|$)/;
 
-function findBody(text: string, bodies: readonly BodyName[]): string | null {
+export function findBody(text: string, bodies: readonly BodyName[]): string | null {
   const low = text.toLowerCase();
   let best: { id: string; len: number; end: number } | null = null;
   for (const b of bodies)

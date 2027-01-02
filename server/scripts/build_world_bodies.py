@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import math
 import pathlib
 import re
 import time
@@ -142,6 +143,80 @@ def fit_mean_motion(text: str, n0: float) -> float | None:
     return n
 
 
+# 繞「冥王星—凱倫」質心運行的小衛星。以冥王星本體為中心的吻切要素會被冥王星自己的擺動（約 2130 km）污染：
+# 冥衛五的週期會變成 69 日（實際約 20.2 日），次序也會排錯；改以質心向量擬合平均軌道。
+CIRCUMBINARY = ("nix", "hydra", "kerberos", "styx")
+CIRCUMBINARY_CENTER = "500@9"
+MEAN_SPAN_DAYS, MEAN_STEP_DAYS = 2000, 5
+CHARON_GM_KM3S2 = 106.10  # Horizons 901 資料頁（PLU060；Brozović & Jacobson 2024）
+
+# Horizons 資料頁的自轉週期欄位是空白，但 IAU 自轉模型的自轉率與平均公轉率相同（同步自轉）。
+# 自轉率（deg/day）：Archinal et al. (2018), Report of the IAU WGCCRE 2015, Celest. Mech. Dyn. Astr. 130:22。
+IAU_SYNCHRONOUS_DEG_PER_DAY = {"titan": 22.5769768, "charon": 56.3625225, "proteus": 320.7655228}
+
+
+def fetch_vectors(command: str, center: str, start_jd: float, days: float, step_days: int) -> str:
+    return fetch(HORIZONS, {
+        "format": "text", "COMMAND": f"'{command}'", "OBJ_DATA": "'NO'", "MAKE_EPHEM": "'YES'", "EPHEM_TYPE": "'VECTORS'",
+        "CENTER": f"'{center}'", "START_TIME": f"'JD{start_jd}'", "STOP_TIME": f"'JD{start_jd + days}'", "STEP_SIZE": f"'{step_days}d'",
+        "REF_PLANE": "'FRAME'", "OUT_UNITS": "'KM-S'", "VEC_TABLE": "'2'", "CSV_FORMAT": "'YES'",
+    })
+
+
+def parse_vectors(text: str) -> list[tuple[float, list[float], list[float]]]:
+    m = re.search(r"\$\$SOE\s*(.*?)\s*\$\$EOE", text, re.S)
+    if not m:
+        raise RuntimeError(f"Horizons: no vectors: {text[:400]}")
+    rows = [[c.strip() for c in ln.split(",")] for ln in m.group(1).splitlines() if ln.strip()]
+    return [(float(c[0]), [float(x) for x in c[2:5]], [float(x) for x in c[5:8]]) for c in rows]
+
+
+def _cross(a: list[float], b: list[float]) -> list[float]:
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def _dot(a: list[float], b: list[float]) -> float:
+    return sum(x * y for x, y in zip(a, b))
+
+
+def _unit(a: list[float]) -> list[float]:
+    n = math.sqrt(_dot(a, a))
+    return [x / n for x in a]
+
+
+def fit_mean_orbit(rows: list[tuple[float, list[float], list[float]]], n0_deg_per_day: float) -> dict[str, float]:
+    """近圓軌道的平均要素：平均半徑、平均軌道面、黃經對時間的迴歸（平均運動），以及半徑的一階諧波（離心率）。
+    曆元為第一列的時刻。只適用於離心率很小的軌道（e² 項忽略）。"""
+    normals = [_unit(_cross(p, v)) for _, p, v in rows]
+    w = _unit([sum(n[i] for n in normals) for i in range(3)])
+    node = _unit(_cross([0.0, 0.0, 1.0], w))
+    m = _cross(w, node)
+    t0 = rows[0][0]
+    ts, lon, rad = [], [], []
+    for t, p, _ in rows:
+        raw = math.degrees(math.atan2(_dot(p, m), _dot(p, node)))
+        if lon:
+            guess = lon[-1] + n0_deg_per_day * (t - t0 - ts[-1])
+            raw += 360.0 * round((guess - raw) / 360.0)
+        ts.append(t - t0)
+        lon.append(raw)
+        rad.append(math.sqrt(_dot(p, p)))
+    k = len(ts)
+    tm, lm = sum(ts) / k, sum(lon) / k
+    n = sum((t - tm) * (x - lm) for t, x in zip(ts, lon)) / sum((t - tm) ** 2 for t in ts)
+    lam0 = lm - n * tm
+    a = sum(rad) / k
+    # r ≈ a(1 − k·cosλ − h·sinλ)
+    ec = -2.0 * sum((r / a - 1) * math.cos(math.radians(lam0 + n * t)) for r, t in zip(rad, ts)) / k
+    es = -2.0 * sum((r / a - 1) * math.sin(math.radians(lam0 + n * t)) for r, t in zip(rad, ts)) / k
+    e = math.hypot(ec, es)
+    peri = math.degrees(math.atan2(es, ec)) % 360.0
+    ma = (lam0 - peri) % 360.0
+    period = 360.0 / n
+    return {"jd": t0, "EC": e, "QR": a * (1 - e), "IN": math.degrees(math.acos(w[2])), "OM": math.degrees(math.atan2(node[1], node[0])) % 360.0,
+            "W": peri, "MA": ma, "N": n, "A": a, "PR": period, "Tp": t0 - (ma if ma <= 180 else ma - 360) / n}
+
+
 def parse_mean_period_days(header: str) -> float | None:
     """衛星資料頁的平均公轉週期（日）。只在有效位數 ≥ 6 時採用（位數不足時不如吻切值）。"""
     m = re.search(r"Orbital period[^=\n]*=\s*([\d.]+)", header)
@@ -178,7 +253,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw-dir", default=None)
     ap.add_argument("--offline", action="store_true", help="不連網：重用 --raw-dir 內先前保存的 Horizons／SBDB 回應")
+    ap.add_argument("--only", default=None, help="只更新這些 id（逗號分隔），其餘沿用現有檔案")
     args = ap.parse_args()
+    only = set(args.only.split(",")) if args.only else None
     root = pathlib.Path(__file__).resolve().parents[2]
     raw_dir = pathlib.Path(args.raw_dir) if args.raw_dir else None
     if raw_dir:
@@ -187,8 +264,15 @@ def main() -> None:
     target = root / "shared" / "catalog" / "worldBodies.json"
     if args.offline and target.exists():  # 離線重建：保留原擷取時間
         now = json.loads(target.read_text(encoding="utf-8"))["_meta"]["generatedAt"]
+    previous = json.loads(target.read_text(encoding="utf-8")) if only else None
+    kept = {b["id"]: b for b in previous["bodies"]} if previous else {}
     bodies = []
     for bid, en, zh, kind, parent, command, center, sstr, aliases in BODIES:
+        if only and bid not in only:
+            bodies.append(kept[bid])
+            continue
+        if bid in CIRCUMBINARY:
+            center = CIRCUMBINARY_CENTER
         if args.offline:
             if not raw_dir:
                 raise SystemExit("--offline 需要 --raw-dir")
@@ -224,9 +308,27 @@ def main() -> None:
         if kind == "moon" and rot_h is None and synchronous:
             rot_h = round(el["PR"] * 24, 6)
             notes.append("自轉週期取公轉週期（Horizons 資料頁標示 Synchronous）。")
-        mean_period = parse_mean_period_days(header) if kind == "moon" else None
+        iau_rate = IAU_SYNCHRONOUS_DEG_PER_DAY.get(bid)
+        if iau_rate and abs(iau_rate / el["N"] - 1) < 0.01:
+            synchronous, rot_h = True, round(360.0 / iau_rate * 24, 6)
+            notes.append("自轉週期取自 IAU WGCCRE 2015 自轉模型；自轉率與平均公轉率相同（同步自轉）。")
+            sources.append({"title": f"Archinal et al. (2018), Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015 — {en}", "url": "https://doi.org/10.1007/s10569-017-9805-5", "retrievedAt": now, "license": "citation"})
+        barycentric = None
+        if bid in CIRCUMBINARY:
+            vec_path = raw_dir / f"horizons_vec_{bid}.txt" if raw_dir else None
+            if args.offline and vec_path:
+                vtext = vec_path.read_text(encoding="utf-8")
+            else:
+                vtext = fetch_vectors(command, center, EPOCH_JD, MEAN_SPAN_DAYS, MEAN_STEP_DAYS)
+                if vec_path:
+                    vec_path.write_text(vtext, encoding="utf-8")
+            system_gm = float(re.search(r"Keplerian GM\s*:\s*([\d.E+-]+)", text).group(1)) / 86400.0**2  # type: ignore[union-attr]
+            el = fit_mean_orbit(parse_vectors(vtext), el["N"])
+            barycentric = {"companionId": "charon", "companionMassFraction": round(CHARON_GM_KM3S2 / system_gm, 6)}
+            notes.append(f"繞冥王星—凱倫質心的平均軌道：由 Horizons {MEAN_SPAN_DAYS} 日的質心位置擬合（每 {MEAN_STEP_DAYS} 日一點），不是單一曆元的吻切要素。")
+        mean_period = parse_mean_period_days(header) if kind == "moon" and not barycentric else None
         mean_motion = el["N"]
-        if kind == "moon" and not mean_period:
+        if kind == "moon" and not mean_period and not barycentric:
             fit_path = raw_dir / f"horizons_fit_{bid}.txt" if raw_dir else None
             if args.offline and fit_path and fit_path.exists():
                 ftext = fit_path.read_text(encoding="utf-8")
@@ -255,9 +357,10 @@ def main() -> None:
                 "periapsisKm": el["QR"], "inclinationDeg": el["IN"], "ascendingNodeDeg": el["OM"],
                 "argPeriapsisDeg": el["W"], "meanAnomalyDeg": el["MA"], "meanMotionDegPerDay": mean_motion, "osculatingMeanMotionDegPerDay": el["N"],
                 "semiMajorAxisKm": el["A"], "periodDays": el["PR"], "periapsisJdTdb": el["Tp"],
+                **({"barycentric": barycentric} if barycentric else {}),
             },
             "provenance": "ephemeris-approx", "modelTier": "approx",
-            "precisionNote": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
+            "precisionNote": "質心平均軌道＋二體 Kepler 傳播；忽略雙星造成的短週期擾動，僅供視覺化與教學，不可作為星曆。" if barycentric else "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。",
             "sources": sources, "notes": notes,
         })
         if not args.offline:
@@ -265,7 +368,7 @@ def main() -> None:
         print(f"{bid:24s} n={mean_motion:.6f} meanP={mean_period} R={radius} tri={triaxial} rot_h={rot_h} e={el['EC']:.4f} a_km={el['A']:.4e} P_d={el['PR']:.4f} sync={synchronous}")
     out = {
         "_meta": {
-            "generatedAt": now, "generator": "server/scripts/build_world_bodies.py", "epochJdTdb": EPOCH_JD,
+            "generatedAt": previous["_meta"]["generatedAt"] if previous else now, **({"partialUpdateAt": now, "partialUpdateIds": sorted(only)} if only else {}), "generator": "server/scripts/build_world_bodies.py", "epochJdTdb": EPOCH_JD,
             "method": "JPL Horizons osculating elements (REF_PLANE=FRAME → ICRF) + JPL SBDB physical parameters; two-body propagation in the frontend.",
         },
         "bodies": bodies,

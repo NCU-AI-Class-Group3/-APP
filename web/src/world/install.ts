@@ -11,6 +11,7 @@ import { SCALE_CONFIGS } from '../render/renderSpace';
 import { ease, shotAt, TOURS, GRAND_TOUR_ORDER, type Shot } from './tours';
 import { WorldVisuals, type DisplayMode } from './visuals/worldVisuals';
 import { findWorldBody, makeWorldProvider } from './worldCatalog';
+import { installNavigation, newNavRequestId, useNavigation, type SavedView } from './navigation';
 import { useWorldEvent, type EventSource, type WorldEventParams } from './worldEvent';
 import { registerWorldRuntime, WORLD_STATE_SCHEMA } from './worldState';
 import { WorldHud } from './WorldHud';
@@ -32,6 +33,8 @@ export interface Bookmark {
   readonly schema?: number;
   readonly savedAtIso?: string;
   /** 收藏當時進行中的日地事件（參數與時間軸位置）；沒有事件則省略。 */
+  /** v3：完整姿態（含平移與自由飛行的位置、視線、滾轉）；舊收藏沒有，改用上面的環繞角度與距離。 */
+  readonly view?: SavedView;
   readonly event?: { readonly id: string; readonly tS: number; readonly params: WorldEventParams; readonly startJdTdb: number | null; readonly source?: EventSource | null; readonly earthDistanceRsun?: number | null };
 }
 
@@ -47,6 +50,14 @@ export interface WorldApi {
   stopTour(): void;
   tourState(): { id: string; title: string; caption: string; progress: number } | null;
   flyTo(bodyId: string): void;
+  /** 返回上一個停穩的觀察位置（同一焦點、角度、距離；自由飛行含位置與滾轉）；沒有紀錄回傳 false。 */
+  goBack(): boolean;
+  canGoBack(): boolean;
+  /** 目前停穩的觀察姿態（飛行途中為 null）與回到某個姿態（助教的「回到原本的位置」）。 */
+  captureView(): SavedView | null;
+  goToView(v: SavedView): boolean;
+  /** 中止進行中的航程，相機停在目前位置。 */
+  cancelFlight(): void;
   saveBookmark(name: string): Bookmark;
   bookmarks(): Bookmark[];
   gotoBookmark(b: Bookmark, how?: BookmarkRestore): void;
@@ -115,6 +126,7 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     setFlightPadCollapsed(true);
     api.setCameraMode('free');
   };
+  const nav = installNavigation(provider, controller, () => tour !== null);
   const sunRt = installSunRuntime(controller, { minimal: visuals.minimal, low: visuals.low, enterFree: guidedFree, notify, startEvent: (source) => eventRt.api.start(source) });
   const eventRt = installEventRuntime(provider, controller, { minimal: visuals.minimal, enterFree: guidedFree, notify, regionDir: sunRt.regionDir });
   const api: WorldApi = {
@@ -139,6 +151,7 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     playTour(id) {
       const shots = id === 'grand' ? GRAND_TOUR_ORDER.flatMap((t) => TOURS.find((x) => x.id === t)?.shots ?? []) : TOURS.find((x) => x.id === id)?.shots;
       if (!shots?.length) return;
+      if (!tour) nav.mark();
       visuals.settings.mode = 'cinematic';
       applyMode('cinematic');
       tour = { id, title: id === 'grand' ? '10 分鐘完整導覽' : (TOURS.find((x) => x.id === id)?.title ?? id), shots, t: 0, shot: -1, settle: 0 };
@@ -156,9 +169,22 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     },
     flyTo(bodyId) {
       api.stopTour();
-      store().dispatch({ type: 'focus', bodyId });
+      store().dispatch({ type: 'focus', bodyId, requestId: newNavRequestId() });
       // 抵達時從受光面看過去（相位角約 35°），避免剛好飛到夜側只看到一片黑
       if (bodyId !== 'sun') pendingLit = { id: bodyId, frames: 2 };
+    },
+    goBack() {
+      api.stopTour();
+      return nav.back() !== null;
+    },
+    canGoBack: () => useNavigation.getState().history.length > 0,
+    captureView: () => (rig.activeFlight ? null : nav.capture()),
+    goToView(v) {
+      api.stopTour();
+      return nav.goTo(v);
+    },
+    cancelFlight() {
+      if (rig.activeFlight) rig.zoom(1);
     },
     bookmarks() {
       try {
@@ -171,9 +197,10 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     saveBookmark(name) {
       const st = store();
       const ev = useWorldEvent.getState();
+      const view = nav.capture();
       const b: Bookmark = {
-        name, focusId: st.focusId, scale: st.scaleMode, yawRad: rig.orbit.yawRad, pitchRad: rig.orbit.pitchRad, distRadii: rig.orbit.distanceUnits / radiusUnits(st.focusId, st.scaleMode), jdTdb: st.simTimeJdTdb,
-        schema: WORLD_STATE_SCHEMA, savedAtIso: new Date().toISOString(),
+        name, focusId: st.focusId, scale: st.scaleMode, yawRad: view?.yawRad ?? rig.orbit.yawRad, pitchRad: view?.pitchRad ?? rig.orbit.pitchRad, distRadii: view?.distRadii ?? rig.orbit.distanceUnits / radiusUnits(st.focusId, st.scaleMode), jdTdb: st.simTimeJdTdb,
+        ...(view && view.bodyId === st.focusId ? { view } : {}), schema: WORLD_STATE_SCHEMA, savedAtIso: new Date().toISOString(),
         ...(ev.startJdTdb !== null ? { event: { id: ev.id, tS: ev.tS, params: ev.params, startJdTdb: ev.startJdTdb, source: ev.source, earthDistanceRsun: ev.earthDistanceRsun } } : {}),
       };
       const all = [...api.bookmarks().filter((x) => x.name !== name), b].slice(-20);
@@ -190,7 +217,6 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
       const st = store();
       // 舊收藏或資產缺失：天體不在目前目錄時不動作（安全恢復）
       if (!provider.listBodies().some((x) => x.id === b.focusId)) return;
-      if (rig.mode === 'free') controller.command({ type: 'setCameraMode', mode: 'orbit' });
       if (how === 'then') {
         if (Number.isFinite(b.jdTdb)) {
           st.dispatch({ type: 'setPaused', paused: true });
@@ -202,9 +228,7 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
           ev.sync({ tS: b.event.tS, startJdTdb: b.event.startJdTdb ?? b.jdTdb, playing: false, source: b.event.source ?? null, ...(typeof b.event.earthDistanceRsun === 'number' ? { earthDistanceRsun: b.event.earthDistanceRsun } : {}) });
         }
       }
-      if (st.scaleMode !== b.scale) st.dispatch({ type: 'setScale', mode: b.scale });
-      st.dispatch({ type: 'focus', bodyId: b.focusId });
-      pendingPose = { yaw: b.yawRad, pitch: b.pitchRad, distRadii: b.distRadii, scale: b.scale, id: b.focusId, frames: 3 };
+      nav.goTo(b.view?.bodyId === b.focusId ? b.view : { bodyId: b.focusId, scale: b.scale === 'real' ? 'real' : 'display', yawRad: b.yawRad, pitchRad: b.pitchRad, distRadii: b.distRadii }, true);
     },
     removeBookmark(name) {
       try {
@@ -220,9 +244,7 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     },
   };
 
-  let pendingPose: { yaw: number; pitch: number; distRadii: number; scale: 'real' | 'display'; id: string; frames: number } | null = null;
-
-  // 運鏡與收藏的相機姿態：在 world 圖層的每幀掛鉤之前執行（包住原掛鉤）
+  // 運鏡與抵達角度：在 world 圖層的每幀掛鉤之前執行（包住原掛鉤）
   const visualHook = controller.frameHook;
   let pendingLit: { id: string; frames: number } | null = null;
   controller.frameHook = (model, dt) => {
@@ -235,18 +257,10 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
         const dz = sun.renderPosition.z - body.renderPosition.z;
         const d = Math.hypot(dx, dy, dz);
         if (d > 0) {
-          rig.orbit.yawRad = Math.atan2(dx, dz) + 35 * DEG;
-          rig.orbit.pitchRad = Math.max(-1.2, Math.min(1.2, Math.asin(dy / d) + 12 * DEG));
+          rig.steerFlight(Math.atan2(dx, dz) + 35 * DEG, Math.max(-1.2, Math.min(1.2, Math.asin(dy / d) + 12 * DEG)));
         }
       }
       pendingLit = null;
-    }
-    if (pendingPose && --pendingPose.frames <= 0) {
-      rig.zoom(1); // 取消飛行的距離補間，改用收藏的距離
-      rig.orbit.yawRad = pendingPose.yaw;
-      rig.orbit.pitchRad = pendingPose.pitch;
-      rig.orbit.distanceUnits = pendingPose.distRadii * radiusUnits(pendingPose.id, pendingPose.scale);
-      pendingPose = null;
     }
     if (tour) {
       tour.t += Math.min(dt, 0.1);
@@ -321,6 +335,7 @@ export function installWorld(provider: ExtensibleProvider, controller: RenderSce
     offRuntime();
     root.unmount();
     host.remove();
+    nav.dispose();
     eventRt.dispose();
     sunRt.dispose();
     visuals.dispose();

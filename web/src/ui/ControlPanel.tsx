@@ -14,7 +14,7 @@ import { selectTimeLimit } from './storeCompat';
 import { createCommandExecutor, reasonText, startFocus, type ExecutorDeps } from './flightAdapter';
 import { FlightTracker, type FlightRequestStatus } from './flightTracker';
 import { InfoPanel } from './InfoPanel';
-import { ReferencePanel } from './ReferencePanel';
+import type { ReferencePanel as ReferencePanelType } from './ReferencePanel';
 import { NULL_BRIDGE, type SceneBridge } from './sceneBridge';
 import { SettingsDialog } from './SettingsDialog';
 import { TimeBar } from './TimeBar';
@@ -36,9 +36,12 @@ interface Props {
   backend: BackendStatus;
   scene?: SceneBridge;
   chat?: ChatFn;
+  /** 擴充目錄尚未就緒時附在「找不到」後面的說明；空字串＝目錄完整。 */
+  catalogNote?: string;
 }
 
 type Drawer = 'none' | 'bodies' | 'info' | 'camera';
+const fixedCatalog = () => () => {};
 const defaultChat: ChatFn = (request, signal) => postChatResult(request, { signal });
 
 /** 區塊層級的錯誤邊界：單一面板出錯時不讓整個頁面失去操作能力。 */
@@ -76,11 +79,21 @@ function restoreFocusAfterDialog(opener: HTMLElement | null): void {
   opener?.focus();
 }
 
-export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, chat = defaultChat }: Props) {
+export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, chat = defaultChat, catalogNote = '' }: Props) {
   const dispatch = useAppStore((s) => s.dispatch);
   const reduceMotion = useUiStore((s) => s.reduceMotion);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [referencesOpen, setReferencesOpen] = useState(false);
+  // 參考資料對話框為獨立 chunk（首屏 JS 門檻）：第一次開啟才載入，之後保持掛載；失敗時關閉，再按一次即重試
+  const [ReferencePanel, setReferencePanel] = useState<typeof ReferencePanelType | null>(null);
+  useEffect(() => {
+    if (!referencesOpen || ReferencePanel) return undefined;
+    let on = true;
+    import('./ReferencePanel').then((m) => on && setReferencePanel(() => m.ReferencePanel), () => on && setReferencesOpen(false));
+    return () => {
+      on = false;
+    };
+  }, [referencesOpen, ReferencePanel]);
   const [focusedSource, setFocusedSource] = useState<SourceRef | null>(null);
   const [aiStatus, setAiStatus] = useState<AiStatusResponse | null>(null);
   const [allowCloud, setAllowCloud] = useState(false);
@@ -92,7 +105,8 @@ export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, ch
   const [flight, setFlight] = useState<{ status: FlightRequestStatus | 'idle'; detail?: string }>({ status: 'idle' });
   const settingsBtn = useRef<HTMLButtonElement>(null);
   const referencesBtn = useRef<HTMLButtonElement>(null);
-  const bodies = useMemo(() => provider.listBodies(), [provider]);
+  // 目錄會在擴充模組載入後增加（provider 參考不變）：必須訂閱，不能以 provider 為相依快取（BUG-01）
+  const bodies = useSyncExternalStore(provider.subscribe ?? fixedCatalog, () => provider.listBodies());
   const live = useSyncExternalStore(scene.subscribeLive, scene.isLive, scene.isLive);
 
   const tracker = useMemo(() => new FlightTracker(), []);
@@ -142,6 +156,7 @@ export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, ch
       <TopBar
         provider={provider}
         bodies={bodies}
+        catalogNote={catalogNote}
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenReferences={() => {
           setFocusedSource(null);
@@ -223,7 +238,7 @@ export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, ch
           restoreFocusAfterDialog(settingsBtn.current);
         }}
       />
-      <ReferencePanel
+      {ReferencePanel && <ReferencePanel
         open={referencesOpen}
         onClose={() => {
           setReferencesOpen(false);
@@ -240,7 +255,7 @@ export function ControlPanel({ provider, webgl, backend, scene = NULL_BRIDGE, ch
         aiBusy={aiBusy}
         onAllowCloudChange={setAllowCloud}
         focusedSource={focusedSource}
-      />
+      />}
     </div>
   );
 }

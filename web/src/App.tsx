@@ -44,6 +44,7 @@ export function App() {
   const [hub] = useState(createSceneHub);
   const [backend, setBackend] = useState<BackendStatus>({ state: 'checking' });
   // SpaceLab 的場景圖層（磁力線等）直接使用同一個正式控制器；不建立第二套
+  const [catalogNote, setCatalogNote] = useState('（擴充天體目錄載入中，完成後會自動更新）');
   const [controller, setController] = useState<RenderSceneController | null>(null);
   // App 每幀都會重繪（訂閱模擬時間）：scene 物件必須是穩定參考，否則開啟中的 SpaceLab 頁面會每幀重新渲染
   const labScene = useMemo(() => ({ controller }), [controller]);
@@ -60,14 +61,33 @@ export function App() {
   const runner = useMemo(() => createCommandRunner({ provider, dispatch, scene: hub }), [provider, dispatch, hub]);
 
   useEffect(() => setTimeRange(timeRangeOf(provider)), [provider, setTimeRange]);
-  // Batch E–G：統一世界（擴充目錄、行星外觀、探索介面）動態載入，不進首屏 chunk；載入失敗時維持原本的 10 個天體
+  // Batch E–G：統一世界（擴充目錄、行星外觀、探索介面）動態載入，不進首屏 chunk。
+  // 載入失敗時維持原本的 10 個天體並自動重試（間隔 2→30 秒）；成功後 provider 通知 UI 更新清單
   useEffect(() => {
     if (!controller) return;
     let off: (() => void) | undefined;
     let dead = false;
-    import('./world/install').then((m) => (dead ? undefined : (off = m.installWorld(provider, controller))), () => undefined);
+    let timer = 0;
+    let delayMs = 2000;
+    const load = (): void => {
+      import('./world/install').then(
+        (m) => {
+          if (dead) return;
+          setCatalogNote('');
+          off = m.installWorld(provider, controller);
+        },
+        () => {
+          if (dead) return;
+          setCatalogNote('（擴充天體目錄載入失敗，正在重試）');
+          timer = window.setTimeout(load, delayMs);
+          delayMs = Math.min(30000, delayMs * 2);
+        },
+      );
+    };
+    load();
     return () => {
       dead = true;
+      clearTimeout(timer);
       off?.();
     };
   }, [provider, controller]);
@@ -110,7 +130,7 @@ export function App() {
           setController(c);
         }}
       />
-      <ControlPanel provider={provider} webgl={webgl} backend={backend} scene={hub} />
+      <ControlPanel provider={provider} webgl={webgl} backend={backend} scene={hub} catalogNote={catalogNote} />
       <SpaceLabHost scene={labScene} />
     </div>
   );

@@ -71,7 +71,9 @@ test.describe('真實前後端 HTTP Smoke', () => {
     await expect(reference.getByRole('link', { name: '專案資料來源、驗證與授權確認紀錄' })).toHaveAttribute('href', '/DATA_SOURCES.md');
     await page.getByRole('button', { name: '關閉參考資料來源' }).click();
     const uiIds = await page.locator('.ui-list li[data-id]').evaluateAll((els) => els.map((e) => e.dataset.id));
-    expect(uiIds.sort()).toEqual(['sun', ...PLANETS, 'moon'].sort());
+    // 基本天體一定在；擴充目錄（矮行星、衛星、小行星、彗星）延遲載入後會加入同一份清單
+    for (const id of ['sun', ...PLANETS, 'moon']) expect(uiIds, id).toContain(id);
+    expect(new Set(uiIds).size).toBe(uiIds.length);
     const apiBodies = (await (await request.get('/api/bodies')).json()).bodies;
     const apiIds = apiBodies.map((b) => b.id);
     for (const id of apiIds) expect(uiIds).toContain(id);

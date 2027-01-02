@@ -46,3 +46,4 @@ tests/smoke/playwright-report/
 *.bundle
 assessment-keys-private/
 SpaceLab-Resources/
+web/e2e/gpu-bench-*.json

@@ -1,8 +1,13 @@
 import { Suspense, lazy, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useAppStore } from '../app/store';
-import type { CelestialBody } from '../core/types';
+import { searchBodies } from '../ui/search';
 import { FLIGHT_CSS, FlightPad } from './FlightPad';
+import { EVENT_DURATION_S } from '../spacelab/sim/eventSim';
 import type { WorldApi } from './install';
+import { NAV_CSS, NavStatus } from './NavStatus';
+import { useNavigation } from './navigation';
+import { LessonChip } from './LessonChip';
+import { useMarsDust } from './marsDust';
 import { explainScene, sceneFacts } from './sceneExplain';
 import { TOURS } from './tours';
 import type { DisplayMode } from './visuals/worldVisuals';
@@ -10,6 +15,7 @@ import { findWorldBody } from './worldCatalog';
 import { sunObserveActive, useSunObserve } from './sunObserveState';
 
 const SunPanel = lazy(() => import('./SunPanel'));
+const MarsPanel = lazy(() => import('./MarsPanel'));
 
 /**
  * 探索介面（Batch E3/E4/L）：四種顯示模式、天體搜尋、觀察位置收藏、時間控制、族群密度、電影運鏡。
@@ -60,6 +66,8 @@ export function WorldHud({ api }: { api: WorldApi }) {
   useApi(api);
   const [open, setOpen] = useState(false);
   const [sunOpen, setSunOpen] = useState(false);
+  const [marsOpen, setMarsOpen] = useState(false);
+  const dustOn = useMarsDust((s) => s.startJdTdb !== null);
   const sunActive = useSunObserve((s) => sunObserveActive(s));
   const [query, setQuery] = useState('');
   const [, force] = useState(0);
@@ -69,6 +77,7 @@ export function WorldHud({ api }: { api: WorldApi }) {
   const paused = useAppStore((s) => s.paused);
   const rate = useAppStore((s) => s.timeRateDaysPerSecond);
   const dispatch = useAppStore((s) => s.dispatch);
+  const canBack = useNavigation((s) => s.history.length > 0);
   const mode = api.mode();
   // 相機模式（F 鍵或其他面板切換）：每 300 ms 檢查一次，變了才重繪
   useSyncExternalStore(
@@ -90,11 +99,7 @@ export function WorldHud({ api }: { api: WorldApi }) {
   void tick;
 
   const bodies = api.provider.listBodies();
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [] as CelestialBody[];
-    return bodies.filter((b) => [b.id, b.name.en, b.name.zhTW, ...(b.aliases ?? [])].some((s) => s.toLowerCase().includes(q))).slice(0, 12);
-  }, [query, bodies]);
+  const results = useMemo(() => searchBodies(bodies, query).slice(0, 12), [query, bodies]);
 
   const focus = bodies.find((b) => b.id === focusId);
   const wb = focus ? findWorldBody(focus.id) : undefined;
@@ -110,9 +115,11 @@ export function WorldHud({ api }: { api: WorldApi }) {
   // 太陽觀測入口：正在觀察太陽、有非預設的觀測狀態、或事件有來源活動區時出現；與探索面板互斥展開
   const sunEntry = !clean && (focusId === 'sun' || sunActive || Boolean(ev?.sourceRegionId));
 
+  const marsEntry = !clean && focusId === 'mars';
+
   return (
     <>
-      <style>{CSS}{FLIGHT_CSS}</style>
+      <style>{CSS}{FLIGHT_CSS}{NAV_CSS}</style>
       {tour && (
         <div className="wh-caption" role="status" aria-live="polite" data-testid="world-caption">
           {tour.caption}
@@ -120,10 +127,16 @@ export function WorldHud({ api }: { api: WorldApi }) {
           <div className="wh-bar" aria-hidden="true"><i style={{ width: `${Math.round(tour.progress * 100)}%` }} /></div>
         </div>
       )}
+      {!tour && !clean && <NavStatus api={api} />}
       {free && <FlightPad api={api} />}
       {sunOpen && sunEntry && (
         <Suspense fallback={<section className="wh-panel" role="status">載入太陽觀測…</section>}>
           <SunPanel api={api} onClose={() => setSunOpen(false)} />
+        </Suspense>
+      )}
+      {marsOpen && marsEntry && (
+        <Suspense fallback={<section className="wh-panel" role="status">載入火星實驗…</section>}>
+          <MarsPanel api={api} onClose={() => setMarsOpen(false)} />
         </Suspense>
       )}
       {open && (
@@ -154,6 +167,10 @@ export function WorldHud({ api }: { api: WorldApi }) {
             <button type="button" aria-pressed={free} data-testid="world-free-flight" onClick={() => api.setCameraMode(free ? 'orbit' : 'free')}>{free ? '退出自由飛行' : '✈ 自由飛行'}</button>
           </div>
 
+          <div className="wh-row" style={{ marginTop: 6 }}>
+            <button type="button" disabled={!canBack} onClick={() => api.goBack()} data-testid="world-back" title="回到出發前的同一個觀察角度與距離">↩ 返回上一個位置</button>
+          </div>
+
           <h2>日地事件（教學情境）</h2>
           {ev ? (
             <div data-testid="world-event" data-event-id={ev.id} data-stage={ev.stageId} data-ts={ev.tS.toFixed(2)} data-following={ev.following}>
@@ -165,7 +182,13 @@ export function WorldHud({ api }: { api: WorldApi }) {
                 <br />
                 事件開始後 {ev.hours.toFixed(1)} 小時・假設：初速 {ev.params.v0KmS} km/s、Bz {ev.params.bzNt > 0 ? '+' : ''}{ev.params.bzNt} nT、密度 {ev.params.densityCm3} cm⁻³・{ev.sourceRegionId ? `來源 ${ev.sourceRegionId}（離日地連線 ${ev.earthAngleDeg.toFixed(0)}°，${ev.hitsEarth ? '會' : '不會'}掃過地球）` : '固定朝向地球（未指定來源活動區）'}・{scaleMode === 'real' ? '真實比例' : '展示比例（距離已壓縮，殼層位置依日地距離比例示意）'}
               </p>
+              <label className="wh-note" style={{ display: 'block' }}>
+                事件時間軸（拖曳會暫停）
+                <input type="range" min={0} max={EVENT_DURATION_S} step={0.5} value={ev.tS} onChange={(e) => api.event.seek(Number(e.target.value))} aria-label="事件時間軸" aria-valuetext={`${ev.stageLabel}，事件開始後 ${ev.hours.toFixed(1)} 小時`} data-testid="world-event-seek" />
+              </label>
               <div className="wh-row" style={{ marginTop: 6 }}>
+                <button type="button" onClick={() => { if (paused || rate <= 0) { dispatch({ type: 'setTimeRate', daysPerSecond: 1 / 24 }); dispatch({ type: 'setPaused', paused: false }); } else dispatch({ type: 'setPaused', paused: true }); }} data-testid="world-event-play">{paused || rate <= 0 ? '▶ 播放事件' : '⏸ 暫停事件'}</button>
+                <button type="button" aria-pressed={!paused && rate < 0} onClick={() => { dispatch({ type: 'setTimeRate', daysPerSecond: -1 / 24 }); dispatch({ type: 'setPaused', paused: false }); }} data-testid="world-event-reverse">⏪ 倒轉事件</button>
                 <button type="button" aria-pressed={ev.following} onClick={() => api.event.follow(!ev.following)} data-testid="world-event-follow">{ev.following ? '停止跟隨' : '跟隨 CME 前緣'}</button>
                 <button type="button" onClick={() => api.event.seek(26)} data-testid="world-event-before">移到抵達前並暫停</button>
                 <button type="button" onClick={() => api.event.gotoSource()} data-testid="world-event-source">回到來源活動區</button>
@@ -240,12 +263,18 @@ export function WorldHud({ api }: { api: WorldApi }) {
           </ul>
         </section>
       )}
+      {!clean && <LessonChip />}
+      {marsEntry && !marsOpen && (
+        <button type="button" className="wh-toggle" style={{ marginRight: 8 }} aria-expanded={false} data-testid="mars-toggle" onClick={() => { setOpen(false); setSunOpen(false); setMarsOpen(true); }}>
+          火星沙塵暴實驗{dustOn ? '（進行中）' : ''}
+        </button>
+      )}
       {sunEntry && !sunOpen && (
-        <button type="button" className="wh-toggle" style={{ marginRight: 8 }} aria-expanded={false} data-testid="sun-toggle" onClick={() => { setOpen(false); setSunOpen(true); }}>
+        <button type="button" className="wh-toggle" style={{ marginRight: 8 }} aria-expanded={false} data-testid="sun-toggle" onClick={() => { setOpen(false); setMarsOpen(false); setSunOpen(true); }}>
           ☀ 太陽觀測{sunActive ? '（使用中）' : ''}
         </button>
       )}
-      <button type="button" className="wh-toggle" aria-expanded={open} data-testid="world-toggle" onClick={() => { if (clean && !open) api.setMode('science'); else { setSunOpen(false); setOpen((o) => !o); } }}>
+      <button type="button" className="wh-toggle" aria-expanded={open} data-testid="world-toggle" onClick={() => { if (clean && !open) api.setMode('science'); else { setSunOpen(false); setMarsOpen(false); setOpen((o) => !o); } }}>
         {clean && !open ? '顯示介面' : open ? '收合探索面板' : '🌌 探索世界'}
       </button>
     </>

@@ -8,13 +8,30 @@ import type { BodyId, CelestialBody, StateVector } from '../core/types';
 export class ExtensibleProvider implements EphemerisProvider {
   readonly id: string;
   readonly provenance;
-  impl: EphemerisProvider;
+  private current: EphemerisProvider;
+  private readonly listeners = new Set<() => void>();
 
   constructor(readonly base: EphemerisProvider) {
-    this.impl = base;
+    this.current = base;
     this.id = base.id;
     this.provenance = base.provenance;
   }
+
+  get impl(): EphemerisProvider {
+    return this.current;
+  }
+
+  /** 替換實作並通知訂閱者：本物件的參考不變，只比較 provider 參考的 UI 不會知道目錄變了（BUG-01）。 */
+  set impl(next: EphemerisProvider) {
+    if (next === this.current) return;
+    this.current = next;
+    for (const l of [...this.listeners]) l();
+  }
+
+  readonly subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
 
   listBodies(): readonly CelestialBody[] {
     return this.impl.listBodies();

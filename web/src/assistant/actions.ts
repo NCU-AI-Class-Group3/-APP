@@ -11,6 +11,7 @@ import { useAppStore } from '../app/store';
 import { isPageId, type PageId } from '../spacelab/pageIds';
 import { useRouteStore } from '../spacelab/routeStore';
 import { useLabClock } from '../spacelab/sim/labClock';
+import type { SavedView } from '../world/navigation';
 import type { WorldSunApi } from '../world/sunRuntime';
 import { EVENT_PARAM_LIMITS, checkEventParam, isEventParamKey, useWorldEvent, type EventParamKey } from '../world/worldEvent';
 
@@ -217,6 +218,10 @@ export interface ActionResult {
 
 interface WorldLike {
   flyTo(bodyId: string): void;
+  goBack(): boolean;
+  canGoBack(): boolean;
+  captureView(): SavedView | null;
+  goToView(v: SavedView): boolean;
   mode(): string;
   setMode(m: 'immersive' | 'cinematic' | 'science' | 'teaching'): void;
   cameraMode(): 'orbit' | 'free';
@@ -226,10 +231,23 @@ interface WorldLike {
 }
 const world = (): WorldLike | undefined => (typeof window === 'undefined' ? undefined : (window as unknown as { __ASTRO_WORLD__?: WorldLike }).__ASTRO_WORLD__);
 
-function focusBody(id: string): void {
-  // 實驗頁面會蓋住主世界；飛往天體前先回到主畫面
+/** 實驗頁面會蓋住主世界；飛往天體前先回到主畫面。 */
+function toWorld(): void {
   const route = useRouteStore.getState();
   if (route.page !== null && route.page !== 'solar-system') route.close();
+}
+
+/** 目前停穩的觀察姿態（飛行途中或世界層未載入為 null）。 */
+export const captureView = (): SavedView | null => world()?.captureView() ?? null;
+
+/** 回到指定的觀察姿態；沒有姿態紀錄時退回該天體的預設視角。 */
+export function returnTo(view: SavedView | null, bodyId: string): void {
+  toWorld();
+  if (!view || !world()?.goToView(view)) focusBody(bodyId);
+}
+
+export function focusBody(id: string): void {
+  toWorld();
   const w = world();
   if (w) w.flyTo(id);
   else useAppStore.getState().dispatch({ type: 'focus', bodyId: id });
@@ -259,15 +277,21 @@ export function execute(a: Action, env: ActionEnv): ActionResult {
       if (!target || !env.hasBody(target)) return { ok: false, message: '找不到要前往的天體。' };
       const before = app.focusId;
       const beforePage = route.page;
-      if (before === target && route.page === null) return { ok: true, message: `目前已經在觀察${env.bodyName(target)}。` };
-      focusBody(target);
+      const view = captureView();
+      const w = a.type === 'returnView' ? world() : undefined;
+      const exact = w?.canGoBack() === true;
+      if (!exact && before === target && route.page === null) return { ok: true, message: `目前已經在觀察${env.bodyName(target)}。` };
+      if (exact) {
+        toWorld();
+        w?.goBack();
+      } else focusBody(target);
       const now = useAppStore.getState().focusId;
       if (now !== target) return { ok: false, message: `無法前往${env.bodyName(target)}（焦點仍是${env.bodyName(now)}）。` };
       return {
         ok: true,
-        message: `已開始飛往${env.bodyName(target)}：觀察對象已改為${env.bodyName(target)}，相機正在飛過去；世界時間沒有重設。抵達或被取消時我會再告訴你。`,
+        message: `已開始${exact ? '返回' : '飛往'}${env.bodyName(target)}：觀察對象已改為${env.bodyName(target)}，相機正在飛${exact ? '回剛才的角度與距離' : '過去'}；世界時間沒有重設。抵達或被取消時我會再告訴你。`,
         flight: { targetId: target, targetName: env.bodyName(target) },
-        undo: { label: `回到${env.bodyName(before)}`, run: () => (beforePage ? useRouteStore.getState().open(beforePage) : focusBody(before)) },
+        undo: { label: `回到${env.bodyName(before)}`, run: () => (beforePage ? useRouteStore.getState().open(beforePage) : returnTo(view, before)) },
       };
     }
     case 'openPage': {

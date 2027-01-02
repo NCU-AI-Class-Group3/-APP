@@ -113,6 +113,7 @@ interface EphemerisProvider {
   getBody(bodyId: BodyId): CelestialBody;            // 未知 id 擲出 Error
   getState(bodyId: BodyId, jdTdb: number): StateVector; // 本體中心、日心 ICRF、km；同步、純函式、每幀呼叫
   coverage?(bodyId: BodyId): JdTdbRange | null;     // null = 不支援；未實作 = 無限制
+  subscribe?(listener: () => void): () => void;      // 目錄改變（例如延遲載入擴充天體）時通知；未實作 = 目錄固定。兩次通知之間 listBodies() 必須回傳同一參考
 }
 ```
 

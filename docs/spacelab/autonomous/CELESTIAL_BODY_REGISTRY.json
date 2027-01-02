@@ -722,8 +722,8 @@
    "radiusNote": null,
    "triaxialRadiiKm": null,
    "gmKm3S2": null,
-   "rotationPeriodHours": null,
-   "tidallyLocked": false,
+   "rotationPeriodHours": 382.690742,
+   "tidallyLocked": true,
    "orbit": {
     "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
     "frame": "ICRF, center=saturn",
@@ -737,13 +737,15 @@
     "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
    },
    "dataSources": [
-    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27606%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27606%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40699%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://doi.org/10.1007/s10569-017-9805-5"
    ],
    "modelTier": "procedural",
    "visual": "程序化示意：濃密橙色霧霾遮蔽地表；大氣殼層高度為視覺放大。",
    "texture": "",
    "textureLicense": "",
    "notes": [
+    "自轉週期取自 IAU WGCCRE 2015 自轉模型；自轉率與平均公轉率相同（同步自轉）。",
     "平均運動取自 Horizons 資料頁的平均公轉週期 15.945421 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
    ]
   },
@@ -1070,8 +1072,8 @@
    "radiusNote": null,
    "triaxialRadiiKm": null,
    "gmKm3S2": null,
-   "rotationPeriodHours": null,
-   "tidallyLocked": false,
+   "rotationPeriodHours": 26.935563,
+   "tidallyLocked": true,
    "orbit": {
     "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
     "frame": "ICRF, center=neptune",
@@ -1085,13 +1087,15 @@
     "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
    },
    "dataSources": [
-    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27808%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40899%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27808%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40899%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://doi.org/10.1007/s10569-017-9805-5"
    ],
    "modelTier": "procedural",
    "visual": "程序化示意：不規則外形。",
    "texture": "",
    "textureLicense": "",
    "notes": [
+    "自轉週期取自 IAU WGCCRE 2015 自轉模型；自轉率與平均公轉率相同（同步自轉）。",
     "平均運動取自 Horizons 資料頁的平均公轉週期 1.122315 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
    ]
   },
@@ -1143,8 +1147,8 @@
    "radiusNote": null,
    "triaxialRadiiKm": null,
    "gmKm3S2": null,
-   "rotationPeriodHours": null,
-   "tidallyLocked": false,
+   "rotationPeriodHours": 153.293352,
+   "tidallyLocked": true,
    "orbit": {
     "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
     "frame": "ICRF, center=pluto",
@@ -1158,13 +1162,15 @@
     "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
    },
    "dataSources": [
-    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27901%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27901%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27",
+    "https://doi.org/10.1007/s10569-017-9805-5"
    ],
    "modelTier": "procedural",
    "visual": "程序化示意：灰色地表與暗紅色北極區。",
    "texture": "",
    "textureLicense": "",
    "notes": [
+    "自轉週期取自 IAU WGCCRE 2015 自轉模型；自轉率與平均公轉率相同（同步自轉）。",
     "平均運動取自 Horizons 資料頁的平均公轉週期 6.387222 日（長期相位較吻切值穩定）；其餘要素為吻切值。"
    ]
   },
@@ -1186,22 +1192,24 @@
     "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
     "frame": "ICRF, center=pluto",
     "epochJdTdb": 2461041.5,
-    "semiMajorAxisKm": 49368.35521886818,
-    "eccentricity": 0.1274098194728368,
-    "inclinationDeg": 96.23532720439268,
-    "periodDays": 27.05498980094338,
-    "meanMotionDegPerDay": 13.30623307008037,
+    "semiMajorAxisKm": 48688.94543352693,
+    "eccentricity": 0.00017177983575122893,
+    "inclinationDeg": 96.24102255817853,
+    "periodDays": 24.854715986083438,
+    "meanMotionDegPerDay": 14.484172750216494,
     "provenance": "ephemeris-approx",
-    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+    "precision": "質心平均軌道＋二體 Kepler 傳播；忽略雙星造成的短週期擾動，僅供視覺化與教學，不可作為星曆。"
    },
    "dataSources": [
-    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27902%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27902%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%409%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
    ],
    "modelTier": "procedural",
    "visual": "程序化示意：不規則小天體／彗核。",
    "texture": "",
    "textureLicense": "",
-   "notes": []
+   "notes": [
+    "繞冥王星—凱倫質心的平均軌道：由 Horizons 2000 日的質心位置擬合（每 5 日一點），不是單一曆元的吻切要素。"
+   ]
   },
   {
    "id": "hydra",
@@ -1221,22 +1229,24 @@
     "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
     "frame": "ICRF, center=pluto",
     "epochJdTdb": 2461041.5,
-    "semiMajorAxisKm": 51472.76037290772,
-    "eccentricity": 0.2514716521478252,
-    "inclinationDeg": 95.96503177956929,
-    "periodDays": 28.80318063317803,
-    "meanMotionDegPerDay": 12.49861966929168,
+    "semiMajorAxisKm": 64720.670362504316,
+    "eccentricity": 0.004212837297756292,
+    "inclinationDeg": 96.22988085900612,
+    "periodDays": 38.201983237591755,
+    "meanMotionDegPerDay": 9.423594522855833,
     "provenance": "ephemeris-approx",
-    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+    "precision": "質心平均軌道＋二體 Kepler 傳播；忽略雙星造成的短週期擾動，僅供視覺化與教學，不可作為星曆。"
    },
    "dataSources": [
-    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27903%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27903%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%409%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
    ],
    "modelTier": "procedural",
    "visual": "程序化示意：不規則小天體／彗核。",
    "texture": "",
    "textureLicense": "",
-   "notes": []
+   "notes": [
+    "繞冥王星—凱倫質心的平均軌道：由 Horizons 2000 日的質心位置擬合（每 5 日一點），不是單一曆元的吻切要素。"
+   ]
   },
   {
    "id": "kerberos",
@@ -1256,22 +1266,24 @@
     "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
     "frame": "ICRF, center=pluto",
     "epochJdTdb": 2461041.5,
-    "semiMajorAxisKm": 55947.71037300626,
-    "eccentricity": 0.1422156170046711,
-    "inclinationDeg": 96.7112345276739,
-    "periodDays": 32.63985514826703,
-    "meanMotionDegPerDay": 11.02946071190251,
+    "semiMajorAxisKm": 57747.982777374724,
+    "eccentricity": 0.0016442464726398461,
+    "inclinationDeg": 96.1772229556712,
+    "periodDays": 32.16799959961538,
+    "meanMotionDegPerDay": 11.191246098010534,
     "provenance": "ephemeris-approx",
-    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+    "precision": "質心平均軌道＋二體 Kepler 傳播；忽略雙星造成的短週期擾動，僅供視覺化與教學，不可作為星曆。"
    },
    "dataSources": [
-    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27904%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27904%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%409%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
    ],
    "modelTier": "procedural",
    "visual": "程序化示意：不規則小天體／彗核。",
    "texture": "",
    "textureLicense": "",
-   "notes": []
+   "notes": [
+    "繞冥王星—凱倫質心的平均軌道：由 Horizons 2000 日的質心位置擬合（每 5 日一點），不是單一曆元的吻切要素。"
+   ]
   },
   {
    "id": "styx",
@@ -1291,22 +1303,24 @@
     "model": "JPL Horizons 吻切要素＋二體 Kepler 傳播",
     "frame": "ICRF, center=pluto",
     "epochJdTdb": 2461041.5,
-    "semiMajorAxisKm": 92174.9529676938,
-    "eccentricity": 0.5233746436407637,
-    "inclinationDeg": 96.2408388523835,
-    "periodDays": 69.02304868388646,
-    "meanMotionDegPerDay": 5.215649074684273,
+    "semiMajorAxisKm": 42409.95456703488,
+    "eccentricity": 0.0007680362634290178,
+    "inclinationDeg": 96.24264575000456,
+    "periodDays": 20.161934518825202,
+    "meanMotionDegPerDay": 17.85542948092942,
     "provenance": "ephemeris-approx",
-    "precision": "吻切要素（單一曆元）＋二體 Kepler 傳播；離曆元越遠誤差越大，僅供視覺化與教學，不可作為星曆。"
+    "precision": "質心平均軌道＋二體 Kepler 傳播；忽略雙星造成的短週期擾動，僅供視覺化與教學，不可作為星曆。"
    },
    "dataSources": [
-    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27905%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%40999%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27905%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500%409%27&START_TIME=%27JD2461041.5%27&STOP_TIME=%27JD2461042.5%27&STEP_SIZE=%272d%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-D%27&CSV_FORMAT=%27YES%27"
    ],
    "modelTier": "procedural",
    "visual": "程序化示意：不規則小天體／彗核。",
    "texture": "",
    "textureLicense": "",
-   "notes": []
+   "notes": [
+    "繞冥王星—凱倫質心的平均軌道：由 Horizons 2000 日的質心位置擬合（每 5 日一點），不是單一曆元的吻切要素。"
+   ]
   },
   {
    "id": "ceres",
